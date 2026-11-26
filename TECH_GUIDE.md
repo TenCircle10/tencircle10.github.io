@@ -821,6 +821,29 @@ tocbot.init({
   （`notes.css` 里的 `max-height: calc(...)`、各处固定 `height` 都是静态尺寸，
   不参与动画）。
 
+### 4.9 站内跳转的「返回」（sessionStorage 栈）
+
+`_includes/back-nav.html`：`note.html` 与 `homepage.html` 都引入，但按钮只在
+笔记页导航栏渲染（`.note-back-btn`，默认 `hidden`）。
+
+- **栈**：`sessionStorage.siteBackStack` 是 `{ from, to, y }` 数组，上限 20 条；
+  `from` / `to` 只存 `pathname + search`（不含 hash），`y` 是点击时的 `scrollY`。
+- **压栈**：在 `document` 的 **capture 阶段**监听 click，只记录同源、左键、
+  无修饰键、非 `_blank` / `download` 的链接；`href="#"` 之类的占位直接跳过。
+  **不 `preventDefault`**，跳转行为完全不变。连续点同一个目标时覆盖栈顶，
+  不堆重复项。
+- **消费**：`from` 等于当前页 → 页内锚点（目录 / 脚注 / 引用）返回，直接
+  `scrollTo` 回原位，不重新加载；否则跳回 `from`，并把目标 `y` 写进
+  `siteBackRestore`，来源页加载后恢复。
+- **恢复位置**：`load` 时定位一次，再用两帧 `requestAnimationFrame` 校正
+  （MathJax 排版、图片加载都会改变页面高度，第一帧算出的滚动上限可能不完整）。
+  旧内核没有 rAF 时跳过，**不写 `setTimeout` 轮询**。
+- **浏览器后退**：页面初始化时若栈顶的 `from` 就是当前页、且 `from ≠ to`，
+  说明这条记录已经被浏览器后退消费，直接弹掉 —— 否则「返回」按钮又会把人
+  送回刚离开的页面。
+- **首页只记录、不渲染按钮**：从首页点进笔记，笔记页的「返回」能落回首页
+  原来的滚动位置；首页本身不出现多余按钮。
+
 ---
 
 ## 5. 常见故障排查

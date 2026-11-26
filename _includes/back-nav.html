@@ -1,0 +1,170 @@
+<!-- ============ 站内跳转的「返回」能力 ============
+     统一用 sessionStorage 记一个栈：点站内链接之前，把「当前页面 + 滚动位置」
+     压进去。笔记页导航栏的「返回」按钮消费栈顶：
+       · 跨页（from ≠ 当前页）→ 跳回来源页，并恢复当时的滚动位置
+       · 页内锚点（from = 当前页，点目录 / 脚注 / 引用）→ 不重新加载，直接滚回去
+     首页只引入这段脚本、不渲染按钮：这样从首页点进笔记后，笔记页的「返回」
+     能落回首页原来的位置；首页本身不出现一个多余按钮。
+     按钮由 _layouts/note.html 写在导航栏里，脚本按栈空与否控制显隐。 -->
+<script>
+  (function () {
+    var STACK_KEY = "siteBackStack";
+    var RESTORE_KEY = "siteBackRestore";
+    var MAX = 20;   // 栈上限，防止长会话里无限增长
+
+    function readStack() {
+      try {
+        var raw = sessionStorage.getItem(STACK_KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Object.prototype.toString.call(arr) === "[object Array]" ? arr : [];
+      } catch (err) { return []; }
+    }
+
+    function writeStack(arr) {
+      try {
+        sessionStorage.setItem(STACK_KEY, JSON.stringify(arr.slice(-MAX)));
+      } catch (err) { /* 隐私模式下写不进去也不影响跳转 */ }
+    }
+
+    function currentPath() {
+      return location.pathname + location.search;
+    }
+
+    function currentFull() {
+      return currentPath() + location.hash;
+    }
+
+    function scrollTop() {
+      return Math.round(window.scrollY || window.pageYOffset || 0);
+    }
+
+    var btn = document.getElementById("note-back-btn");
+
+    function updateButton() {
+      if (!btn) return;
+      btn.hidden = readStack().length === 0;
+    }
+
+    // 1) 初始化：若栈顶的「来源页」正是当前页（且是跨页记录），说明用户是用
+    //    浏览器后退自己回来的，这条记录已经消费过，弹掉，免得按钮又把人送回去。
+    //    页内记录的 from 与 to 相同，不参与这个判断。
+    (function consumeIfBackedInto() {
+      var s = readStack();
+      var last = s[s.length - 1];
+      if (last && last.from !== last.to && last.from === currentPath()) {
+        s.pop();
+        writeStack(s);
+      }
+    })();
+
+    // 2) 点击站内链接：跳转前压栈。capture 阶段保证在页面卸载前执行；
+    //    不 preventDefault，跳转行为完全不变（外链、新窗口、下载一律跳过）。
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+      var target = e.target;
+      if (!target || typeof target.closest !== "function") return;
+      var a = target.closest("a[href]");
+      if (!a) return;
+      if (a.target && a.target !== "_self") return;
+      if (a.hasAttribute("download")) return;
+
+      var rawHref = a.getAttribute("href");
+      if (!rawHref || rawHref === "#") return;   // 占位链接
+
+      // 用 <a> 自身解析绝对地址，兼容不提供 URL 构造函数的旧内核
+      var probe = document.createElement("a");
+      probe.href = rawHref;
+      if (!probe.host || probe.host !== location.host) return;   // 外站不记
+      if (probe.protocol !== location.protocol) return;
+
+      var to = probe.pathname + probe.search;
+      var toFull = to + probe.hash;
+      if (toFull === currentFull()) return;   // 点自己
+
+      var s = readStack();
+      var entry = { from: currentPath(), to: to, y: scrollTop() };
+      var last = s[s.length - 1];
+      if (last && last.from === entry.from && last.to === entry.to) {
+        s[s.length - 1] = entry;   // 连续点同一个目标，覆盖而不是堆栈
+      } else {
+        s.push(entry);
+      }
+      writeStack(s);
+      updateButton();
+    }, true);
+
+    // 3) 点「返回」：消费栈顶
+    function scrollBack(y) {
+      var behavior = typeof window.siteScrollBehavior === "function"
+        ? window.siteScrollBehavior()
+        : "smooth";
+      if ("scrollBehavior" in document.documentElement.style) {
+        window.scrollTo({ top: y, behavior: behavior });
+      } else {
+        window.scrollTo(0, y);
+      }
+    }
+
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var s = readStack();
+        var entry = s.pop();
+        writeStack(s);
+        updateButton();
+        if (!entry) return;
+
+        if (entry.from === currentPath()) {
+          // 页内锚点：不重新加载，直接滚回点击前的位置
+          scrollBack(entry.y);
+          return;
+        }
+
+        // 跨页：把要恢复的位置交给来源页，再跳回去
+        try {
+          sessionStorage.setItem(RESTORE_KEY, JSON.stringify({
+            path: entry.from, y: entry.y
+          }));
+        } catch (err) { /* 恢复不了位置也不影响跳转 */ }
+        location.href = entry.from;
+      });
+    }
+
+    // 4) 跨页返回后恢复滚动位置。
+    //    load 时定位一次，再用两帧 rAF 校正 —— MathJax 排版与图片加载会改变
+    //    页面高度，第一帧算出来的滚动上限可能还不完整。
+    (function restorePosition() {
+      var raw;
+      try { raw = sessionStorage.getItem(RESTORE_KEY); } catch (err) { return; }
+      if (!raw) return;
+
+      var data;
+      try { data = JSON.parse(raw); } catch (err) {
+        try { sessionStorage.removeItem(RESTORE_KEY); } catch (e2) {}
+        return;
+      }
+      if (!data || data.path !== currentPath()) return;
+      try { sessionStorage.removeItem(RESTORE_KEY); } catch (err) {}
+
+      function apply() {
+        window.scrollTo(0, data.y);
+      }
+
+      if (document.readyState === "complete") {
+        apply();
+      } else {
+        window.addEventListener("load", apply);
+      }
+
+      // 等两帧：把同步排版（含 MathJax 已就绪的情况）造成的位移补掉。
+      // 旧内核没有 rAF 时直接跳过，load 那一次定位已经生效。
+      var raf = window.requestAnimationFrame || window.webkitRequestAnimationFrame;
+      if (raf) {
+        raf(function () { raf(apply); });
+      }
+    })();
+
+    updateButton();
+  })();
+</script>

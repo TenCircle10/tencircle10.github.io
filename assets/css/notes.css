@@ -131,6 +131,93 @@ body {
   flex: 0 0 auto;             /* 返回链接永远不被压缩 */
 }
 
+/* ---- 导航栏「返回」：站内跳转的返回入口（跨页 / 页内锚点都支持） ----
+   默认 hidden，由 _includes/back-nav.html 按 sessionStorage 栈是否为空决定
+   显隐 —— 没有可返回的记录时不出现，避免一个点了没反应的死按钮。 */
+.note-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #e2e4ea;
+  border-radius: 999px;
+  background-color: #fff;
+  color: #282936;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.25s var(--ease-out), background-color 0.25s var(--ease-out),
+    border-color 0.25s var(--ease-out);
+}
+
+.note-back-btn[hidden] {
+  display: none;
+}
+
+.note-back-btn:hover {
+  border-color: #39c;
+  background-color: #39c;
+  color: #fff;
+}
+
+/* 左箭头用两条边框拼出来，不引入图标字体 */
+.note-back-btn__arrow {
+  width: 7px;
+  height: 7px;
+  margin-right: 1px;
+  border-left: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+@media screen and (max-width: 768px) {
+  /* 窄屏只留箭头，给「头像 + 昵称 + 返回主页」腾空间 */
+  .note-back-btn {
+    width: 30px;
+    padding: 0;
+  }
+
+  .note-back-btn__text {
+    display: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .note-back-btn {
+    background-color: #262838;
+    border-color: #3a3d52;
+    color: #e6e8ef;
+  }
+}
+
+html[data-theme="dark"] .note-back-btn {
+  background-color: #262838;
+  border-color: #3a3d52;
+  color: #e6e8ef;
+}
+
+html[data-theme="dark"] .note-back-btn:hover {
+  border-color: #39c;
+  background-color: #39c;
+  color: #fff;
+}
+
+html[data-theme="light"] .note-back-btn {
+  background-color: #fff;
+  border-color: #e2e4ea;
+  color: #282936;
+}
+
+html[data-theme="light"] .note-back-btn:hover {
+  border-color: #39c;
+  background-color: #39c;
+  color: #fff;
+}
+
 /* 笔记页的日夜开关 fixed 在视口右上角（right: 20px，宽约 79px）。
    nav 的 max-width 是 1180px：只有视口 ≥ 约 1360px 时 nav 才真正居中、
    开关完全落在 nav 右边缘之外；再窄，开关就会压进 nav 的右侧内容区。
