@@ -135,6 +135,7 @@ body {
    默认 hidden，由 _includes/back-nav.html 按 sessionStorage 栈是否为空决定
    显隐 —— 没有可返回的记录时不出现，避免一个点了没反应的死按钮。 */
 .note-back-btn {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -156,6 +157,13 @@ body {
 
 .note-back-btn[hidden] {
   display: none;
+}
+
+/* 栈空且没有浏览器历史时置灰；pointer-events 一并关掉，避免 disabled 态
+   还跟着 hover 变成蓝色 */
+.note-back-btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 .note-back-btn:hover {

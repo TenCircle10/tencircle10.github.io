@@ -40,9 +40,23 @@
 
     var btn = document.getElementById("note-back-btn");
 
+    function hasStack() {
+      return readStack().length > 0;
+    }
+
+    // 栈空时能否退化为浏览器历史返回。history.length <= 1 说明这个标签页
+    // 没有上一页（直接粘 URL / 从书签打开），此时按钮置灰而不是点了没反应。
+    function canGoBackInHistory() {
+      return window.history.length > 1;
+    }
+
+    // 按钮常驻可见。之前「栈空就 hidden」的做法会让直接打开或刷新笔记页的
+    // 用户根本看不到入口，以为是功能没生效 —— 栈空时退化为浏览器后退即可。
     function updateButton() {
       if (!btn) return;
-      btn.hidden = readStack().length === 0;
+      var usable = hasStack() || canGoBackInHistory();
+      btn.disabled = !usable;
+      btn.title = usable ? "返回上一页" : "没有可返回的页面";
     }
 
     // 1) 初始化：若栈顶的「来源页」正是当前页（且是跨页记录），说明用户是用
@@ -113,7 +127,11 @@
         var entry = s.pop();
         writeStack(s);
         updateButton();
-        if (!entry) return;
+        if (!entry) {
+          // 栈空：退化为浏览器历史返回，和浏览器工具栏的「后退」一致
+          if (canGoBackInHistory()) window.history.back();
+          return;
+        }
 
         if (entry.from === currentPath()) {
           // 页内锚点：不重新加载，直接滚回点击前的位置
@@ -148,7 +166,14 @@
       try { sessionStorage.removeItem(RESTORE_KEY); } catch (err) {}
 
       function apply() {
+        // notes.css 里有 html { scroll-behavior: smooth }，它会作用到
+        // scrollTo 的默认 behavior —— 返回时看着页面自己从顶部滑下来很别扭。
+        // 临时把根元素切成 auto，这一次定位瞬时完成，随后立刻还原。
+        var root = document.documentElement;
+        var prev = root.style.scrollBehavior;
+        root.style.scrollBehavior = "auto";
         window.scrollTo(0, data.y);
+        root.style.scrollBehavior = prev;
       }
 
       if (document.readyState === "complete") {
