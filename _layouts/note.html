@@ -315,8 +315,10 @@
         function followActive() {
           followScheduled = false;
           if (!sidebar) return;
-          // 抽屉没打开（或桌面端不在可视范围）时不用处理
-          if (getComputedStyle(sidebar).visibility === "hidden") return;
+          // 抽屉没打开时不用处理：用 class 判断，避免每帧读一次布局样式。
+          // 桌面端 sidebar 始终可见，只有移动端抽屉关着才需要跳过。
+          if (window.innerWidth <= MOBILE_BREAKPOINT &&
+              !sidebar.classList.contains("is-open")) return;
 
           var active = sidebar.querySelector(".is-active-link");
           if (!active) return;
@@ -332,7 +334,12 @@
           if (itemTop < boxTop + margin || itemBottom > boxBottom - margin) {
             var target = active.offsetTop - sidebar.clientHeight / 2 + active.offsetHeight / 2;
             if (target < 0) target = 0;
-            sidebar.scrollTo({ top: target, behavior: window.siteScrollBehavior() });
+            // 旧内核不认 scrollTo 的对象参数（会静默失败），降级成直接赋值
+            if ("scrollBehavior" in document.documentElement.style) {
+              sidebar.scrollTo({ top: target, behavior: window.siteScrollBehavior() });
+            } else {
+              sidebar.scrollTop = target;
+            }
           }
         }
 
@@ -578,9 +585,11 @@
           content.classList.add("is-ready");
         }
 
-        // 正文里既没有 $...$ 公式、也没有 mermaid 图时，没必要挂着遮罩等
+        // 正文里既没有 $...$ 公式、也没有 mermaid 图时，没必要挂着遮罩等。
+        // 行内公式要求 $ 后、$ 前都不是空白：正文里成对的 "$5 … $10" 这种
+        // 价格写法就不会被误判成公式，白白等 MathJax 最多 3 秒。
         var text = content.textContent || "";
-        var hasMath = /\$[^$\n]+\$/.test(text) || /\$\$/.test(text);
+        var hasMath = /\$(?![\s$])[^$\n]*?[^\s$]\$/.test(text) || /\$\$/.test(text);
         var hasMermaid = !!content.querySelector(".mermaid") || !!window.__mermaidHasNodes;
 
         if (!hasMath && !hasMermaid) {

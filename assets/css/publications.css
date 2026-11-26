@@ -387,10 +387,16 @@ html[data-theme="light"] .social-hover-icon--x      { color: #000000; }
   z-index: 100;
 }
 
-/* 移动端：主页隐藏日夜开关（手机屏幕窄，避免遮挡内容） */
+/* 移动端：不再隐藏，缩到 0.8 后贴右上角（缩放见 .theme-switch 的 768 规则）。
+   主页顶栏是 absolute，跟着文档滚动，不会一直挡住内容。 */
 @media screen and (max-width: 768px) {
   .page-topbar {
-    display: none !important;
+    top: 12px;
+    right: 12px;
+  }
+
+  .page-topbar .theme-switch {
+    transform-origin: top right;
   }
 }
 

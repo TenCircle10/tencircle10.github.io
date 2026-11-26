@@ -292,7 +292,8 @@ python sync_notes.py --no-clean                # 跳过清理（调试用，正�
 
 ### 4.1 日夜切换开关
 
-- **位置**：固定在浏览器视口右上角（`position: fixed !important; top/right: 20px; z-index: 9999`）；窄屏（≤768px）缩到 60% 贴角（`transform: scale(0.6); transform-origin: top right`）
+- **位置**：主页放在 `.page-topbar` 里、属流内元素（内容区顶部右侧，随页面滚动）；笔记页 `.note-topbar .theme-switch` 固定在视口右上角（`top: 14px; right: 20px`）
+- **移动端（≤768px）保留，缩到 0.8 贴右上角**：`.page-topbar`（主页）与 `.note-topbar .theme-switch`（笔记页）都收到 `top: 12px; right: 12px`，`transform-origin: top right`。主页顶栏是 absolute、随文档滚动；笔记页是 fixed。选中的主题写 `localStorage.theme`，两个页面共用，**跨页全局生效**
 - **定位写了两处**：`_includes/theme-switch.html` 的内联 `<style>`（跟随 HTML 更新，不怕外部 CSS 缓存）+ `publications.css`
 - **状态存储**：`localStorage.theme` = `dark` / `light`
 - **首屏防闪烁**：`_includes/theme-head.html` 放在 `<head>` 里最早执行，读 `localStorage` 并在 `<html>` 上设 `data-theme`

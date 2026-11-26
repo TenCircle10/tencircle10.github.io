@@ -647,18 +647,24 @@ h1, h2, h3, h4, h5, h6 {
 
 .back-to-top::before {
   position: absolute;
-  bottom: -20px;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   content: "返回顶部";
   color: currentColor;
-  font-size: 0;
+  font-size: 13px;
   white-space: nowrap;
-  transition: font-size 0.25s var(--ease-out), bottom 0.25s var(--ease-out);
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  /* 只过渡合成属性：原来动 font-size / bottom 会逐帧重排文字 */
+  transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out);
 }
 
 .back-to-top:hover::before {
-  font-size: 13px;
   opacity: 1;
-  bottom: unset;
+  transform: none;
 }
 
 /* 系统偏好暗色：深底 + 白图标 + 紫色光晕 */
@@ -691,16 +697,10 @@ html[data-theme="light"] .back-to-top {
 }
 
 /* ==========================================================================
-   移动端（≤768px）：顶部导航栏只保留「头像 + 昵称」和「返回主页」
-   中间的笔记标题、日夜切换开关全部隐藏，两端对齐不折行
+   移动端（≤768px）：顶部导航栏保留「头像 + 昵称 + 返回」和「返回主页」
+   中间的笔记标题隐藏；主题开关保留，缩放后浮在视口右上角
    ========================================================================== */
 @media screen and (max-width: 768px) {
-  /* 隐藏日夜切换开关及其容器（开关样式定义在 publications.css） */
-  .theme-switch,
-  .note-topbar {
-    display: none !important;
-  }
-
   /* 隐藏中间的笔记标题 */
   .note-nav-title {
     display: none !important;
