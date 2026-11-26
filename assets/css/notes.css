@@ -14,6 +14,17 @@
    分支只加载 publications.css，两边都要能独立拿到值。 */
 :root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
 
+/* 键盘焦点：只用 :focus-visible，鼠标点击不出现焦点环。
+   主题里不少组件写了 outline: none，这里统一补回来，保证 Tab 可见。 */
+:focus-visible {
+  outline: 2px solid #39c;
+  outline-offset: 2px;
+}
+
+html[data-theme="dark"] :focus-visible {
+  outline-color: #7cc4ff;
+}
+
 /* =============================== 全局滚动 ================================ */
 
 /* 原生 CSS 平滑滚动：浏览器在锚点跳转（含左侧 Tocbot 生成的目录链接、
@@ -164,6 +175,11 @@ body {
 .note-back-btn:disabled {
   opacity: 0.45;
   pointer-events: none;
+}
+
+/* 按压反馈：只动 transform，不碰布局 */
+.note-back-btn:active {
+  transform: scale(0.96);
 }
 
 .note-back-btn:hover {
@@ -1102,6 +1118,12 @@ html[data-theme="dark"] .mermaid:not([data-processed="true"]) {
    抽屉规则，同特异性下后写的才生效）
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
+  /* 原生平滑滚动也要关掉：JS 侧已经用 siteScrollBehavior() 返回 instant，
+     但 CSS 的 scroll-behavior 仍会让锚点跳转做平滑滚动 */
+  html {
+    scroll-behavior: auto;
+  }
+
   /* 抽屉 / 遮罩 / 悬浮球直接落到终态，不做位移与淡入 */
   .toc-sidebar,
   .toc-overlay,

@@ -51,7 +51,8 @@
 
     <!-- 👇 Tocbot：笔记页左侧目录（运行时生成，仅扫 h2/h3，不碰 MathJax 与 Giscus） -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.18.2/tocbot.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.18.2/tocbot.min.js"></script>
+    <!-- defer：不阻塞首屏解析；initToc 在 DOMContentLoaded 之后执行，顺序安全 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.18.2/tocbot.min.js" defer></script>
     <!-- 👆 新增结束 -->
 
   </head>
@@ -97,12 +98,14 @@
       <div class="note-nav-title">{{ page.title }}</div>
       <div class="note-nav-right">
         <a href="{{ '/' | relative_url }}" class="btn-return-home-wrapper">
-          <button class="btn-return-home" type="button">
+          <!-- 外层已经是 <a>，内层不能再放 <button>（交互元素嵌套，键盘会聚焦两次）。
+               换成 span 承载同一套 .btn-return-home 样式，视觉与跳转都不变。 -->
+          <span class="btn-return-home">
             <span class="btn-return-circle">
               <span class="btn-return-icon btn-return-arrow"></span>
             </span>
             <span class="btn-return-text">返回主页</span>
-          </button>
+          </span>
         </a>
       </div>
     </nav>
