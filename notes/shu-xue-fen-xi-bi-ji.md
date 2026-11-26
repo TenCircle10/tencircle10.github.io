@@ -217,6 +217,8 @@ $\mathbb{R}$ 的任一非空、有上界的子集必有上确界；非空、有�
 </div>
 </details>
 
+**证明**：$a_n$ 单调增且有上界 $b_1$，$b_n$ 单调减且有下界 $a_1$，由 [单调有界定理](#monotone-bounded)，$a_n \to a$、$b_n \to b$。又 $b_n - a_n \to 0$，故 $a = b$，记公共极限为 $c$。由单调性 $a_n \le c \le b_n$，故 $c$ 属于所有 $[a_n, b_n]$。唯一性：若 $c'$ 也属于所有区间，则 $\mid{}c - c'\mid{} \le b_n - a_n \to 0$，故 $c' = c$。
+
 ### 3.4 Bolzano–Weierstrass 定理
 
 <details class="callout theorem" data-callout="theorem" open>
@@ -231,10 +233,126 @@ $\mathbb{R}$ 的任一非空、有上界的子集必有上确界；非空、有�
 **证明**：把 $[a, b]$ 等分成两个小区间，必有一个含 $\lbrace{}x_n\rbrace{}$ 的无穷多项（否则两边各只含有限项，合起来也只有有限项，矛盾），记为 $[a_1, b_1]$，并在其中取一项 $x_{n_1}$。再等分 $[a_1, b_1]$ 重复此过程，得到闭区间套 $\lbrace{}[a_k, b_k]\rbrace{}$ 与子列 $\lbrace{}x_{n_k}\rbrace{}$，满足 $x_{n_k} \in [a_k, b_k]$ 且下标严格递增。由 [闭区间套定理](#nested-intervals)，$a_k \to c \gets b_k$，夹逼得 $x_{n_k} \to c$。
 <a id="bolzano-weierstrass"></a>
 
+**另证（单调子列）**：先证任何数列都有单调子列。若存在无穷多个"峰"下标 $n$（即 $x_n \ge x_m$ 对一切 $m \gt{} n$ 成立），这些峰本身构成单调减子列；否则从某项起没有峰，即每个 $n$ 都存在 $m \gt{} n$ 使 $x_m \gt{} x_n$，从 $x_1$ 起依次取更大的项，得单调增子列。有界数列的单调子列必收敛（[单调有界定理](#monotone-bounded)），故 $\lbrace{}x_n\rbrace{}$ 有收敛子列。
+
 ### 3.5 实数的小数表示
 
 把实数按小数截断：$x_n = m + 0.a_1 a_2 \cdots a_n$，则 $0 \le x - x_n \lt{} \dfrac{1}{10^{n}}$。于是**任何实数（包括无理数）都是一列有理数的极限**：$\sqrt{2} = 1.4\cdots$ 就是 $1.4,\ 1.41,\ 1.414,\ \dots$ 的极限。
 <a id="decimal-representation"></a>
+
+### 3.6 确界的补充性质
+
+<details class="callout theorem" id="sup-sequence" data-callout="theorem" open>
+<summary class="callout-title">上确界的数列刻画</summary>
+<div class="callout-content" markdown="block">
+
+设 $M$ 是 $E$ 的上界且 $M \in E$，则 $M = \sup E$ 当且仅当存在 $\lbrace{}x_n\rbrace{} \subset E$，使 $x_n \to M$。
+
+</div>
+</details>
+
+**证明**：必要性。取 $\delta_n = 2^{-n}$。由 $M = \sup E$，$M - \delta_n$ 不是上界，故存在 $x_n \in E$ 使 $x_n \gt{} M - \delta_n$；又 $x_n \le M$。夹逼得 $x_n \to M$。
+
+充分性。若 $M \neq \sup E$，因 $M$ 是上界，只能 $M \gt{} \sup E$。记 $\varepsilon = M - \sup E \gt{} 0$。由 $x_n \to M$，存在 $N$，当 $n \gt{} N$ 时 $x_n \gt{} M - \varepsilon = \sup E$，与 $\sup E$ 是上界矛盾。
+
+<details class="callout keypoint" data-callout="keypoint" open>
+<summary class="callout-title">确界的几条性质</summary>
+<div class="callout-content" markdown="block">
+
+- $\sup E - \varepsilon$ 不是上界，$\inf E + \varepsilon$ 不是下界（$\varepsilon \gt{} 0$）。
+- 任一上界 $M \ge \sup E$，任一下界 $m \le \inf E$。
+- $\sup E$、$\inf E$ 可能属于 $E$，也可能不属于；若属于，分别是 $E$ 的最大元、最小元。
+- 对一切 $x \in E$，$\inf E \le x \le \sup E$；有界集必有确界，但未必有最值。
+
+</div>
+</details>
+
+把 $E$ 取成 $\lbrace{}x : x \le f(x)\rbrace{}$，上确界就是不动点：
+
+<details class="callout example" data-callout="example" open>
+<summary class="callout-title">单调自映射的不动点</summary>
+<div class="callout-content" markdown="block">
+
+$f$ 在 $[a, b]$ 上单调递增，且 $f([a, b]) \subseteq [a, b]$。证明存在 $x_0 \in [a, b]$ 使 $f(x_0) = x_0$。
+
+</div>
+</details>
+
+**证明**：$f$ 未必连续，不能用介值定理。令
+
+$$E = \{x \in [a, b] \mid x \le f(x)\}.$$
+
+由 $f(a) \in [a, b]$ 得 $a \le f(a)$，故 $a \in E$；又 $b$ 是上界，记 $x_0 = \sup E$。
+
+由上确界的定义，取 $x_n \in E$ 使 $x_0 - \dfrac{1}{n} \lt{} x_n \le x_0$，则 $x_n \to x_0$。由 $x_n \le f(x_n)$ 及 $f$ 单调递增，
+
+$$x_n \le f(x_n) \le f(x_0),$$
+
+令 $n \to \infty$ 得 $x_0 \le f(x_0)$，故 $x_0 \in E$。再由 $x_0 \le f(x_0)$ 与 $f$ 单调递增得 $f(x_0) \le f(f(x_0))$，即 $f(x_0) \in E$；而 $x_0 = \sup E$，故 $f(x_0) \le x_0$。于是 $f(x_0) = x_0$。
+
+### 3.7 有限覆盖定理（Heine–Borel）
+
+<details class="callout theorem" id="heine-borel" data-callout="theorem" open>
+<summary class="callout-title">有限覆盖定理（Heine–Borel）</summary>
+<div class="callout-content" markdown="block">
+
+设 $U = \lbrace{}I_i\rbrace{}&#95;{i \in \Delta}$ 是闭区间 $[a, b]$ 的开覆盖（每个 $I_i$ 是开区间，且 $[a, b] \subseteq \bigcup\limits_{i \in \Delta} I_i$），则存在有限个 $i_1, \dots, i_m$，使
+
+$$[a, b] \subseteq I_{i_1} \cup \cdots \cup I_{i_m}.$$
+
+</div>
+</details>
+
+**证法一（二分 + 区间套）**：反设 $[a, b]$ 不能被有限个成员覆盖。令 $[a_1, b_1] = [a, b]$，设 $[a_n, b_n]$ 已取定且不能有限覆盖，取中点 $m_n = \dfrac{a_n + b_n}{2}$。若 $[a_n, m_n]$ 与 $[m_n, b_n]$ 都能有限覆盖，则两者的覆盖成员合起来仍是有限个，且覆盖 $[a_n, b_n]$，矛盾。故至少有一半不能有限覆盖，取为 $[a_{n+1}, b_{n+1}]$。于是
+
+$$[a_1, b_1] \supseteq [a_2, b_2] \supseteq \cdots, \qquad b_n - a_n = \frac{b - a}{2^{n-1}} \to 0.$$
+
+由 [闭区间套定理](#nested-intervals)，存在 $\xi$ 属于所有 $[a_n, b_n]$，且 $a_n \to \xi$、$b_n \to \xi$。设 $\xi \in I_{i_0} = (p, q)$，则 $p \lt{} \xi \lt{} q$；当 $n$ 充分大时 $p \lt{} a_n \le b_n \lt{} q$，故 $[a_n, b_n] \subseteq I_{i_0}$，被**单个**开区间覆盖，与取法矛盾。
+
+**证法二（确界）**：令
+
+$$E = \{\,x \in [a, b] : [a, x] \text{ 可被 } U \text{ 中有限个成员覆盖}\,\}.$$
+
+$U$ 覆盖 $a$，故 $a \in E$；又 $b$ 是上界。记 $\xi = \sup E$。
+
+**先证 $\xi \in E$**。取 $I_{i_0} = (p, q) \ni \xi$，则 $p \lt{} \xi \lt{} q$。因 $p \lt{} \sup E$，$p$ 不是上界，故存在 $x \in E$ 使 $p \lt{} x \le \xi$。于是 $[a, x]$ 可有限覆盖，而 $[x, \xi] \subseteq (p, q) = I_{i_0}$，两者合并给出 $[a, \xi]$ 的有限覆盖，即 $\xi \in E$。
+
+**再证 $\xi = b$**。反设 $\xi \lt{} b$。取 $\xi'$ 使 $\xi \lt{} \xi' \lt{} \min\lbrace{}q, b\rbrace{}$，则 $[\xi, \xi'] \subseteq (p, q)$，与 $[a, \xi]$ 的有限覆盖合并得 $\xi' \in E$，与 $\xi = \sup E$ 矛盾。故 $\xi = b \in E$，即 $[a, b]$ 可被有限个成员覆盖。
+
+**另证（致密性定理）**：反设不能有限覆盖。把 $[a, b]$ 等分为 $2^{n-1}$ 个小区间，其中至少有一个不能有限覆盖，取其为 $J_n$，令 $c_n$ 为 $J_n$ 的中点。由 [Bolzano–Weierstrass 定理](#bolzano-weierstrass)，有子列 $c_{n_k} \to \xi \in [a, b]$。取 $I_{i_0} = (p, q) \ni \xi$，则当 $k$ 充分大时 $J_{n_k} \subseteq (p, q)$（因 $\operatorname{diam} J_n \to 0$），被单个开区间覆盖，矛盾。
+
+**三个条件都不能少**：
+
+- **有界**：$[0, +\infty)$ 被 $\lbrace{}(-1, n)\rbrace{}&#95;{n \ge 1}$ 覆盖，但任何有限个的并都是 $(-1, N)$，不含 $[N, +\infty)$。
+- **闭**：$(0, 1)$ 被 $\lbrace{}(1/n, 1)\rbrace{}&#95;{n \ge 2}$ 覆盖，但有限并是 $(1/N, 1)$，不含 $(0, 1/N]$。
+- **开**：成员若换成闭区间，定理不再成立。例如 $[0, 1]$ 被 $\lbrace{}[0, 1/2]\rbrace{} \cup \lbrace{}[1/n, 1]\rbrace{}&#95;{n \ge 2}$ 覆盖，但任何有限个都盖不住 $(1/2, 1/N)$。
+
+### 3.8 聚点与聚点定理
+
+<details class="callout definition" id="accumulation-point" data-callout="definition" open>
+<summary class="callout-title">聚点与孤立点</summary>
+<div class="callout-content" markdown="block">
+
+设 $E \subset \mathbb{R}$，$a \in \mathbb{R}$。若对任意 $\delta \gt{} 0$，都存在 $x \in E$、$x \neq a$，使 $x \in (a - \delta, a + \delta)$，则称 $a$ 为 $E$ 的**聚点**。
+若 $a \in E$ 且存在 $\delta \gt{} 0$，使 $(a - \delta, a + \delta) \cap E = \lbrace{}a\rbrace{}$，则称 $a$ 为 $E$ 的**孤立点**。
+
+</div>
+</details>
+
+有界无限集一定有聚点，这是 B–W 的集合版：
+
+<details class="callout theorem" id="bolzano-weierstrass-accumulation" data-callout="theorem" open>
+<summary class="callout-title">聚点定理（Weierstrass）</summary>
+<div class="callout-content" markdown="block">
+
+有界无限数集必有聚点。
+
+</div>
+</details>
+
+**证明**：取 $E$ 中互不相同的点列 $\lbrace{}x_n\rbrace{}$。它是有界数列，由 [Bolzano–Weierstrass 定理](#bolzano-weierstrass)，存在子列 $x_{n_k} \to \xi$。$\xi$ 的任意邻域都含子列中无穷多个互不相同的点，故 $\xi$ 是 $E$ 的聚点。
+
+**注**：聚点就是某个互异点列的极限，它本身不一定属于 $E$。
 
 ---
 
@@ -266,7 +384,7 @@ $\lim\limits_{n \to \infty} a_n = l \iff$ 对 $l$ 的任意 $\varepsilon$ 邻域
 </details>
 
 **如果把"只有有限项在邻域外"改成"有无穷项在邻域外"，对吗？** 
-	**不对**，两者含义恰好相反：收敛数列对每个邻域外只有有限项（条件不必要）；而满足"有无穷项在外"的数列可以完全不收敛（条件不充分），连无界数列 $n$ 都满足它（取 $l = 1$、$\varepsilon = 1$，$n \gt{} 2$ 的项全在外）。
+	**不对。** 收敛数列对每个邻域外只有有限项，所以"有无穷项在外"不是收敛的必要条件；它也不充分：$a_n \equiv 0$ 收敛，但取 $l = 1$、$\varepsilon = 1$ 时所有项都在 $U(1, 1)$ 外。无界数列 $n$ 同样满足它（$n \gt{} 2$ 的项全在外），只说明这个条件很弱。
 
 反例：$a_n = (-1)^{n} + \dfrac{1}{n}$，取 $l = 1$、$\varepsilon = \dfrac{1}{2}$。奇数项 $a_{2n-1} = -1 + \dfrac{1}{2n-1} \le 1 - \dfrac{1}{2}$ 全部落在邻域外，有无穷多项；但它不收敛 —— $a_{2n} \to 1$ 而 $a_{2n-1} \to -1$，由极限唯一性 $1 \neq -1$，矛盾。
 
@@ -554,7 +672,7 @@ $$\lim_{n \to \infty} \frac{\sum_{i=1}^{n} i^{k}}{n^{k+1}} = \lim_{n \to \infty}
 </div>
 </details>
 
-**① $\lim\limits_{n \to \infty} \sqrt[n]{n} = 1$**：用 [AM–GM](#amgm)，取两个 $\sqrt{n}$ 与 $n - 2$ 个 $1$：
+**① $\lim\limits_{n \to \infty} \sqrt[n]{n} = 1$**：用 <a href="#amgm">$\mathrm{AM} \ge \mathrm{GM}$</a>，取两个 $\sqrt{n}$ 与 $n - 2$ 个 $1$：
 
 $$\sqrt[n]{n} = \sqrt[n]{\sqrt{n}\cdot\sqrt{n}\cdot 1 \cdots 1} \le \frac{2\sqrt{n} + (n - 2)}{n} = 1 + \frac{2(\sqrt{n} - 1)}{n} \to 1$$
 
@@ -572,6 +690,48 @@ $$
 
 其中用了 $x_n - x_{n-1} = (n-1)\ln\!\left(1 - \dfrac{1}{n}\right)$（$x_n = \ln n! - n \ln n$）。故原极限 $= e^{-1}$。
 <a id="radical-limits"></a>
+
+### 4.12 Cauchy 收敛定理
+
+<details class="callout theorem" id="cauchy-criterion" data-callout="theorem" open>
+<summary class="callout-title">Cauchy 收敛定理</summary>
+<div class="callout-content" markdown="block">
+
+$\lbrace{}x_n\rbrace{}$ 收敛 $\iff$ 对任意 $\varepsilon \gt{} 0$，存在 $N$，当 $m, n \gt{} N$ 时 $\mid{}x_m - x_n\mid{} \lt{} \varepsilon$。
+
+</div>
+</details>
+
+**必要性**：设 $x_n \to A$。对 $\varepsilon \gt{} 0$，取 $N$ 使 $n \gt{} N$ 时 $\mid{}x_n - A\mid{} \lt{} \dfrac{\varepsilon}{2}$。则 $m, n \gt{} N$ 时
+
+$$|x_m - x_n| \le |x_m - A| + |A - x_n| \lt{} \varepsilon.$$
+
+**充分性**：取 $\varepsilon = 1$，存在 $N_0$，当 $m \gt{} N_0$ 时 $\mid{}x_m - x_{N_0+1}\mid{} \lt{} 1$，故 $\lbrace{}x_n\rbrace{}$ 有界。由 [Bolzano–Weierstrass 定理](#bolzano-weierstrass)，存在子列 $x_{n_k} \to A$。
+
+对 $\varepsilon \gt{} 0$，取 $N$ 使 $m, n \gt{} N$ 时 $\mid{}x_m - x_n\mid{} \lt{} \dfrac{\varepsilon}{2}$；再取 $k$ 使 $n_k \gt{} N$ 且 $\mid{}x_{n_k} - A\mid{} \lt{} \dfrac{\varepsilon}{2}$。则 $m \gt{} N$ 时
+
+$$|x_m - A| \le |x_m - x_{n_k}| + |x_{n_k} - A| \lt{} \varepsilon,$$
+
+故 $x_n \to A$。
+
+**等价表述**：$\lbrace{}a_n\rbrace{}$ 收敛 $\iff$ $\forall \varepsilon \gt{} 0$，$\exists N$，$\forall n \gt{} N$，$\forall p \in \mathbb{Z}^+$，$\mid{}a_n - a_{n+p}\mid{} \lt{} \varepsilon$。
+
+### 4.13 压缩映射
+
+<details class="callout theorem" id="contraction-mapping" data-callout="theorem" open>
+<summary class="callout-title">压缩映射</summary>
+<div class="callout-content" markdown="block">
+
+若存在 $r \in (0, 1)$，使 $\mid{}a_n - a_{n-1}\mid{} \le r\mid{}a_{n-1} - a_{n-2}\mid{}$ 对一切 $n \ge 3$ 成立，则 $\lbrace{}a_n\rbrace{}$ 收敛。
+
+</div>
+</details>
+
+**证明**：递推得 $\mid{}a_n - a_{n-1}\mid{} \le r^{n-2}\mid{}a_2 - a_1\mid{}$。对 $m \gt{} n$，
+
+$$|a_m - a_n| \le \sum_{k=n+1}^{m}|a_k - a_{k-1}| \le |a_2 - a_1|\sum_{k=n+1}^{m}r^{k-2} \le \frac{r^{n-1}}{1-r}|a_2 - a_1| \to 0,$$
+
+故 $\lbrace{}a_n\rbrace{}$ 是 Cauchy 列，由 [Cauchy 收敛定理](#cauchy-criterion)收敛。
 
 ---
 
@@ -626,17 +786,29 @@ $n$ 越大，所得的界越精确。
 </div>
 </details>
 
-**证法一（拉格朗日中值定理）**：对 $0 \lt{} a \lt{} b$，$n \in \mathbb{N}^{&#42;}$，用 $f(x) = x^{n+1}$ 得 $(n+1)a^{n} \lt{} \dfrac{b^{n+1} - a^{n+1}}{b - a} \lt{} (n+1)b^{n}$；取 $a = 1 + \dfrac{1}{n+1}$、$b = 1 + \dfrac{1}{n}$ 即得。
+**证法一（拉格朗日中值定理）**：对 $f(x) = \ln x$ 在 $\left[1, 1 + \dfrac{1}{n}\right]$ 上用中值定理，存在 $\xi \in \left(1, 1 + \dfrac{1}{n}\right)$，使
+
+$$\ln\left(1 + \frac{1}{n}\right) = \frac{1}{\xi}\cdot\frac{1}{n}.$$
+
+由 $1 \lt{} \xi \lt{} 1 + \dfrac{1}{n}$ 得 $\dfrac{n}{n+1} \lt{} \dfrac{1}{\xi} \lt{} 1$，故
+
+$$\frac{1}{n+1} \lt{} \ln\left(1 + \frac{1}{n}\right) \lt{} \frac{1}{n}.$$
+
+乘以 $n$ 得 $\left(1+\frac{1}{n}\right)^n \lt{} e$；乘以 $n+1$ 得 $e \lt{} \left(1+\frac{1}{n}\right)^{n+1}$。
 
 **证法二（初等解法，AM–GM）**：
 
 $$\sqrt[n+1]{\left(1 + \frac{1}{n}\right)^{n} \cdot 1} \le \frac{n\left(1 + \frac{1}{n}\right) + 1}{n+1} = \frac{n+2}{n+1} = 1 + \frac{1}{n+1}$$
 
-两边取 $n+1$ 次方得 $\left(1 + \dfrac{1}{n}\right)^{n} \le \left(1 + \dfrac{1}{n+1}\right)^{n+1}$。对序列 $\left(1 + \dfrac{1}{n}\right)^{n+1}$ 先取倒数，再对 $\left(\dfrac{n}{n+1}\right)^{n+1}$ 用 AM–GM：
+两边取 $n+1$ 次方得 $\left(1 + \dfrac{1}{n}\right)^{n} \le \left(1 + \dfrac{1}{n+1}\right)^{n+1}$。对序列 $\left(1 + \dfrac{1}{n}\right)^{n+1}$，先取倒数，再对 $\left(\dfrac{n}{n+1}\right)^{n+1}$ 与一个 $1$（共 $n+2$ 个数）用 AM–GM：
 
-$$\sqrt[n+1]{\left(\frac{n}{n+1}\right)^{n+1} \cdot 1} \le \frac{\frac{n}{n+1}(n+1) + 1}{n+2} = \frac{n+1}{n+2}$$
+$$\sqrt[n+2]{\left(\frac{n}{n+1}\right)^{n+1} \cdot 1} \le \frac{\frac{n}{n+1}(n+1) + 1}{n+2} = \frac{n+1}{n+2}$$
 
-即 $\left(1 + \dfrac{1}{n+1}\right)^{n+2} \ge \left(1 + \dfrac{1}{n}\right)^{n+1}$，说明 $(1+\frac1n)^{n+1}$ 单调减；两端合并就得到双边不等式。
+两边取 $n+2$ 次方再取倒数，得
+
+$$\left(1 + \frac{1}{n}\right)^{n+1} \ge \left(1 + \frac{1}{n+1}\right)^{n+2},$$
+
+说明 $\left(1+\frac1n\right)^{n+1}$ 单调减；两端合并就得到双边不等式。
 
 ### 5.3 $e$ 的级数表示
 
@@ -769,9 +941,9 @@ $$\lim_{x \to a} f(x) = L \iff \text{对任意 } x_n \to a\ (x_n \neq a)\text{�
 </div>
 </details>
 
-**无界 ≠ 无穷大（函数版）**：无界只说明"没有界"，不能说"趋于无穷大"（数列版的例子见 [无穷大量 ≠ 无界量](#infinite-large)）。例：$f(x) = \dfrac{1}{x}\sin\dfrac{1}{x}$（$x \to 0$）。取 $x = \dfrac{1}{2n\pi}$ 时 $f(x) = 0$，而取 $x = \dfrac{1}{2n\pi + \pi/2}$ 时 $\mid{}f(x)\mid{} \to +\infty$，所以它无界，但极限不是 $\infty$。
+**无界 ≠ 无穷大（函数版）**：无界只说明"没有界"，不能说"趋于无穷大"（数列版的例子见 <a href="#infinite-large">无穷大量 $\neq$ 无界量</a>）。例：$f(x) = \dfrac{1}{x}\sin\dfrac{1}{x}$（$x \to 0$）。取 $x = \dfrac{1}{2n\pi}$ 时 $f(x) = 0$，而取 $x = \dfrac{1}{2n\pi + \pi/2}$ 时 $\mid{}f(x)\mid{} \to +\infty$，所以它无界，但极限不是 $\infty$。
 
-若 $\lim\limits_{x \to a} f(x) = A \neq 0$，则 $f$ 在 $a$ 的某去心邻域内与 $A$ **同号**（取 $B = \dfrac{A}{2}$）。
+若 $\lim\limits_{x \to a} f(x) = A \neq 0$，则 $f$ 在 $a$ 的某去心邻域内与 $A$ **同号**（取 $\varepsilon = \dfrac{\lvert A \rvert}{2}$）。
 
 <details class="callout theorem" id="function-limit-props" data-callout="theorem" open>
 <summary class="callout-title">函数极限的保号性与四则运算</summary>
@@ -852,7 +1024,7 @@ $(a - \delta, a)$ 上单调有界 $\Rightarrow \lim\limits_{x \to a^{-}} f(x)$ �
 
 $$\lim_{x \to 0} \frac{\sin x}{x} = 1, \qquad \lim_{x \to \infty}\left(1 + \frac{1}{x}\right)^{x} = e$$
 
-第二个就是数列 $e = \lim\limits_{n \to \infty}\left(1+\frac{1}{n}\right)^{n}$（见 [e 的定义](#e-definition)）的函数版。
+第二个就是数列 $e = \lim\limits_{n \to \infty}\left(1+\frac{1}{n}\right)^{n}$（见 <a href="#e-definition">$e$ 的定义</a>）的函数版。
 
 </div>
 </details>
@@ -907,15 +1079,84 @@ $$0 \le \frac{\ln(1+t)}{t} \le \frac{2(\sqrt{1+t} - 1)}{t} = \frac{2}{\sqrt{1+t}
 ### 8.2 介值定理
 
 <details class="callout theorem" id="intermediate-value" data-callout="theorem" open>
-<summary class="callout-title">介值定理（零点存在定理）</summary>
+<summary class="callout-title">介值定理</summary>
 <div class="callout-content" markdown="block">
 
-若 $f$ 在 $[a, b]$ 上连续，$f(a)f(b) \lt{} 0$，则存在 $\xi \in (a, b)$ 使 $f(\xi) = 0$。
+若 $f$ 在 $[a, b]$ 上连续，$\eta$ 介于 $f(a)$ 与 $f(b)$ 之间，则存在 $\xi \in [a, b]$，使 $f(\xi) = \eta$。
+特别地，若 $f(a)f(b) \lt{} 0$，则存在 $\xi \in (a, b)$ 使 $f(\xi) = 0$（零点存在定理）。
 
 </div>
 </details>
 
-**证明思路**：二分法。不断把含变号的区间对半缩小，构造 [闭区间套](#nested-intervals)，公共点 $\xi$ 处由连续性得 $f(\xi) = 0$。
+**证明思路**：零点情形用二分法，不断把含变号的区间对半缩小，构造 [闭区间套](#nested-intervals)，公共点 $\xi$ 处由连续性得 $f(\xi) = 0$。一般情形对 $g(x) = f(x) - \eta$ 用零点情形。
+
+<details class="callout example" data-callout="example" open>
+<summary class="callout-title">奇次多项式必有实根</summary>
+<div class="callout-content" markdown="block">
+
+设 $P(x) = a_nx^{n} + \cdots + a_0$，$n$ 为奇数、$a_n \neq 0$。证明 $P$ 有实根。
+
+</div>
+</details>
+
+**证明**：不妨设 $a_n \gt{} 0$。则
+
+$$\lim_{x \to -\infty}P(x) = -\infty, \qquad \lim_{x \to +\infty}P(x) = +\infty,$$
+
+故存在 $a \lt{} b$ 使 $P(a) \lt{} 0 \lt{} P(b)$。由 [介值定理](#intermediate-value)，存在 $\xi \in (a, b)$ 使 $P(\xi) = 0$。
+
+<details class="callout example" data-callout="example" open>
+<summary class="callout-title">连续自映射的不动点</summary>
+<div class="callout-content" markdown="block">
+
+$f$ 在 $[a, b]$ 上连续，且 $f([a, b]) \subseteq [a, b]$。证明存在 $x_0 \in [a, b]$ 使 $f(x_0) = x_0$。
+
+</div>
+</details>
+
+**证明**：令 $g(x) = f(x) - x$。由 $f(a) \ge a$、$f(b) \le b$ 得 $g(a) \ge 0 \ge g(b)$。由 [介值定理](#intermediate-value)，存在 $x_0 \in [a, b]$ 使 $g(x_0) = 0$，即 $f(x_0) = x_0$。
+
+**值域**：由 [最值定理](#extreme-value)与介值定理，$f([a, b]) = [m, M]$（$m = M$ 时退化为一点），即闭区间上连续函数的值域是一个闭区间。
+
+### 8.3 振幅与连续性的充要条件
+
+<details class="callout definition" id="oscillation" data-callout="definition" open>
+<summary class="callout-title">振幅</summary>
+<div class="callout-content" markdown="block">
+
+设 $f$ 在区间 $I$ 上有界，$M_f(I) = \sup f(I)$，$m_f(I) = \inf f(I)$，称
+
+$$\omega_f(I) = M_f(I) - m_f(I)$$
+
+为 $f$ 在 $I$ 上的**振幅**。等价地，$\omega_f(I) = \sup\lbrace{}\mid{}f(x_1) - f(x_2)\mid{} : x_1, x_2 \in I\rbrace{}$。
+
+</div>
+</details>
+
+记 $I_\delta = (x_0 - \delta, x_0 + \delta)$。$\delta$ 增大时 $I_\delta$ 变大，故 $\omega_f(I_\delta)$ 关于 $\delta$ 单调不减。若 $f$ 在 $x_0$ 的某邻域内有界，定义
+
+$$\omega_f(x_0) = \lim_{\delta \to 0^{+}}\omega_f(I_\delta).$$
+
+<details class="callout theorem" id="continuity-oscillation" data-callout="theorem" open>
+<summary class="callout-title">连续的振幅刻画</summary>
+<div class="callout-content" markdown="block">
+
+设 $f$ 在 $x_0$ 的某邻域内有界，则 $f$ 在 $x_0$ 连续 $\iff$ $\omega_f(x_0) = 0$。
+
+</div>
+</details>
+
+**必要性**：设 $f$ 在 $x_0$ 连续。对 $\varepsilon \gt{} 0$，存在 $\delta \gt{} 0$，当 $\mid{}x - x_0\mid{} \lt{} \delta$ 时 $\mid{}f(x) - f(x_0)\mid{} \lt{} \varepsilon$。于是对 $x_1, x_2 \in I_\delta$，
+
+$$|f(x_1) - f(x_2)| \le |f(x_1) - f(x_0)| + |f(x_0) - f(x_2)| \lt{} 2\varepsilon,$$
+
+故 $\omega_f(I_\delta) \le 2\varepsilon$。由单调性，$\delta' \le \delta$ 时仍有 $\omega_f(I_{\delta'}) \le 2\varepsilon$；令 $\varepsilon \to 0$ 得 $\omega_f(x_0) = 0$。
+
+**充分性**：设 $\omega_f(x_0) = 0$。对 $\varepsilon \gt{} 0$，存在 $\delta \gt{} 0$ 使 $\omega_f(I_\delta) \lt{} \varepsilon$。对任意 $x \in I_\delta$，因 $x_0 \in I_\delta$，
+
+$$|f(x) - f(x_0)| \le \omega_f(I_\delta) \lt{} \varepsilon,$$
+
+故 $f$ 在 $x_0$ 连续。
 
 ---
 
@@ -1047,7 +1288,7 @@ $$\frac{\frac{((n+1)!)^{\alpha}}{(n+1)^{n+1}}}{\frac{(n!)^{\alpha}}{n^{n}}} = \f
 
 $$0 \le \frac{(n!)^{\alpha}}{n^{n}} \le \frac{n!}{n^{n}}$$
 
-其中 $\dfrac{n!}{n^{n}} = \displaystyle\prod_{k=1}^{n}\frac{k}{n}$，用**配对放缩**：把 $\frac{k}{n}$ 与 $\frac{n-k}{n}$ 配成一对，$\dfrac{k}{n}\cdot\dfrac{n-k}{n} = \dfrac{k(n-k)}{n^{2}} \le \dfrac{1}{4}$。所以 $\dfrac{n!}{n^{n}} \le \left(\dfrac{1}{4}\right)^{\lfloor n/2 \rfloor}$（$n$ 为奇数时中间那个因子 $\le 1$，可以丢掉）。由 [夹逼定理](#squeeze) 与非负性，极限为 $0$。
+其中 $\dfrac{n!}{n^{n}} = \displaystyle\prod_{k=1}^{n}\frac{k}{n}$，用**配对放缩**：把 $\frac{k}{n}$ 与 $\frac{n-k}{n}$ 配成一对，$\dfrac{k}{n}\cdot\dfrac{n-k}{n} = \dfrac{k(n-k)}{n^{2}} \le \dfrac{1}{4}$。所以 $\dfrac{n!}{n^{n}} \le \left(\dfrac{1}{4}\right)^{\lfloor (n-1)/2 \rfloor}$（$k=n$ 的因子为 $1$，已略去；$n$ 为偶数时中间因子 $\dfrac{n/2}{n} = \dfrac{1}{2} \le 1$，也可以丢掉）。由 [夹逼定理](#squeeze) 与非负性，极限为 $0$。
 
 ---
 
@@ -1215,6 +1456,38 @@ $f$ 在 $x_0$ 处连续 $\iff \lim\limits_{x \to x_0} f(x) = f(x_0)$，即 $\for
 </details>
 
 连续时极限可入内：$\lim\limits_{x \to x_0} f(g(x)) = f\left(\lim\limits_{x \to x_0} g(x)\right)$。
+
+<details class="callout definition" id="discontinuity-types" data-callout="definition" open>
+<summary class="callout-title">间断点及其分类</summary>
+<div class="callout-content" markdown="block">
+
+设 $f$ 在 $x_0$ 的某去心邻域内有定义。若 $f$ 在 $x_0$ 不连续（$x_0$ 无定义、极限不存在、或极限不等于 $f(x_0)$），则称 $x_0$ 为 $f$ 的**间断点**。
+
+- **可去间断点**：$\lim\limits_{x \to x_0}f(x)$ 存在，但不等于 $f(x_0)$（或 $f(x_0)$ 无定义）；
+- **跳跃间断点**：左右极限都存在但不相等；
+- 可去与跳跃合称**第一类间断点**（左右极限都存在）；
+- **第二类间断点**：左右极限至少有一个不存在（如无穷间断、振荡间断）。
+
+</div>
+</details>
+
+若 $x_0$ 是定义域的孤立点，则 $f$ 在 $x_0$ 处必连续（邻域内只有 $x_0$ 一个点可取），所以孤立点不可能是间断点。又因 $f$ 在 $x_0$ 的去心邻域内有定义，$x_0$ 必是定义域的聚点。
+
+<details class="callout keypoint" data-callout="keypoint" open>
+<summary class="callout-title">间断点 vs 聚点</summary>
+<div class="callout-content" markdown="block">
+
+| | 聚点 | 间断点 |
+| --- | --- | --- |
+| 对象 | 数集 $E$ 与点 $a$ | 函数 $f$ 与点 $x_0$ |
+| 条件 | $\forall \delta \gt{} 0$，$(a - \delta, a + \delta)$ 含 $E$ 中异于 $a$ 的点 | $f$ 在 $x_0$ 的某去心邻域内有定义，且 $f$ 在 $x_0$ 不连续（含 $f(x_0)$ 无定义） |
+| 属于原集合？ | 不一定，可以不属于 $E$ | 不一定属于定义域（可去间断点可无定义），但一定属于定义域的闭包 |
+| 与孤立点的关系 | 非聚点的点可能是孤立点 | 定义域的孤立点处必连续，不可能是间断点 |
+
+间断点必是定义域的聚点，反之不然：聚点处 $f$ 可能连续，也可能 $x_0$ 根本不在定义域内（如 $\operatorname{dom} f = (0, 1)$，$x_0 = 0$ 是聚点，但不是间断点）。
+
+</div>
+</details>
 
 区间上连续：在 $(a, b)$ 上连续指每一点连续；在 $[a, b]$ 上连续还要求 $a$ 处右连续、$b$ 处左连续。连续函数全体记
 
@@ -1589,7 +1862,7 @@ $f(x)$ 在 $\mathbb{R}$ 上可导，且 $\lim\limits_{x \to +\infty}f(x) = \lim\
 
 **证明**：① 若 $f(x) \equiv A$，则 $f'(x) = 0$ 恒成立。
 
-② 若 $f(x) \not\equiv A$，则存在 $x_0$ 使 $f(x_0) \neq A$，不妨设 $f(x_0) \gt{} A$。取 $\varepsilon = \dfrac{f(x_0) - A}{2} \gt{} 0$，由双侧极限定义，存在 $M \gt{} \mid{}x_0\mid{}$，当 $\mid{}x\mid{} \gt{} M$ 时 $\mid{}f(x) - A\mid{} \lt{} \varepsilon$。于是
+② 若 $f(x) \not\equiv A$，则存在 $x_0$ 使 $f(x_0) \neq A$，不妨设 $f(x_0) \gt{} A$。取 $\varepsilon = \dfrac{f(x_0) - A}{2} \gt{} 0$，由双侧极限定义，存在 $M \gt{} \mid{}x_0\mid{}$，当 $\mid{}x\mid{} \ge M$ 时 $\mid{}f(x) - A\mid{} \lt{} \varepsilon$。于是
 
 $$f(-M) \lt{} A + \varepsilon \lt{} f(x_0), \qquad f(M) \lt{} A + \varepsilon \lt{} f(x_0).$$
 
@@ -1660,7 +1933,7 @@ $$\lim_{c \to x_0^{-}}f'(c) = \lim_{\delta \to 0^{+}}\frac{f(x_0) - f(x_0 - \del
 
 ### 15.12 逻辑关系
 
-- 可导 $\Rightarrow$ 原函数连续。
+- 可导 $\Rightarrow$ 函数本身连续。
 - [达布定理](#darboux) $\Rightarrow$ 导函数有介值性 $\Rightarrow$ 导函数无第一类间断点。
 - [导数极限定理](#derivative-limit-theorem) $\Rightarrow$ 导函数无可去间断点。
 - 可导 $\Rightarrow$ 导函数无无穷间断点。
@@ -1700,10 +1973,581 @@ graph TD
 
 ---
 
+## 16 泰勒公式
+
+### 16.1 带 Lagrange 余项的 Taylor 公式
+
+<details class="callout theorem" id="taylor-lagrange" data-callout="theorem" open>
+<summary class="callout-title">Taylor 公式（Lagrange 余项）</summary>
+<div class="callout-content" markdown="block">
+
+$f(x)$ 在 $[a, b]$ 上有直到 $n + 1$ 阶导数，$x_0 \in [a, b]$，则对任意 $x \in [a, b]$，存在 $\xi$ 介于 $x$ 与 $x_0$ 之间，使
+
+$$f(x) = \sum_{k=0}^{n}\frac{f^{(k)}(x_0)}{k!}(x - x_0)^{k} + \frac{f^{(n+1)}(\xi)}{(n+1)!}(x - x_0)^{n+1}$$
+
+</div>
+</details>
+
+$n = 0$ 时即 $f(x) = f(x_0) + f'(\xi)(x - x_0)$，就是 [Lagrange 中值定理](#lagrange-mvt)。$n = 1$ 时
+
+$$f(x) = f(x_0) + f'(x_0)(x - x_0) + \frac{f''(\xi)}{2}(x - x_0)^{2},$$
+
+16.2 与 16.4 用到的都是这个二阶形式。
+
+### 16.2 导数估计：$2A + \frac{B}{2}$
+
+<details class="callout example" data-callout="example" open>
+<summary class="callout-title">导数估计：$2A + \frac{B}{2}$</summary>
+<div class="callout-content" markdown="block">
+
+$f(x)$ 在 $[0, 1]$ 上有二阶导数，且 $\mid{}f(x)\mid{} \le A$、$\mid{}f''(x)\mid{} \le B$，求证
+
+$$|f'(x)| \le 2A + \frac{B}{2}.$$
+
+</div>
+</details>
+
+**先试单点展开（不可行）**：固定 $x_0 \in (0, 1)$，对 $x \ne x_0$ 用二阶 Taylor 公式，
+
+$$f(x) = f(x_0) + f'(x_0)(x - x_0) + \frac{f''(\xi)}{2}(x - x_0)^{2}.$$
+
+移项取绝对值：
+
+$$|f(x)| \ge |f'(x_0)|\,|x - x_0| - \left(|f(x_0)| + \frac{B}{2}|x - x_0|^{2}\right).$$
+
+记 $h = \mid{}x - x_0\mid{}$，由 $\mid{}f\mid{} \le A$ 得
+
+$$|f'(x_0)| \le \frac{2A}{h} + \frac{B}{2}h.$$
+
+这个不等式对每个可取的 $h$ 都成立，但 **$[0, 1]$ 上 $h = \mid{}x - x_0\mid{} \le \max\lbrace{}x_0, 1 - x_0\rbrace{}$，这个上界在端点附近可以任意小**，右端的最小点 $h^{&#42;} = 2\sqrt{A/B}$ 不一定落在可取范围内（$h^{&#42;} \gt{} 1$ 时固然取不到；即使 $h^{&#42;} \le 1$，$x_0$ 靠近端点时也取不到）。所以这条路在有限区间上走不通。
+
+**正确做法：在两端点展开，相减消去一次项。**
+
+$$f(0) = f(x_0) - f'(x_0)x_0 + \frac{1}{2}f''(\xi_1)x_0^{2},$$
+
+$$f(1) = f(x_0) + f'(x_0)(1 - x_0) + \frac{1}{2}f''(\xi_2)(1 - x_0)^{2}.$$
+
+两式相减，$f(x_0)$ 抵消：
+
+$$f(1) - f(0) = f'(x_0) + \frac{1}{2}\left[f''(\xi_2)(1 - x_0)^{2} - f''(\xi_1)x_0^{2}\right].$$
+
+于是
+
+$$|f'(x_0)| \le |f(1) - f(0)| + \frac{B}{2}\left[(1 - x_0)^{2} + x_0^{2}\right] \le 2A + \frac{B}{2},$$
+
+最后一步用 $(1 - x_0)^{2} + x_0^{2} = 2\left(x_0 - \dfrac{1}{2}\right)^{2} + \dfrac{1}{2} \le 1$。$x_0$ 任意，故结论对 $[0, 1]$ 上每点成立。
+<a id="derivative-bound-two-points"></a>
+
+<details class="callout keypoint" data-callout="keypoint" open>
+<summary class="callout-title">一次项相减</summary>
+<div class="callout-content" markdown="block">
+
+两次展开的一次项系数是 $-x_0$ 与 $1 - x_0$，相减得 $1$，$f'(x_0)$ 被单独留下；二次项则由 $B$ 控制。
+
+</div>
+</details>
+
+### 16.3 反例：Taylor 多项式全为零
+
+<details class="callout example" data-callout="example" open>
+<summary class="callout-title">反例：Taylor 多项式全为零</summary>
+<div class="callout-content" markdown="block">
+
+若 $f$ 在 $x_0$ 处的任意阶 Taylor 多项式都为零，是否必有 $f(x) \equiv 0$？
+
+</div>
+</details>
+
+**否。** 取
+
+$$f(x) = \begin{cases} e^{-\frac{1}{x^{2}}}, & x \ne 0, \\\\ 0, & x = 0. \end{cases}$$
+
+则 $f^{(n)}(0) = 0$ 对一切 $n$ 成立（通项与证明见 [e的负x分之一次方的无穷次可导性](/notes/e-de-fu-x-fen-zhi-yi-ci-fang-de-wu-qiong-ci-ke-dao-xing/)），故以 $0$ 为中心的每阶 Taylor 多项式都是零多项式，但 $f \not\equiv 0$。这与 §14 中 $e^{-1/x}$ 在 $0$ 处各阶导为零是同一现象。
+
+对比谢惠民《数学分析习题课讲义》§7.2.4.9。
+
+**Taylor 只是对一点的"拟合"，其他点相当于"预测"。**（保留）
+
+### 16.4 导数估计：$2\sqrt{M_0M_2}$
+
+<details class="callout example" data-callout="example" open>
+<summary class="callout-title">导数估计：$2\sqrt{M_0M_2}$</summary>
+<div class="callout-content" markdown="block">
+
+$f(x)$ 在 $(0, +\infty)$ 上二阶可导，$\mid{}f(x)\mid{} \le M_0$、$\mid{}f''(x)\mid{} \le M_2$，求证
+
+$$|f'(x)| \le 2\sqrt{M_0M_2}.$$
+
+</div>
+</details>
+
+**证明**：若 $M_2 = 0$，则 $f'' \equiv 0$，$f'$ 为常数；而 $\mid{}f\mid{} \le M_0$ 在 $(0, +\infty)$ 上成立迫使该常数为 $0$，结论成立。以下设 $M_2 \gt{} 0$。
+
+固定 $x_0 \gt{} 0$。对 $x \gt{} x_0$，由二阶 Taylor 公式
+
+$$f(x) = f(x_0) + f'(x_0)(x - x_0) + \frac{f''(c)}{2}(x - x_0)^{2}, \qquad c \text{ 介于 } x,\ x_0.$$
+
+记 $h = x - x_0 \gt{} 0$，移项取绝对值：
+
+$$|f'(x_0)|\,h \le |f(x)| + |f(x_0)| + \frac{M_2}{2}h^{2} \le 2M_0 + \frac{M_2}{2}h^{2},$$
+
+即
+
+$$|f'(x_0)| \le \frac{2M_0}{h} + \frac{M_2}{2}h.$$
+
+$x$ 只取 $x_0$ 右侧即可，而 $h$ 可取任意大，故上式对**每个** $h \gt{} 0$ 成立。对右端用均值不等式：
+
+$$\frac{2M_0}{h} + \frac{M_2}{2}h \ge 2\sqrt{\frac{2M_0}{h}\cdot\frac{M_2}{2}h} = 2\sqrt{M_0M_2},$$
+
+等号在 $h = 2\sqrt{M_0/M_2}$ 处取到。故 $\mid{}f'(x_0)\mid{} \le 2\sqrt{M_0M_2}$。
+
+（谢惠民《数学分析习题课讲义》§7.2 e.g. 7.2.5。）
+
+---
+
+## 17 凸函数
+
+### 17.1 定义
+
+设 $a \lt{} b$，$t \in (0, 1)$，则 $x = ta + (1 - t)b$ 取遍 $(a, b)$，称 $x$ 为 $a, b$ 的**凸组合**。定义只要求 $f$ 在区间上有定义，**不要求可导**。
+
+<details class="callout definition" id="convex-definition" data-callout="definition" open>
+<summary class="callout-title">凸函数</summary>
+<div class="callout-content" markdown="block">
+
+若对任意 $t \in (0, 1)$ 与任意 $x_1, x_2 \in (a, b)$，有
+
+$$f(tx_1 + (1 - t)x_2) \le t f(x_1) + (1 - t)f(x_2),$$
+
+则称 $f$ 为 $(a, b)$ 上的**凸函数**；不等号反向（$\ge$）为**凹函数**；换成严格不等号分别为**严格凸**、**严格凹**。
+
+</div>
+</details>
+
+几何上，$x_t = tx_1 + (1 - t)x_2$ 处的割线纵坐标为 $y_t = ty_1 + (1 - t)y_2$，凸意味着曲线位于割线**下方**。
+
+注：$f$ 为凹函数 $\iff -f$ 为凸函数。
+
+### 17.2 三点不等式
+
+<details class="callout theorem" id="convex-three-point" data-callout="theorem" open>
+<summary class="callout-title">凸函数的三点不等式</summary>
+<div class="callout-content" markdown="block">
+
+$f$ 为 $I$ 上的凸函数，当且仅当对 $I$ 上任意三点 $x_1 \lt{} x_2 \lt{} x_3$，
+
+$$\frac{f(x_2) - f(x_1)}{x_2 - x_1} \le \frac{f(x_3) - f(x_1)}{x_3 - x_1} \le \frac{f(x_3) - f(x_2)}{x_3 - x_2}.$$
+
+</div>
+</details>
+
+记 $s_{ij} = \dfrac{f(x_j) - f(x_i)}{x_j - x_i}$。中间那个斜率是两端斜率的加权平均：
+
+$$s_{13} = \frac{x_2 - x_1}{x_3 - x_1}s_{12} + \frac{x_3 - x_2}{x_3 - x_1}s_{23},$$
+
+所以只需证 $s_{12} \le s_{23}$。
+
+**从定义推 $s_{12} \le s_{23}$**：两边乘以 $(x_2 - x_1)(x_3 - x_2) \gt{} 0$，
+
+$$f(x_2)(x_3 - x_2) - f(x_1)(x_3 - x_2) \le f(x_3)(x_2 - x_1) - f(x_2)(x_2 - x_1),$$
+
+移项合并 $f(x_2)$：
+
+$$f(x_2)(x_3 - x_1) \le f(x_3)(x_2 - x_1) + f(x_1)(x_3 - x_2),$$
+
+即
+
+$$f(x_2) \le \frac{x_3 - x_2}{x_3 - x_1}f(x_1) + \frac{x_2 - x_1}{x_3 - x_1}f(x_3).$$
+
+而
+
+$$x_2 = \frac{x_3 - x_2}{x_3 - x_1}x_1 + \frac{x_2 - x_1}{x_3 - x_1}x_3, \qquad \frac{x_3 - x_2}{x_3 - x_1} + \frac{x_2 - x_1}{x_3 - x_1} = 1,$$
+
+两个系数都为正，正是凸组合定义中 $t = \dfrac{x_3 - x_2}{x_3 - x_1}$ 的情形。
+
+**反过来**：任取 $x_1 \lt{} x_3$ 与 $t \in (0, 1)$，令 $x_2 = tx_1 + (1 - t)x_3$，则 $x_1 \lt{} x_2 \lt{} x_3$，把 $t = \dfrac{x_3 - x_2}{x_3 - x_1}$ 代回上面的等价形式即得定义中的不等式。
+
+联想：凸多边形。（保留）
+
+### 17.3 可导凸函数的等价刻画
+
+<details class="callout theorem" id="convex-derivative-criterion" data-callout="theorem" open>
+<summary class="callout-title">可导凸函数的等价刻画</summary>
+<div class="callout-content" markdown="block">
+
+$f$ 在 $(a, b)$ 上可导，则下列命题等价：
+(1) $f$ 是凸函数；
+(2) $f'(x)$ 单调增；
+(3) $f(x) \ge f(x_0) + f'(x_0)(x - x_0)$，$\forall x_0, x \in (a, b)$。
+
+</div>
+</details>
+
+**证明 (1) $\Rightarrow$ (2)**：设 $x_1 \lt{} x_2$，$h \gt{} 0$ 且 $x_1 + h \lt{} x_2$。由三点不等式
+
+$$\frac{f(x_1 + h) - f(x_1)}{h} \le \frac{f(x_2) - f(x_1)}{x_2 - x_1} \le \frac{f(x_2) - f(x_2 - h)}{h}.$$
+
+令 $h \to 0^{+}$，得 $f'(x_1) \le f'(x_2)$。
+
+**(2) $\Rightarrow$ (3)**：设 $x \gt{} x_0$。由 [Lagrange 中值定理](#lagrange-mvt)，存在 $\xi \in (x_0, x)$，使
+
+$$f(x) - f(x_0) = f'(\xi)(x - x_0) \ge f'(x_0)(x - x_0).$$
+
+$x \lt{} x_0$ 时，$f'(\xi) \le f'(x_0)$ 而 $x - x_0 \lt{} 0$，不等号方向不变。
+
+**(3) $\Rightarrow$ (1)**：记 $x_t = tx_1 + (1 - t)x_2$。由 (3) 分别取 $x = x_1, x_2$：
+
+$$f(x_1) \ge f(x_t) + f'(x_t)(x_1 - x_t), \qquad f(x_2) \ge f(x_t) + f'(x_t)(x_2 - x_t).$$
+
+两式分别乘 $t$ 与 $1 - t$ 后相加，而
+
+$$t(x_1 - x_t) + (1 - t)(x_2 - x_t) = tx_1 + (1 - t)x_2 - x_t = 0,$$
+
+故 $tf(x_1) + (1 - t)f(x_2) \ge f(x_t)$，即 $f$ 为凸函数。
+
+若 $f$ 二阶可导，则 $f'$ 单增 $\iff f''(x) \ge 0$，于是：
+
+<details class="callout corollary" data-callout="corollary" open>
+<summary class="callout-title">二阶导判据</summary>
+<div class="callout-content" markdown="block">
+
+$f$ 在 $(a, b)$ 上二阶可导，则 $f$ 凸 $\iff f''(x) \ge 0$；$f$ 凹 $\iff f''(x) \le 0$。
+
+</div>
+</details>
+
+### 17.4 拐点
+
+<details class="callout definition" id="inflection-point" data-callout="definition" open>
+<summary class="callout-title">拐点</summary>
+<div class="callout-content" markdown="block">
+
+若 $f$ 在 $x_0$ 两侧的凹凸性发生改变，则称 $x_0$ 为 $f$ 的**拐点**。不要求 $f$ 在 $x_0$ 处可导。
+
+</div>
+</details>
+
+拐点只要求两侧凹凸性改变，$x_0$ 处可以不可导：$f(x) = \sqrt[3]{x}$ 在 $0$ 处左凸右凹，而 $f'(0)$ 不存在。
+
+<details class="callout theorem" data-callout="theorem" open>
+<summary class="callout-title">拐点处二阶导为零</summary>
+<div class="callout-content" markdown="block">
+
+若 $f$ 在拐点 $x_0$ 处二阶可导，则 $f''(x_0) = 0$。
+
+</div>
+</details>
+
+**证明**：不妨设 $x_0$ 左侧凹、右侧凸。
+
+$$f''(x_0) = \lim_{x \to x_0}\frac{f'(x) - f'(x_0)}{x - x_0}.$$
+
+左侧 $f'$ 单减，$x \lt{} x_0$ 时 $f'(x) \ge f'(x_0)$，故差商 $\le 0$，左极限 $\le 0$；右侧 $f'$ 单增，$x \gt{} x_0$ 时 $f'(x) \ge f'(x_0)$，故差商 $\ge 0$，右极限 $\ge 0$。两侧极限都等于 $f''(x_0)$，故 $f''(x_0) = 0$。
+
+**$f''(x_0) = 0$ 只是必要条件，不是充分条件。** $f(x) = x^{4}$ 在 $0$ 处 $f''(0) = 0$，但 $0$ 是极小值点，两侧都凸，不是拐点。
+
+<details class="callout corollary" data-callout="corollary" open>
+<summary class="callout-title">三阶导判别</summary>
+<div class="callout-content" markdown="block">
+
+若 $f$ 在 $x_0$ 的邻域内二阶可导，$f''(x_0) = 0$，且 $f'''(x_0)$ 存在、$f'''(x_0) \ne 0$，则 $x_0$ 是 $f$ 的拐点。
+
+</div>
+</details>
+
+**证明**：不妨设 $f'''(x_0) \gt{} 0$。由
+
+$$f'''(x_0) = \lim_{x \to x_0}\frac{f''(x) - f''(x_0)}{x - x_0} \gt{} 0, \qquad f''(x_0) = 0,$$
+
+得 $x \lt{} x_0$ 时 $f''(x) \lt{} 0$、$x \gt{} x_0$ 时 $f''(x) \gt{} 0$，即左侧凹、右侧凸，$x_0$ 为拐点。
+
+### 17.5 连续性与单侧导数
+
+<details class="callout theorem" id="convex-continuity" data-callout="theorem" open>
+<summary class="callout-title">凸函数的连续性</summary>
+<div class="callout-content" markdown="block">
+
+开区间 $(a, b)$ 上的凸函数在 $(a, b)$ 内连续，且每一点的左、右导数都存在。
+
+</div>
+</details>
+
+**证明**：固定 $x_0 \in (a, b)$，记
+
+$$k(h) = \frac{f(x_0 + h) - f(x_0)}{h}, \qquad h \gt{} 0.$$
+
+由三点不等式，$0 \lt{} h_1 \lt{} h_2$ 时 $k(h_1) \le k(h_2)$，即 $k$ 单调增。又任取 $c \lt{} x_0$，三点不等式给出
+
+$$k(h) \ge \frac{f(x_0) - f(c)}{x_0 - c},$$
+
+故 $k$ 有下界。由单调有界原理，$f'&#95;+(x_0) = \lim\limits_{h \to 0^{+}}k(h)$ 存在。同法可证 $f'&#95;-(x_0)$ 存在。
+
+左右导数存在则连续：$f(x_0 + h) - f(x_0) = k(h)\,h$，而 $h \to 0$ 时 $k(h)$ 有界，故差趋于 $0$。
+
+<details class="callout theorem" id="convex-no-interior-max" data-callout="theorem" open>
+<summary class="callout-title">严格凸无内部极大值</summary>
+<div class="callout-content" markdown="block">
+
+设 $f$ 在区间 $I$ 上严格凸，则 $f$ 在 $I$ 的内部没有极大值点。
+
+</div>
+</details>
+
+**证明**：反设 $x_0 \in I^{\circ}$ 为极大值点。极大值点满足 $f'&#95;-(x_0) \ge 0 \ge f'&#95;+(x_0)$；而凸函数的 $f'$ 单调增，故 $f'&#95;-(x_0) \le f'&#95;+(x_0)$。两者合起来给出 $f'&#95;-(x_0) = f'&#95;+(x_0) = 0$。
+
+于是 $x \lt{} x_0$ 时 $f'(x) \le 0$，$f$ 在 $x_0$ 左侧不增；$x \gt{} x_0$ 时 $f'(x) \ge 0$，$f$ 在右侧不减。故 $x_0$ 是极小值点，与极大值矛盾（严格凸函数不能在 $x_0$ 两侧同时为常数）。
+
+**注意**：若只假设凸（不严格），内部可以有非严格的极大值点，但那里 $f$ 必在一段平台上为常数。例：$f(x) = \max\lbrace{}x, 0\rbrace{}$ 在 $(-1, 1)$ 上凸，$x_0 = -\dfrac{1}{2}$ 的邻域内 $f \equiv 0$。
+
+### 17.6 极值点与交点
+
+<details class="callout corollary" id="convex-extremum-min" data-callout="corollary" open>
+<summary class="callout-title">内部极值点</summary>
+<div class="callout-content" markdown="block">
+
+凸函数在区间内部的极值点必为最小值点；严格凸函数至多有一个极值点。
+
+</div>
+</details>
+
+**证明**：设 $x_0$ 为内部极值点。若 $x_0$ 为极大值点，则 $f'&#95;-(x_0) \ge 0 \ge f'&#95;+(x_0)$，而凸性给出 $f'&#95;-(x_0) \le f'&#95;+(x_0)$，故两者都为 $0$；若 $x_0$ 为极小值点，则 $f'&#95;-(x_0) \le 0 \le f'&#95;+(x_0)$。两种情形都有 $x \lt{} x_0$ 时 $f'(x) \le 0$、$x \gt{} x_0$ 时 $f'(x) \ge 0$（$f'$ 单调增），即 $f$ 在 $x_0$ 左侧不增、右侧不减，$x_0$ 是最小值点。严格凸时至多一个极值点：若有两个最小值点，中间一段为常数，与严格凸矛盾。
+
+<details class="callout corollary" id="convex-line-intersections" data-callout="corollary" open>
+<summary class="callout-title">与直线的交点</summary>
+<div class="callout-content" markdown="block">
+
+严格凸函数 $f$ 的图像在 $(a, b)$ 内与任一直线至多有两个交点。
+
+</div>
+</details>
+
+**证明**：反设与直线 $l(x) = kx + c$ 有三个交点 $x_1 \lt{} x_2 \lt{} x_3$。则 $g = f - l$ 严格凸，且 $g(x_1) = g(x_2) = g(x_3) = 0$。由严格凸性，$x_2 = tx_1 + (1 - t)x_3$（$t \in (0, 1)$）给出
+
+$$g(x_2) \lt{} tg(x_1) + (1 - t)g(x_3) = 0,$$
+
+与 $g(x_2) = 0$ 矛盾。
+
+### 17.7 Young 不等式
+
+<details class="callout theorem" id="young-inequality" data-callout="theorem" open>
+<summary class="callout-title">Young 不等式</summary>
+<div class="callout-content" markdown="block">
+
+$a, b \gt{} 0$，$p, q \gt{} 1$，$\dfrac{1}{p} + \dfrac{1}{q} = 1$，则
+
+$$ab \le \frac{a^{p}}{p} + \frac{b^{q}}{q}.$$
+
+</div>
+</details>
+
+**证明**：$\ln x$ 在 $(0, +\infty)$ 上凹（$(\ln x)'' = -\dfrac{1}{x^{2}} \lt{} 0$）。取 $t = \dfrac{1}{p}$、$1 - t = \dfrac{1}{q}$、$x_1 = a^{p}$、$x_2 = b^{q}$，凹函数定义给出
+
+$$t\ln x_1 + (1 - t)\ln x_2 \le \ln(tx_1 + (1 - t)x_2),$$
+
+即
+
+$$\frac{1}{p}\ln a^{p} + \frac{1}{q}\ln b^{q} \le \ln\left(\frac{a^{p}}{p} + \frac{b^{q}}{q}\right).$$
+
+左边 $= \ln a + \ln b = \ln(ab)$，两边取指数即得。
+
+### 17.8 Jensen 与加权均值
+
+<details class="callout theorem" id="jensen-inequality" data-callout="theorem" open>
+<summary class="callout-title">Jensen 不等式</summary>
+<div class="callout-content" markdown="block">
+
+$f$ 为区间 $I$ 上的凸函数，$t_i \ge 0$、$\sum\limits_{i=1}^{n}t_i = 1$、$x_i \in I$，则
+
+$$f\left(\sum_{i=1}^{n}t_ix_i\right) \le \sum_{i=1}^{n}t_if(x_i).$$
+
+</div>
+</details>
+
+**证明**（对 $n$ 归纳）：$n = 2$ 即定义。设 $n - 1$ 成立。若 $t_n = 1$ 则平凡；否则记 $s = \sum\limits_{i=1}^{n-1}t_i = 1 - t_n \gt{} 0$、$\lambda_i = \dfrac{t_i}{s}$，则 $\sum\limits_{i=1}^{n-1}\lambda_i = 1$，
+
+$$f\left(\sum_{i=1}^{n}t_ix_i\right) = f\left(s\sum_{i=1}^{n-1}\lambda_ix_i + t_nx_n\right) \le s\,f\left(\sum_{i=1}^{n-1}\lambda_ix_i\right) + t_nf(x_n) \le \sum_{i=1}^{n}t_if(x_i).$$
+
+<details class="callout corollary" id="weighted-amgm" data-callout="corollary" open>
+<summary class="callout-title">加权均值不等式</summary>
+<div class="callout-content" markdown="block">
+
+$a_i \gt{} 0$，$\lambda_i \gt{} 0$，$\sum\limits_{i=1}^{n}\lambda_i = 1$，则
+
+$$a_1^{\lambda_1}a_2^{\lambda_2}\cdots a_n^{\lambda_n} \le \lambda_1a_1 + \lambda_2a_2 + \cdots + \lambda_na_n.$$
+
+</div>
+</details>
+
+**证明**：$f(x) = e^{x}$ 凸（$f'' = e^{x} \gt{} 0$）。取 $x_i = \ln a_i$，由 Jensen
+
+$$f\left(\sum_{i=1}^{n}\lambda_i\ln a_i\right) = e^{\ln\left(a_1^{\lambda_1}\cdots a_n^{\lambda_n}\right)} = a_1^{\lambda_1}\cdots a_n^{\lambda_n} \le \sum_{i=1}^{n}\lambda_ie^{\ln a_i} = \sum_{i=1}^{n}\lambda_ia_i.$$
+
+取 $\lambda_i = \dfrac{1}{n}$ 即 $\mathrm{AM} \ge \mathrm{GM}$；§10.1 用柯西归纳法另证过一次（<a href="#amgm">$\mathrm{AM} \ge \mathrm{GM}$</a>）。
+
+### 17.9 Hölder 不等式
+
+<details class="callout theorem" id="holder-inequality" data-callout="theorem" open>
+<summary class="callout-title">Hölder 不等式</summary>
+<div class="callout-content" markdown="block">
+
+$x_i, y_i \ge 0$，$p, q \gt{} 1$，$\dfrac{1}{p} + \dfrac{1}{q} = 1$，则
+
+$$\sum_{i=1}^{n}x_iy_i \le \left(\sum_{i=1}^{n}x_i^{p}\right)^{1/p}\left(\sum_{i=1}^{n}y_i^{q}\right)^{1/q}.$$
+
+</div>
+</details>
+
+**证明**：记 $X = \sum\limits_{i=1}^{n}x_i^{p}$、$Y = \sum\limits_{i=1}^{n}y_i^{q}$。若 $X = 0$ 或 $Y = 0$，则两边为 $0$，结论成立。设 $X, Y \gt{} 0$，令
+
+$$a_i = \frac{x_i^{p}}{X}, \qquad b_i = \frac{y_i^{q}}{Y},$$
+
+则 $\sum a_i = \sum b_i = 1$。由加权均值（$\lambda_1 = \dfrac{1}{p}$、$\lambda_2 = \dfrac{1}{q}$）
+
+$$a_i^{1/p}b_i^{1/q} \le \frac{a_i}{p} + \frac{b_i}{q}.$$
+
+对 $i$ 求和：
+
+$$\sum_{i=1}^{n}a_i^{1/p}b_i^{1/q} \le \frac{1}{p}\sum_{i=1}^{n}a_i + \frac{1}{q}\sum_{i=1}^{n}b_i = \frac{1}{p} + \frac{1}{q} = 1.$$
+
+而 $a_i^{1/p}b_i^{1/q} = \dfrac{x_iy_i}{X^{1/p}Y^{1/q}}$，故 $\sum\limits_{i=1}^{n}x_iy_i \le X^{1/p}Y^{1/q}$。
+
+---
+
+## 18 原函数与不定积分
+
+### 18.1 原函数
+
+<details class="callout definition" id="antiderivative-definition" data-callout="definition" open>
+<summary class="callout-title">原函数</summary>
+<div class="callout-content" markdown="block">
+
+设 $f$ 在区间 $I$ 上有定义。若存在 $I$ 上的可导函数 $F$，使 $F'(x) = f(x)$，则称 $F$ 为 $f$ 在 $I$ 上的一个**原函数**。
+
+</div>
+</details>
+
+原函数是**区间上**的概念，不能说"函数在某点的原函数"。
+
+### 18.2 存在性
+
+<details class="callout theorem" id="antiderivative-existence" data-callout="theorem" open>
+<summary class="callout-title">连续则存在原函数</summary>
+<div class="callout-content" markdown="block">
+
+若 $f$ 在 $[a, b]$ 上连续，则 $f$ 在 $[a, b]$ 上存在原函数。
+
+</div>
+</details>
+
+若 $F' = f$，则 $f$ 作为导函数受 §15.10 的限制：
+
+<details class="callout theorem" data-callout="theorem" open>
+<summary class="callout-title">第一类间断点与无原函数</summary>
+<div class="callout-content" markdown="block">
+
+若 $f$ 在 $[a, b]$ 上存在第一类间断点，则 $f$ 在 $[a, b]$ 上不存在原函数。
+
+</div>
+</details>
+
+**证明**：若 $F$ 是 $f$ 的原函数，则 $F' = f$。由 [导函数无第一类间断点](#no-first-kind-discontinuity)，$f$ 在 $[a, b]$ 上不能有第一类间断点，矛盾。
+
+**注意**：存在原函数的函数只能有第二类间断点。连续是充分条件，不是必要条件。
+
+### 18.3 不定积分
+
+<details class="callout theorem" id="indefinite-integral" data-callout="theorem" open>
+<summary class="callout-title">原函数的结构</summary>
+<div class="callout-content" markdown="block">
+
+若 $F$ 是 $f$ 的一个原函数，则 $f$ 的全体原函数为 $F(x) + C$（$C \in \mathbb{R}$）。
+
+</div>
+</details>
+
+**证明**：$F + C$ 显然也是原函数。反之若 $G' = F' = f$，则 $(G - F)' = 0$，由 [Lagrange 中值定理](#lagrange-mvt) 的常数定理得 $G - F \equiv C$。
+
+<details class="callout definition" data-callout="definition" open>
+<summary class="callout-title">不定积分</summary>
+<div class="callout-content" markdown="block">
+
+$f$ 在区间 $I$ 上的全体原函数称为 $f$ 的**不定积分**，记作
+
+$$\int f(x)\,dx = F(x) + C.$$
+
+其中 $f$ 称为被积函数，$x$ 称为积分变量。
+
+</div>
+</details>
+
+不定积分是求导的逆运算：
+
+$$\frac{d}{dx}\int f(x)\,dx = f(x), \qquad \int F'(x)\,dx = F(x) + C.$$
+
+**注意**：$\displaystyle\int f(x)\,dx$ 是一个**集合**（一族函数），不是单个函数；常数 $C$ 不能漏。
+
+### 18.4 线性性
+
+<details class="callout theorem" id="indefinite-integral-linearity" data-callout="theorem" open>
+<summary class="callout-title">不定积分的线性性</summary>
+<div class="callout-content" markdown="block">
+
+$$\int\left(af(x) + bg(x)\right)dx = a\int f(x)\,dx + b\int g(x)\,dx.$$
+
+</div>
+</details>
+
+**证明**：右边求导得 $af + bg$，故右边是 $af + bg$ 的原函数族；左边按定义就是 $af + bg$ 的全体原函数，两者只差常数，而两边都已含任意常数。
+
+### 18.5 基本积分表
+
+下列公式逐条对右端求导即可验证（$C$ 为任意常数）：
+
+| $\displaystyle\int f(x)\,dx$ | $F(x)$ |
+| --- | --- |
+| $\displaystyle\int k\,dx$ | $kx + C$ |
+| $\displaystyle\int dx$ | $x + C$ |
+| $\displaystyle\int x^{\mu}\,dx$ | $\dfrac{x^{\mu+1}}{\mu+1} + C$（$\mu \neq -1$） |
+| $\displaystyle\int \dfrac{dx}{x}$ | $\ln\lvert x \rvert + C$ |
+| $\displaystyle\int \dfrac{dx}{1 + x^{2}}$ | $\arctan x + C$ |
+| $\displaystyle\int \dfrac{dx}{\sqrt{1 - x^{2}}}$ | $\arcsin x + C$ |
+| $\displaystyle\int \cos x\,dx$ | $\sin x + C$ |
+| $\displaystyle\int \sin x\,dx$ | $-\cos x + C$ |
+| $\displaystyle\int \sec^{2}x\,dx$ | $\tan x + C$ |
+| $\displaystyle\int \csc^{2}x\,dx$ | $-\cot x + C$ |
+| $\displaystyle\int e^{x}\,dx$ | $e^{x} + C$ |
+| $\displaystyle\int a^{x}\,dx$ | $\dfrac{a^{x}}{\ln a} + C$（$a \gt{} 0,\ a \neq 1$） |
+| $\displaystyle\int \sinh x\,dx$ | $\cosh x + C$ |
+| $\displaystyle\int \cosh x\,dx$ | $\sinh x + C$ |
+
+特别地，$\displaystyle\int \frac{dx}{x^{2}} = -\frac{1}{x} + C$、$\displaystyle\int \frac{dx}{2\sqrt{x}} = \sqrt{x} + C$，都是幂函数公式的特例。
+<a id="basic-integral-table"></a>
+
+---
+
+## 19 碎碎念
+
+**$\pm\infty$ 不是实数**：它们只是"无界"的记号，不属于 $\mathbb{R}$；写 $\sup E = +\infty$ 时，意思是 $E$ 无上界。
+
+**保号性**：由 $\varepsilon$–$\delta$（或 $\varepsilon$–$N$）语言推出，证明见 [§7.3](#function-limit-props)。
+<a id="sign-preserving-trick"></a>
+
+**分式型极限**：若 $\lim\limits_{x \to a}\dfrac{f(x)}{x - b} = c$，则
+
+$$\lim_{x \to a}f(x) = c\lim_{x \to a}(x - b) = c(a - b).$$
+
+**区间最值**：令 $f'(x) = 0$ 求驻点，与端点值比较；$f''(x) \gt{} 0$ 的驻点是极小值点。
+<a id="interval-extremum-comparison"></a>
+
+**隐函数在某点的导数**：若已解出 $\dfrac{dy}{dx} = f(x, y)$，则 $\left.\dfrac{dy}{dx}\right\vert&#95;{(a, b)} = f(a, b)$。演算见 [隐函数求导](/notes/lai-bu-ni-ci-ji-fa/#implicit-example-circle)。
+<a id="implicit-derivative-at-point"></a>
+
+---
+
 ## 相关笔记
 
 - 主线：[线性代数笔记](/notes/xian-xing-dai-shu-bi-ji/)
 - 极限与证明细节：[Stolz定理的证明](/notes/stolz-ding-li-di-zheng-ming/)
 - 集合、求和与三角工具：[集合运算律](/notes/ji-he-yun-suan-lv/)、[∑求和运算律](/notes/qiu-he-yun-suan-lv/)、[积化和差 和差化积](/notes/ji-hua-he-cha-he-cha-hua-ji/)
 - 可列集专题：[无限可列集等势证明](/notes/wu-xian-ke-lie-ji-deng-shi-zheng-ming/)、[实数集与无理数集不可列证明](/notes/shi-shu-ji-yu-wu-li-shu-ji-bu-ke-lie-zheng-ming/)
-- 病态函数：[e的负x分之一次方的无穷次可导性](/notes/e-de-fu-x-fen-zhi-yi-ci-fang-de-wu-qiong-ci-ke-dao-xing/)、[Thomae 函数的连续性](/notes/thomae-han-shu-de-lian-xu-xing/)
+- 病态函数：<a href="/notes/e-de-fu-x-fen-zhi-yi-ci-fang-de-wu-qiong-ci-ke-dao-xing/">$e^{-\frac{1}{x}}$的无穷次可导性</a>、[Thomae 函数的连续性](/notes/thomae-han-shu-de-lian-xu-xing/)

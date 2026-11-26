@@ -196,8 +196,10 @@ $$
 特例：数量矩阵与任何矩阵可交换，$kI \cdot A = kA = A \cdot kI$，$kIA = kA$。
 
 <details class="callout example" id="zero-divisor" data-callout="example" open>
-<summary class="callout-title">零因子：$A, B \neq O$ 却 $AB = O$</summary>
+<summary class="callout-title">零因子</summary>
 <div class="callout-content" markdown="block">
+
+$A, B \neq O$ 却 $AB = O$：
 
 $$
 A = \begin{bmatrix} 1 & 0 \\\\ 1 & 0 \end{bmatrix}, \qquad
@@ -224,7 +226,7 @@ $$A = [a_{ij}]_{m \times n}, \qquad A^{T} = [a_{ji}]_{n \times m}$$
 
 **想法**：设 $A_{m \times p}, B_{p \times n}$。$AB$ 的 $(i,j)$ 元是 $\sum_k a_{ik} b_{kj}$，转置后它跑到第 $(j,i)$ 位；而 $B^{T}A^{T}$ 的 $(j,i)$ 元是 $\sum_k b_{kj} a_{ik}$ —— 同一个数。口诀：**前行乘后列，转置后行列互换**。推广得 $(A_1 A_2 \cdots A_m)^{T} = A_m^{T} \cdots A_2^{T} A_1^{T}$。
 
-若 $A, B$ 同为 $m \times n$（保证 $AB^{T}$、$BA^{T}$ 是 $n$ 阶方阵），则
+若 $A, B$ 同为 $m \times n$（保证 $AB^{T}$、$BA^{T}$ 是 $m$ 阶方阵），则
 
 $$(AB^{T} + BA^{T})^{T} = B A^{T} + A B^{T} = AB^{T} + BA^{T}$$
 
@@ -250,10 +252,10 @@ $$(AB^{T} + BA^{T})^{T} = B A^{T} + A B^{T} = AB^{T} + BA^{T}$$
 $$f(A) = a_n A^{n} + a_{n-1} A^{n-1} + \cdots + a_1 A + a_0 I$$
 
 <details class="callout keypoint" id="matrix-polynomial" data-callout="keypoint" open>
-<summary class="callout-title">为什么 $f(A) = g(A)h(A)$ 一定成立</summary>
+<summary class="callout-title">$f(A) = g(A)h(A)$</summary>
 <div class="callout-content" markdown="block">
 
-因为同一个 $A$ 的各次幂彼此**可交换**（$A^{k}A^{l} = A^{l}A^{k} = A^{k+l}$），所以多项式乘法展开时不需要担心顺序。
+为什么一定成立？因为同一个 $A$ 的各次幂彼此**可交换**（$A^{k}A^{l} = A^{l}A^{k} = A^{k+l}$），所以多项式乘法展开时不需要担心顺序。
 
 </div>
 </details>
@@ -543,7 +545,7 @@ $$r(A+B) \le r(A) + r(B)$$
 
 ### 5.8 小结：向量组、秩与方程组
 
-向量组与矩阵互为表里，线性表出与线性相关是同一件事的两种说法；矩阵的秩既是极大无关组的向量个数，又决定解空间（基础解系）的规模。
+向量组与矩阵互为表里；**线性相关**等价于「存在一个向量可由其余向量线性表出」，而矩阵的秩既是极大无关组的向量个数，又决定解空间（基础解系）的规模。
 
 <div class="mermaid">
 graph TD
@@ -591,6 +593,8 @@ graph TD
     %% 跨模块联系
     MaxIndep -.-> |可表出所有解| FundSol
 </div>
+
+图中"基础解系""解的结构"两个节点的正文见 §10.1、§10.2。
 
 ---
 
@@ -734,9 +738,226 @@ $$(A - 2I)(X - I) = AX - A - 2X + 2I = A - A + 2I = 2I$$
 
 ---
 
+## 9 向量空间：基、坐标与子空间
+
+### 9.1 基与坐标
+
+设 $V$ 是数域 $\mathbb{F}$ 上的线性空间，$\alpha_1, \dots, \alpha_n \in V$。
+
+<details class="callout definition" id="basis-coordinates" data-callout="definition" open>
+<summary class="callout-title">基与维数</summary>
+<div class="callout-content" markdown="block">
+
+若 $\alpha_1, \dots, \alpha_n$ 线性无关，且 $V$ 中每个向量都能由它们线性表出，则称 $(\alpha_1, \dots, \alpha_n)$ 为 $V$ 的一组**基**，$n$ 为 $V$ 的**维数**，记 $\dim V = n$。
+
+</div>
+</details>
+
+基写成**行**，坐标写成**列**：
+
+$$\alpha = a_1\alpha_1 + \cdots + a_n\alpha_n = (\alpha_1, \dots, \alpha_n)\begin{bmatrix} a_1 \\\\ \vdots \\\\ a_n \end{bmatrix}.$$
+
+称 $(a_1, \dots, a_n)^{T}$ 为 $\alpha$ 在这组基下的**坐标**。坐标唯一：若 $\sum a_i\alpha_i = \sum b_i\alpha_i$，则 $\sum (a_i - b_i)\alpha_i = 0$，由线性无关得 $a_i = b_i$。
+
+### 9.2 过渡矩阵与坐标变换
+
+<details class="callout definition" id="transition-matrix" data-callout="definition" open>
+<summary class="callout-title">过渡矩阵</summary>
+<div class="callout-content" markdown="block">
+
+设 $(\alpha_1, \dots, \alpha_n)$ 与 $(\beta_1, \dots, \beta_n)$ 是 $V$ 的两组基，若
+
+$$[\beta_1, \dots, \beta_n] = [\alpha_1, \dots, \alpha_n]\,A,$$
+
+则称 $A$ 为从基 $\alpha$ 到基 $\beta$ 的**过渡矩阵**。
+
+</div>
+</details>
+
+**$A$ 一定可逆**：若 $A$ 不可逆，则 $A$ 的列线性相关；而 $[\alpha]$ 的列线性无关，故 $[\beta] = [\alpha]A$ 的列也线性相关，与 $\beta$ 是基矛盾。
+
+设向量 $\gamma$ 在基 $\alpha$ 下的坐标为 $X$、在基 $\beta$ 下的坐标为 $Y$。由 $\gamma = [\alpha]X = [\beta]Y = [\alpha]AY$ 及 $[\alpha]$ 的列线性无关，得
+
+<details class="callout theorem" id="coordinate-transform" data-callout="theorem" open>
+<summary class="callout-title">坐标变换</summary>
+<div class="callout-content" markdown="block">
+
+$$X = AY.$$
+
+</div>
+</details>
+
+注意方向：$A$ 把 $\beta$ 的坐标换成 $\alpha$ 的坐标；反过来由 $\alpha$ 的坐标求 $\beta$ 的坐标，要乘 $A^{-1}$。
+
+### 9.3 线性子空间
+
+<details class="callout definition" id="subspace" data-callout="definition" open>
+<summary class="callout-title">线性子空间</summary>
+<div class="callout-content" markdown="block">
+
+$V$ 的非空子集 $W$ 若对加法与数乘封闭（$\alpha, \beta \in W \Rightarrow \alpha + \beta \in W$；$\lambda \in \mathbb{F},\ \alpha \in W \Rightarrow \lambda\alpha \in W$），则称 $W$ 为 $V$ 的**线性子空间**。
+
+</div>
+</details>
+
+几个基本的子空间：
+
+- **零空间（解空间）** $N(A) = \lbrace{}x \in \mathbb{F}^{n} \mid Ax = 0\rbrace{}$，是 $\mathbb{F}^{n}$ 的子空间。
+- **生成子空间** $L(\alpha_1, \dots, \alpha_m) = \left\lbrace{}\sum\limits_{i=1}^{m}\lambda_i\alpha_i \;\middle\vert\; \lambda_i \in \mathbb{F}\right\rbrace{}$，即 $\alpha_1, \dots, \alpha_m$ 的一切线性组合。
+- **列空间** $\operatorname{Col}(A) = L(A_{\cdot 1}, \dots, A_{\cdot n}) = \lbrace{}Ax \mid x \in \mathbb{F}^{n}\rbrace{}$，是 $\mathbb{F}^{m}$ 的子空间，也叫 $A$ 的**值域**，有的书写作 $R(A)$。
+- **行空间** $\operatorname{Row}(A) = L(A_{1\cdot}, \dots, A_{m\cdot})$，是 $\mathbb{F}^{n}$ 的子空间（讲义写作 $R(A^{T})$）。
+
+<details class="callout keypoint" data-callout="keypoint" open>
+<summary class="callout-title">维数与有解判定</summary>
+<div class="callout-content" markdown="block">
+
+- $\dim\operatorname{Col}(A) = \dim\operatorname{Row}(A) = r(A)$（[三秩合一](#three-ranks-equal)），$\dim N(A) = n - r(A)$（基础解系的个数，见 §10.1），故 $\dim N(A) + \dim\operatorname{Col}(A) = n$。
+- $\alpha_1, \dots, \alpha_m$ 的极大无关组就是 $L(\alpha_1, \dots, \alpha_m)$ 的基，故 $\dim L(\alpha_1, \dots, \alpha_m) = r\lbrace{}\alpha_1, \dots, \alpha_m\rbrace{}$。
+- $Ax = b$ 有解 $\iff b \in \operatorname{Col}(A)$。
+
+</div>
+</details>
+
+---
+
+## 10 线性方程组的解结构
+
+### 10.1 基础解系
+
+设 $A$ 是 $m \times n$ 矩阵，$r(A) = r$。对 $A$ 作初等行变换化为阶梯形，主元 $r$ 个，自由元 $n - r$ 个。
+
+<details class="callout keypoint" id="fundamental-solution-system" data-callout="keypoint" open>
+<summary class="callout-title">基础解系的构造</summary>
+<div class="callout-content" markdown="block">
+
+分别令**一个**自由元为 $1$、其余自由元为 $0$，回代求出主元，得到 $n - r$ 个解 $\xi_1, \dots, \xi_{n-r}$。它们线性无关，且 $Ax = 0$ 的任一解都是它们的线性组合，故称 $\lbrace{}\xi_1, \dots, \xi_{n-r}\rbrace{}$ 为 $Ax = 0$ 的**基础解系**。
+
+</div>
+</details>
+
+**线性无关**：$\xi_i$ 的自由元坐标是第 $i$ 个标准单位向量 $e_i$；若 $\sum c_i\xi_i = 0$，看自由元坐标即得 $c_i = 0$。
+
+**任一解可由它们表出**：设 $x$ 的自由元坐标为 $(c_1, \dots, c_{n-r})^{T}$。则 $\sum c_i\xi_i$ 与 $x$ 的自由元坐标相同；而自由元取定后主元由回代唯一确定，故两者相等。
+
+于是 $Ax = 0$ 的通解为
+
+$$x = c_1\xi_1 + \cdots + c_{n-r}\xi_{n-r}, \qquad c_i \in \mathbb{F},$$
+
+且 $\dim N(A) = n - r(A)$。基础解系不唯一；任意 $n - r$ 个线性无关的解都构成基础解系。
+
+### 10.2 非齐次方程组的解结构
+
+<details class="callout theorem" id="solution-structure" data-callout="theorem" open>
+<summary class="callout-title">特解 + 齐次通解</summary>
+<div class="callout-content" markdown="block">
+
+若 $Ax = b$ 有解，$\eta$ 是它的一个**特解**，则 $Ax = b$ 的通解为
+
+$$x = \eta + c_1\xi_1 + \cdots + c_{n-r}\xi_{n-r}.$$
+
+</div>
+</details>
+
+**证明**：设 $x$ 是任一解，则 $A(x - \eta) = b - b = 0$，故 $x - \eta \in N(A)$，即 $x - \eta = \sum c_i\xi_i$。反之 $\eta + \sum c_i\xi_i$ 显然满足 $Ax = b$。
+
+几何上，解集是 $N(A)$ 平移 $\eta$ 得到的**仿射子空间** $\eta + N(A)$，即"将基础解系的空间平移"。
+
+由此立即得到：
+
+- 若 $r(A) \lt{} n$（$Ax = 0$ 有非零解）且 $Ax = b$ 有解，则 $Ax = b$ 有无穷多解；
+- 若 $Ax = b$ 只有一组解，则 $Ax = 0$ 只有零解，即 $r(A) = n$。
+
+第一条的"有解"不能省：$r(A) \lt{} n$ 只说明齐次解不唯一，若 $Ax = b$ 不相容则仍然无解。
+
+<details class="callout keypoint" data-callout="keypoint" open>
+<summary class="callout-title">解的判定</summary>
+<div class="callout-content" markdown="block">
+
+- 有解 $\iff r(A) = r(A \mid b)$；
+- 唯一解 $\iff r(A) = r(A \mid b) = n$；
+- 无穷多解 $\iff r(A) = r(A \mid b) \lt{} n$。
+
+</div>
+</details>
+
+### 10.3 同解与 $r(A^{T}A) = r(A)$
+
+<details class="callout theorem" id="same-solution-rank" data-callout="theorem" open>
+<summary class="callout-title">同解必等秩</summary>
+<div class="callout-content" markdown="block">
+
+若 $Ax = 0$ 与 $Bx = 0$ 同解（解集相同），则 $r(A) = r(B)$；反之不成立。
+
+</div>
+</details>
+
+**证明**：同解意味着 $N(A) = N(B)$，故 $n - r(A) = n - r(B)$。
+
+反之不成立：在 $\mathbb{F}^{2}$ 中，方程 $x = 0$ 与 $y = 0$ 的系数矩阵秩都为 $1$，解集却是 $y$ 轴与 $x$ 轴，并不相同。
+
+<details class="callout theorem" id="ata-rank" data-callout="theorem" open>
+<summary class="callout-title">$r(A^{T}A) = r(A)$</summary>
+<div class="callout-content" markdown="block">
+
+设 $A$ 是实矩阵，则 $r(A^{T}A) = r(AA^{T}) = r(A)$。
+
+</div>
+</details>
+
+**证明**：只需证 $Ax = 0$ 与 $A^{T}Ax = 0$ 同解。若 $Ax = 0$，显然 $A^{T}Ax = 0$。反之若 $A^{T}Ax = 0$，左乘 $x^{T}$：
+
+$$0 = x^{T}A^{T}Ax = (Ax)^{T}(Ax) = \lVert Ax \rVert^{2},$$
+
+故 $Ax = 0$。两组同解，由 [同解必等秩](#same-solution-rank) 得 $r(A^{T}A) = r(A)$。再把 $A$ 换成 $A^{T}$，得 $r(AA^{T}) = r(A^{T}) = r(A)$。
+
+### 10.4 $AB = 0$ 的秩约束
+
+<details class="callout theorem" id="ab-zero-rank" data-callout="theorem" open>
+<summary class="callout-title">$AB=0$ 的秩约束</summary>
+<div class="callout-content" markdown="block">
+
+设 $A$ 是 $m \times n$、$B$ 是 $n \times s$，且 $AB = 0$，则 $r(A) + r(B) \le n$。
+
+</div>
+</details>
+
+**证明**：$AB = 0$ 说明 $B$ 的每一列都属于 $N(A)$，故 $\operatorname{Col}(B) \subseteq N(A)$，于是
+
+$$r(B) = \dim\operatorname{Col}(B) \le \dim N(A) = n - r(A).$$
+
+这正是 [Sylvester 不等式](/notes/sylvester-zhi-bu-deng-shi/) $r(AB) \ge r(A) + r(B) - n$ 在 $r(AB) = 0$ 时的特例。
+
+### 10.5 行数、列数与阶梯形
+
+设 $A$ 是 $m \times n$ 矩阵。
+
+- 若 $m \gt{} n$：主元至多 $n$ 个，故阶梯形至少有 $m - n$ 个零行。
+- 若 $m \lt{} n$：主元至多 $m$ 个，自由元至少 $n - m$ 个，故 $Ax = 0$ 必有非零解。
+<a id="rows-cols-staircase"></a>
+
+特别地，$n \gt{} m$ 时齐次方程组 $Ax = 0$ 必有非零解（方程个数少于未知数个数）。
+
+### 10.6 分块矩阵秩的单调性
+
+<details class="callout theorem" id="block-rank-monotone" data-callout="theorem" open>
+<summary class="callout-title">增加行或列，秩不减</summary>
+<div class="callout-content" markdown="block">
+
+$$r\begin{bmatrix} A & B \\\\ C & D \end{bmatrix} \ge r(A), \qquad r\begin{bmatrix} A \\\\ C \end{bmatrix} \ge r(A).$$
+
+</div>
+</details>
+
+**证明（先证列，后用转置证行）**：$\begin{bmatrix} A \\\\ C \end{bmatrix}$ 的第 $j$ 列是 $A$ 的第 $j$ 列添上 $C$ 的第 $j$ 列得到的。由 [加长向量组仍无关](/notes/xiang-liang-zu-wu-guan-jia-yuan-su-reng-wu-guan/)，$A$ 的极大无关列在加长后仍无关，故 $r\begin{bmatrix} A \\\\ C \end{bmatrix} \ge r(A)$。而 $\begin{bmatrix} A & B \\\\ C & D \end{bmatrix}$ 的前 $n$ 列（$A$ 的列数）正好拼成 $\begin{bmatrix} A \\\\ C \end{bmatrix}$，故它的秩不小于 $r\begin{bmatrix} A \\\\ C \end{bmatrix} \ge r(A)$。行的情形由转置得到。
+
+**注意**：$r\begin{bmatrix} A & B \\\\ C & D \end{bmatrix} \ge r\begin{bmatrix} A & 0 \\\\ 0 & D \end{bmatrix}$ **一般不成立**。反例：$A = B = C = D = [1]$ 时，左边是 $\begin{bmatrix} 1 & 1 \\\\ 1 & 1 \end{bmatrix}$、秩 $1$，右边是 $\begin{bmatrix} 1 & 0 \\\\ 0 & 1 \end{bmatrix}$、秩 $2$。
+
+---
+
 ## 相关笔记
 
 - 主线：[数学分析笔记](/notes/shu-xue-fen-xi-bi-ji/)
 - 秩与不等式专题：[分块矩阵性质](/notes/fen-kuai-ju-zhen-xing-zhi/)、[Sylvester 秩不等式](/notes/sylvester-zhi-bu-deng-shi/)、[子母矩阵秩的大小关系](/notes/zi-mu-ju-zhen-zhi-de-da-xiao-guan-xi/)、[向量组无关加元素仍无关](/notes/xiang-liang-zu-wu-guan-jia-yuan-su-reng-wu-guan/)
 - 满秩与可逆：[满秩矩阵](/notes/man-zhi-ju-zhen/)、[满秩方阵的单侧可逆蕴含双侧可逆](/notes/man-zhi-fang-zhen-de-dan-ce-ke-ni-yun-han-shuang-ce-ke-ni/)
+- 秩的分解：[秩1矩阵的分解](/notes/秩1矩阵的分解/)
 - 工具：[∑求和运算律](/notes/qiu-he-yun-suan-lv/)
