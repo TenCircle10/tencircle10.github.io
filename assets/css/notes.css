@@ -126,10 +126,12 @@ body {
   min-width: 0;               /* 允许昵称收缩，避免把右侧链接挤出屏幕 */
 }
 
-/* 中间标题：占据剩余空间但最多一半宽度，超长用省略号，避免挤掉左右两侧 */
+/* 中间标题：右侧「返回主页」删掉后，这里撑满剩余宽度并居中。
+   左段（头像 + 昵称 + 返回）宽度固定，标题会在剩余区域居中，
+   视觉上略偏右 —— 这是去掉右侧按钮后的自然结果。 */
 .note-nav-title {
-  flex: 0 1 auto;
-  max-width: 50%;
+  flex: 1 1 auto;
+  max-width: none;
   text-align: center;
   font-weight: 500;
   color: #043361;
@@ -138,8 +140,19 @@ body {
   white-space: nowrap;
 }
 
-.note-nav-right {
-  flex: 0 0 auto;             /* 返回链接永远不被压缩 */
+/* 头像 + 昵称合成的回主页链接（取代原来的右下角「返回主页」按钮） */
+.note-nav-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 999px;
+}
+
+.note-nav-home:hover .note-nav-name {
+  color: #39c;
 }
 
 /* ---- 导航栏「返回」：站内跳转的返回入口（跨页 / 页内锚点都支持） ----
@@ -170,13 +183,6 @@ body {
   display: none;
 }
 
-/* 栈空且没有浏览器历史时置灰；pointer-events 一并关掉，避免 disabled 态
-   还跟着 hover 变成蓝色 */
-.note-back-btn:disabled {
-  opacity: 0.45;
-  pointer-events: none;
-}
-
 /* 按压反馈：只动 transform，不碰布局 */
 .note-back-btn:active {
   transform: scale(0.96);
@@ -199,7 +205,7 @@ body {
 }
 
 @media screen and (max-width: 768px) {
-  /* 窄屏只留箭头，给「头像 + 昵称 + 返回主页」腾空间 */
+  /* 窄屏只留箭头，给头像、昵称和右上角的主题开关腾空间 */
   .note-back-btn {
     width: 30px;
     padding: 0;
@@ -242,18 +248,102 @@ html[data-theme="light"] .note-back-btn:hover {
   color: #fff;
 }
 
-/* 笔记页的日夜开关 fixed 在视口右上角（right: 20px，宽约 79px）。
-   nav 的 max-width 是 1180px：只有视口 ≥ 约 1360px 时 nav 才真正居中、
-   开关完全落在 nav 右边缘之外；再窄，开关就会压进 nav 的右侧内容区。
-   原来这里只写了 900px 断点，1000~1350px 的常见桌面窗口正好落进死区 ——
-   鼠标移到「返回主页」上时圆形胶囊横向铺满 9rem，直接压在开关底下
-   （截图里文字被遮住的重叠）。
-   所以断点跟到真正的安全宽度，并给足 96px 避让（79px 开关 + 间隙）。 */
-@media screen and (max-width: 1380px) {
-  .note-nav-right {
-    padding-right: 96px;
+/* ---- 笔记页的简洁主题切换（替代主页那套手绘开关） ----
+   一个 32px 圆钮，太阳 / 月亮由 html[data-theme] 决定显隐；
+   与主页共用 localStorage.theme，两页状态全局一致。 */
+.theme-toggle {
+  position: fixed;
+  top: 14px;
+  right: 20px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #e2e4ea;
+  border-radius: 50%;
+  background-color: #fff;
+  color: #282936;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  transition: color 0.25s var(--ease-out), background-color 0.25s var(--ease-out),
+    border-color 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+}
+
+.theme-toggle:hover {
+  border-color: #39c;
+  color: #39c;
+}
+
+.theme-toggle:active {
+  transform: scale(0.94);
+}
+
+.theme-toggle__icon {
+  display: block;
+  width: 17px;
+  height: 17px;
+}
+
+.theme-toggle__icon--sun {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.theme-toggle__icon--moon {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* 图标显隐交给 CSS，首屏不会先画错再换 */
+html[data-theme="dark"] .theme-toggle__icon--sun {
+  display: none;
+}
+
+html:not([data-theme="dark"]) .theme-toggle__icon--moon {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .theme-toggle {
+    background-color: #262838;
+    border-color: #3a3d52;
+    color: #e6e8ef;
   }
 }
+
+html[data-theme="dark"] .theme-toggle {
+  background-color: #262838;
+  border-color: #3a3d52;
+  color: #e6e8ef;
+}
+
+html[data-theme="dark"] .theme-toggle:hover {
+  border-color: #7cc4ff;
+  color: #7cc4ff;
+}
+
+html[data-theme="light"] .theme-toggle {
+  background-color: #fff;
+  border-color: #e2e4ea;
+  color: #282936;
+}
+
+@media screen and (max-width: 768px) {
+  .theme-toggle {
+    top: 10px;
+    right: 12px;
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* 笔记页右上角现在是 32px 的简洁开关（.theme-toggle），不会压到导航栏内容；
+   原先为「返回主页」留的 96px 避让（含 1380px 断点）已随按钮一起删除。 */
 
 .note-avatar {
   width: 40px;
@@ -270,127 +360,6 @@ html[data-theme="light"] .note-back-btn:hover {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-/* ------------------- 顶部导航栏「返回主页」按钮（From Uiverse.io by cssbuttons-io） -------------------
-   原代码用的是全局 button { ... } 以及 .circle / .icon / .arrow / .button-text 这类极通用的选择器，
-   直接复制会污染全站（例如 Giscus 评论区里的按钮会全部错乱）。
-   这里统一改成 .btn-return-* 前缀，作用域完全限制在本组件内。
-   ------------------------------------------------------------------------------------------------ */
-
-.btn-return-home-wrapper {
-  display: inline-block;
-  text-decoration: none;
-}
-
-.btn-return-home {
-  position: relative;
-  display: inline-block;
-  cursor: pointer;
-  outline: none;
-  border: 0;
-  vertical-align: middle;
-  text-decoration: none;
-  background: transparent;
-  padding: 0;
-  font-size: inherit;
-  font-family: inherit;
-  width: 9rem;
-  height: auto;
-}
-
-.btn-return-home .btn-return-circle {
-  transition: width 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
-  position: relative;
-  display: block;
-  margin: 0;
-  width: 2.4rem;
-  height: 2.4rem;
-  background: #282936;
-  border-radius: 1.625rem;
-}
-
-.btn-return-home .btn-return-circle .btn-return-icon {
-  transition: background-color 0.2s var(--ease-out);
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  margin: auto;
-  background: #fff;
-}
-
-.btn-return-home .btn-return-circle .btn-return-icon.btn-return-arrow {
-  transition: background-color 0.2s var(--ease-out), transform 0.2s var(--ease-out);
-  left: 0.5rem;
-  width: 0.95rem;
-  height: 0.1rem;
-  background: none;
-}
-
-.btn-return-home .btn-return-circle .btn-return-icon.btn-return-arrow::before {
-  position: absolute;
-  content: "";
-  top: -0.2rem;
-  right: 0.0625rem;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-top: 0.1rem solid #fff;
-  border-right: 0.1rem solid #fff;
-  transform: rotate(45deg);
-}
-
-.btn-return-home .btn-return-text {
-  transition: color 0.2s var(--ease-out);
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 0.6rem 0;
-  margin: 0 0 0 1.5rem;
-  color: #282936;
-  font-size: 0.8rem;
-  font-weight: 700;
-  line-height: 1.6;
-  text-align: center;
-  text-transform: uppercase;
-}
-
-.btn-return-home:hover .btn-return-circle {
-  width: 100%;
-}
-
-.btn-return-home:hover .btn-return-circle .btn-return-icon.btn-return-arrow {
-  background: #fff;
-  transform: translate(0.8rem, 0);
-}
-
-.btn-return-home:hover .btn-return-text {
-  color: #fff;
-}
-
-/* 暗色：圆底调亮一档、文字改浅色，悬停后文字仍为白色 */
-html[data-theme="dark"] .btn-return-home .btn-return-circle {
-  background: #45475a;
-}
-
-html[data-theme="dark"] .btn-return-home .btn-return-text {
-  color: #dadbdf;
-}
-
-html[data-theme="dark"] .btn-return-home:hover .btn-return-text {
-  color: #ffffff;
-}
-
-/* 系统暗色（未手动切亮色） */
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]) .btn-return-home .btn-return-circle {
-    background: #45475a;
-  }
-
-  html:not([data-theme="light"]) .btn-return-home .btn-return-text {
-    color: #dadbdf;
-  }
 }
 
 /* 正文阅读区：作为 .note-container 的 flex 子项（目录在左，正文占剩余宽度） */
@@ -697,8 +666,8 @@ html[data-theme="light"] .back-to-top {
 }
 
 /* ==========================================================================
-   移动端（≤768px）：顶部导航栏保留「头像 + 昵称 + 返回」和「返回主页」
-   中间的笔记标题隐藏；主题开关保留，缩放后浮在视口右上角
+   移动端（≤768px）：导航栏只剩「头像 + 昵称 + 返回」，标题隐藏；
+   右上角的简洁主题开关是 fixed，独立于这段布局
    ========================================================================== */
 @media screen and (max-width: 768px) {
   /* 隐藏中间的笔记标题 */
@@ -706,21 +675,14 @@ html[data-theme="light"] .back-to-top {
     display: none !important;
   }
 
-  /* 只剩左右两块：强制两端对齐、禁止折行 */
+  /* 左段固定不压缩，禁止折行 */
   .note-nav {
     flex-wrap: nowrap;
     justify-content: space-between;
   }
 
-  .note-nav-left,
-  .note-nav-right {
+  .note-nav-left {
     flex: 0 0 auto;
-  }
-
-  /* 开关已隐藏，不再需要给"返回主页"留避让空间 */
-  .note-nav-right {
-    padding-right: 0;
-    margin-left: auto;
   }
 }
 

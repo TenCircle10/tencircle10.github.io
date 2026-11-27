@@ -40,23 +40,11 @@
 
     var btn = document.getElementById("note-back-btn");
 
-    function hasStack() {
-      return readStack().length > 0;
-    }
-
-    // 栈空时能否退化为浏览器历史返回。history.length <= 1 说明这个标签页
-    // 没有上一页（直接粘 URL / 从书签打开），此时按钮置灰而不是点了没反应。
-    function canGoBackInHistory() {
-      return window.history.length > 1;
-    }
-
-    // 按钮常驻可见。之前「栈空就 hidden」的做法会让直接打开或刷新笔记页的
-    // 用户根本看不到入口，以为是功能没生效 —— 栈空时退化为浏览器后退即可。
+    // 按钮只在确实发生过站内跳转时出现：栈空就 hidden。
+    // 返回一次会 pop 掉当前记录，栈空后按钮随之消失，不预留常驻入口。
     function updateButton() {
       if (!btn) return;
-      var usable = hasStack() || canGoBackInHistory();
-      btn.disabled = !usable;
-      btn.title = usable ? "返回上一页" : "没有可返回的页面";
+      btn.hidden = readStack().length === 0;
     }
 
     // 1) 初始化：若栈顶的「来源页」正是当前页（且是跨页记录），说明用户是用
@@ -127,11 +115,7 @@
         var entry = s.pop();
         writeStack(s);
         updateButton();
-        if (!entry) {
-          // 栈空：退化为浏览器历史返回，和浏览器工具栏的「后退」一致
-          if (canGoBackInHistory()) window.history.back();
-          return;
-        }
+        if (!entry) return;   // 防御：正常情况下栈空时按钮已经隐藏，走不到这里
 
         if (entry.from === currentPath()) {
           // 页内锚点：不重新加载，直接滚回点击前的位置

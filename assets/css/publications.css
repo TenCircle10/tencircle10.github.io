@@ -441,23 +441,8 @@ html[data-theme="light"] .social-hover-icon--x      { color: #000000; }
   }
 }
 
-/* 笔记页：按需求保持固定右上角，始终可见（不随页面滚动） */
-.note-topbar .theme-switch {
-  position: fixed;
-  top: 14px;
-  right: 20px;
-  z-index: 30;
-  transform-origin: top right;
-}
-
-@media screen and (max-width: 768px) {
-  .note-topbar .theme-switch {
-    top: 10px;
-    right: 12px;
-    transform: scale(0.8);
-    transform-origin: top right;
-  }
-}
+/* 笔记页不再使用这套手绘开关，改用 _includes/theme-toggle.html 的 32px 圆钮
+   （样式在 notes.css 的 .theme-toggle）。这里只保留主页的摆放规则。 */
 
 .theme-switch,
 .theme-switch *,

@@ -1,6 +1,7 @@
 <!-- 日夜切换开关（From Uiverse.io by mamyapro123，纯 CSS + 原生 JS，无 Tailwind） -->
 <!-- 日夜切换开关（From Uiverse.io by mamyapro123）
-     摆放由外层容器决定：主页 .page-topbar（随滚动）/ 笔记页 .note-topbar（固定右上角），
+     只用于主页：放在 .page-topbar 里，随页面滚动。
+     笔记页改用简洁版 _includes/theme-toggle.html，两边共用 localStorage.theme。
      样式全部在 assets/css/publications.css 的 .theme-switch 区块里，
      该文件带 ?v= 时间戳版本号，不受 CDN 缓存影响。 -->
 

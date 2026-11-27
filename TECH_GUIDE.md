@@ -25,7 +25,7 @@
 
 - **主页**：经典 Minimal Light 结构 —— 左侧固定侧边栏（头像、社交图标、日夜开关、每日一言）+ 右侧正文
 - **笔记页**：后来重做的「顶部导航栏 + 居中阅读区」结构，**没有侧边栏**
-  - 顶栏：左=头像+昵称，中=笔记标题（`max-width: 50%` + 省略号），右=返回主页
+  - 顶栏：左=头像+昵称（点击回主页）+「返回」按钮，中=笔记标题（`flex: 1` 撑满并居中、省略号）；右侧不再放「返回主页」
   - 阅读区 `max-width: 860px` 居中；右下角有返回顶部按钮
 - **笔记列表**：`notes.md` 是个没有 front matter 的片段，被 `index.md` 用 `include_relative` 引入；列表用 Liquid 遍历 `site.pages` 自动生成，先按 `page.public == true` 过滤掉「隐藏仓」的笔记，再按文件名关键词（`test` / `torture` / `测试` / `demo`）过滤掉测试文件
 
@@ -70,7 +70,7 @@ gem "webrick", "~> 1.8"
 
 | 资源 | 相关文件 | 说明 |
 |---|---|---|
-| 日夜切换开关 | `_includes/theme-switch.html` + `assets/css/publications.css` | Uiverse 手绘风（mamyapro123 版），`--toggle-size: 16px`，固定右上角 |
+| 日夜切换开关 | 主页 `_includes/theme-switch.html`（手绘风）；笔记页 `_includes/theme-toggle.html`（32px 圆钮） | 共用 `localStorage.theme`，`publications.css` / `notes.css` 各管一套样式 |
 | 返回顶部按钮 | `_layouts/note.html` + `assets/css/notes.css` | Uiverse 展开式（vinodjangid07 版），滚动 300px 后出现 |
 | 霞鹜文楷字体 | `assets/css/publications.css` 第 1 行 `@import` | 只用于侧边栏「每日一言」 |
 | Giscus 评论 | `_includes/giscus.html` + `notes.css` / `publications.css` | 主页留言板 + 每篇文章独立评论区 |
@@ -292,14 +292,13 @@ python sync_notes.py --no-clean                # 跳过清理（调试用，正�
 
 ### 4.1 日夜切换开关
 
-- **位置**：主页放在 `.page-topbar` 里、属流内元素（内容区顶部右侧，随页面滚动）；笔记页 `.note-topbar .theme-switch` 固定在视口右上角（`top: 14px; right: 20px`）
-- **移动端（≤768px）保留，缩到 0.8 贴右上角**：`.page-topbar`（主页）与 `.note-topbar .theme-switch`（笔记页）都收到 `top: 12px; right: 12px`，`transform-origin: top right`。主页顶栏是 absolute、随文档滚动；笔记页是 fixed。选中的主题写 `localStorage.theme`，两个页面共用，**跨页全局生效**
-- **定位写了两处**：`_includes/theme-switch.html` 的内联 `<style>`（跟随 HTML 更新，不怕外部 CSS 缓存）+ `publications.css`
+- **主页**：手绘开关 `_includes/theme-switch.html` 放在 `.page-topbar` 里（流内元素，随页面滚动）；≤768px 缩到 0.8 贴右上角
+- **笔记页**：改用简洁版 `_includes/theme-toggle.html` —— 32px 圆钮、太阳/月亮图标，样式在 `notes.css` 的 `.theme-toggle`；`fixed; top: 14px; right: 20px`，≤768px 缩到 30px 并收到 `top: 10px; right: 12px`
+- **全局一致**：两边都读写 `localStorage.theme`，`theme-head.html` 在 `<head>` 最早执行并设 `data-theme`，所以主页切了进笔记、笔记切了回主页都是同一套，且首屏不闪
 - **状态存储**：`localStorage.theme` = `dark` / `light`
-- **首屏防闪烁**：`_includes/theme-head.html` 放在 `<head>` 里最早执行，读 `localStorage` 并在 `<html>` 上设 `data-theme`
-- **覆盖机制**：主题的暗色是 `@media (prefers-color-scheme: dark)` 写的、无法禁用，所以用 `html[data-theme="dark"]` / `html[data-theme="light"]` + `!important` **双向覆盖**
-- **手绘质感**：开关 CSS 依赖 `filter: url(#sketchy)` / `url(#sketchy-sm)`，这两个 SVG 滤镜定义在 `theme-switch.html` 里（原组件没提供）
-- **笔记页与「返回主页」的避让**：`.note-topbar .theme-switch` 是 `fixed; top: 14px; right: 20px`，宽约 79px；而 `.note-nav` 的 `max-width` 是 1180px —— 只有视口 ≥ 约 1360px 时 nav 才真正居中、开关落在 nav 右边缘之外。所以 `.note-nav-right` 在 `@media (max-width: 1380px)` 下留 `padding-right: 96px`。**不要按 900px 之类的窄屏断点写**：1000~1350px 的桌面窗口会落进死区，「返回主页」hover 时圆形胶囊横向铺满 9rem，直接被开关压住。768px 以下开关隐藏，该避让复位为 0。
+- **覆盖机制**：主题的暗色是 `@media (prefers-color-scheme: dark)` 写的、无法禁用，所以用 `html[data-theme="dark"]` / `html[data-theme="light"]` **双向覆盖**
+- **手绘质感**（仅主页）：依赖 `filter: url(#sketchy)` / `url(#sketchy-sm)`，SVG 滤镜定义在 `theme-switch.html` 里
+- **笔记页图标切换**：`.theme-toggle__icon--sun` / `--moon` 由 `html[data-theme]` 控制显隐，不靠 JS，首屏不会先画错再换
 
 ### 4.2 Giscus 评论区
 
@@ -833,6 +832,9 @@ tocbot.init({
   无修饰键、非 `_blank` / `download` 的链接；`href="#"` 之类的占位直接跳过。
   **不 `preventDefault`**，跳转行为完全不变。连续点同一个目标时覆盖栈顶，
   不堆重复项。
+- **入口与显隐**：`.note-back-btn` 默认 `hidden`，**只有站内跳转产生记录后才出现**；
+  返回一次 pop 掉当前记录，栈空即隐藏。不跳转、直接打开或刷新页面时不会看到它，
+  也不做 `history.back()` 兜底。
 - **消费**：`from` 等于当前页 → 页内锚点（目录 / 脚注 / 引用）返回，直接
   `scrollTo` 回原位，不重新加载；否则跳回 `from`，并把目标 `y` 写进
   `siteBackRestore`，来源页加载后恢复。
@@ -1003,7 +1005,7 @@ Personal-Website/
 ├── 发布博客.bat             # 双击发布（纯 ASCII 启动壳，调用 deploy.ps1）
 ├── TECH_GUIDE.md            # 本文档（exclude，不发布）
 ├── _layouts/                # homepage.html / note.html（两套独立整页布局）
-├── _includes/               # giscus / mathjax / theme-head / theme-switch
+├── _includes/               # giscus / mathjax / theme-head / theme-switch(主页) / theme-toggle(笔记页)
 ├── _sass/                   # 主题样式副本（会覆盖 remote_theme 的同名文件）
 ├── assets/
 │   ├── css/                 # style.scss、publications.css、notes.css、obsidian-callouts.css

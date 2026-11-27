@@ -73,41 +73,33 @@
       })();
     </script>
 
-    <!-- 日夜切换开关：固定右上角，始终可见（样式见 publications.css 的 .note-topbar 规则） -->
+    <!-- 笔记页用简洁版主题切换（主页仍是手绘开关），固定右上角 -->
     <div class="note-topbar">
-      {% include theme-switch.html %}
+      {% include theme-toggle.html %}
     </div>
 
     <!-- ================= 顶部极简导航栏（取代原来的左侧边栏） ================= -->
     <nav class="note-nav">
       <div class="note-nav-left">
-        {% if site.avatar %}
-        <!-- site.avatar 是 "./assets/img/..." 这样的相对路径，在 /notes/xxx/ 下会被解析成
-             /notes/xxx/assets/img/... 而 404，所以这里统一规范化成站点绝对路径 -->
-        <img class="note-avatar" src="{{ site.avatar | replace_first: './', '/' | relative_url }}" alt="avatar" />
-        {% endif %}
-        <!-- 昵称：目前写死为 TenCircle10；若要跟随 _config.yml 里的 title，请自行修改这一行 -->
-        <span class="note-nav-name">TenCircle10</span>
+        <!-- 头像 + 昵称合成回主页的入口：删掉右侧「返回主页」按钮后，
+             点名字回首页是最省心的替代，也符合多数博客的习惯 -->
+        <a class="note-nav-home" href="{{ '/' | relative_url }}" aria-label="返回主页">
+          {% if site.avatar %}
+          <!-- site.avatar 是 "./assets/img/..." 这样的相对路径，在 /notes/xxx/ 下会被解析成
+               /notes/xxx/assets/img/... 而 404，所以这里统一规范化成站点绝对路径 -->
+          <img class="note-avatar" src="{{ site.avatar | replace_first: './', '/' | relative_url }}" alt="avatar" />
+          {% endif %}
+          <!-- 昵称：目前写死为 TenCircle10；若要跟随 _config.yml 里的 title，请自行修改这一行 -->
+          <span class="note-nav-name">TenCircle10</span>
+        </a>
         <!-- 站内跳转返回：跨页回上一页、页内锚点回原位（逻辑见 _includes/back-nav.html） -->
         <button class="note-back-btn" id="note-back-btn" type="button"
-                aria-label="返回上一页" title="返回上一页">
+                aria-label="返回上一页" title="返回上一页" hidden>
           <span class="note-back-btn__arrow" aria-hidden="true"></span>
           <span class="note-back-btn__text">返回</span>
         </button>
       </div>
       <div class="note-nav-title">{{ page.title }}</div>
-      <div class="note-nav-right">
-        <a href="{{ '/' | relative_url }}" class="btn-return-home-wrapper">
-          <!-- 外层已经是 <a>，内层不能再放 <button>（交互元素嵌套，键盘会聚焦两次）。
-               换成 span 承载同一套 .btn-return-home 样式，视觉与跳转都不变。 -->
-          <span class="btn-return-home">
-            <span class="btn-return-circle">
-              <span class="btn-return-icon btn-return-arrow"></span>
-            </span>
-            <span class="btn-return-text">返回主页</span>
-          </span>
-        </a>
-      </div>
     </nav>
     <!-- ======================================================================= -->
 
