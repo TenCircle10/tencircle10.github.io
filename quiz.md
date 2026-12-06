@@ -1,15 +1,19 @@
 ---
 layout: note
 title: "机械工程题库 · 刷题"
-permalink: /quiz/
+permalink: /mechanical-engineering-question-bank/
 render_with_liquid: false
 giscus: false
 description: "机械工程题库在线刷题：1005 道选择、判断、数值、匹配、简答题，支持自定义组卷、错题重刷与关键词搜索。"
 ---
 
-<link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207b">
+<link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207d">
 
-<div id="quiz-app" class="quiz-app">
+<div id="quiz-app" class="quiz-app"
+     data-quiz-data="QUIZ_DATA"
+     data-quiz-base="/mechanical-engineering-question-bank/"
+     data-quiz-img="/assets/quiz/img/"
+     data-quiz-storage="quiz">
 
   <!-- 题库首页：默认落点，不直接进题（用 div，避开主题的 section 元素选择器） -->
   <div class="quiz-home" id="quiz-home">
@@ -124,8 +128,18 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
 
   <!-- 搜索区 -->
   <div class="quiz-search" id="quiz-search" hidden>
-    <input type="search" id="quiz-search-input" class="quiz-search-input"
-           placeholder="搜索题干 / 选项 / 答案 / 详解…" autocomplete="off" spellcheck="false">
+    <div class="quiz-search-box">
+      <svg class="quiz-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.4"></circle>
+        <path d="M15.8 15.8L20 20"></path>
+      </svg>
+      <input type="search" id="quiz-search-input" class="quiz-search-input"
+             placeholder="搜索题干 / 选项 / 答案 / 详解…" autocomplete="off" spellcheck="false"
+             autocapitalize="off" enterkeyhint="search" aria-label="搜索题目">
+      <button type="button" class="quiz-search-clear" id="quiz-search-clear"
+              hidden aria-label="清空搜索">×</button>
+    </div>
+    <p class="quiz-search-hint" id="quiz-search-hint">试试：左视图、螺纹、根切、公差、轴承</p>
     <div class="quiz-search-results" id="quiz-search-results"></div>
   </div>
 

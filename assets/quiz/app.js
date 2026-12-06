@@ -1,6 +1,7 @@
 /* ==========================================================================
-   机械工程题库 · 答题 + 搜索
-   依赖 window.QUIZ_DATA（questions.js），部署在 /quiz/。
+   题库引擎 · 答题 + 搜索 + 组卷
+   依赖 window.QUIZ_DATA（questions.js），具体页面配置见 #quiz-app 的
+   data-quiz-* 属性；同一份引擎可以服务多个题库。
    纯静态、无构建链；判分只认 answerLetters，界面上永远只显示答案内容。
 
    身份标识：题目一律以原卷 id（唯一、稳定）为主键，用于错题集、?q= 链接、
@@ -10,13 +11,24 @@
 (function () {
   "use strict";
 
-  // 复用范式：换一份题库时只改这里，再复制 assets/quiz 下三件套即可。
+  // 配置优先从 #quiz-app 的 data-quiz-* 读取，换题库不用改引擎。
+  // 注意：本脚本必须放在 #quiz-app 之后（模板里在 body 末尾）。
+  //   data-quiz-data     数据挂到 window 上的变量名（默认 QUIZ_DATA）
+  //   data-quiz-base     页面 URL，history.replaceState 用
+  //   data-quiz-img      图片目录
+  //   data-quiz-storage  localStorage 前缀（默认 quiz -> quizWrongSet）
+  var appRoot = document.getElementById("quiz-app");
+  function quizAttr(name, fallback) {
+    return (appRoot && appRoot.getAttribute(name)) || fallback;
+  }
+  var STORAGE_PREFIX = quizAttr("data-quiz-storage", "quiz");
+
   var CONFIG = {
-    dataGlobal: "QUIZ_DATA",          // questions.js 挂到 window 上的变量名
-    basePath: "/quiz/",               // 页面 URL（history.replaceState 用）
-    imgPrefix: "/assets/quiz/img/",   // 图片目录
-    storageWrong: "quizWrongSet",     // 错题集 localStorage key
-    storageTimer: "quizTimerOn",      // 计时开关 localStorage key
+    dataGlobal: quizAttr("data-quiz-data", "QUIZ_DATA"),
+    basePath: quizAttr("data-quiz-base", "/quiz/"),
+    imgPrefix: quizAttr("data-quiz-img", "/assets/quiz/img/"),
+    storageWrong: STORAGE_PREFIX + "WrongSet",
+    storageTimer: STORAGE_PREFIX + "TimerOn",
     types: ["single", "judge", "numeric", "match", "short"],
     labels: { single: "选择", judge: "判断", numeric: "数值", match: "匹配", short: "简答" }
   };
@@ -838,34 +850,26 @@
       var filter = btn.getAttribute("data-filter");
       var value = btn.getAttribute("data-value") || "";
 
-      // 组卷中点筛选 = 放弃组卷，回到普通题库
-      if (state.paper) {
-        state.paper = null;
-        state.pos = 0;
-      }
+      // 点筛选 = 放弃组卷，回到普通题库
+      if (state.paper) state.paper = null;
 
       if (filter === "type") {
         state.type = state.type === value ? "" : value;
-        // 同组单选
-        var all = host.querySelectorAll('[data-filter="type"]');
-        for (var i = 0; i < all.length; i++) {
-          all[i].classList.toggle("is-active",
-            (all[i].getAttribute("data-value") || "") === state.type);
-        }
       } else if (filter === "img") {
         state.onlyImg = !state.onlyImg;
-        btn.classList.toggle("is-active", state.onlyImg);
       } else if (filter === "solution") {
         state.onlySolution = !state.onlySolution;
-        btn.classList.toggle("is-active", state.onlySolution);
       } else if (filter === "wrong") {
         state.onlyWrong = !state.onlyWrong;
-        btn.classList.toggle("is-active", state.onlyWrong);
       }
 
       state.pos = 0;
+      // 高亮只由 state 推导，不在事件里手动 toggle —— 移动端点按后
+      // 不会因为残留 class 出现「两个都亮」或「关了还亮」。
+      syncChips();
       buildPool();
       renderPractice();
+      updatePaperUi();
       syncUrl();
     });
   }
@@ -970,6 +974,7 @@
       else if (f === "solution") on = state.onlySolution;
       else if (f === "wrong") on = state.onlyWrong;
       chips[i].classList.toggle("is-active", on);
+      chips[i].setAttribute("aria-pressed", on ? "true" : "false");
     }
   }
 
@@ -1073,8 +1078,12 @@
     if (!host) return;
     host.textContent = "";
 
+    if (!query) {
+      return;   // 空输入交给搜索框下方的提示语，不占结果区
+    }
+
     if (query.length < 2) {
-      host.appendChild(ce("div", "quiz-empty", "输入至少两个字开始搜索。"));
+      host.appendChild(ce("div", "quiz-empty", "再输入一个字就能搜。"));
       return;
     }
 
@@ -1104,11 +1113,13 @@
     }).slice(0, 60);
 
     if (!hits.length) {
-      host.appendChild(ce("div", "quiz-empty", "没有匹配的题目。"));
+      host.appendChild(ce("div", "quiz-empty",
+        "没有匹配的题目。换个关键词试试，比如「左视图」「螺纹」「根切」。"));
       return;
     }
 
-    var summary = ce("div", "quiz-progress", "找到 " + hits.length + " 题");
+    var summary = ce("div", "quiz-progress", "找到 " + hits.length + " 题 · 「" + query + "」");
+    summary.setAttribute("role", "status");
     host.appendChild(summary);
 
     hits.forEach(function (hit) {
@@ -1365,13 +1376,44 @@
   function bindSearch() {
     var input = $("quiz-search-input");
     if (!input) return;
+    var clear = $("quiz-search-clear");
+    var hint = $("quiz-search-hint");
     var timer = null;
+
+    function syncChrome() {
+      var hasText = input.value.trim().length > 0;
+      if (clear) clear.hidden = !hasText;
+      if (hint) hint.hidden = hasText;
+    }
+
+    function run() {
+      doSearch(input.value);
+      syncChrome();
+    }
+
     input.addEventListener("input", function () {
+      syncChrome();
       if (timer) clearTimeout(timer);
-      timer = setTimeout(function () {
-        doSearch(input.value);
-      }, 120);
+      timer = setTimeout(run, 120);
     });
+
+    if (clear) {
+      clear.addEventListener("click", function () {
+        input.value = "";
+        input.focus();
+        if (timer) clearTimeout(timer);
+        run();
+      });
+    }
+
+    input.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      input.value = "";
+      if (timer) clearTimeout(timer);
+      run();
+    });
+
+    syncChrome();
   }
 
   function bindLightbox() {

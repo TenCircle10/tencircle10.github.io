@@ -299,7 +299,7 @@ python sync_notes.py --no-clean                # 跳过清理（调试用，正�
 - **覆盖机制**：主题的暗色是 `@media (prefers-color-scheme: dark)` 写的、无法禁用，所以用 `html[data-theme="dark"]` / `html[data-theme="light"]` **双向覆盖**
 - **手绘质感**（仅主页）：依赖 `filter: url(#sketchy)` / `url(#sketchy-sm)`，SVG 滤镜定义在 `theme-switch.html` 里
 - **笔记页图标切换**：`.theme-toggle__icon--sun` / `--moon` 由 `html[data-theme]` 控制显隐，不靠 JS，首屏不会先画错再换
-- **可复用**：`_includes/theme-toggle.html` 改用 `data-theme-toggle` 绑定（不再用 id），一页可以放多个实例；脚本用 `querySelectorAll` 统一绑定并同步 `aria-pressed`。题库页 `/quiz/` 直接沿用布局里的这个按钮
+- **可复用**：`_includes/theme-toggle.html` 改用 `data-theme-toggle` 绑定（不再用 id），一页可以放多个实例；脚本用 `querySelectorAll` 统一绑定并同步 `aria-pressed`。题库页 `/mechanical-engineering-question-bank/` 直接沿用布局里的这个按钮
 
 ### 4.2 Giscus 评论区
 
@@ -853,13 +853,15 @@ tocbot.init({
 - **首页只记录、不渲染按钮**：从首页点进笔记，笔记页的「返回」能落回首页
   原来的滚动位置；首页本身不出现多余按钮。
 
-### 4.10 题库页面（`/quiz/`）与复用范式
+### 4.10 题库页面（`/mechanical-engineering-question-bank/`）与复用范式
 
 **文件**
 
 | 文件 | 作用 |
 |---|---|
-| `quiz.md` | 唯一入口：`layout: note` + `permalink: /quiz/` + `render_with_liquid: false` + `giscus: false` |
+| `quiz.md` | 入口：`layout: note` + `permalink: /mechanical-engineering-question-bank/` + `render_with_liquid: false` + `giscus: false` |
+| `quiz-redirect.html` | 旧地址 `/quiz/` 的 meta refresh 跳转页，保旧链接不死 |
+| `_templates/quiz-page.html` | 新建题库页的模板（占位符 + 用法注释），复制到根目录即用 |
 | `assets/quiz/questions.js` | 数据（`window.QUIZ_DATA`），交接方导出，原样搬运 |
 | `assets/quiz/app.js` | 引擎：首页、刷题、组卷、搜索、计时 |
 | `assets/quiz/quiz.css` | 样式，三套暗色选择器齐全 |
@@ -869,6 +871,17 @@ tocbot.init({
 交给 Liquid 会被吃掉。代价是**本页不能用 `{% include %}`**，所以主题开关仍由
 `note.html` 的 `.note-topbar` 提供（`_includes/theme-toggle.html` 已改成
 `data-theme-toggle` 多实例组件，可以在任意页面放多个）。
+
+**页面配置（`data-quiz-*`）**
+
+引擎不再把路径写死，全部从 `#quiz-app` 的属性读，换题库不用改 `app.js`：
+
+| 属性 | 默认 | 说明 |
+|---|---|---|
+| `data-quiz-data` | `QUIZ_DATA` | 数据挂到 `window` 上的变量名 |
+| `data-quiz-base` | `/quiz/` | 页面 URL；本页显式写 `/mechanical-engineering-question-bank/` |
+| `data-quiz-img` | `/assets/quiz/img/` | 图片目录 |
+| `data-quiz-storage` | `quiz` | localStorage 前缀，生成 `<前缀>WrongSet` / `<前缀>TimerOn` |
 
 **数据契约（不要改字段语义）**
 
@@ -880,22 +893,21 @@ tocbot.init({
 
 **功能与 URL**
 
-- 首页：`/quiz/` 无参数，默认落在「题库首页」，不直接进题。
+- 首页：页面地址无参数时落在「题库首页」，不直接进题。
 - 组卷：`?paper=single:10,judge:5&seed=123456`。种子固定，同一链接每次打开
   都是同一套题，可直接分享；组卷期间筛选条隐藏，点「退出组卷」回到全库。
 - 刷题：`?mode=practice&type=judge&q=<id>`；搜索：`?mode=search`。
-- 计时：首页开关，偏好存 `localStorage.quizTimerOn`；只在刷题视图累加，
+- 计时：首页开关，偏好存 `localStorage.<前缀>TimerOn`；只在刷题视图累加，
   切到搜索或首页暂停，新开一轮清零。
 
 **复用范式（换一份题库）**
 
-1. 复制 `assets/quiz/` 三件套，替换 `questions.js` 与 `img/`。
-2. 改 `app.js` 顶部 `CONFIG`：`dataGlobal`、`basePath`、`imgPrefix`、
-   `storageWrong`、`storageTimer`。
-3. 新建页面：`layout: note`、`permalink: /xxx/`、`render_with_liquid: false`；
-   需要评论区就不要写 `giscus: false`。
-4. 图片放进 `imgPrefix` 对应目录，文件名与数据里的 `stemImgs` / `imgs` 一致。
-5. 可选：改页面标题、首页文案与题量描述。
+1. 复制 `_templates/quiz-page.html` 到仓库根目录，改名成英文 slug（单词用 `-` 连）。
+2. 准备 `questions.js` 与 `img/`；数据变量名、图片目录按下一节的属性填。
+3. 改页面 `<div id="quiz-app">` 上的 `data-quiz-*` 四个属性，尤其是
+   `data-quiz-data` 和 `data-quiz-storage`，多个题库必须互不相同。
+4. 图片放进 `data-quiz-img` 对应目录，文件名与数据里的 `stemImgs` / `imgs` 一致。
+5. 可选：改页面标题、首页 kicker / 文案、搜索提示词。
 
 **Giscus**：题库页 front matter 写 `giscus: false`，`note.html` 用
 `{% unless page.giscus == false %}` 跳过评论区；其它笔记不受影响。
@@ -906,6 +918,8 @@ tocbot.init({
 - 同题干题（645 道）按题干归一化归组：搜索列表优先用题干图做缩略图，
   组内题干图相同时改用选项图；图也无法区分的组标「同题干·选项不同」，
   并在列表里显示首选项文字作为区分。
+- 暗色**不反色**题目图片：工程线稿靠黑白关系读图，反色会让细线发灰、
+  彩色批注变互补色；只做轻微降亮度。
 
 ---
 
