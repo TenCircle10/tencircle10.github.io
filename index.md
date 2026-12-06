@@ -17,6 +17,10 @@ I am a student at Beijing Institute of Technology (BIT). Welcome to my homepage!
 - [Sept. 24, 2026] My personal homepage is online! / 我的个人主页上线啦！
 - [Oct. 16, 2026] Updated a math essay. / 更新了数学随笔。
 
+## 工具 / Tools
+
+- [机械工程题库 · 刷题与搜索](/quiz/) —— 1005 题，支持关键词检索与错题重刷
+
 ## 个人笔记 / Personal Notes
 
 {% include_relative notes.md %}

@@ -1,0 +1,1007 @@
+/* ==========================================================================
+   机械工程题库 · 答题 + 搜索
+   依赖 window.QUIZ_DATA（questions.js），部署在 /quiz/。
+   纯静态、无构建链；判分只认 answerLetters，界面上永远只显示答案内容。
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var DATA = window.QUIZ_DATA;
+  if (!DATA || !DATA.questions || !DATA.questions.length) return;
+
+  var QS = DATA.questions;
+  var IMG_PREFIX = "/assets/quiz/img/";
+  var WRONG_KEY = "quizWrongSet";
+
+  var TYPE_LABEL = {
+    single: "选择",
+    judge: "判断",
+    numeric: "数值",
+    match: "匹配",
+    short: "简答"
+  };
+
+  /* ---------------------------- 小工具 ---------------------------- */
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function ce(tag, cls, text) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
+  // 判分比较用：去掉所有空白
+  function norm(s) {
+    return String(s == null ? "" : s).replace(/\s+/g, "").trim();
+  }
+
+  // 「含图」只看题干图与选项图：答案图 / 详解图不算题目本身带图
+  function hasImgs(q) {
+    if (q.stemImgs && q.stemImgs.length) return true;
+    for (var i = 0; i < (q.options || []).length; i++) {
+      if (q.options[i].imgs && q.options[i].imgs.length) return true;
+    }
+    return false;
+  }
+
+  function hasSolution(q) {
+    return !!(q.solution && q.solution.replace(/\s/g, "")) ||
+      !!(q.solutionImgs && q.solutionImgs.length);
+  }
+
+  // 选择题里 10 道原卷没给出可用答案；判断/数值里也有个别空答案。
+  // 这类题只展示、不判分。
+  function isAutoGradable(q) {
+    if (q.type === "single") return !!(q.answerLetters && q.answerLetters.length);
+    if (q.type === "judge") return !!norm(q.answer);
+    if (q.type === "numeric") return !!norm(q.answer);
+    if (q.type === "match") return matchRows(q).length > 0;
+    return false; // short 自评，不计分
+  }
+
+  function answerText(q) {
+    var t = (q.answer || "").trim();
+    return t || "（原卷未给出答案）";
+  }
+
+  function matchRows(q) {
+    var raw = String(q.answer || "");
+    if (!raw) return [];
+    return raw.split(/[,，]/).map(function (seg) {
+      var parts = seg.split(/→|->/);
+      if (parts.length < 2) return null;
+      return {
+        left: parts[0].trim(),
+        right: parts.slice(1).join("→").trim()
+      };
+    }).filter(Boolean);
+  }
+
+  function matchChoices(rows) {
+    var seen = {};
+    var out = [];
+    rows.forEach(function (r) {
+      if (!seen[r.right]) {
+        seen[r.right] = 1;
+        out.push(r.right);
+      }
+    });
+    return out;
+  }
+
+  function imgEl(name, cls) {
+    var img = ce("img", cls || "quiz-img");
+    img.src = IMG_PREFIX + name;
+    img.alt = "";
+    img.loading = "lazy";
+    img.decoding = "async";
+    return img;
+  }
+
+  function appendImgs(host, names, cls) {
+    if (!names || !names.length) return;
+    var wrap = ce("div", "quiz-imgs");
+    names.forEach(function (n) { wrap.appendChild(imgEl(n, cls)); });
+    host.appendChild(wrap);
+  }
+
+  /* ---------------------------- 状态 ---------------------------- */
+
+  function loadWrong() {
+    try {
+      var raw = localStorage.getItem(WRONG_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      var map = {};
+      (arr || []).forEach(function (n) { map[n] = 1; });
+      return map;
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function saveWrong(map) {
+    try {
+      localStorage.setItem(WRONG_KEY, JSON.stringify(Object.keys(map).map(Number)));
+    } catch (err) { /* 隐私模式下忽略 */ }
+  }
+
+  var state = {
+    mode: "practice",
+    type: "",
+    onlyImg: false,
+    onlySolution: false,
+    onlyWrong: false,
+    pool: [],
+    pos: 0,
+    wrong: loadWrong(),
+    stats: { answered: 0, correct: 0 },
+    current: null,       // 当前题的作答状态
+    searchIndex: null
+  };
+
+  var byNo = {};
+  QS.forEach(function (q) { byNo[q.no] = q; });
+
+  /* ---------------------------- 题池 ---------------------------- */
+
+  function buildPool() {
+    state.pool = QS.filter(function (q) {
+      if (state.type && q.type !== state.type) return false;
+      if (state.onlyImg && !hasImgs(q)) return false;
+      if (state.onlySolution && !hasSolution(q)) return false;
+      if (state.onlyWrong && !state.wrong[q.no]) return false;
+      return true;
+    });
+    if (state.pos >= state.pool.length) state.pos = 0;
+  }
+
+  function buildPoolById(no) {
+    state.type = "";
+    state.onlyImg = false;
+    state.onlySolution = false;
+    state.onlyWrong = false;
+    buildPool();
+    for (var i = 0; i < state.pool.length; i++) {
+      if (state.pool[i].no === no) {
+        state.pos = i;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /* ---------------------------- 刷题渲染 ---------------------------- */
+
+  function renderPractice() {
+    var host = $("quiz-practice");
+    if (!host) return;
+    host.textContent = "";
+
+    if (!state.pool.length) {
+      host.appendChild(ce("div", "quiz-empty", "当前筛选下没有题目，换一组条件试试。"));
+      updateProgress();
+      return;
+    }
+
+    var q = state.pool[state.pos];
+    state.current = {
+      q: q,
+      selected: [],
+      done: false,
+      correct: null,
+      matchPicks: []
+    };
+
+    var card = ce("article", "quiz-card");
+
+    // 元信息
+    var meta = ce("div", "quiz-meta");
+    meta.appendChild(ce("span", null, "第 " + q.no + " 题"));
+    meta.appendChild(ce("span", "quiz-badge", TYPE_LABEL[q.type] || q.type));
+    if (q.multiple && q.type === "single") meta.appendChild(ce("span", "quiz-badge", "多选"));
+    if (hasImgs(q)) meta.appendChild(ce("span", "quiz-badge", "含图"));
+    if (!isAutoGradable(q) && q.type !== "short") {
+      meta.appendChild(ce("span", "quiz-badge quiz-badge--warn", "不支持自动判分"));
+    }
+    card.appendChild(meta);
+
+    // 题干
+    var stem = ce("p", "quiz-stem", q.stem);
+    card.appendChild(stem);
+    appendImgs(card, q.stemImgs);
+
+    // 作答区
+    if (q.type === "single") {
+      renderSingle(card, q);
+    } else if (q.type === "judge") {
+      renderJudge(card, q);
+    } else if (q.type === "numeric") {
+      renderNumeric(card, q);
+    } else if (q.type === "match") {
+      renderMatch(card, q);
+    } else {
+      renderShort(card, q);
+    }
+
+    host.appendChild(card);
+    updateProgress();
+  }
+
+  function renderSingle(card, q) {
+    var list = ce("ul", "quiz-options");
+    var multiple = !!(q.multiple && q.answerLetters && q.answerLetters.length > 1);
+
+    q.options.forEach(function (opt) {
+      var li = ce("li");
+      var btn = ce("button", "quiz-option");
+      btn.type = "button";
+      btn.setAttribute("data-label", opt.label);
+
+      btn.appendChild(ce("span", "quiz-option-label", opt.label + "."));
+      var body = ce("span", "quiz-option-text", opt.text || "");
+      btn.appendChild(body);
+
+      if (opt.imgs && opt.imgs.length) {
+        var iw = ce("span", "quiz-option-imgs");
+        opt.imgs.forEach(function (n) { iw.appendChild(imgEl(n)); });
+        body.appendChild(iw);
+      }
+
+      btn.addEventListener("click", function () {
+        if (state.current.done) return;
+        if (multiple) {
+          var i = state.current.selected.indexOf(opt.label);
+          if (i >= 0) {
+            state.current.selected.splice(i, 1);
+            btn.classList.remove("is-selected");
+          } else {
+            state.current.selected.push(opt.label);
+            btn.classList.add("is-selected");
+          }
+        } else {
+          state.current.selected = [opt.label];
+          finishAnswer();
+        }
+      });
+
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+
+    card.appendChild(list);
+
+    if (multiple) {
+      var actions = ce("div", "quiz-actions");
+      var submit = ce("button", "quiz-btn quiz-btn--primary", "提交");
+      submit.type = "button";
+      submit.addEventListener("click", function () {
+        if (state.current.done) return;
+        if (!state.current.selected.length) return;
+        finishAnswer();
+      });
+      actions.appendChild(submit);
+      card.appendChild(actions);
+    }
+  }
+
+  function renderJudge(card, q) {
+    var list = ce("ul", "quiz-options");
+    [{ label: "对" }, { label: "错" }].forEach(function (opt) {
+      var li = ce("li");
+      var btn = ce("button", "quiz-option");
+      btn.type = "button";
+      btn.setAttribute("data-label", opt.label);
+      btn.appendChild(ce("span", "quiz-option-text", opt.label));
+      btn.addEventListener("click", function () {
+        if (state.current.done) return;
+        state.current.selected = [opt.label];
+        finishAnswer();
+      });
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+    card.appendChild(list);
+  }
+
+  function renderNumeric(card, q) {
+    var row = ce("div", "quiz-input-row");
+    var input = ce("input", "quiz-input");
+    input.type = "text";
+    input.inputMode = "decimal";
+    input.placeholder = "输入答案";
+    var submit = ce("button", "quiz-btn quiz-btn--primary", "提交");
+    submit.type = "button";
+
+    submit.addEventListener("click", function () {
+      if (state.current.done) return;
+      if (!input.value.trim()) return;
+      state.current.selected = [input.value.trim()];
+      finishAnswer();
+    });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") submit.click();
+    });
+
+    row.appendChild(input);
+    row.appendChild(submit);
+    card.appendChild(row);
+  }
+
+  function renderMatch(card, q) {
+    var rows = matchRows(q);
+    var choices = matchChoices(rows);
+    if (!rows.length) {
+      card.appendChild(ce("div", "quiz-empty", "这题的匹配关系无法结构化，请直接看答案。"));
+      return;
+    }
+
+    state.current.matchPicks = rows.map(function () { return ""; });
+
+    var table = ce("table", "quiz-match-table");
+    var thead = ce("thead");
+    var htr = ce("tr");
+    htr.appendChild(ce("th", null, "项目"));
+    htr.appendChild(ce("th", null, "判定"));
+    thead.appendChild(htr);
+    table.appendChild(thead);
+
+    var tbody = ce("tbody");
+    rows.forEach(function (r, i) {
+      var tr = ce("tr");
+      tr.appendChild(ce("td", null, r.left));
+
+      var td = ce("td");
+      var sel = ce("select", "quiz-select");
+      var empty = ce("option", null, "请选择");
+      empty.value = "";
+      sel.appendChild(empty);
+      choices.forEach(function (c) {
+        var op = ce("option", null, c);
+        op.value = c;
+        sel.appendChild(op);
+      });
+      sel.addEventListener("change", function () {
+        state.current.matchPicks[i] = sel.value;
+      });
+      td.appendChild(sel);
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    card.appendChild(table);
+
+    var actions = ce("div", "quiz-actions");
+    var submit = ce("button", "quiz-btn quiz-btn--primary", "提交");
+    submit.type = "button";
+    submit.addEventListener("click", function () {
+      if (state.current.done) return;
+      if (state.current.matchPicks.some(function (v) { return !v; })) return;
+      finishAnswer();
+    });
+    actions.appendChild(submit);
+    card.appendChild(actions);
+  }
+
+  function renderShort(card, q) {
+    var actions = ce("div", "quiz-actions");
+    ["会", "不会"].forEach(function (label) {
+      var btn = ce("button", "quiz-btn", label);
+      btn.type = "button";
+      btn.addEventListener("click", function () {
+        if (state.current.done) return;
+        state.current.selected = [label];
+        state.current.correct = null;   // 自评不计入正确率
+        state.current.done = true;
+        showResult(card, q, null, false);
+      });
+      actions.appendChild(btn);
+    });
+    card.appendChild(actions);
+  }
+
+  /* ---------------------------- 判分 ---------------------------- */
+
+  function finishAnswer() {
+    var cur = state.current;
+    var q = cur.q;
+    if (cur.done) return;
+
+    cur.done = true;
+
+    // 不可判分的题：只展示答案，不显示对错
+    if (!isAutoGradable(q)) {
+      showResult(cardOf(), q, null, true);
+      return;
+    }
+
+    var correct = false;
+
+    if (q.type === "single") {
+      var want = q.answerLetters.slice().sort().join(",");
+      var got = cur.selected.slice().sort().join(",");
+      correct = want === got;
+    } else if (q.type === "judge") {
+      correct = norm(cur.selected[0]) === norm(q.answer);
+    } else if (q.type === "numeric") {
+      var a = parseFloat(q.answer);
+      var b = parseFloat(cur.selected[0]);
+      if (!isNaN(a) && !isNaN(b)) {
+        correct = Math.abs(a - b) <= 1e-6;
+      } else {
+        correct = norm(cur.selected[0]) === norm(q.answer);
+      }
+    } else if (q.type === "match") {
+      var rows = matchRows(q);
+      correct = rows.every(function (r, i) {
+        return norm(cur.matchPicks[i]) === norm(r.right);
+      });
+    }
+
+    cur.correct = correct;
+
+    state.stats.answered++;
+    if (correct) {
+      state.stats.correct++;
+      if (state.wrong[q.no]) {
+        delete state.wrong[q.no];
+        saveWrong(state.wrong);
+      }
+    } else {
+      state.wrong[q.no] = 1;
+      saveWrong(state.wrong);
+    }
+
+    showResult(cardOf(), q, correct, false);
+    updateProgress();
+  }
+
+  function cardOf() {
+    return document.querySelector("#quiz-practice .quiz-card");
+  }
+
+  function showResult(card, q, correct, ungraded) {
+    // 标记选项
+    var opts = card.querySelectorAll(".quiz-option");
+    for (var i = 0; i < opts.length; i++) {
+      var label = opts[i].getAttribute("data-label");
+      opts[i].disabled = true;
+      if (ungraded) continue;   // 不可判分：只禁用，不标对错
+      // 判断题没有 answerLetters，用答案文本匹配「对 / 错」
+      var isAns = (q.answerLetters && q.answerLetters.indexOf(label) >= 0) ||
+        (q.type === "judge" && norm(label) === norm(q.answer));
+      var isSel = state.current.selected.indexOf(label) >= 0;
+      if (isAns) opts[i].classList.add("is-correct");
+      else if (isSel) opts[i].classList.add("is-wrong");
+    }
+
+    // 匹配题逐行标色
+    var rows = card.querySelectorAll(".quiz-match-table tbody tr");
+    if (rows.length) {
+      var expect = matchRows(q);
+      for (var j = 0; j < rows.length; j++) {
+        var picked = state.current.matchPicks[j];
+        rows[j].classList.add(norm(picked) === norm(expect[j].right) ? "is-correct" : "is-wrong");
+      }
+    }
+
+    // 判定条
+    var verdict;
+    if (ungraded) {
+      verdict = ce("p", "quiz-verdict", "该题不支持自动判分，答案见下方。");
+    } else if (correct === null) {
+      verdict = ce("p", "quiz-verdict", "已记录你的自评。");
+    } else {
+      verdict = ce("p", "quiz-verdict " + (correct ? "is-correct" : "is-wrong"),
+        correct ? "回答正确" : "回答错误");
+    }
+    card.appendChild(verdict);
+
+    // 正确答案：只显示内容，不显示 a/b/c 代号
+    var ansBlock = ce("div", "quiz-answer-block");
+    ansBlock.appendChild(ce("p", "quiz-block-title", "正确答案"));
+    ansBlock.appendChild(ce("p", "quiz-answer-text", answerText(q)));
+    appendImgs(ansBlock, q.answerImgs);
+    card.appendChild(ansBlock);
+
+    // 详解
+    if (hasSolution(q)) {
+      var solBlock = ce("div", "quiz-solution-block");
+      solBlock.appendChild(ce("p", "quiz-block-title", "详解"));
+      if (q.solution && q.solution.trim()) {
+        solBlock.appendChild(ce("p", "quiz-answer-text", q.solution));
+      }
+      appendImgs(solBlock, q.solutionImgs);
+      card.appendChild(solBlock);
+    }
+
+    // 下一题
+    var actions = ce("div", "quiz-actions");
+    var next = ce("button", "quiz-btn quiz-btn--primary quiz-next", "下一题 →");
+    next.type = "button";
+    next.addEventListener("click", nextQuestion);
+    actions.appendChild(next);
+    card.appendChild(actions);
+
+    // 禁用输入
+    var input = card.querySelector(".quiz-input");
+    if (input) input.disabled = true;
+    var selects = card.querySelectorAll(".quiz-select");
+    for (var k = 0; k < selects.length; k++) selects[k].disabled = true;
+  }
+
+  function nextQuestion() {
+    if (!state.pool.length) return;
+    state.pos++;
+    if (state.pos >= state.pool.length) {
+      state.pos = 0;
+      renderPractice();
+      var host = $("quiz-practice");
+      if (host) {
+        var tip = ce("div", "quiz-empty", "这一轮做完了，从头再来。");
+        host.insertBefore(tip, host.firstChild);
+      }
+      return;
+    }
+    renderPractice();
+    syncUrl();
+    window.scrollTo({ top: 0, behavior: window.siteScrollBehavior ? window.siteScrollBehavior() : "smooth" });
+  }
+
+  function updateProgress() {
+    var el = $("quiz-progress");
+    if (!el) return;
+    if (!state.pool.length) {
+      el.textContent = "";
+      return;
+    }
+    var pct = state.stats.answered
+      ? Math.round(state.stats.correct / state.stats.answered * 100)
+      : 0;
+    el.textContent = "第 " + (state.pos + 1) + " / " + state.pool.length +
+      " 题 · 已答 " + state.stats.answered + " · 正确率 " + pct + "%";
+  }
+
+  /* ---------------------------- 筛选 ---------------------------- */
+
+  function bindFilters() {
+    var host = $("quiz-filters");
+    if (!host) return;
+    host.addEventListener("click", function (e) {
+      var btn = e.target.closest(".quiz-chip");
+      if (!btn) return;
+
+      var filter = btn.getAttribute("data-filter");
+      var value = btn.getAttribute("data-value") || "";
+
+      if (filter === "type") {
+        state.type = state.type === value ? "" : value;
+        // 同组单选
+        var all = host.querySelectorAll('[data-filter="type"]');
+        for (var i = 0; i < all.length; i++) {
+          all[i].classList.toggle("is-active",
+            (all[i].getAttribute("data-value") || "") === state.type);
+        }
+      } else if (filter === "img") {
+        state.onlyImg = !state.onlyImg;
+        btn.classList.toggle("is-active", state.onlyImg);
+      } else if (filter === "solution") {
+        state.onlySolution = !state.onlySolution;
+        btn.classList.toggle("is-active", state.onlySolution);
+      } else if (filter === "wrong") {
+        state.onlyWrong = !state.onlyWrong;
+        btn.classList.toggle("is-active", state.onlyWrong);
+      }
+
+      state.pos = 0;
+      buildPool();
+      renderPractice();
+      syncUrl();
+    });
+  }
+
+  /* ---------------------------- 模式切换 ---------------------------- */
+
+  function setMode(mode) {
+    state.mode = mode;
+
+    var modes = document.querySelectorAll(".quiz-mode");
+    for (var i = 0; i < modes.length; i++) {
+      var on = modes[i].getAttribute("data-mode") === mode;
+      modes[i].classList.toggle("is-active", on);
+      modes[i].setAttribute("aria-selected", on ? "true" : "false");
+    }
+
+    var practice = $("quiz-practice");
+    var search = $("quiz-search");
+    var filters = $("quiz-filters");
+    var progress = $("quiz-progress");
+
+    if (mode === "search") {
+      practice.hidden = true;
+      filters.hidden = true;
+      progress.hidden = true;
+      search.hidden = false;
+      buildSearchIndex();
+      var input = $("quiz-search-input");
+      if (input) input.focus();
+    } else {
+      practice.hidden = false;
+      filters.hidden = false;
+      progress.hidden = false;
+      search.hidden = true;
+      renderPractice();
+    }
+
+    syncUrl();
+  }
+
+  /* ---------------------------- 搜索 ---------------------------- */
+
+  function bigrams(text) {
+    var t = String(text || "").toLowerCase().replace(/[^\u4e00-\u9fa5a-z0-9]/g, "");
+    var out = [];
+    for (var i = 0; i < t.length - 1; i++) out.push(t.substr(i, 2));
+    if (t.length === 1) out.push(t);
+    return out;
+  }
+
+  function buildSearchIndex() {
+    if (state.searchIndex) return;
+    var idx = {};
+    QS.forEach(function (q) {
+      var parts = [q.stem, q.answer, q.solution];
+      (q.options || []).forEach(function (o) { parts.push(o.text); });
+      var grams = bigrams(parts.join(" "));
+      var seen = {};
+      grams.forEach(function (g) {
+        if (seen[g]) return;
+        seen[g] = 1;
+        (idx[g] || (idx[g] = [])).push(q.no);
+      });
+    });
+    state.searchIndex = idx;
+  }
+
+  function doSearch(text) {
+    var query = String(text || "").trim();
+    var host = $("quiz-search-results");
+    if (!host) return;
+    host.textContent = "";
+
+    if (query.length < 2) {
+      host.appendChild(ce("div", "quiz-empty", "输入至少两个字开始搜索。"));
+      return;
+    }
+
+    var idx = state.searchIndex || {};
+    var grams = bigrams(query);
+    var score = {};
+
+    grams.forEach(function (g) {
+      (idx[g] || []).forEach(function (no) {
+        score[no] = (score[no] || 0) + 1;
+      });
+    });
+
+    var nq = norm(query);
+    var hits = Object.keys(score).map(function (no) {
+      var q = byNo[no];
+      var s = score[no];
+      if (norm(q.stem).indexOf(nq) >= 0) s += 8;
+      if (norm(q.answer).indexOf(nq) >= 0) s += 3;
+      if (norm(q.solution).indexOf(nq) >= 0) s += 2;
+      (q.options || []).forEach(function (o) {
+        if (norm(o.text).indexOf(nq) >= 0) s += 2;
+      });
+      return { q: q, score: s };
+    }).sort(function (a, b) {
+      return b.score - a.score;
+    }).slice(0, 60);
+
+    if (!hits.length) {
+      host.appendChild(ce("div", "quiz-empty", "没有匹配的题目。"));
+      return;
+    }
+
+    var summary = ce("div", "quiz-progress", "找到 " + hits.length + " 题");
+    host.appendChild(summary);
+
+    hits.forEach(function (hit) {
+      host.appendChild(resultCard(hit.q, query));
+    });
+  }
+
+  function resultCard(q, query) {
+    var wrap = ce("div", "quiz-result");
+    var head = ce("button", "quiz-result-head");
+    head.type = "button";
+
+    var meta = ce("div", "quiz-result-meta");
+    meta.appendChild(ce("span", null, "第 " + q.no + " 题"));
+    meta.appendChild(ce("span", "quiz-badge", TYPE_LABEL[q.type] || q.type));
+    if (hasImgs(q)) meta.appendChild(ce("span", "quiz-badge", "含图"));
+
+    // 命中位置提示
+    var nq = norm(query);
+    if (norm(q.answer).indexOf(nq) >= 0) meta.appendChild(ce("span", "quiz-badge", "命中：答案"));
+    if (norm(q.solution).indexOf(nq) >= 0) meta.appendChild(ce("span", "quiz-badge", "命中：详解"));
+    (q.options || []).forEach(function (o) {
+      if (norm(o.text).indexOf(nq) >= 0) {
+        meta.appendChild(ce("span", "quiz-badge", "命中：选项 " + o.label));
+      }
+    });
+
+    head.appendChild(meta);
+
+    var stemLine = ce("span", "quiz-result-stem");
+    stemLine.appendChild(highlight(q.stem, query));
+    head.appendChild(stemLine);
+
+    var preview = ce("div", "quiz-preview");
+    preview.hidden = true;
+
+    // 完整题干 + 图
+    var full = ce("p", "quiz-stem", q.stem);
+    preview.appendChild(full);
+    appendImgs(preview, q.stemImgs);
+
+    // 选项
+    if (q.options && q.options.length) {
+      var list = ce("ul", "quiz-options");
+      q.options.forEach(function (o) {
+        var li = ce("li");
+        var row = ce("div", "quiz-option");
+        row.appendChild(ce("span", "quiz-option-label", o.label + "."));
+        var body = ce("span", "quiz-option-text", o.text || "");
+        row.appendChild(body);
+        if (o.imgs && o.imgs.length) {
+          var iw = ce("span", "quiz-option-imgs");
+          o.imgs.forEach(function (n) { iw.appendChild(imgEl(n)); });
+          body.appendChild(iw);
+        }
+        li.appendChild(row);
+        list.appendChild(li);
+      });
+      preview.appendChild(list);
+    }
+
+    // 答案默认折叠
+    var ansWrap = ce("div", "quiz-preview-answer");
+    var toggle = ce("button", "quiz-preview-toggle", "显示答案");
+    toggle.type = "button";
+    var ansBody = ce("div");
+    ansBody.hidden = true;
+
+    ansBody.appendChild(ce("p", "quiz-block-title", "正确答案"));
+    ansBody.appendChild(ce("p", "quiz-answer-text", answerText(q)));
+    appendImgs(ansBody, q.answerImgs);
+    if (hasSolution(q)) {
+      ansBody.appendChild(ce("p", "quiz-block-title", "详解"));
+      if (q.solution && q.solution.trim()) {
+        ansBody.appendChild(ce("p", "quiz-answer-text", q.solution));
+      }
+      appendImgs(ansBody, q.solutionImgs);
+    }
+
+    toggle.addEventListener("click", function () {
+      ansBody.hidden = !ansBody.hidden;
+      toggle.textContent = ansBody.hidden ? "显示答案" : "收起答案";
+    });
+
+    ansWrap.appendChild(toggle);
+    ansWrap.appendChild(ansBody);
+    preview.appendChild(ansWrap);
+
+    // 去刷这道题
+    var go = ce("button", "quiz-btn", "去刷这道题 →");
+    go.type = "button";
+    go.addEventListener("click", function () {
+      if (buildPoolById(q.no)) {
+        setMode("practice");
+        renderPractice();
+        syncUrl();
+        window.scrollTo({ top: 0, behavior: window.siteScrollBehavior ? window.siteScrollBehavior() : "smooth" });
+      }
+    });
+    preview.appendChild(go);
+
+    head.addEventListener("click", function () {
+      preview.hidden = !preview.hidden;
+    });
+
+    wrap.appendChild(head);
+    wrap.appendChild(preview);
+    return wrap;
+  }
+
+  function highlight(text, query) {
+    var frag = document.createDocumentFragment();
+    var t = String(text || "");
+    var q = String(query || "");
+    if (!q) {
+      frag.appendChild(document.createTextNode(t));
+      return frag;
+    }
+    var lower = t.toLowerCase();
+    var lq = q.toLowerCase();
+    var from = 0;
+    while (true) {
+      var i = lower.indexOf(lq, from);
+      if (i < 0) break;
+      if (i > from) frag.appendChild(document.createTextNode(t.slice(from, i)));
+      var mark = document.createElement("mark");
+      mark.textContent = t.slice(i, i + q.length);
+      frag.appendChild(mark);
+      from = i + q.length;
+    }
+    if (from < t.length) frag.appendChild(document.createTextNode(t.slice(from)));
+    return frag;
+  }
+
+  /* ---------------------------- 事件绑定 ---------------------------- */
+
+  function bindModes() {
+    var modes = document.querySelectorAll(".quiz-mode");
+    for (var i = 0; i < modes.length; i++) {
+      modes[i].addEventListener("click", function () {
+        setMode(this.getAttribute("data-mode"));
+      });
+    }
+  }
+
+  function bindSearch() {
+    var input = $("quiz-search-input");
+    if (!input) return;
+    var timer = null;
+    input.addEventListener("input", function () {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () {
+        doSearch(input.value);
+      }, 120);
+    });
+  }
+
+  function bindLightbox() {
+    var box = $("quiz-lightbox");
+    var img = $("quiz-lightbox-img");
+    if (!box || !img) return;
+
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || !t.classList) return;
+      if (t.classList.contains("quiz-img") || t.closest(".quiz-option-imgs")) {
+        var src = t.tagName === "IMG" ? t.src : null;
+        if (!src) {
+          var inner = t.querySelector("img");
+          src = inner ? inner.src : null;
+        }
+        if (src) {
+          img.src = src;
+          box.hidden = false;
+        }
+      }
+    });
+
+    box.addEventListener("click", function () {
+      box.hidden = true;
+      img.removeAttribute("src");
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !box.hidden) {
+        box.hidden = true;
+        img.removeAttribute("src");
+      }
+    });
+  }
+
+  function bindKeyboard() {
+    document.addEventListener("keydown", function (e) {
+      if (state.mode !== "practice") return;
+      var tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+      if (e.key === "Enter") {
+        var next = document.querySelector("#quiz-practice .quiz-next");
+        if (next && state.current && state.current.done) {
+          e.preventDefault();
+          next.click();
+        }
+        return;
+      }
+
+      if (/^[1-9]$/.test(e.key)) {
+        var idx = parseInt(e.key, 10) - 1;
+        var opts = document.querySelectorAll("#quiz-practice .quiz-option");
+        if (opts[idx] && !opts[idx].disabled) {
+          e.preventDefault();
+          opts[idx].click();
+        }
+      }
+    });
+  }
+
+  /* ---------------------------- URL 同步 ---------------------------- */
+
+  function syncUrl() {
+    var params = [];
+    if (state.mode === "search") params.push("mode=search");
+    if (state.type) params.push("type=" + encodeURIComponent(state.type));
+    if (state.onlyImg) params.push("img=1");
+    if (state.onlySolution) params.push("sol=1");
+    if (state.onlyWrong) params.push("wrong=1");
+    if (state.mode === "practice" && state.pool[state.pos]) {
+      params.push("q=" + state.pool[state.pos].no);
+    }
+    var qs = params.length ? "?" + params.join("&") : "";
+    try {
+      history.replaceState(null, "", "/quiz/" + qs);
+    } catch (err) { /* 个别内核禁用 history 时忽略 */ }
+  }
+
+  function readUrl() {
+    var p = {};
+    var raw = location.search.replace(/^\?/, "");
+    if (!raw) return p;
+    raw.split("&").forEach(function (pair) {
+      var kv = pair.split("=");
+      p[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || "");
+    });
+    return p;
+  }
+
+  /* ---------------------------- 初始化 ---------------------------- */
+
+  function init() {
+    var p = readUrl();
+
+    if (p.type) state.type = p.type;
+    if (p.img === "1") state.onlyImg = true;
+    if (p.sol === "1") state.onlySolution = true;
+    if (p.wrong === "1") state.onlyWrong = true;
+
+    // 同步筛选按钮的激活态
+    var chips = document.querySelectorAll(".quiz-chip");
+    for (var i = 0; i < chips.length; i++) {
+      var f = chips[i].getAttribute("data-filter");
+      var v = chips[i].getAttribute("data-value") || "";
+      var on = false;
+      if (f === "type") on = state.type === v;
+      else if (f === "img") on = state.onlyImg;
+      else if (f === "solution") on = state.onlySolution;
+      else if (f === "wrong") on = state.onlyWrong;
+      chips[i].classList.toggle("is-active", on);
+    }
+
+    buildPool();
+
+    if (p.q) {
+      var no = parseInt(p.q, 10);
+      if (no && byNo[no]) {
+        buildPoolById(no);
+      }
+    }
+
+    bindModes();
+    bindFilters();
+    bindSearch();
+    bindLightbox();
+    bindKeyboard();
+
+    if (p.mode === "search") {
+      setMode("search");
+    } else {
+      setMode("practice");
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
