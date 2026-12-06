@@ -307,6 +307,69 @@ html[data-theme="light"] .quiz-app {
   outline-offset: 2px;
 }
 
+/* 计时方式：正计时 / 倒计时 + 分钟数 */
+.quiz-timer-config {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.quiz-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--q-border);
+  border-radius: 999px;
+}
+
+.quiz-seg-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 10px;
+  background-color: transparent;
+  color: var(--q-muted);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
+}
+
+.quiz-seg-btn.is-active {
+  background-color: var(--q-accent-soft);
+  color: var(--q-accent);
+}
+
+.quiz-timer-limit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.quiz-timer-limit input {
+  box-sizing: border-box;
+  width: 4.2em;
+  padding: 3px 6px;
+  border: 1px solid var(--q-border);
+  border-radius: 6px;
+  background-color: var(--q-bg);
+  color: var(--q-text);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.quiz-timer-limit input:focus-visible {
+  outline: 2px solid var(--q-accent);
+  outline-offset: 1px;
+}
+
+/* 倒计时归零：只改颜色，不做闪烁动画 */
+.quiz-timer.is-over {
+  color: var(--q-bad);
+  font-weight: 600;
+}
+
 .quiz-home-note {
   color: var(--q-muted);
   font-size: 0.82rem;
@@ -1228,5 +1291,16 @@ html[data-theme="dark"] .quiz-thumb-img {
   .quiz-search-clear {
     width: 38px;
     height: 38px;
+  }
+
+  /* 计时的模式切换与分钟输入也按手指点按区抬到 36px */
+  .quiz-seg-btn {
+    min-height: 36px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .quiz-timer-limit input {
+    min-height: 36px;
   }
 }

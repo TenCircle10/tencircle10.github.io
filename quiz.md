@@ -82,6 +82,17 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
         <span class="quiz-switch-track" aria-hidden="true"></span>
         <span>计时</span>
       </label>
+      <div class="quiz-timer-config" id="quiz-timer-config" hidden>
+        <div class="quiz-seg" role="group" aria-label="计时方式">
+          <button type="button" class="quiz-seg-btn is-active" data-timer-mode="up" aria-pressed="true">正计时</button>
+          <button type="button" class="quiz-seg-btn" data-timer-mode="down" aria-pressed="false">倒计时</button>
+        </div>
+        <label class="quiz-timer-limit" id="quiz-timer-limit-wrap" hidden>
+          <input type="number" id="quiz-timer-limit" min="1" max="180" step="1"
+                 inputmode="numeric" value="30" aria-label="倒计时分钟数">
+          <span>分钟</span>
+        </label>
+      </div>
       <span class="quiz-home-note" id="quiz-home-note"></span>
     </div>
   </div>

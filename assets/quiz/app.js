@@ -29,6 +29,8 @@
     imgPrefix: quizAttr("data-quiz-img", "/assets/quiz/img/"),
     storageWrong: STORAGE_PREFIX + "WrongSet",
     storageTimer: STORAGE_PREFIX + "TimerOn",
+    storageTimerMode: STORAGE_PREFIX + "TimerMode",
+    storageTimerLimit: STORAGE_PREFIX + "TimerLimit",
     types: ["single", "judge", "numeric", "match", "short"],
     labels: { single: "选择", judge: "判断", numeric: "数值", match: "匹配", short: "简答" },
     searchLimit: 60   // 搜索结果最多渲染多少条；命中更多时摘要会注明
@@ -240,6 +242,45 @@
     } catch (err) { /* 隐私模式下忽略 */ }
   }
 
+  // 正计时 / 倒计时；倒计时时长按分钟存，范围 1–180
+  var TIMER_LIMIT_DEFAULT = 30;
+  var TIMER_LIMIT_MIN = 1;
+  var TIMER_LIMIT_MAX = 180;
+
+  function clampLimit(minutes) {
+    var n = parseInt(minutes, 10);
+    if (!isFinite(n)) n = TIMER_LIMIT_DEFAULT;
+    return Math.min(TIMER_LIMIT_MAX, Math.max(TIMER_LIMIT_MIN, n));
+  }
+
+  function loadTimerMode() {
+    try {
+      return localStorage.getItem(CONFIG.storageTimerMode) === "down" ? "down" : "up";
+    } catch (err) {
+      return "up";
+    }
+  }
+
+  function saveTimerMode(mode) {
+    try {
+      localStorage.setItem(CONFIG.storageTimerMode, mode);
+    } catch (err) { /* 隐私模式下忽略 */ }
+  }
+
+  function loadTimerLimit() {
+    try {
+      return clampLimit(localStorage.getItem(CONFIG.storageTimerLimit));
+    } catch (err) {
+      return TIMER_LIMIT_DEFAULT;
+    }
+  }
+
+  function saveTimerLimit(minutes) {
+    try {
+      localStorage.setItem(CONFIG.storageTimerLimit, String(minutes));
+    } catch (err) { /* 隐私模式下忽略 */ }
+  }
+
   var state = {
     view: "home",        // home | practice | search
     mode: "practice",    // 兼容旧逻辑：practice | search
@@ -256,6 +297,8 @@
     searchIndex: null,
     timer: {
       on: loadTimerPref(),
+      mode: loadTimerMode(),          // up = 正计时；down = 倒计时
+      limit: loadTimerLimit() * 60000,
       running: false,
       elapsed: 0,
       startedAt: 0,
@@ -358,10 +401,43 @@
     var el = $("quiz-timer");
     if (el) {
       el.hidden = !state.timer.on;
-      if (state.timer.on) el.textContent = fmtDuration(state.timer.elapsed);
+      if (state.timer.on) {
+        if (state.timer.mode === "down") {
+          var remain = Math.max(0, state.timer.limit - state.timer.elapsed);
+          el.textContent = fmtDuration(remain);
+          el.classList.toggle("is-over", remain <= 0);
+          el.setAttribute("aria-label", remain > 0 ? "倒计时剩余" : "倒计时结束");
+          el.title = remain > 0 ? "倒计时剩余" : "时间到，可以继续作答";
+        } else {
+          el.textContent = fmtDuration(state.timer.elapsed);
+          el.classList.remove("is-over");
+          el.setAttribute("aria-label", "本次用时");
+          el.title = "";
+        }
+      }
     }
+
     var toggle = $("quiz-timer-toggle");
     if (toggle) toggle.checked = state.timer.on;
+
+    var config = $("quiz-timer-config");
+    if (config) config.hidden = !state.timer.on;
+
+    var limitWrap = $("quiz-timer-limit-wrap");
+    if (limitWrap) limitWrap.hidden = state.timer.mode !== "down";
+
+    var limitInput = $("quiz-timer-limit");
+    // 正在输入时不要回写，否则光标和数值都会被抢走
+    if (limitInput && document.activeElement !== limitInput) {
+      limitInput.value = String(Math.round(state.timer.limit / 60000));
+    }
+
+    var segs = document.querySelectorAll("[data-timer-mode]");
+    for (var i = 0; i < segs.length; i++) {
+      var on = segs[i].getAttribute("data-timer-mode") === state.timer.mode;
+      segs[i].classList.toggle("is-active", on);
+      segs[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
   }
 
   function startTimer() {
@@ -1366,18 +1442,45 @@
 
   function bindTimer() {
     var toggle = $("quiz-timer-toggle");
-    if (!toggle) return;
-    toggle.checked = state.timer.on;
-    toggle.addEventListener("change", function () {
-      state.timer.on = toggle.checked;
-      saveTimerPref(state.timer.on);
-      if (!state.timer.on) {
+    if (toggle) {
+      toggle.checked = state.timer.on;
+      toggle.addEventListener("change", function () {
+        state.timer.on = toggle.checked;
+        saveTimerPref(state.timer.on);
+        // 开关即开新一轮：正计时从 0 起，倒计时从设定时长起
         resetTimer();
-      } else if (state.view === "practice") {
-        startTimer();
-      }
-      updateTimerUi();
-    });
+        if (state.timer.on && state.view === "practice") startTimer();
+        updateTimerUi();
+      });
+    }
+
+    var segs = document.querySelectorAll("[data-timer-mode]");
+    for (var i = 0; i < segs.length; i++) {
+      segs[i].addEventListener("click", function () {
+        var mode = this.getAttribute("data-timer-mode");
+        if (mode !== "up" && mode !== "down") return;
+        if (state.timer.mode === mode) return;
+        state.timer.mode = mode;
+        saveTimerMode(mode);
+        resetTimer();
+        if (state.timer.on && state.view === "practice") startTimer();
+        updateTimerUi();
+      });
+    }
+
+    var limit = $("quiz-timer-limit");
+    if (limit) {
+      limit.value = String(Math.round(state.timer.limit / 60000));
+      limit.addEventListener("change", function () {
+        var minutes = clampLimit(limit.value);
+        state.timer.limit = minutes * 60000;
+        limit.value = String(minutes);
+        saveTimerLimit(minutes);
+        resetTimer();
+        if (state.timer.on && state.view === "practice") startTimer();
+        updateTimerUi();
+      });
+    }
   }
 
   function bindSearch() {

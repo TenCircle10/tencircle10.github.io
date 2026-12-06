@@ -883,7 +883,7 @@ tocbot.init({
 | `data-quiz-data` | `QUIZ_DATA` | 数据挂到 `window` 上的变量名 |
 | `data-quiz-base` | `/quiz/` | 页面 URL；本页显式写 `/mechanical-engineering-question-bank/` |
 | `data-quiz-img` | `/assets/quiz/img/` | 图片目录 |
-| `data-quiz-storage` | `quiz` | localStorage 前缀，生成 `<前缀>WrongSet` / `<前缀>TimerOn` |
+| `data-quiz-storage` | `quiz` | localStorage 前缀，生成 `<前缀>WrongSet` / `<前缀>TimerOn` / `<前缀>TimerMode` / `<前缀>TimerLimit` |
 
 **数据格式（`questions.js`）**
 
@@ -972,8 +972,10 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 - 组卷：`?paper=single:10,judge:5&seed=123456`。种子固定，同一链接每次打开
   都是同一套题，可直接分享；组卷期间筛选条隐藏，点「退出组卷」回到全库。
 - 刷题：`?mode=practice&type=judge&q=<id>`；搜索：`?mode=search`。
-- 计时：首页开关，偏好存 `localStorage.<前缀>TimerOn`；只在刷题视图累加，
-  切到搜索或首页暂停，新开一轮清零。
+- 计时：首页开关，支持**正计时 / 倒计时**（1–180 分钟，默认 30）。偏好存
+  `localStorage.<前缀>TimerOn` / `<前缀>TimerMode`（`up` / `down`）/
+  `<前缀>TimerLimit`（分钟）；只在刷题视图累加，切到搜索或首页暂停，
+  新开一轮清零。倒计时归零显示 `00:00` 并标红（不做闪烁），不强制停止作答。
 
 **复用范式（换一份题库）**
 
@@ -1004,6 +1006,9 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   并在列表里显示首选项文字作为区分。
 - 暗色**不反色**题目图片：工程线稿靠黑白关系读图，反色会让细线发灰、
   彩色批注变互补色；只做轻微降亮度。
+- 图片 28.7MB，**不做有损压缩**（已实测）：扫描件量化到 16 / 32 / 64 色都会把
+  洋红尺寸线打成虚线，无损重压只能省约 12%，而 git 历史会再存一份全量图片。
+  收益不抵代价，维持原图。
 
 ---
 
