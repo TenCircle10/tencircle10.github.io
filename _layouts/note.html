@@ -9,12 +9,13 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="{{ site.description }}">
-    {% if site.keywords %}
-    <meta name="keywords" content="{{ site.keywords }}">
+    <meta name="description" content="{{ page.description | default: site.description }}">
+    {% if page.keywords or site.keywords %}
+    <meta name="keywords" content="{{ page.keywords | default: site.keywords }}">
     {% endif %}
     {% if site.canonical %}
-    <link rel="canonical" href="{{ site.canonical }}"/>
+    {% assign canon_path = page.url | remove_first: '/' %}
+    <link rel="canonical" href="{{ site.canonical }}{{ canon_path }}"/>
     {% endif %}
 
     <!-- 路径前面加了 /，确保在 /notes/ 深层目录下也能正确加载样式 -->
@@ -155,7 +156,9 @@
           <br>
 
           <!-- ============ 文章评论区（Giscus，pathname 映射，每篇文章独立） ============ -->
+          {% unless page.giscus == false %}
           {% include giscus.html mapping="pathname" %}
+          {% endunless %}
           <!-- ========================================================================== -->
 
           {% if site.enable_footnote %}

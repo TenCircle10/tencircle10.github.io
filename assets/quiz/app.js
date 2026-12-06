@@ -10,20 +10,25 @@
 (function () {
   "use strict";
 
-  var DATA = window.QUIZ_DATA;
+  // 复用范式：换一份题库时只改这里，再复制 assets/quiz 下三件套即可。
+  var CONFIG = {
+    dataGlobal: "QUIZ_DATA",          // questions.js 挂到 window 上的变量名
+    basePath: "/quiz/",               // 页面 URL（history.replaceState 用）
+    imgPrefix: "/assets/quiz/img/",   // 图片目录
+    storageWrong: "quizWrongSet",     // 错题集 localStorage key
+    storageTimer: "quizTimerOn",      // 计时开关 localStorage key
+    types: ["single", "judge", "numeric", "match", "short"],
+    labels: { single: "选择", judge: "判断", numeric: "数值", match: "匹配", short: "简答" }
+  };
+
+  var DATA = window[CONFIG.dataGlobal];
   if (!DATA || !DATA.questions || !DATA.questions.length) return;
 
   var QS = DATA.questions;
-  var IMG_PREFIX = "/assets/quiz/img/";
-  var WRONG_KEY = "quizWrongSet";
+  var IMG_PREFIX = CONFIG.imgPrefix;
+  var WRONG_KEY = CONFIG.storageWrong;
 
-  var TYPE_LABEL = {
-    single: "选择",
-    judge: "判断",
-    numeric: "数值",
-    match: "匹配",
-    short: "简答"
-  };
+  var TYPE_LABEL = CONFIG.labels;
 
   /* ---------------------------- 题目索引 ---------------------------- */
 
@@ -77,6 +82,19 @@
   function thumbOf(q) {
     if (q.stemImgs && q.stemImgs.length && !sharesStemImg(q)) return q.stemImgs[0];
     return firstOptionImg(q) || (q.stemImgs && q.stemImgs[0]) || "";
+  }
+
+  // 每组缩略图的去重结果：只剩一种图时，说明图本身没法区分这几道题
+  var groupThumbs = {};
+  QS.forEach(function (q) {
+    var k = stemKey(q);
+    (groupThumbs[k] || (groupThumbs[k] = {}))[thumbOf(q)] = 1;
+  });
+
+  function visuallyAmbiguous(q) {
+    var g = stemGroups[stemKey(q)];
+    if (!g || g.length < 2) return false;
+    return Object.keys(groupThumbs[stemKey(q)] || {}).length === 1;
   }
 
   /* ---------------------------- 小工具 ---------------------------- */
@@ -194,39 +212,190 @@
     } catch (err) { /* 隐私模式下忽略 */ }
   }
 
+  function loadTimerPref() {
+    try {
+      return localStorage.getItem(CONFIG.storageTimer) === "1";
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function saveTimerPref(on) {
+    try {
+      localStorage.setItem(CONFIG.storageTimer, on ? "1" : "0");
+    } catch (err) { /* 隐私模式下忽略 */ }
+  }
+
   var state = {
-    mode: "practice",
+    view: "home",        // home | practice | search
+    mode: "practice",    // 兼容旧逻辑：practice | search
     type: "",
     onlyImg: false,
     onlySolution: false,
     onlyWrong: false,
+    paper: null,         // { counts: {single: 10, ...}, seed: 123 } 或 null
     pool: [],
     pos: 0,
     wrong: loadWrong(),
     stats: { answered: 0, correct: 0 },
     current: null,       // 当前题的作答状态
-    searchIndex: null
+    searchIndex: null,
+    timer: {
+      on: loadTimerPref(),
+      running: false,
+      elapsed: 0,
+      startedAt: 0,
+      handle: null
+    }
   };
+
+  /* ---------------------------- 组卷 ---------------------------- */
+
+  var TYPE_TOTAL = {};
+  QS.forEach(function (q) {
+    TYPE_TOTAL[q.type] = (TYPE_TOTAL[q.type] || 0) + 1;
+  });
+
+  // 固定种子 -> 同一链接每次打开都是同一套题，方便分享与复现
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffled(list, rand) {
+    var arr = list.slice();
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(rand() * (i + 1));
+      var tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function parsePaper(str, seed) {
+    var counts = {};
+    var any = false;
+    String(str || "").split(",").forEach(function (seg) {
+      var kv = seg.split(":");
+      var type = kv[0];
+      var n = parseInt(kv[1], 10);
+      if (CONFIG.types.indexOf(type) < 0 || !(n > 0)) return;
+      var cap = TYPE_TOTAL[type] || 0;
+      if (!cap) return;
+      counts[type] = Math.min(n, cap);
+      any = true;
+    });
+    if (!any) return null;
+    return { counts: counts, seed: parseInt(seed, 10) || 1 };
+  }
+
+  function paperParam(paper) {
+    return CONFIG.types.map(function (t) {
+      return paper.counts[t] ? t + ":" + paper.counts[t] : "";
+    }).filter(Boolean).join(",");
+  }
+
+  function paperTotal(paper) {
+    var n = 0;
+    for (var t in paper.counts) {
+      if (paper.counts[t]) n += paper.counts[t];
+    }
+    return n;
+  }
+
+  function paperSummary(paper) {
+    var parts = CONFIG.types.map(function (t) {
+      return paper.counts[t] ? TYPE_LABEL[t] + " " + paper.counts[t] : "";
+    }).filter(Boolean);
+    return parts.join(" · ") + "，共 " + paperTotal(paper) + " 题";
+  }
+
+  function buildPaperPool(paper) {
+    var rand = mulberry32(paper.seed);
+    var picked = [];
+    CONFIG.types.forEach(function (type) {
+      var n = paper.counts[type] || 0;
+      if (!n) return;
+      var group = QS.filter(function (q) { return q.type === type; });
+      picked = picked.concat(shuffled(group, rand).slice(0, n));
+    });
+    return shuffled(picked, rand);   // 题型混合，不按块排列
+  }
+
+  /* ---------------------------- 计时 ---------------------------- */
+
+  function fmtDuration(ms) {
+    var total = Math.floor(ms / 1000);
+    var h = Math.floor(total / 3600);
+    var m = Math.floor((total % 3600) / 60);
+    var s = total % 60;
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    return h ? h + ":" + pad(m) + ":" + pad(s) : pad(m) + ":" + pad(s);
+  }
+
+  function updateTimerUi() {
+    var el = $("quiz-timer");
+    if (el) {
+      el.hidden = !state.timer.on;
+      if (state.timer.on) el.textContent = fmtDuration(state.timer.elapsed);
+    }
+    var toggle = $("quiz-timer-toggle");
+    if (toggle) toggle.checked = state.timer.on;
+  }
+
+  function startTimer() {
+    if (!state.timer.on || state.view !== "practice" || state.timer.running) return;
+    state.timer.running = true;
+    state.timer.startedAt = Date.now() - state.timer.elapsed;
+    state.timer.handle = setInterval(function () {
+      state.timer.elapsed = Date.now() - state.timer.startedAt;
+      updateTimerUi();
+    }, 1000);
+    updateTimerUi();
+  }
+
+  function pauseTimer() {
+    if (!state.timer.running) return;
+    state.timer.elapsed = Date.now() - state.timer.startedAt;
+    state.timer.running = false;
+    if (state.timer.handle) clearInterval(state.timer.handle);
+    state.timer.handle = null;
+    updateTimerUi();
+  }
+
+  function resetTimer() {
+    pauseTimer();
+    state.timer.elapsed = 0;
+    updateTimerUi();
+  }
 
   /* ---------------------------- 题池 ---------------------------- */
 
   function buildPool() {
-    state.pool = QS.filter(function (q) {
-      if (state.type && q.type !== state.type) return false;
-      if (state.onlyImg && !hasImgs(q)) return false;
-      if (state.onlySolution && !hasSolution(q)) return false;
-      if (state.onlyWrong && !state.wrong[q.id]) return false;
-      return true;
-    });
+    if (state.paper) {
+      // 组卷：按题型与题数随机抽题，忽略普通筛选
+      state.pool = buildPaperPool(state.paper);
+    } else {
+      state.pool = QS.filter(function (q) {
+        if (state.type && q.type !== state.type) return false;
+        if (state.onlyImg && !hasImgs(q)) return false;
+        if (state.onlySolution && !hasSolution(q)) return false;
+        if (state.onlyWrong && !state.wrong[q.id]) return false;
+        return true;
+      });
+    }
     if (state.pos >= state.pool.length) state.pos = 0;
   }
 
-  function buildPoolById(id) {
-    state.type = "";
-    state.onlyImg = false;
-    state.onlySolution = false;
-    state.onlyWrong = false;
-    buildPool();
+  // 在「当前池」里定位，不改变池的构成（组卷模式下也能用）
+  function locateInPool(id) {
     for (var i = 0; i < state.pool.length; i++) {
       if (state.pool[i].id === id) {
         state.pos = i;
@@ -234,6 +403,17 @@
       }
     }
     return false;
+  }
+
+  function buildPoolById(id) {
+    state.paper = null;
+    state.type = "";
+    state.onlyImg = false;
+    state.onlySolution = false;
+    state.onlyWrong = false;
+    syncChips();
+    buildPool();
+    return locateInPool(id);
   }
 
   /* ---------------------------- 刷题渲染 ---------------------------- */
@@ -269,8 +449,9 @@
     if (hasImgs(q)) meta.appendChild(ce("span", "quiz-badge", "含图"));
     var famSize = groupSize(q);
     if (famSize > 1) {
-      var fam = ce("span", "quiz-badge", "同题干 " + famSize + " 题");
-      fam.title = "这句话在题库里出现了 " + famSize + " 次，注意结合图形区分";
+      var fam = ce("span", "quiz-badge",
+        "同题干 " + famSize + " 题" + (visuallyAmbiguous(q) ? " · 选项不同" : ""));
+      fam.title = "这句话在题库里出现了 " + famSize + " 次，注意结合图形与选项区分";
       meta.appendChild(fam);
     }
     if (!isAutoGradable(q) && q.type !== "short") {
@@ -657,6 +838,12 @@
       var filter = btn.getAttribute("data-filter");
       var value = btn.getAttribute("data-value") || "";
 
+      // 组卷中点筛选 = 放弃组卷，回到普通题库
+      if (state.paper) {
+        state.paper = null;
+        state.pos = 0;
+      }
+
       if (filter === "type") {
         state.type = state.type === value ? "" : value;
         // 同组单选
@@ -683,40 +870,174 @@
     });
   }
 
-  /* ---------------------------- 模式切换 ---------------------------- */
+  /* ---------------------------- 视图切换 ---------------------------- */
 
   function setMode(mode) {
-    state.mode = mode;
+    setView(mode);
+  }
+
+  function setView(view) {
+    state.view = view;
+    state.mode = view === "search" ? "search" : "practice";
+
+    var home = $("quiz-home");
+    var toolbar = $("quiz-toolbar");
+    var filters = $("quiz-filters");
+    var practice = $("quiz-practice");
+    var search = $("quiz-search");
+    var progress = $("quiz-progress");
+
+    if (home) home.hidden = view !== "home";
+    if (toolbar) toolbar.hidden = view === "home";
+    if (practice) practice.hidden = view !== "practice";
+    if (search) search.hidden = view !== "search";
+    if (progress) progress.hidden = view !== "practice";
 
     var modes = document.querySelectorAll(".quiz-mode");
     for (var i = 0; i < modes.length; i++) {
-      var on = modes[i].getAttribute("data-mode") === mode;
+      var on = modes[i].getAttribute("data-mode") === state.mode;
       modes[i].classList.toggle("is-active", on);
       modes[i].setAttribute("aria-selected", on ? "true" : "false");
     }
 
-    var practice = $("quiz-practice");
-    var search = $("quiz-search");
-    var filters = $("quiz-filters");
-    var progress = $("quiz-progress");
-
-    if (mode === "search") {
-      practice.hidden = true;
-      filters.hidden = true;
-      progress.hidden = true;
-      search.hidden = false;
+    if (view === "search") {
       buildSearchIndex();
       var input = $("quiz-search-input");
       if (input) input.focus();
-    } else {
-      practice.hidden = false;
-      filters.hidden = false;
-      progress.hidden = false;
-      search.hidden = true;
+      pauseTimer();
+    } else if (view === "practice") {
       renderPractice();
+      startTimer();
+    } else {
+      pauseTimer();
     }
 
+    updatePaperUi();
+    updateHome();
+    updateTimerUi();
     syncUrl();
+  }
+
+  function updatePaperUi() {
+    var banner = $("quiz-paper-banner");
+    if (banner) {
+      var on = state.view === "practice" && !!state.paper;
+      banner.hidden = !on;
+      if (on) {
+        var text = $("quiz-paper-banner-text");
+        if (text) text.textContent = "组卷：" + paperSummary(state.paper);
+      }
+    }
+    var filters = $("quiz-filters");
+    if (filters) filters.hidden = state.view !== "practice" || !!state.paper;
+  }
+
+  function homeNote(text) {
+    var el = $("quiz-home-note");
+    if (el) el.textContent = text;
+  }
+
+  function updateHome() {
+    var wrongCount = Object.keys(state.wrong).length;
+    var count = $("quiz-wrong-count");
+    if (count) count.textContent = String(wrongCount);
+
+    // 题量从数据算，换题库时首页文案不用手改
+    var stat = $("quiz-home-stat");
+    if (stat) stat.textContent = QS.length + " 道题";
+
+    var toggle = $("quiz-timer-toggle");
+    if (toggle) toggle.checked = state.timer.on;
+
+    CONFIG.types.forEach(function (t) {
+      var max = document.querySelector('[data-paper-max="' + t + '"]');
+      if (max) max.textContent = "/ " + (TYPE_TOTAL[t] || 0);
+      var input = document.querySelector('[data-paper-type="' + t + '"]');
+      if (input) input.max = String(TYPE_TOTAL[t] || 0);
+    });
+
+    if (state.view === "home") homeNote("");
+  }
+
+  function syncChips() {
+    var chips = document.querySelectorAll(".quiz-chip");
+    for (var i = 0; i < chips.length; i++) {
+      var f = chips[i].getAttribute("data-filter");
+      var v = chips[i].getAttribute("data-value") || "";
+      var on = false;
+      if (f === "type") on = state.type === v;
+      else if (f === "img") on = state.onlyImg;
+      else if (f === "solution") on = state.onlySolution;
+      else if (f === "wrong") on = state.onlyWrong;
+      chips[i].classList.toggle("is-active", on);
+    }
+  }
+
+  function clearFilters() {
+    state.type = "";
+    state.onlyImg = false;
+    state.onlySolution = false;
+    state.onlyWrong = false;
+    syncChips();
+  }
+
+  function startPractice() {
+    state.pos = 0;
+    state.current = null;
+    state.stats = { answered: 0, correct: 0 };
+    resetTimer();
+    buildPool();
+    if (!state.pool.length) {
+      homeNote("这个条件下没有题目，换一组试试。");
+      return false;
+    }
+    setView("practice");
+    return true;
+  }
+
+  /* ---------------------------- 组卷交互 ---------------------------- */
+
+  function readPaperCounts() {
+    var counts = {};
+    CONFIG.types.forEach(function (t) {
+      var input = document.querySelector('[data-paper-type="' + t + '"]');
+      var n = input ? parseInt(input.value, 10) : 0;
+      if (!(n > 0)) return;
+      counts[t] = Math.min(n, TYPE_TOTAL[t] || 0);
+    });
+    return counts;
+  }
+
+  function paperCountSum(counts) {
+    var total = 0;
+    for (var t in counts) {
+      if (counts[t]) total += counts[t];
+    }
+    return total;
+  }
+
+  function updatePaperTotal() {
+    var total = paperCountSum(readPaperCounts());
+    var el = $("quiz-paper-total");
+    if (el) el.textContent = "共 " + total + " 题";
+    var btn = $("quiz-paper-start");
+    if (btn) btn.disabled = total === 0;
+  }
+
+  function startPaper() {
+    var counts = readPaperCounts();
+    if (!paperCountSum(counts)) {
+      homeNote("先填一个大于 0 的题数。");
+      return;
+    }
+    state.paper = {
+      counts: counts,
+      seed: Math.floor(Math.random() * 1e9)
+    };
+    clearFilters();
+    var panel = $("quiz-paper");
+    if (panel) panel.hidden = true;
+    startPractice();
   }
 
   /* ---------------------------- 搜索 ---------------------------- */
@@ -814,6 +1135,9 @@
     meta.appendChild(ce("span", null, "第 " + q.no + " 题"));
     meta.appendChild(ce("span", "quiz-badge", TYPE_LABEL[q.type] || q.type));
     if (hasImgs(q)) meta.appendChild(ce("span", "quiz-badge", "含图"));
+    if (visuallyAmbiguous(q)) {
+      meta.appendChild(ce("span", "quiz-badge quiz-badge--warn", "同题干·选项不同"));
+    }
 
     // 命中位置提示
     var nq = norm(query);
@@ -830,6 +1154,12 @@
     var stemLine = ce("span", "quiz-result-stem");
     stemLine.appendChild(highlight(q.stem, query));
     body.appendChild(stemLine);
+
+    // 同题干且缩略图完全一样：图分不出来，直接把首选项摆出来当区分标记
+    if (visuallyAmbiguous(q) && q.options && q.options.length) {
+      body.appendChild(ce("span", "quiz-result-hint",
+        "区分：选项 " + q.options[0].label + ". " + q.options[0].text));
+    }
     head.appendChild(body);
 
     var preview = ce("div", "quiz-preview");
@@ -892,9 +1222,9 @@
     go.type = "button";
     go.addEventListener("click", function () {
       if (buildPoolById(q.id)) {
+        state.stats = { answered: 0, correct: 0 };
+        resetTimer();
         setMode("practice");
-        renderPractice();
-        syncUrl();
         window.scrollTo({ top: 0, behavior: window.siteScrollBehavior ? window.siteScrollBehavior() : "smooth" });
       }
     });
@@ -942,6 +1272,94 @@
         setMode(this.getAttribute("data-mode"));
       });
     }
+  }
+
+  function bindHome() {
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-home-action]");
+      if (!btn) return;
+      var action = btn.getAttribute("data-home-action");
+
+      if (action === "home") {
+        pauseTimer();
+        setView("home");
+        return;
+      }
+
+      if (action === "search") {
+        setView("search");
+        return;
+      }
+
+      if (action === "paper") {
+        var panel = $("quiz-paper");
+        if (!panel) return;
+        panel.hidden = !panel.hidden;
+        if (!panel.hidden) {
+          updatePaperTotal();
+          var first = panel.querySelector(".quiz-paper-input");
+          if (first) first.focus();
+        }
+        return;
+      }
+
+      if (action === "start") {
+        state.paper = null;
+        clearFilters();
+        startPractice();
+        return;
+      }
+
+      if (action === "wrong") {
+        if (!Object.keys(state.wrong).length) {
+          homeNote("还没有错题，先刷几道吧。");
+          return;
+        }
+        state.paper = null;
+        clearFilters();
+        state.onlyWrong = true;
+        syncChips();
+        startPractice();
+      }
+    });
+  }
+
+  function bindPaper() {
+    var panel = $("quiz-paper");
+    if (panel) {
+      panel.addEventListener("input", updatePaperTotal);
+      panel.addEventListener("change", updatePaperTotal);
+    }
+    var start = $("quiz-paper-start");
+    if (start) start.addEventListener("click", startPaper);
+
+    var exit = $("quiz-paper-exit");
+    if (exit) {
+      exit.addEventListener("click", function () {
+        state.paper = null;
+        state.pos = 0;
+        state.stats = { answered: 0, correct: 0 };
+        resetTimer();
+        buildPool();
+        setView("practice");
+      });
+    }
+  }
+
+  function bindTimer() {
+    var toggle = $("quiz-timer-toggle");
+    if (!toggle) return;
+    toggle.checked = state.timer.on;
+    toggle.addEventListener("change", function () {
+      state.timer.on = toggle.checked;
+      saveTimerPref(state.timer.on);
+      if (!state.timer.on) {
+        resetTimer();
+      } else if (state.view === "practice") {
+        startTimer();
+      }
+      updateTimerUi();
+    });
   }
 
   function bindSearch() {
@@ -992,7 +1410,7 @@
 
   function bindKeyboard() {
     document.addEventListener("keydown", function (e) {
-      if (state.mode !== "practice") return;
+      if (state.view !== "practice") return;
       var tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
 
@@ -1020,17 +1438,24 @@
 
   function syncUrl() {
     var params = [];
-    if (state.mode === "search") params.push("mode=search");
-    if (state.type) params.push("type=" + encodeURIComponent(state.type));
-    if (state.onlyImg) params.push("img=1");
-    if (state.onlySolution) params.push("sol=1");
-    if (state.onlyWrong) params.push("wrong=1");
-    if (state.mode === "practice" && state.pool[state.pos]) {
-      params.push("q=" + encodeURIComponent(state.pool[state.pos].id));
+    if (state.view === "search") params.push("mode=search");
+    if (state.view === "practice") {
+      if (state.paper) {
+        params.push("paper=" + encodeURIComponent(paperParam(state.paper)));
+        params.push("seed=" + state.paper.seed);
+      } else {
+        if (state.type) params.push("type=" + encodeURIComponent(state.type));
+        if (state.onlyImg) params.push("img=1");
+        if (state.onlySolution) params.push("sol=1");
+        if (state.onlyWrong) params.push("wrong=1");
+      }
+      if (state.pool[state.pos]) {
+        params.push("q=" + encodeURIComponent(state.pool[state.pos].id));
+      }
     }
     var qs = params.length ? "?" + params.join("&") : "";
     try {
-      history.replaceState(null, "", "/quiz/" + qs);
+      history.replaceState(null, "", CONFIG.basePath + qs);
     } catch (err) { /* 个别内核禁用 history 时忽略 */ }
   }
 
@@ -1067,43 +1492,45 @@
     if (p.img === "1") state.onlyImg = true;
     if (p.sol === "1") state.onlySolution = true;
     if (p.wrong === "1") state.onlyWrong = true;
+    if (p.paper) state.paper = parsePaper(p.paper, p.seed);
 
-    // 同步筛选按钮的激活态
-    var chips = document.querySelectorAll(".quiz-chip");
-    for (var i = 0; i < chips.length; i++) {
-      var f = chips[i].getAttribute("data-filter");
-      var v = chips[i].getAttribute("data-value") || "";
-      var on = false;
-      if (f === "type") on = state.type === v;
-      else if (f === "img") on = state.onlyImg;
-      else if (f === "solution") on = state.onlySolution;
-      else if (f === "wrong") on = state.onlyWrong;
-      chips[i].classList.toggle("is-active", on);
-    }
-
+    syncChips();
     buildPool();
 
     if (p.q) {
-      // 新链接用原卷 id；旧链接的 ?q=<题号> 仍然认，换算成 id 再定位
-      if (byId[p.q]) {
-        buildPoolById(p.q);
-      } else if (/^\d+$/.test(p.q) && byNo[parseInt(p.q, 10)]) {
-        buildPoolById(byNo[parseInt(p.q, 10)].id);
+      if (!locateInPool(p.q)) {
+        // 不在当前池（比如换了组卷参数）时，退回全库定位
+        if (byId[p.q]) {
+          buildPoolById(p.q);
+        } else if (/^\d+$/.test(p.q) && byNo[parseInt(p.q, 10)]) {
+          buildPoolById(byNo[parseInt(p.q, 10)].id);
+        }
       }
     }
 
     bindModes();
     bindFilters();
+    bindHome();
+    bindPaper();
+    bindTimer();
     bindSearch();
     bindLightbox();
     bindKeyboard();
 
     renderMeta();
+    updateHome();
+    updatePaperTotal();
+    updateTimerUi();
 
-    if (p.mode === "search") {
-      setMode("search");
+    if (state.paper) {
+      setView("practice");
+    } else if (p.mode === "search") {
+      setView("search");
+    } else if (p.mode === "practice" || p.q || p.type ||
+               p.onlyImg || p.onlySolution || p.onlyWrong) {
+      setView("practice");
     } else {
-      setMode("practice");
+      setView("home");
     }
   }
 

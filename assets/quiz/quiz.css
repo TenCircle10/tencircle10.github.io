@@ -4,6 +4,11 @@
    与站点其它页面保持一致。
    ========================================================================== */
 
+/* hidden 属性必须压过组件自己的 display:flex，否则 JS 设 hidden 不生效 */
+.quiz-app [hidden] {
+  display: none !important;
+}
+
 .quiz-app {
   --q-text: #282936;
   --q-muted: #6b7280;
@@ -67,6 +72,227 @@ html[data-theme="light"] .quiz-app {
   --q-bad-soft: rgba(214, 69, 69, 0.1);
 }
 
+/* ---------------------------- 题库首页 ---------------------------- */
+
+.quiz-home {
+  padding: 6px 2px 0;
+}
+
+.quiz-home-kicker {
+  margin: 0 0 6px;
+  color: var(--q-accent);
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+}
+
+.quiz-home-title {
+  margin: 0 0 10px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.quiz-home-desc {
+  margin: 0 0 22px;
+  color: var(--q-muted);
+  font-size: 0.9rem;
+}
+
+.quiz-home-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.quiz-home-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--q-border);
+  border-radius: 10px;
+  background-color: var(--q-bg);
+  color: var(--q-text);
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: color 0.2s var(--ease-out), border-color 0.2s var(--ease-out),
+    background-color 0.2s var(--ease-out), transform 0.15s var(--ease-out);
+}
+
+.quiz-home-btn:hover {
+  border-color: var(--q-accent);
+  color: var(--q-accent);
+}
+
+.quiz-home-btn:active {
+  transform: scale(0.985);
+}
+
+.quiz-home-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* 主按钮：浅色下白字蓝底，暗色下用 --q-bg 反色，两种主题都够对比度 */
+.quiz-home-btn--primary {
+  border-color: var(--q-accent);
+  background-color: var(--q-accent);
+  color: var(--q-bg);
+}
+
+.quiz-home-btn--primary:hover {
+  border-color: var(--q-accent);
+  background-color: var(--q-accent);
+  color: var(--q-bg);
+  opacity: 0.9;
+}
+
+.quiz-home-count {
+  margin-left: 2px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background-color: var(--q-soft);
+  color: var(--q-muted);
+  font-size: 0.76rem;
+}
+
+/* 组卷面板 */
+
+.quiz-paper {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--q-border);
+  border-radius: var(--q-radius);
+  background-color: var(--q-soft);
+}
+
+.quiz-paper-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 12px;
+}
+
+.quiz-paper-head span {
+  color: var(--q-muted);
+  font-size: 0.8rem;
+}
+
+.quiz-paper-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 8px 14px;
+}
+
+.quiz-paper-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.quiz-paper-label {
+  flex: 0 0 2.4em;
+}
+
+.quiz-paper-input {
+  width: 72px;
+  padding: 6px 8px;
+  border: 1px solid var(--q-border);
+  border-radius: 7px;
+  background-color: var(--q-bg);
+  color: var(--q-text);
+  font: inherit;
+}
+
+.quiz-paper-max {
+  color: var(--q-muted);
+  font-size: 0.78rem;
+}
+
+.quiz-paper-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.quiz-paper-total {
+  color: var(--q-muted);
+  font-size: 0.85rem;
+}
+
+/* 首页底部：计时开关 */
+
+.quiz-home-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--q-border);
+  color: var(--q-muted);
+  font-size: 0.85rem;
+}
+
+.quiz-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.quiz-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.quiz-switch-track {
+  position: relative;
+  width: 34px;
+  height: 19px;
+  border-radius: 999px;
+  background-color: var(--q-border);
+  transition: background-color 0.2s var(--ease-out);
+}
+
+.quiz-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background-color: #fff;
+  transition: transform 0.2s var(--ease-out);
+}
+
+.quiz-switch input:checked + .quiz-switch-track {
+  background-color: var(--q-accent);
+}
+
+.quiz-switch input:checked + .quiz-switch-track::after {
+  transform: translateX(15px);
+}
+
+.quiz-switch input:focus-visible + .quiz-switch-track {
+  outline: 2px solid var(--q-accent);
+  outline-offset: 2px;
+}
+
+.quiz-home-note {
+  color: var(--q-muted);
+  font-size: 0.82rem;
+}
+
 /* ---------------------------- 顶部工具栏 ---------------------------- */
 
 .quiz-toolbar {
@@ -77,6 +303,64 @@ html[data-theme="light"] .quiz-app {
   flex-wrap: wrap;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--q-border);
+}
+
+.quiz-toolbar-left,
+.quiz-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.quiz-home-link {
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--q-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.quiz-home-link:hover {
+  color: var(--q-accent);
+}
+
+.quiz-timer {
+  padding: 2px 9px;
+  border: 1px solid var(--q-border);
+  border-radius: 999px;
+  color: var(--q-text);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 组卷进行中的提示条 */
+
+.quiz-paper-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--q-accent);
+  border-radius: 8px;
+  background-color: var(--q-accent-soft);
+  color: var(--q-accent);
+  font-size: 0.84rem;
+}
+
+.quiz-paper-exit {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.82rem;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .quiz-modes {
@@ -546,6 +830,14 @@ html[data-theme="light"] .quiz-app {
   color: var(--q-accent);
 }
 
+/* 图相同、只能靠选项区分时的提示行 */
+.quiz-result-hint {
+  display: block;
+  margin-top: 4px;
+  color: var(--q-muted);
+  font-size: 0.78rem;
+}
+
 .quiz-preview {
   padding: 0 16px 16px;
   border-top: 1px solid var(--q-border);
@@ -596,8 +888,6 @@ html[data-theme="light"] .quiz-app {
   background: #fff;
 }
 
-/* ---------------------------- 响应式 ---------------------------- */
-
 /* 数据集元信息：题量 / 版本 / 来源，弱化处理，不抢内容 */
 .quiz-foot {
   margin: 32px 0 0;
@@ -608,6 +898,8 @@ html[data-theme="light"] .quiz-app {
   line-height: 1.6;
   word-break: break-word;
 }
+
+/* ---------------------------- 响应式 ---------------------------- */
 
 @media screen and (max-width: 768px) {
   .quiz-card {
@@ -657,5 +949,25 @@ html[data-theme="light"] .quiz-app {
   .quiz-result-thumb {
     width: 58px;
     height: 46px;
+  }
+
+  .quiz-home-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .quiz-home-title {
+    font-size: 1.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-home-btn,
+  .quiz-switch-track,
+  .quiz-switch-track::after {
+    transition: none;
+  }
+
+  .quiz-home-btn:active {
+    transform: none;
   }
 }

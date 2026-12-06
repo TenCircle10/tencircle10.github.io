@@ -3,23 +3,108 @@ layout: note
 title: "机械工程题库 · 刷题"
 permalink: /quiz/
 render_with_liquid: false
+giscus: false
+description: "机械工程题库在线刷题：1005 道选择、判断、数值、匹配、简答题，支持自定义组卷、错题重刷与关键词搜索。"
 ---
 
-<link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207">
+<link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207b">
 
 <div id="quiz-app" class="quiz-app">
 
-  <!-- 顶部：模式切换 + 进度 -->
-  <div class="quiz-toolbar">
-    <div class="quiz-modes" role="tablist" aria-label="模式">
-      <button type="button" class="quiz-mode is-active" data-mode="practice" role="tab" aria-selected="true">刷题</button>
-      <button type="button" class="quiz-mode" data-mode="search" role="tab" aria-selected="false">搜索</button>
+  <!-- 题库首页：默认落点，不直接进题（用 div，避开主题的 section 元素选择器） -->
+  <div class="quiz-home" id="quiz-home">
+    <p class="quiz-home-kicker">机械工程题库</p>
+    <h2 class="quiz-home-title no-toc">先选一种方式</h2>
+    <p class="quiz-home-desc">
+      <span id="quiz-home-stat">1005 道题</span> · 选择 / 判断 / 数值 / 匹配 / 简答。错题自动记在本机，换设备不同步。
+    </p>
+
+    <div class="quiz-home-actions">
+      <button type="button" class="quiz-home-btn quiz-home-btn--primary" data-home-action="start">开始刷题</button>
+      <button type="button" class="quiz-home-btn" data-home-action="paper">自定义组卷</button>
+      <button type="button" class="quiz-home-btn" data-home-action="wrong">
+        错题重刷<span class="quiz-home-count" id="quiz-wrong-count">0</span>
+      </button>
+      <button type="button" class="quiz-home-btn" data-home-action="search">搜索题目</button>
     </div>
-    <div class="quiz-progress" id="quiz-progress" aria-live="polite"></div>
+
+    <!-- 组卷面板：按题型选题数，随机抽题 -->
+    <div class="quiz-paper" id="quiz-paper" hidden>
+      <div class="quiz-paper-head">
+        <strong>自定义组卷</strong>
+        <span>按题型选题数，随机抽题；参数写进链接，可直接分享</span>
+      </div>
+      <div class="quiz-paper-grid">
+        <label class="quiz-paper-row">
+          <span class="quiz-paper-label">选择</span>
+          <input type="number" class="quiz-paper-input" data-paper-type="single"
+                 min="0" value="10" inputmode="numeric" aria-label="选择题数">
+          <span class="quiz-paper-max" data-paper-max="single">/ 0</span>
+        </label>
+        <label class="quiz-paper-row">
+          <span class="quiz-paper-label">判断</span>
+          <input type="number" class="quiz-paper-input" data-paper-type="judge"
+                 min="0" value="5" inputmode="numeric" aria-label="判断题数">
+          <span class="quiz-paper-max" data-paper-max="judge">/ 0</span>
+        </label>
+        <label class="quiz-paper-row">
+          <span class="quiz-paper-label">数值</span>
+          <input type="number" class="quiz-paper-input" data-paper-type="numeric"
+                 min="0" value="0" inputmode="numeric" aria-label="数值题数">
+          <span class="quiz-paper-max" data-paper-max="numeric">/ 0</span>
+        </label>
+        <label class="quiz-paper-row">
+          <span class="quiz-paper-label">匹配</span>
+          <input type="number" class="quiz-paper-input" data-paper-type="match"
+                 min="0" value="0" inputmode="numeric" aria-label="匹配题数">
+          <span class="quiz-paper-max" data-paper-max="match">/ 0</span>
+        </label>
+        <label class="quiz-paper-row">
+          <span class="quiz-paper-label">简答</span>
+          <input type="number" class="quiz-paper-input" data-paper-type="short"
+                 min="0" value="0" inputmode="numeric" aria-label="简答题数">
+          <span class="quiz-paper-max" data-paper-max="short">/ 0</span>
+        </label>
+      </div>
+      <div class="quiz-paper-foot">
+        <span class="quiz-paper-total" id="quiz-paper-total">共 15 题</span>
+        <button type="button" class="quiz-home-btn quiz-home-btn--primary" id="quiz-paper-start">开始组卷</button>
+      </div>
+    </div>
+
+    <div class="quiz-home-foot">
+      <label class="quiz-switch">
+        <input type="checkbox" id="quiz-timer-toggle">
+        <span class="quiz-switch-track" aria-hidden="true"></span>
+        <span>计时</span>
+      </label>
+      <span class="quiz-home-note" id="quiz-home-note"></span>
+    </div>
   </div>
 
-  <!-- 刷题：筛选条 -->
-  <div class="quiz-filters" id="quiz-filters">
+  <!-- 工具栏（刷题 / 搜索时显示） -->
+  <div class="quiz-toolbar" id="quiz-toolbar" hidden>
+    <div class="quiz-toolbar-left">
+      <button type="button" class="quiz-home-link" data-home-action="home">← 题库首页</button>
+      <div class="quiz-modes" role="tablist" aria-label="模式">
+        <button type="button" class="quiz-mode is-active" data-mode="practice" role="tab" aria-selected="true">刷题</button>
+        <button type="button" class="quiz-mode" data-mode="search" role="tab" aria-selected="false">搜索</button>
+      </div>
+    </div>
+    <div class="quiz-toolbar-right">
+      <span class="quiz-timer" id="quiz-timer" hidden aria-label="本次用时">00:00</span>
+      <div class="quiz-progress" id="quiz-progress" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- 组卷进行中的提示条 -->
+  <div class="quiz-paper-banner" id="quiz-paper-banner" hidden>
+    <span id="quiz-paper-banner-text"></span>
+    <button type="button" class="quiz-paper-exit" id="quiz-paper-exit">退出组卷</button>
+  </div>
+
+  <!-- 刷题：筛选条（组卷时隐藏） -->
+  <div class="quiz-filters" id="quiz-filters" hidden>
     <div class="quiz-chip-group" role="group" aria-label="题型">
       <button type="button" class="quiz-chip is-active" data-filter="type" data-value="">全部</button>
       <button type="button" class="quiz-chip" data-filter="type" data-value="single">选择</button>
@@ -35,7 +120,7 @@ render_with_liquid: false
   </div>
 
   <!-- 刷题区 -->
-  <div class="quiz-practice" id="quiz-practice"></div>
+  <div class="quiz-practice" id="quiz-practice" hidden></div>
 
   <!-- 搜索区 -->
   <div class="quiz-search" id="quiz-search" hidden>

@@ -299,6 +299,7 @@ python sync_notes.py --no-clean                # 跳过清理（调试用，正�
 - **覆盖机制**：主题的暗色是 `@media (prefers-color-scheme: dark)` 写的、无法禁用，所以用 `html[data-theme="dark"]` / `html[data-theme="light"]` **双向覆盖**
 - **手绘质感**（仅主页）：依赖 `filter: url(#sketchy)` / `url(#sketchy-sm)`，SVG 滤镜定义在 `theme-switch.html` 里
 - **笔记页图标切换**：`.theme-toggle__icon--sun` / `--moon` 由 `html[data-theme]` 控制显隐，不靠 JS，首屏不会先画错再换
+- **可复用**：`_includes/theme-toggle.html` 改用 `data-theme-toggle` 绑定（不再用 id），一页可以放多个实例；脚本用 `querySelectorAll` 统一绑定并同步 `aria-pressed`。题库页 `/quiz/` 直接沿用布局里的这个按钮
 
 ### 4.2 Giscus 评论区
 
@@ -312,6 +313,7 @@ python sync_notes.py --no-clean                # 跳过清理（调试用，正�
 - **切换时跨 iframe 同步**：`window.updateGiscusTheme(theme)` 用 `postMessage` 通知；另外监听 `data.giscus.discussion` 事件，在 iframe 就绪后补发一次（解决懒加载时序）
 - **尺寸**：`.giscus-container` 保持 100%（不缩放），iframe 加 `color-scheme: light dark` + `border: none` + `width: 100%`
 - ⚠️ 头像来自 `avatars.githubusercontent.com`，国内可能加载失败 → **破图通常是网络问题**
+- **按页面关闭**：`note.html` 里 Giscus 包了 `{% unless page.giscus == false %}`，题库页 front matter 写 `giscus: false` 即可，其它笔记不受影响
 
 ### 4.3 每日一言
 
@@ -850,6 +852,60 @@ tocbot.init({
   送回刚离开的页面。
 - **首页只记录、不渲染按钮**：从首页点进笔记，笔记页的「返回」能落回首页
   原来的滚动位置；首页本身不出现多余按钮。
+
+### 4.10 题库页面（`/quiz/`）与复用范式
+
+**文件**
+
+| 文件 | 作用 |
+|---|---|
+| `quiz.md` | 唯一入口：`layout: note` + `permalink: /quiz/` + `render_with_liquid: false` + `giscus: false` |
+| `assets/quiz/questions.js` | 数据（`window.QUIZ_DATA`），交接方导出，原样搬运 |
+| `assets/quiz/app.js` | 引擎：首页、刷题、组卷、搜索、计时 |
+| `assets/quiz/quiz.css` | 样式，三套暗色选择器齐全 |
+| `assets/quiz/img/` | 题目图片，1077 张 |
+
+**为什么 `render_with_liquid: false`**：题库 HTML 里可能出现 JS / CSS 的花括号，
+交给 Liquid 会被吃掉。代价是**本页不能用 `{% include %}`**，所以主题开关仍由
+`note.html` 的 `.note-topbar` 提供（`_includes/theme-toggle.html` 已改成
+`data-theme-toggle` 多实例组件，可以在任意页面放多个）。
+
+**数据契约（不要改字段语义）**
+
+- `id` 是主键（原卷唯一 ID）：错题集、`?q=`、搜索索引、「去刷这道题」都用它；
+  `no` 只用于显示「第 N 题」和排序。旧格式（按题号存的错题）读取时会自动换算。
+- 判分只认 `answerLetters`；界面永远显示 `answer` 的内容，不显示 a/b/c 代号。
+- `answerLetters` / `answer` 为空的题标「不支持自动判分」，只展示不判分。
+- `total` 与实际数组长度不一致时，页脚会 `console.warn`。
+
+**功能与 URL**
+
+- 首页：`/quiz/` 无参数，默认落在「题库首页」，不直接进题。
+- 组卷：`?paper=single:10,judge:5&seed=123456`。种子固定，同一链接每次打开
+  都是同一套题，可直接分享；组卷期间筛选条隐藏，点「退出组卷」回到全库。
+- 刷题：`?mode=practice&type=judge&q=<id>`；搜索：`?mode=search`。
+- 计时：首页开关，偏好存 `localStorage.quizTimerOn`；只在刷题视图累加，
+  切到搜索或首页暂停，新开一轮清零。
+
+**复用范式（换一份题库）**
+
+1. 复制 `assets/quiz/` 三件套，替换 `questions.js` 与 `img/`。
+2. 改 `app.js` 顶部 `CONFIG`：`dataGlobal`、`basePath`、`imgPrefix`、
+   `storageWrong`、`storageTimer`。
+3. 新建页面：`layout: note`、`permalink: /xxx/`、`render_with_liquid: false`；
+   需要评论区就不要写 `giscus: false`。
+4. 图片放进 `imgPrefix` 对应目录，文件名与数据里的 `stemImgs` / `imgs` 一致。
+5. 可选：改页面标题、首页文案与题量描述。
+
+**Giscus**：题库页 front matter 写 `giscus: false`，`note.html` 用
+`{% unless page.giscus == false %}` 跳过评论区；其它笔记不受影响。
+
+**注意**
+
+- 1005 题 + 1077 张图约 32MB，图片全部 `loading="lazy"`；搜索列表缩略图同样懒加载。
+- 同题干题（645 道）按题干归一化归组：搜索列表优先用题干图做缩略图，
+  组内题干图相同时改用选项图；图也无法区分的组标「同题干·选项不同」，
+  并在列表里显示首选项文字作为区分。
 
 ---
 
