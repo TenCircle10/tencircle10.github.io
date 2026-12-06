@@ -139,7 +139,7 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
         <button type="button" class="quiz-link-btn" data-profile-action="export">导出</button>
         <button type="button" class="quiz-link-btn" data-profile-action="import">导入</button>
         <button type="button" class="quiz-link-btn" data-profile-action="clear">清理</button>
-        <button type="button" class="quiz-link-btn" data-intro-action="open">介绍</button>
+        <button type="button" class="quiz-link-btn" data-intro-action="open">项目简介</button>
       </span>
       <input type="file" id="quiz-import-file" accept=".json,application/json" hidden>
     </div>
@@ -204,18 +204,30 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
 
   <!-- 数据集元信息（题量 / 版本 / 来源），由 app.js 从 QUIZ_DATA 读取填充 -->
   <p class="quiz-foot" id="quiz-foot"></p>
+  <!-- 主页「每日一言」联动：同一天显示同一句，取不到就静默隐藏 -->
+  <p class="quiz-quote" id="quiz-quote" hidden></p>
 
-  <!-- 引导介绍：首次进入自动显示，累计 3 次后只从首页「介绍」打开 -->
+  <!-- 引导介绍：首次进入自动显示，累计 3 次后只从首页「项目简介」打开 -->
   <div class="quiz-intro" id="quiz-intro" hidden>
     <div class="quiz-intro-card" role="dialog" aria-modal="true" aria-labelledby="quiz-intro-title">
-      <p class="quiz-intro-kicker">机械工程题库</p>
-      <h2 class="quiz-intro-title" id="quiz-intro-title">刷题前先看三件事</h2>
+      <p class="quiz-intro-kicker">机械工程基础 · 题库</p>
+      <h2 class="quiz-intro-title" id="quiz-intro-title">关于这个题库</h2>
+      <p class="quiz-intro-text">
+        面向《机械工程基础》课程的免费刷题站：1005 道选择、判断、数值、匹配与简答题，
+        支持按题型组卷、关键词搜索和错题重刷。题目与图片整理自公开课程题库，答案以原卷为准。
+      </p>
+      <p class="quiz-intro-text">
+        由 <strong>TenCircle10</strong>（代号 <code>tencircle10</code>）制作，与
+        <strong>DeepSeek</strong> 合作完成题目整理、判分逻辑与页面开发。
+      </p>
+      <p class="quiz-intro-wish">祝学习顺利。</p>
+      <h3 class="quiz-intro-sub">怎么用</h3>
       <ul class="quiz-intro-list">
         <li><strong>四种入口</strong>：直接刷、自定义组卷、错题重刷、关键词搜索。</li>
         <li><strong>数据只在本机</strong>：错题与进度存在这台浏览器；换设备用首页的「导出 / 导入」带走。</li>
         <li><strong>判分口径</strong>：选择、判断、数值、匹配自动判；简答自评；原卷答案缺失的题只展示、不判分。</li>
       </ul>
-      <p class="quiz-intro-note">这个介绍会自动出现 3 次，之后可以从首页「介绍」随时打开。</p>
+      <p class="quiz-intro-note">本介绍只自动出现 <strong>三次</strong>，之后可从首页「项目简介」随时打开。</p>
       <div class="quiz-intro-foot">
         <button type="button" class="quiz-home-btn quiz-home-btn--primary" id="quiz-intro-close" data-intro-action="close">开始使用</button>
       </div>

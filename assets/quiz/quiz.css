@@ -1528,6 +1528,41 @@ html[data-theme="dark"] .quiz-thumb-img {
   justify-content: flex-end;
 }
 
+.quiz-intro-text {
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+  line-height: 1.8;
+}
+
+.quiz-intro-text code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background-color: var(--q-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+}
+
+.quiz-intro-wish {
+  margin: 0 0 14px;
+  color: var(--q-accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.quiz-intro-sub {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+}
+
+/* 主页每日一言联动：小字落款，取不到就隐藏 */
+.quiz-quote {
+  margin: 6px 0 0;
+  color: var(--q-muted);
+  font-size: 0.78rem;
+  line-height: 1.7;
+  text-align: right;
+}
+
 @media screen and (max-width: 560px) {
   .quiz-stats-grid {
     grid-template-columns: repeat(2, 1fr);

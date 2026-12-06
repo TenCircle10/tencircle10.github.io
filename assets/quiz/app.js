@@ -49,7 +49,7 @@
   var RECORDS_KEY = CONFIG.storageStats;
   var INTRO_KEY = CONFIG.storageIntro;
   var SEARCH_LIMIT = CONFIG.searchLimit;
-  var INTRO_LIMIT = 3;   // 引导自动出现 3 次，之后只从首页「介绍」手动打开
+  var INTRO_LIMIT = 3;   // 引导自动出现 3 次，之后只从首页「项目简介」手动打开
 
   var TYPE_LABEL = CONFIG.labels;
 
@@ -541,8 +541,48 @@
       if (e.key === "Escape") closeIntro();
     });
 
-    // 首次进入自动展示；累计 3 次后不再打扰，但首页「介绍」随时可看
+    // 首次进入自动展示；累计 3 次后不再打扰，但首页「项目简介」随时可看
     if (state.introCount < INTRO_LIMIT) showIntro(true);
+  }
+
+  /* ---------------------------- 主页每日一言 ---------------------------- */
+
+  // 与 homepage.html 的内联脚本保持一致：同一个 quotes.md、同一条
+  // 「按天取模」规则，所以同一天两处显示同一句。改一处记得改另一处。
+  function loadQuote() {
+    var el = $("quiz-quote");
+    if (!el) return;
+
+    function show(text) {
+      el.textContent = "「" + text + "」";
+      el.hidden = false;
+    }
+
+    var fallback = "所有的伟大，都源于一个勇敢的开始。";
+    if (typeof window.fetch !== "function") {
+      show(fallback);
+      return;
+    }
+
+    window.fetch("/assets/data/quotes.md")
+      .then(function (response) {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.text();
+      })
+      .then(function (text) {
+        var quotes = text.split("\n")
+          .map(function (line) {
+            // 兼容 Markdown 列表与纯文本，跳过标题和 HTML 注释
+            return line.replace(/^\s*(?:[-*+]|\d+\.)\s+/, "").trim();
+          })
+          .filter(function (q) {
+            return q.length > 0 && q.charAt(0) !== "#" && q.indexOf("<!--") !== 0;
+          });
+        if (!quotes.length) throw new Error("empty quotes");
+        var days = Math.floor(Date.now() / (1000 * 60 * 60 * 24));
+        show(quotes[days % quotes.length]);
+      })
+      .catch(function () { show(fallback); });
   }
 
   function loadTimerPref() {
@@ -2195,6 +2235,7 @@
     bindLightbox();
     bindKeyboard();
 
+    loadQuote();
     migrateRecords();
     renderMeta();
     renderProfile();
