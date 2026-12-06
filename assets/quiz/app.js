@@ -29,6 +29,8 @@
     imgPrefix: quizAttr("data-quiz-img", "/assets/quiz/img/"),
     storageWrong: STORAGE_PREFIX + "WrongSet",
     storageProfile: STORAGE_PREFIX + "Profile",
+    storageStats: STORAGE_PREFIX + "Stats",
+    storageIntro: STORAGE_PREFIX + "IntroSeen",
     storageTimer: STORAGE_PREFIX + "TimerOn",
     storageTimerMode: STORAGE_PREFIX + "TimerMode",
     storageTimerLimit: STORAGE_PREFIX + "TimerLimit",
@@ -44,7 +46,10 @@
   var IMG_PREFIX = CONFIG.imgPrefix;
   var WRONG_KEY = CONFIG.storageWrong;
   var PROFILE_KEY = CONFIG.storageProfile;
+  var RECORDS_KEY = CONFIG.storageStats;
+  var INTRO_KEY = CONFIG.storageIntro;
   var SEARCH_LIMIT = CONFIG.searchLimit;
+  var INTRO_LIMIT = 3;   // 引导自动出现 3 次，之后只从首页「介绍」手动打开
 
   var TYPE_LABEL = CONFIG.labels;
 
@@ -293,6 +298,253 @@
     return "" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
   }
 
+  /* ---------------------------- 学习统计 ---------------------------- */
+
+  // 每题一条：a = 作答次数，w = 错误次数（后来做对也不清零），
+  // t = 最近一次答错的时间戳。只统计能自动判分的题。
+  function loadRecords() {
+    try {
+      var raw = localStorage.getItem(RECORDS_KEY);
+      var obj = raw ? JSON.parse(raw) : null;
+      if (!obj || typeof obj !== "object" || Array.isArray(obj)) return {};
+      var out = {};
+      Object.keys(obj).forEach(function (id) {
+        var r = obj[id];
+        if (!r || typeof r !== "object") return;
+        var a = parseInt(r.a, 10);
+        var w = parseInt(r.w, 10);
+        if (!isFinite(a) || a < 0) a = 0;
+        if (!isFinite(w) || w < 0) w = 0;
+        if (a || w) out[id] = { a: a, w: w, t: parseInt(r.t, 10) || 0 };
+      });
+      return out;
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function saveRecords(map) {
+    try {
+      localStorage.setItem(RECORDS_KEY, JSON.stringify(map));
+    } catch (err) { /* 隐私模式下忽略 */ }
+  }
+
+  function recordAnswer(id, correct) {
+    var rec = state.records[id] || { a: 0, w: 0, t: 0 };
+    rec.a++;
+    if (!correct) {
+      rec.w++;
+      rec.t = Date.now();
+    }
+    state.records[id] = rec;
+    saveRecords(state.records);
+  }
+
+  // 旧版本只有错题集、没有逐题记录：首次升级时按「做过一次、错一次」补种，
+  // 之后不再补，避免「清空统计」下次启动又被错题本灌回来。
+  function migrateRecords() {
+    try {
+      if (localStorage.getItem(RECORDS_KEY) !== null) return;
+      var seeded = {};
+      Object.keys(state.wrong).forEach(function (id) {
+        seeded[id] = { a: 1, w: 1, t: 0 };
+      });
+      state.records = seeded;
+      saveRecords(state.records);
+    } catch (err) { /* 忽略 */ }
+  }
+
+  function computeStats() {
+    var total = QS.length;
+    var done = 0, wrongQ = 0, attempts = 0, errors = 0;
+    var once = 0, twice = 0, more = 0;
+    var byType = {};
+    CONFIG.types.forEach(function (t) {
+      byType[t] = { total: 0, done: 0, wrong: 0, attempts: 0, errors: 0 };
+    });
+
+    QS.forEach(function (q) {
+      var bucket = byType[q.type];
+      if (bucket) bucket.total++;
+
+      var r = state.records[q.id];
+      if (!r || !r.a) return;
+
+      done++;
+      attempts += r.a;
+      errors += r.w;
+      if (bucket) {
+        bucket.done++;
+        bucket.attempts += r.a;
+        bucket.errors += r.w;
+      }
+
+      if (r.w > 0) {
+        wrongQ++;
+        if (r.w === 1) once++;
+        else if (r.w === 2) twice++;
+        else more++;
+        if (bucket) bucket.wrong++;
+      }
+    });
+
+    return {
+      total: total,
+      done: done,
+      undone: total - done,
+      wrongQ: wrongQ,
+      attempts: attempts,
+      errors: errors,
+      once: once,
+      twice: twice,
+      more: more,
+      accuracy: attempts ? 1 - errors / attempts : null,
+      byType: byType
+    };
+  }
+
+  function pct(v) {
+    return v === null ? "—" : Math.round(v * 1000) / 10 + "%";
+  }
+
+  function renderStats() {
+    var s = computeStats();
+
+    function setText(id, text) {
+      var el = $(id);
+      if (el) el.textContent = text;
+    }
+
+    setText("quiz-stat-done", String(s.done));
+    setText("quiz-stat-undone", String(s.undone));
+    setText("quiz-stat-wrong", String(s.wrongQ));
+    setText("quiz-stat-acc", pct(s.accuracy));
+
+    var line = $("quiz-stats-errors");
+    if (line) {
+      line.textContent = "共作答 " + s.attempts + " 次，累计答错 " + s.errors +
+        " 次；错 1 次 " + s.once + " 题，错 2 次 " + s.twice +
+        " 题，错 3 次以上 " + s.more + " 题。";
+    }
+
+    var table = $("quiz-stats-table");
+    if (table) {
+      table.textContent = "";
+      var head = ce("div", "quiz-stats-row quiz-stats-row--head");
+      ["题型", "已做 / 总数", "错题", "正确率"].forEach(function (t) {
+        head.appendChild(ce("span", null, t));
+      });
+      table.appendChild(head);
+
+      CONFIG.types.forEach(function (t) {
+        var b = s.byType[t];
+        if (!b || !b.total) return;
+        var row = ce("div", "quiz-stats-row");
+        row.appendChild(ce("span", null, TYPE_LABEL[t] || t));
+        row.appendChild(ce("span", null, b.done + " / " + b.total));
+        row.appendChild(ce("span", null, String(b.wrong)));
+        row.appendChild(ce("span", null,
+          b.attempts ? pct(1 - b.errors / b.attempts) : "—"));
+        table.appendChild(row);
+      });
+    }
+  }
+
+  function bindStats() {
+    var host = $("quiz-stats");
+    if (!host) return;
+
+    host.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-stats-action]");
+      if (!btn) return;
+      var action = btn.getAttribute("data-stats-action");
+
+      if (action === "toggle") {
+        var detail = $("quiz-stats-detail");
+        if (!detail) return;
+        detail.hidden = !detail.hidden;
+        btn.setAttribute("aria-expanded", detail.hidden ? "false" : "true");
+        btn.textContent = detail.hidden ? "详情" : "收起";
+        renderStats();
+      } else if (action === "reset") {
+        resetStats();
+      }
+    });
+  }
+
+  function resetStats() {
+    if (!state.records || !Object.keys(state.records).length) {
+      homeNote("还没有可清空的统计。");
+      return;
+    }
+    if (!window.confirm("清空作答统计？错题本与代号不受影响。")) return;
+    state.records = {};
+    saveRecords(state.records);
+    renderStats();
+    updateHome();
+    homeNote("统计已清空，错题本保留。");
+  }
+
+  /* ---------------------------- 引导介绍 ---------------------------- */
+
+  function loadIntroCount() {
+    try {
+      var n = parseInt(localStorage.getItem(INTRO_KEY), 10);
+      return isFinite(n) && n > 0 ? n : 0;
+    } catch (err) {
+      return 0;
+    }
+  }
+
+  function saveIntroCount(n) {
+    try {
+      localStorage.setItem(INTRO_KEY, String(n));
+    } catch (err) { /* 忽略 */ }
+  }
+
+  function showIntro(auto) {
+    var layer = $("quiz-intro");
+    if (!layer) return;
+    state.introAuto = !!auto;
+    layer.hidden = false;
+    var btn = $("quiz-intro-close");
+    if (btn && btn.focus) btn.focus();
+  }
+
+  function closeIntro() {
+    var layer = $("quiz-intro");
+    if (!layer || layer.hidden) return;
+    layer.hidden = true;
+    if (state.introAuto) {
+      state.introCount++;
+      saveIntroCount(state.introCount);
+      state.introAuto = false;
+    }
+  }
+
+  function bindIntro() {
+    var layer = $("quiz-intro");
+    if (!layer) return;
+
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-intro-action]");
+      if (btn) {
+        if (btn.getAttribute("data-intro-action") === "open") showIntro(false);
+        else closeIntro();
+        return;
+      }
+      // 点遮罩空白处关闭；点卡片内部不关
+      if (e.target === layer) closeIntro();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeIntro();
+    });
+
+    // 首次进入自动展示；累计 3 次后不再打扰，但首页「介绍」随时可看
+    if (state.introCount < INTRO_LIMIT) showIntro(true);
+  }
+
   function loadTimerPref() {
     try {
       return localStorage.getItem(CONFIG.storageTimer) === "1";
@@ -358,6 +610,9 @@
     pos: 0,
     wrong: loadWrong(),
     profile: loadProfile(),      // { code: "MQ-7F3A2", nickname: "访客 3A2" }
+    records: loadRecords(),      // { <id>: { a: 作答次数, w: 错误次数, t: 最近答错 } }
+    introCount: loadIntroCount(),
+    introAuto: false,
     stats: { answered: 0, correct: 0 },
     current: null,       // 当前题的作答状态
     searchIndex: null,
@@ -859,6 +1114,7 @@
     }
 
     cur.correct = correct;
+    recordAnswer(q.id, correct);
 
     state.stats.answered++;
     if (correct) {
@@ -874,6 +1130,7 @@
 
     showResult(cardOf(), q, correct, false);
     updateProgress();
+    renderStats();
   }
 
   function cardOf() {
@@ -1096,6 +1353,8 @@
 
     var toggle = $("quiz-timer-toggle");
     if (toggle) toggle.checked = state.timer.on;
+
+    renderStats();
 
     CONFIG.types.forEach(function (t) {
       var max = document.querySelector('[data-paper-max="' + t + '"]');
@@ -1570,7 +1829,8 @@
       version: 1,
       code: state.profile.code,
       nickname: state.profile.nickname,
-      wrong: ids,
+      wrong: Object.keys(state.wrong),
+      stats: state.records,
       exportedAt: new Date().toISOString()
     };
     var text = JSON.stringify(payload, null, 2);
@@ -1618,7 +1878,27 @@
         if (!state.wrong[key]) added++;
         state.wrong[key] = 1;
       });
+
+      // 统计按「取较大值」合并：同一文件重复导入不会把次数翻倍
+      if (data.stats && typeof data.stats === "object" && !Array.isArray(data.stats)) {
+        Object.keys(data.stats).forEach(function (id) {
+          if (!byId[id]) return;
+          var src = data.stats[id] || {};
+          var a = parseInt(src.a, 10) || 0;
+          var w = parseInt(src.w, 10) || 0;
+          var t = parseInt(src.t, 10) || 0;
+          var mine = state.records[id] || { a: 0, w: 0, t: 0 };
+          state.records[id] = {
+            a: Math.max(mine.a, a),
+            w: Math.max(mine.w, w),
+            t: Math.max(mine.t, t)
+          };
+        });
+        saveRecords(state.records);
+      }
+
       saveWrong(state.wrong);
+      renderStats();
       updateHome();
       var from = data.code ? "（来自 " + data.code + "）" : "";
       var foreign = data.app && data.app !== CONFIG.basePath
@@ -1633,14 +1913,19 @@
 
   function clearLocalData() {
     var total = Object.keys(state.wrong).length;
-    if (!total && !state.timer.on) {
+    var recCount = Object.keys(state.records).length;
+    if (!total && !recCount && !state.timer.on) {
       homeNote("本机没有可清除的数据。");
       return;
     }
-    var msg = "将清除本机全部错题（" + total + " 条）与计时偏好，代号和昵称保留。确定？";
+    var msg = "将清除本机全部错题（" + total + " 条）、作答统计（" + recCount +
+      " 题）与计时偏好，代号和昵称保留。确定？";
     if (!window.confirm(msg)) return;
     state.wrong = {};
     saveWrong(state.wrong);
+    state.records = {};
+    saveRecords(state.records);
+    saveRecords(state.records);
     try {
       localStorage.removeItem(CONFIG.storageTimer);
       localStorage.removeItem(CONFIG.storageTimerMode);
@@ -1904,12 +2189,16 @@
     bindPaper();
     bindTimer();
     bindProfile();
+    bindStats();
+    bindIntro();
     bindSearch();
     bindLightbox();
     bindKeyboard();
 
+    migrateRecords();
     renderMeta();
     renderProfile();
+    renderStats();
     updateHome();
     updatePaperTotal();
     updateTimerUi();

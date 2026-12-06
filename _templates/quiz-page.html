@@ -92,6 +92,37 @@ description: "__DESCRIPTION__"
       </div>
     </div>
 
+    <!-- 学习统计：四个数字常驻，详情按需展开 -->
+    <div class="quiz-stats" id="quiz-stats">
+      <div class="quiz-stats-head">
+        <span class="quiz-stats-title">学习统计</span>
+        <button type="button" class="quiz-link-btn" data-stats-action="toggle" aria-expanded="false">详情</button>
+      </div>
+      <div class="quiz-stats-grid">
+        <div class="quiz-stat">
+          <span class="quiz-stat-num" id="quiz-stat-done">0</span>
+          <span class="quiz-stat-label">已做</span>
+        </div>
+        <div class="quiz-stat">
+          <span class="quiz-stat-num" id="quiz-stat-undone">0</span>
+          <span class="quiz-stat-label">未做</span>
+        </div>
+        <div class="quiz-stat">
+          <span class="quiz-stat-num" id="quiz-stat-wrong">0</span>
+          <span class="quiz-stat-label">答错过</span>
+        </div>
+        <div class="quiz-stat">
+          <span class="quiz-stat-num" id="quiz-stat-acc">—</span>
+          <span class="quiz-stat-label">正确率</span>
+        </div>
+      </div>
+      <div class="quiz-stats-detail" id="quiz-stats-detail" hidden>
+        <p class="quiz-stats-line" id="quiz-stats-errors"></p>
+        <div class="quiz-stats-table" id="quiz-stats-table"></div>
+        <button type="button" class="quiz-link-btn quiz-stats-reset" data-stats-action="reset">清空统计</button>
+      </div>
+    </div>
+
     <div class="quiz-home-foot">
       <label class="quiz-switch">
         <input type="checkbox" id="quiz-timer-toggle">
@@ -124,6 +155,7 @@ description: "__DESCRIPTION__"
         <button type="button" class="quiz-link-btn" data-profile-action="export">导出</button>
         <button type="button" class="quiz-link-btn" data-profile-action="import">导入</button>
         <button type="button" class="quiz-link-btn" data-profile-action="clear">清理</button>
+        <button type="button" class="quiz-link-btn" data-intro-action="open">介绍</button>
       </span>
       <input type="file" id="quiz-import-file" accept=".json,application/json" hidden>
     </div>
@@ -188,6 +220,23 @@ description: "__DESCRIPTION__"
 
   <!-- 数据集元信息（题量 / 版本 / 来源），由 app.js 从数据里读取填充 -->
   <p class="quiz-foot" id="quiz-foot"></p>
+
+  <!-- 引导介绍：首次进入自动显示，累计 3 次后只从首页「介绍」打开 -->
+  <div class="quiz-intro" id="quiz-intro" hidden>
+    <div class="quiz-intro-card" role="dialog" aria-modal="true" aria-labelledby="quiz-intro-title">
+      <p class="quiz-intro-kicker">__KICKER__</p>
+      <h2 class="quiz-intro-title" id="quiz-intro-title">刷题前先看三件事</h2>
+      <ul class="quiz-intro-list">
+        <li><strong>四种入口</strong>：直接刷、自定义组卷、错题重刷、关键词搜索。</li>
+        <li><strong>数据只在本机</strong>：错题与进度存在这台浏览器；换设备用首页的「导出 / 导入」带走。</li>
+        <li><strong>判分口径</strong>：选择、判断、数值、匹配自动判；简答自评；原卷答案缺失的题只展示、不判分。</li>
+      </ul>
+      <p class="quiz-intro-note">这个介绍会自动出现 3 次，之后可以从首页「介绍」随时打开。</p>
+      <div class="quiz-intro-foot">
+        <button type="button" class="quiz-home-btn quiz-home-btn--primary" id="quiz-intro-close" data-intro-action="close">开始使用</button>
+      </div>
+    </div>
+  </div>
 
 </div>
 
