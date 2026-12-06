@@ -553,6 +553,17 @@ html[data-theme="light"] .quiz-app {
 
 /* ---------------------------- 响应式 ---------------------------- */
 
+/* 数据集元信息：题量 / 版本 / 来源，弱化处理，不抢内容 */
+.quiz-foot {
+  margin: 32px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--q-border);
+  color: var(--q-muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
 @media screen and (max-width: 768px) {
   .quiz-card {
     padding: 16px 14px;

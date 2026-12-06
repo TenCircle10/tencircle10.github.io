@@ -2,6 +2,10 @@
    机械工程题库 · 答题 + 搜索
    依赖 window.QUIZ_DATA（questions.js），部署在 /quiz/。
    纯静态、无构建链；判分只认 answerLetters，界面上永远只显示答案内容。
+
+   身份标识：题目一律以原卷 id（唯一、稳定）为主键，用于错题集、?q= 链接、
+   搜索索引与「去刷这道题」；题号 no 只用于显示（第 N 题）和排序，不当主键。
+   id 与 no 的区别见交接文档 §2.2，两者都是一题一值，但只有 id 跨版本稳定。
    ========================================================================== */
 (function () {
   "use strict";
@@ -20,6 +24,16 @@
     match: "匹配",
     short: "简答"
   };
+
+  /* ---------------------------- 题目索引 ---------------------------- */
+
+  // 主键：原卷 id。no 只为兼容旧链接 / 旧错题记录保留查表能力。
+  var byId = {};
+  var byNo = {};
+  QS.forEach(function (q) {
+    byId[q.id] = q;
+    byNo[q.no] = q;
+  });
 
   /* ---------------------------- 小工具 ---------------------------- */
 
@@ -116,7 +130,12 @@
       var raw = localStorage.getItem(WRONG_KEY);
       var arr = raw ? JSON.parse(raw) : [];
       var map = {};
-      (arr || []).forEach(function (n) { map[n] = 1; });
+      // 新格式存 id 数组；旧格式存的是题号（数字），读到时换算成 id，
+      // 避免升级后把用户攒下的错题集丢掉。
+      (arr || []).forEach(function (key) {
+        var q = byId[key] || (typeof key === "number" ? byNo[key] : null);
+        if (q) map[q.id] = 1;
+      });
       return map;
     } catch (err) {
       return {};
@@ -125,7 +144,9 @@
 
   function saveWrong(map) {
     try {
-      localStorage.setItem(WRONG_KEY, JSON.stringify(Object.keys(map).map(Number)));
+      // id 是字符串主键，不要转成数字：类型一变键就对不上，
+      // 非纯数字的 id 还会变成 NaN。直接用 Object.keys 的字符串。
+      localStorage.setItem(WRONG_KEY, JSON.stringify(Object.keys(map)));
     } catch (err) { /* 隐私模式下忽略 */ }
   }
 
@@ -143,9 +164,6 @@
     searchIndex: null
   };
 
-  var byNo = {};
-  QS.forEach(function (q) { byNo[q.no] = q; });
-
   /* ---------------------------- 题池 ---------------------------- */
 
   function buildPool() {
@@ -153,20 +171,20 @@
       if (state.type && q.type !== state.type) return false;
       if (state.onlyImg && !hasImgs(q)) return false;
       if (state.onlySolution && !hasSolution(q)) return false;
-      if (state.onlyWrong && !state.wrong[q.no]) return false;
+      if (state.onlyWrong && !state.wrong[q.id]) return false;
       return true;
     });
     if (state.pos >= state.pool.length) state.pos = 0;
   }
 
-  function buildPoolById(no) {
+  function buildPoolById(id) {
     state.type = "";
     state.onlyImg = false;
     state.onlySolution = false;
     state.onlyWrong = false;
     buildPool();
     for (var i = 0; i < state.pool.length; i++) {
-      if (state.pool[i].no === no) {
+      if (state.pool[i].id === id) {
         state.pos = i;
         return true;
       }
@@ -197,6 +215,7 @@
     };
 
     var card = ce("article", "quiz-card");
+    card.setAttribute("data-qid", q.id);   // 稳定标识，便于定位与调试
 
     // 元信息
     var meta = ce("div", "quiz-meta");
@@ -446,12 +465,12 @@
     state.stats.answered++;
     if (correct) {
       state.stats.correct++;
-      if (state.wrong[q.no]) {
-        delete state.wrong[q.no];
+      if (state.wrong[q.id]) {
+        delete state.wrong[q.id];
         saveWrong(state.wrong);
       }
     } else {
-      state.wrong[q.no] = 1;
+      state.wrong[q.id] = 1;
       saveWrong(state.wrong);
     }
 
@@ -660,7 +679,7 @@
       grams.forEach(function (g) {
         if (seen[g]) return;
         seen[g] = 1;
-        (idx[g] || (idx[g] = [])).push(q.no);
+        (idx[g] || (idx[g] = [])).push(q.id);
       });
     });
     state.searchIndex = idx;
@@ -682,15 +701,15 @@
     var score = {};
 
     grams.forEach(function (g) {
-      (idx[g] || []).forEach(function (no) {
-        score[no] = (score[no] || 0) + 1;
+      (idx[g] || []).forEach(function (id) {
+        score[id] = (score[id] || 0) + 1;
       });
     });
 
     var nq = norm(query);
-    var hits = Object.keys(score).map(function (no) {
-      var q = byNo[no];
-      var s = score[no];
+    var hits = Object.keys(score).map(function (id) {
+      var q = byId[id];
+      var s = score[id];
       if (norm(q.stem).indexOf(nq) >= 0) s += 8;
       if (norm(q.answer).indexOf(nq) >= 0) s += 3;
       if (norm(q.solution).indexOf(nq) >= 0) s += 2;
@@ -717,6 +736,7 @@
 
   function resultCard(q, query) {
     var wrap = ce("div", "quiz-result");
+    wrap.setAttribute("data-qid", q.id);
     var head = ce("button", "quiz-result-head");
     head.type = "button";
 
@@ -800,7 +820,7 @@
     var go = ce("button", "quiz-btn", "去刷这道题 →");
     go.type = "button";
     go.addEventListener("click", function () {
-      if (buildPoolById(q.no)) {
+      if (buildPoolById(q.id)) {
         setMode("practice");
         renderPractice();
         syncUrl();
@@ -935,7 +955,7 @@
     if (state.onlySolution) params.push("sol=1");
     if (state.onlyWrong) params.push("wrong=1");
     if (state.mode === "practice" && state.pool[state.pos]) {
-      params.push("q=" + state.pool[state.pos].no);
+      params.push("q=" + encodeURIComponent(state.pool[state.pos].id));
     }
     var qs = params.length ? "?" + params.join("&") : "";
     try {
@@ -955,6 +975,19 @@
   }
 
   /* ---------------------------- 初始化 ---------------------------- */
+
+  // 数据集元信息落到页脚：题量按实际数组算，版本 / 来源取自 QUIZ_DATA。
+  function renderMeta() {
+    var host = $("quiz-foot");
+    if (!host) return;
+    var bits = ["共 " + QS.length + " 题"];
+    if (DATA.generated) bits.push("数据版本 " + DATA.generated);
+    if (DATA.source) bits.push("原卷：" + DATA.source);
+    host.textContent = bits.join(" · ");
+    if (DATA.total && DATA.total !== QS.length) {
+      console.warn("QUIZ_DATA.total 与题目数组长度不一致：", DATA.total, QS.length);
+    }
+  }
 
   function init() {
     var p = readUrl();
@@ -980,9 +1013,11 @@
     buildPool();
 
     if (p.q) {
-      var no = parseInt(p.q, 10);
-      if (no && byNo[no]) {
-        buildPoolById(no);
+      // 新链接用原卷 id；旧链接的 ?q=<题号> 仍然认，换算成 id 再定位
+      if (byId[p.q]) {
+        buildPoolById(p.q);
+      } else if (/^\d+$/.test(p.q) && byNo[parseInt(p.q, 10)]) {
+        buildPoolById(byNo[parseInt(p.q, 10)].id);
       }
     }
 
@@ -991,6 +1026,8 @@
     bindSearch();
     bindLightbox();
     bindKeyboard();
+
+    renderMeta();
 
     if (p.mode === "search") {
       setMode("search");

@@ -44,6 +44,9 @@ render_with_liquid: false
     <div class="quiz-search-results" id="quiz-search-results"></div>
   </div>
 
+  <!-- 数据集元信息（题量 / 版本 / 来源），由 app.js 从 QUIZ_DATA 读取填充 -->
+  <p class="quiz-foot" id="quiz-foot"></p>
+
 </div>
 
 <!-- 图片放大层 -->
