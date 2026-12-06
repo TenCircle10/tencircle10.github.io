@@ -168,6 +168,22 @@ html[data-theme="light"] .quiz-app {
   font-size: 0.8rem;
 }
 
+/* 同题干且题干图完全相同时，补在元信息行右侧的选项图缩略图 */
+.quiz-meta-thumb {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.quiz-meta-thumb .quiz-thumb-img {
+  width: 40px;
+  height: 40px;
+  max-height: 40px;
+  border-radius: 4px;
+  object-fit: contain;
+  background-color: #fff;
+}
+
 .quiz-badge {
   display: inline-block;
   padding: 1px 8px;
@@ -464,7 +480,9 @@ html[data-theme="light"] .quiz-app {
 }
 
 .quiz-result-head {
-  display: block;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
   width: 100%;
   padding: 12px 16px;
   border: 0;
@@ -473,6 +491,33 @@ html[data-theme="light"] .quiz-app {
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+/* 列表行左侧缩略图：题干文字相同或极相似时，靠它一眼区分 */
+.quiz-result-thumb {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 58px;
+  overflow: hidden;
+  border: 1px solid var(--q-border);
+  border-radius: 6px;
+  background-color: #fff;
+}
+
+.quiz-result-thumb .quiz-thumb-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+}
+
+.quiz-result-body {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .quiz-result-head:hover {
@@ -607,5 +652,10 @@ html[data-theme="light"] .quiz-app {
 
   .quiz-actions .quiz-btn {
     flex: 1 1 auto;
+  }
+
+  .quiz-result-thumb {
+    width: 58px;
+    height: 46px;
   }
 }

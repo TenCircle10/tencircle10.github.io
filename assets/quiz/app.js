@@ -35,6 +35,50 @@
     byNo[q.no] = q;
   });
 
+  /* ---------------------------- 题干归并 ---------------------------- */
+
+  // 1005 道题只有 442 种题干：同一句话配不同图、或同一张图配不同问法。
+  // 归一化去掉空白与标点后归组，用来判断一道题有没有「长得一样的兄弟」。
+  function stemKey(q) {
+    return String(q.stem || "").toLowerCase()
+      .replace(/[\s，。、；：？！,.;:?!（）()「」“”"'\-—/]+/g, "");
+  }
+
+  var stemGroups = {};
+  var stemSigs = {};
+  QS.forEach(function (q) {
+    var k = stemKey(q);
+    if (!k) return;
+    (stemGroups[k] || (stemGroups[k] = [])).push(q);
+    (stemSigs[k] || (stemSigs[k] = {}))[(q.stemImgs || []).join("|")] = 1;
+  });
+
+  function groupSize(q) {
+    var g = stemGroups[stemKey(q)];
+    return g ? g.length : 1;
+  }
+
+  // 同组题干图完全一样时，大图无法区分，只能靠选项图
+  function sharesStemImg(q) {
+    var sigs = stemSigs[stemKey(q)];
+    return !!sigs && Object.keys(sigs).length === 1 && groupSize(q) > 1;
+  }
+
+  function firstOptionImg(q) {
+    for (var i = 0; i < (q.options || []).length; i++) {
+      var im = q.options[i].imgs;
+      if (im && im.length) return im[0];
+    }
+    return "";
+  }
+
+  // 缩略图：优先题干图；组内题干图全一样时换第一张选项图，
+  // 否则缩略图彼此一模一样，等于没有区分作用。
+  function thumbOf(q) {
+    if (q.stemImgs && q.stemImgs.length && !sharesStemImg(q)) return q.stemImgs[0];
+    return firstOptionImg(q) || (q.stemImgs && q.stemImgs[0]) || "";
+  }
+
   /* ---------------------------- 小工具 ---------------------------- */
 
   function $(id) {
@@ -223,8 +267,25 @@
     meta.appendChild(ce("span", "quiz-badge", TYPE_LABEL[q.type] || q.type));
     if (q.multiple && q.type === "single") meta.appendChild(ce("span", "quiz-badge", "多选"));
     if (hasImgs(q)) meta.appendChild(ce("span", "quiz-badge", "含图"));
+    var famSize = groupSize(q);
+    if (famSize > 1) {
+      var fam = ce("span", "quiz-badge", "同题干 " + famSize + " 题");
+      fam.title = "这句话在题库里出现了 " + famSize + " 次，注意结合图形区分";
+      meta.appendChild(fam);
+    }
     if (!isAutoGradable(q) && q.type !== "short") {
       meta.appendChild(ce("span", "quiz-badge quiz-badge--warn", "不支持自动判分"));
+    }
+
+    // 题干图在组内完全相同时，正文里的大图无法区分，补一张选项图缩略图
+    if (sharesStemImg(q)) {
+      var oi = firstOptionImg(q);
+      if (oi) {
+        var tw = ce("span", "quiz-meta-thumb");
+        tw.title = "同题干题目的主图相同或缺失，这张选项图才是区分点";
+        tw.appendChild(imgEl(oi, "quiz-img quiz-thumb-img"));
+        meta.appendChild(tw);
+      }
     }
     card.appendChild(meta);
 
@@ -740,7 +801,16 @@
     var head = ce("button", "quiz-result-head");
     head.type = "button";
 
-    var meta = ce("div", "quiz-result-meta");
+    // 同题干 / 相似题靠文字分不出来，列表里直接给缩略图（题干图或选项图）
+    var thumb = thumbOf(q);
+    if (thumb) {
+      var tw = ce("span", "quiz-result-thumb");
+      tw.appendChild(imgEl(thumb, "quiz-thumb-img"));
+      head.appendChild(tw);
+    }
+
+    var body = ce("span", "quiz-result-body");
+    var meta = ce("span", "quiz-result-meta");
     meta.appendChild(ce("span", null, "第 " + q.no + " 题"));
     meta.appendChild(ce("span", "quiz-badge", TYPE_LABEL[q.type] || q.type));
     if (hasImgs(q)) meta.appendChild(ce("span", "quiz-badge", "含图"));
@@ -755,11 +825,12 @@
       }
     });
 
-    head.appendChild(meta);
+    body.appendChild(meta);
 
     var stemLine = ce("span", "quiz-result-stem");
     stemLine.appendChild(highlight(q.stem, query));
-    head.appendChild(stemLine);
+    body.appendChild(stemLine);
+    head.appendChild(body);
 
     var preview = ce("div", "quiz-preview");
     preview.hidden = true;
