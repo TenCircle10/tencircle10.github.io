@@ -30,7 +30,8 @@
     storageWrong: STORAGE_PREFIX + "WrongSet",
     storageTimer: STORAGE_PREFIX + "TimerOn",
     types: ["single", "judge", "numeric", "match", "short"],
-    labels: { single: "选择", judge: "判断", numeric: "数值", match: "匹配", short: "简答" }
+    labels: { single: "选择", judge: "判断", numeric: "数值", match: "匹配", short: "简答" },
+    searchLimit: 60   // 搜索结果最多渲染多少条；命中更多时摘要会注明
   };
 
   var DATA = window[CONFIG.dataGlobal];
@@ -39,6 +40,7 @@
   var QS = DATA.questions;
   var IMG_PREFIX = CONFIG.imgPrefix;
   var WRONG_KEY = CONFIG.storageWrong;
+  var SEARCH_LIMIT = CONFIG.searchLimit;
 
   var TYPE_LABEL = CONFIG.labels;
 
@@ -1098,7 +1100,7 @@
     });
 
     var nq = norm(query);
-    var hits = Object.keys(score).map(function (id) {
+    var ranked = Object.keys(score).map(function (id) {
       var q = byId[id];
       var s = score[id];
       if (norm(q.stem).indexOf(nq) >= 0) s += 8;
@@ -1109,8 +1111,12 @@
       });
       return { q: q, score: s };
     }).sort(function (a, b) {
-      return b.score - a.score;
-    }).slice(0, 60);
+      // 同分按题号，保证同一关键词的结果顺序稳定可复现
+      return b.score - a.score || a.q.no - b.q.no;
+    });
+
+    var total = ranked.length;
+    var hits = ranked.slice(0, SEARCH_LIMIT);
 
     if (!hits.length) {
       host.appendChild(ce("div", "quiz-empty",
@@ -1118,7 +1124,8 @@
       return;
     }
 
-    var summary = ce("div", "quiz-progress", "找到 " + hits.length + " 题 · 「" + query + "」");
+    var summary = ce("div", "quiz-progress", "找到 " + total + " 题 · 「" + query + "」" +
+      (total > hits.length ? "，显示前 " + hits.length + " 条" : ""));
     summary.setAttribute("role", "status");
     host.appendChild(summary);
 

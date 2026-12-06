@@ -54,7 +54,7 @@ kramdown:
   hard_wrap: false
 ```
 
-`exclude` 当前排除：`Gemfile`、`Gemfile.lock`、四个 README、`LICENSE`、`minimal-light.gemspec`、`html_source_file/`、`sync_notes.py`、`deploy.ps1`、`发布博客.bat`、`.gitignore`、`origin/`、`TECH_GUIDE.md`。
+`exclude` 当前排除：`Gemfile`、`Gemfile.lock`、四个 README、`LICENSE`、`minimal-light.gemspec`、`html_source_file/`、`sync_notes.py`、`quiz_validate.py`、`deploy.ps1`、`发布博客.bat`、`.gitignore`、`origin/`、`TECH_GUIDE.md`。
 
 **`Gemfile`**（仅供本地参考；GitHub Pages 使用自己的 gem 环境）
 
@@ -862,6 +862,8 @@ tocbot.init({
 | `quiz.md` | 入口：`layout: note` + `permalink: /mechanical-engineering-question-bank/` + `render_with_liquid: false` + `giscus: false` |
 | `quiz-redirect.html` | 旧地址 `/quiz/` 的 meta refresh 跳转页，保旧链接不死 |
 | `_templates/quiz-page.html` | 新建题库页的模板（占位符 + 用法注释），复制到根目录即用 |
+| `_templates/questions.example.js` | 数据骨架，五种题型各一条样本（注释删掉即合法 JSON） |
+| `quiz_validate.py` | 数据校验脚本（只读），发版前可加 `--strict` |
 | `assets/quiz/questions.js` | 数据（`window.QUIZ_DATA`），交接方导出，原样搬运 |
 | `assets/quiz/app.js` | 引擎：首页、刷题、组卷、搜索、计时 |
 | `assets/quiz/quiz.css` | 样式，三套暗色选择器齐全 |
@@ -883,13 +885,86 @@ tocbot.init({
 | `data-quiz-img` | `/assets/quiz/img/` | 图片目录 |
 | `data-quiz-storage` | `quiz` | localStorage 前缀，生成 `<前缀>WrongSet` / `<前缀>TimerOn` |
 
-**数据契约（不要改字段语义）**
+**数据格式（`questions.js`）**
 
-- `id` 是主键（原卷唯一 ID）：错题集、`?q=`、搜索索引、「去刷这道题」都用它；
-  `no` 只用于显示「第 N 题」和排序。旧格式（按题号存的错题）读取时会自动换算。
-- 判分只认 `answerLetters`；界面永远显示 `answer` 的内容，不显示 a/b/c 代号。
-- `answerLetters` / `answer` 为空的题标「不支持自动判分」，只展示不判分。
-- `total` 与实际数组长度不一致时，页脚会 `console.warn`。
+文件必须是 `window.<DATA_GLOBAL> = { ...严格 JSON... };`。对象体是 JSON，
+**不能有注释和尾逗号**，键名统一双引号 —— 引擎直接按 JSON 解析。
+骨架见 `_templates/questions.example.js`（删掉注释就是合法 JSON）。
+
+顶层字段：
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `generated` | string | 是 | 数据版本，建议写导出日期；页脚展示 |
+| `total` | int | 是 | 必须等于 `questions.length` |
+| `source` | string | 是 | 来源署名，页脚展示 |
+| `questions` | array | 是 | 题目数组，至少一条 |
+
+题目字段（“必填”指键必须存在；除 `no` / `id` / `type` / `stem` 外值可为空）：
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `no` | int | 是 | 卷面题号，覆盖 `1..N` 且唯一；只用于「第 N 题」显示与排序 |
+| `id` | string | 是 | 原卷唯一 ID，非空字符串；**主键**（错题集、`?q=`、搜索索引、跳题） |
+| `type` | string | 是 | `single` / `judge` / `numeric` / `match` / `short` |
+| `stem` | string | 是 | 题干纯文本，不能为空 |
+| `options` | array | 是 | 选项数组；数值 / 匹配 / 简答为空数组 |
+| `answer` | string | 是 | 展示用答案；界面只显示它，永不显示 a/b/c 代号 |
+| `answerLetters` | array | 是 | 判分用；选择题为选项代号子集，其它题型为空数组 |
+| `multiple` | bool | 是 | 仅 `single` 有意义，见判分表 |
+| `stemImgs` | array | 是 | 题干配图文件名（相对图片目录），如 `["q0001_stem.png"]` |
+| `answerImgs` | array | 是 | 答案配图文件名 |
+| `solution` | string | 是 | 详解文本，可空 |
+| `solutionImgs` | array | 是 | 详解配图文件名 |
+| `status` | string | 否 | 原卷状态（`正确` / `错误` / `未作答`），**引擎不读、不判分** |
+
+选项字段：
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `label` | string | 是 | 选择题 `a`–`e`；判断题 `对` / `错`；**本题内唯一** |
+| `text` | string | 是 | 选项文本；判断题留空（引擎直接用 `label` 当文案） |
+| `imgs` | array | 是 | 选项配图文件名；与 `text` 至少有一个非空 |
+
+判分口径：
+
+| 题型 | 作答方式 | 判定 | 备注 |
+|---|---|---|---|
+| `single` 单选 | 点选即判 | `answerLetters` 与所选**集合完全相等** | `multiple=false` |
+| `single` 多选 | 多选后点「提交」 | 集合完全相等，多选少选都算错 | 需 `multiple=true` **且**答案多于一个 |
+| `judge` | 点「对 / 错」 | `answer` 文本相等 | `answer` 只能是「对」或「错」 |
+| `numeric` | 输入后提交 | 数值差 ≤ `1e-6`；非数字退化为文本相等 | 建议 `answer` 写纯数字 |
+| `match` | 逐行下拉 | 每一行都对才算对 | `answer` 按 `,` 分条、`→`（或 `->`）切左右 |
+| `short` | 自评「会 / 不会」 | 不计正确率 | 只展示答案 |
+
+不判分条件：`single` 的 `answerLetters` 为空；`judge` / `numeric` 的 `answer`
+为空；`match` 的 `answer` 解析不出「左 → 右」行。这类题标「不支持自动判分」，
+可作答、可看答案，但不计对错、不计入正确率。
+
+**校验**
+
+```bash
+python quiz_validate.py                  # 默认 assets/quiz/questions.js + img/
+python quiz_validate.py --strict         # 警告也算失败（发版前）
+python quiz_validate.py --data <文件> --img-dir <目录>
+```
+
+检查：顶层字段与 `total`、`id` / `no` 唯一且覆盖 `1..N`、题型合法、
+`answerLetters` 是否为选项代号子集、判断题答案、匹配题可解析、图片文件存在。
+只读，不改任何文件；带注释的骨架也能直接校验（脚本会先剥注释）。
+
+当前题库的结果是 **0 错误 / 43 警告**，警告全部来自原卷导出遗留，按
+「不改数据口径」保留：
+
+- 26–29、457、458 六道选择题有重复代号 `b`；连同另外 4 道，共 26 处空选项
+  （既无文本也无图片）—— 界面会多渲染同名空按钮，判分不受影响；
+- 10 道选择题 `answerLetters` 为空、1 道判断题 `answer` 为空 —— 只展示、不判分。
+
+**地址与存储：两处必须同步**
+
+`permalink` 与 `data-quiz-base` 是同一个 URL，改地址必须一起改，
+`quiz-redirect.html` 里的旧地址跳转也要跟着更新。`data-quiz-storage` 是
+localStorage 前缀，多个题库必须互不相同，否则错题集与计时开关会串。
 
 **功能与 URL**
 
@@ -902,12 +977,19 @@ tocbot.init({
 
 **复用范式（换一份题库）**
 
-1. 复制 `_templates/quiz-page.html` 到仓库根目录，改名成英文 slug（单词用 `-` 连）。
-2. 准备 `questions.js` 与 `img/`；数据变量名、图片目录按下一节的属性填。
-3. 改页面 `<div id="quiz-app">` 上的 `data-quiz-*` 四个属性，尤其是
-   `data-quiz-data` 和 `data-quiz-storage`，多个题库必须互不相同。
+1. 复制 `_templates/questions.example.js` 到 `assets/<题库名>/questions.js`，
+   按上一节的字段表填题；五种题型各有一条样本可参照。
+2. 复制 `_templates/quiz-page.html` 到仓库根目录，改名成英文 slug（单词用 `-` 连），
+   替换全部 `__XXX__` 占位符（`__TITLE__` / `__SLUG__` / `__DATA_GLOBAL__` /
+   `__STORAGE_PREFIX__` / `__COUNT__` 等）。
+3. 改页面 `<div id="quiz-app">` 上的 `data-quiz-*` 四个属性：
+   `data-quiz-data` 对应数据变量名，`data-quiz-storage` 必须与其它题库不同；
+   `permalink` 与 `data-quiz-base` 保持同一个 URL。
 4. 图片放进 `data-quiz-img` 对应目录，文件名与数据里的 `stemImgs` / `imgs` 一致。
-5. 可选：改页面标题、首页 kicker / 文案、搜索提示词。
+5. 跑 `python quiz_validate.py --data <文件> --img-dir <目录>`，直到 0 错误；
+   新题库建议连警告一起清零（加 `--strict`）。当前这份题库有 43 条已知警告，
+   所以它只用默认模式（0 错误即通过），不要拿 `--strict` 判它失败。
+6. 可选：改页面标题、`description`（里面有手写题量）、首页 kicker / 文案、搜索提示词。
 
 **Giscus**：题库页 front matter 写 `giscus: false`，`note.html` 用
 `{% unless page.giscus == false %}` 跳过评论区；其它笔记不受影响。
@@ -915,6 +997,8 @@ tocbot.init({
 **注意**
 
 - 1005 题 + 1077 张图约 32MB，图片全部 `loading="lazy"`；搜索列表缩略图同样懒加载。
+- 搜索结果最多渲染 60 条（`CONFIG.searchLimit`），命中更多时摘要写「显示前 60 条」
+  并给出真实命中数；同分按题号排序，同一关键词的结果顺序稳定。
 - 同题干题（645 道）按题干归一化归组：搜索列表优先用题干图做缩略图，
   组内题干图相同时改用选项图；图也无法区分的组标「同题干·选项不同」，
   并在列表里显示首选项文字作为区分。

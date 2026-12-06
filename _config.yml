@@ -75,6 +75,7 @@ exclude:
   - minimal-light.gemspec
   - html_source_file/
   - sync_notes.py
+  - quiz_validate.py
   - deploy.ps1
   - "发布博客.bat"
   - .gitignore
