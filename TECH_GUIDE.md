@@ -883,7 +883,7 @@ tocbot.init({
 | `data-quiz-data` | `QUIZ_DATA` | 数据挂到 `window` 上的变量名 |
 | `data-quiz-base` | `/quiz/` | 页面 URL；本页显式写 `/mechanical-engineering-question-bank/` |
 | `data-quiz-img` | `/assets/quiz/img/` | 图片目录 |
-| `data-quiz-storage` | `quiz` | localStorage 前缀，生成 `<前缀>WrongSet` / `<前缀>TimerOn` / `<前缀>TimerMode` / `<前缀>TimerLimit` |
+| `data-quiz-storage` | `quiz` | localStorage 前缀，派生 `<前缀>WrongSet` / `<前缀>Profile` / `<前缀>TimerOn` / `<前缀>TimerMode` / `<前缀>TimerLimit` |
 
 **数据格式（`questions.js`）**
 
@@ -959,6 +959,37 @@ python quiz_validate.py --data <文件> --img-dir <目录>
 - 26–29、457、458 六道选择题有重复代号 `b`；连同另外 4 道，共 26 处空选项
   （既无文本也无图片）—— 界面会多渲染同名空按钮，判分不受影响；
 - 10 道选择题 `answerLetters` 为空、1 道判断题 `answer` 为空 —— 只展示、不判分。
+
+**本机身份与数据迁移（纯前端）**
+
+多人用同一份题库时，数据按浏览器隔离：每个人打开页面只读写自己这台机器的
+`localStorage`，互不影响。识别与迁移靠下面这套，不需要后端、不需要登录。
+
+| 项 | 说明 |
+|---|---|
+| 代号 | 首次进入生成 `MQ-XXXXX`（5 位，字符集去掉 `0/O/1/I`），存 `<前缀>Profile` |
+| 昵称 | 默认「访客 + 代号后三位」，点名字可就地改，最长 12 字，与代号同存 |
+| 导出 | 下载 `quiz-<代号>-<YYYYMMDD>.json`，含 `code` / `nickname` / `wrong` / `exportedAt` |
+| 导入 | 只合并当前题库存在的 id，失效 id 跳过并回报条数；同一文件可重复导入 |
+| 清理 | 二次确认后清空错题与计时偏好，代号与昵称保留 |
+| 死数据 | 启动时 `loadWrong()` 丢弃当前题库不存在的 id 并写回，不会越攒越脏 |
+
+导出格式（`version: 1`，字段只增不改，便于以后迁移）：
+
+```json
+{
+  "app": "/mechanical-engineering-question-bank/",
+  "version": 1,
+  "code": "MQ-7F3A2",
+  "nickname": "访客 3A2",
+  "wrong": ["1753760", "1753766"],
+  "exportedAt": "2026-12-07T01:30:00.000Z"
+}
+```
+
+**边界**：清缓存、换浏览器、无痕模式都会丢本机数据，跨设备只能手动导出再导入。
+代号不是账号，不做服务端校验，也不承担任何权限作用；要真登录与自动同步，
+必须另接后端（云数据库 + 认证），不在当前静态站的范围内。
 
 **地址与存储：两处必须同步**
 

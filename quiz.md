@@ -95,6 +95,22 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
       </div>
       <span class="quiz-home-note" id="quiz-home-note"></span>
     </div>
+
+    <!-- 本机身份：代号 / 昵称 / 导出 / 导入 / 清理，数据只存在这台浏览器 -->
+    <div class="quiz-profile" id="quiz-profile">
+      <span class="quiz-profile-label">本机身份</span>
+      <span class="quiz-profile-name" id="quiz-profile-name" title="点击改昵称">访客 3A2</span>
+      <input class="quiz-profile-input" id="quiz-profile-input" type="text"
+             maxlength="12" hidden aria-label="昵称">
+      <code class="quiz-profile-code" id="quiz-profile-code">MQ-00000</code>
+      <span class="quiz-profile-actions">
+        <button type="button" class="quiz-link-btn" data-profile-action="rename">改昵称</button>
+        <button type="button" class="quiz-link-btn" data-profile-action="export">导出</button>
+        <button type="button" class="quiz-link-btn" data-profile-action="import">导入</button>
+        <button type="button" class="quiz-link-btn" data-profile-action="clear">清理</button>
+      </span>
+      <input type="file" id="quiz-import-file" accept=".json,application/json" hidden>
+    </div>
   </div>
 
   <!-- 工具栏（刷题 / 搜索时显示） -->

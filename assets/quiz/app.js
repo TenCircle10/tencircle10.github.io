@@ -28,6 +28,7 @@
     basePath: quizAttr("data-quiz-base", "/quiz/"),
     imgPrefix: quizAttr("data-quiz-img", "/assets/quiz/img/"),
     storageWrong: STORAGE_PREFIX + "WrongSet",
+    storageProfile: STORAGE_PREFIX + "Profile",
     storageTimer: STORAGE_PREFIX + "TimerOn",
     storageTimerMode: STORAGE_PREFIX + "TimerMode",
     storageTimerLimit: STORAGE_PREFIX + "TimerLimit",
@@ -42,6 +43,7 @@
   var QS = DATA.questions;
   var IMG_PREFIX = CONFIG.imgPrefix;
   var WRONG_KEY = CONFIG.storageWrong;
+  var PROFILE_KEY = CONFIG.storageProfile;
   var SEARCH_LIMIT = CONFIG.searchLimit;
 
   var TYPE_LABEL = CONFIG.labels;
@@ -204,20 +206,29 @@
   /* ---------------------------- 状态 ---------------------------- */
 
   function loadWrong() {
+    var map = {};
+    var dropped = 0;
     try {
       var raw = localStorage.getItem(WRONG_KEY);
       var arr = raw ? JSON.parse(raw) : [];
-      var map = {};
       // 新格式存 id 数组；旧格式存的是题号（数字），读到时换算成 id，
       // 避免升级后把用户攒下的错题集丢掉。
       (arr || []).forEach(function (key) {
         var q = byId[key] || (typeof key === "number" ? byNo[key] : null);
         if (q) map[q.id] = 1;
+        else dropped++;
       });
-      return map;
+      if (dropped) {
+        // 换题库 / 换版本后旧 id 会失效。读到就顺手压实，
+        // 否则存储里会一直留着永远点不开的“死数据”。
+        try {
+          localStorage.setItem(WRONG_KEY, JSON.stringify(Object.keys(map)));
+        } catch (err2) { /* 写不进去就保持原样，不影响本次使用 */ }
+      }
     } catch (err) {
       return {};
     }
+    return map;
   }
 
   function saveWrong(map) {
@@ -226,6 +237,60 @@
       // 非纯数字的 id 还会变成 NaN。直接用 Object.keys 的字符串。
       localStorage.setItem(WRONG_KEY, JSON.stringify(Object.keys(map)));
     } catch (err) { /* 隐私模式下忽略 */ }
+  }
+
+  /* ---------------------------- 本机身份 ---------------------------- */
+
+  // 5 位代号，字符集去掉 0/O/1/I 这类肉眼易混的，避免口头/手抄出错。
+  // 纯前端生成，约 3300 万种组合；不是账号，只用于区分本机与导出文件。
+  var CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+
+  function genCode() {
+    var buf = null;
+    try {
+      if (window.crypto && window.crypto.getRandomValues) {
+        buf = new Uint8Array(5);
+        window.crypto.getRandomValues(buf);
+      }
+    } catch (err) { buf = null; }
+    var out = "";
+    for (var i = 0; i < 5; i++) {
+      var v = buf ? buf[i] : Math.floor(Math.random() * 256);
+      out += CODE_ALPHABET.charAt(v % CODE_ALPHABET.length);
+    }
+    return "MQ-" + out;
+  }
+
+  function defaultNickname(code) {
+    return "访客 " + code.slice(-3);
+  }
+
+  function loadProfile() {
+    try {
+      var raw = localStorage.getItem(PROFILE_KEY);
+      var obj = raw ? JSON.parse(raw) : null;
+      if (obj && typeof obj.code === "string" && obj.code) {
+        var nick = typeof obj.nickname === "string" ? obj.nickname.trim() : "";
+        return {
+          code: obj.code,
+          nickname: nick ? nick.slice(0, 12) : defaultNickname(obj.code)
+        };
+      }
+    } catch (err) { /* 落到新建 */ }
+    var code = genCode();
+    return { code: code, nickname: defaultNickname(code) };
+  }
+
+  function saveProfile(profile) {
+    try {
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    } catch (err) { /* 隐私模式下忽略，本次会话仍可正常用 */ }
+  }
+
+  function todayStamp() {
+    var d = new Date();
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    return "" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
   }
 
   function loadTimerPref() {
@@ -292,6 +357,7 @@
     pool: [],
     pos: 0,
     wrong: loadWrong(),
+    profile: loadProfile(),      // { code: "MQ-7F3A2", nickname: "访客 3A2" }
     stats: { answered: 0, correct: 0 },
     current: null,       // 当前题的作答状态
     searchIndex: null,
@@ -1483,6 +1549,178 @@
     }
   }
 
+  /* ------------------- 本机身份：显示 / 导出 / 导入 / 清理 ------------------- */
+
+  function renderProfile() {
+    var name = $("quiz-profile-name");
+    if (name) {
+      name.textContent = state.profile.nickname;
+      name.hidden = false;
+    }
+    var input = $("quiz-profile-input");
+    if (input) input.hidden = true;
+    var code = $("quiz-profile-code");
+    if (code) code.textContent = state.profile.code;
+  }
+
+  function exportData() {
+    var ids = Object.keys(state.wrong);
+    var payload = {
+      app: CONFIG.basePath,   // 用页面路径标识题库；换题库后不会混
+      version: 1,
+      code: state.profile.code,
+      nickname: state.profile.nickname,
+      wrong: ids,
+      exportedAt: new Date().toISOString()
+    };
+    var text = JSON.stringify(payload, null, 2);
+    var blob = null;
+    try {
+      blob = new Blob([text], { type: "application/json" });
+    } catch (err) { blob = null; }
+    if (!blob || !window.URL || !window.URL.createObjectURL) {
+      homeNote("当前浏览器不支持文件导出，请换一个浏览器再试。");
+      return;
+    }
+    var url = window.URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "quiz-" + state.profile.code + "-" + todayStamp() + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () {
+      try { window.URL.revokeObjectURL(url); } catch (err) { /* 忽略 */ }
+    }, 1000);
+    homeNote("已导出 " + ids.length + " 条错题；文件名里的 " +
+      state.profile.code + " 是本机代号。");
+  }
+
+  function importFile(file) {
+    if (!file) return;
+    if (file.size > 1024 * 1024) {
+      homeNote("文件超过 1MB，可能不是本页导出的错题文件。");
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var data = null;
+      try { data = JSON.parse(String(reader.result)); } catch (err) { data = null; }
+      if (!data || !Array.isArray(data.wrong)) {
+        homeNote("文件格式不对：缺少 wrong 数组。");
+        return;
+      }
+      var added = 0;
+      var skipped = 0;
+      data.wrong.forEach(function (id) {
+        var key = String(id);
+        if (!byId[key]) { skipped++; return; }
+        if (!state.wrong[key]) added++;
+        state.wrong[key] = 1;
+      });
+      saveWrong(state.wrong);
+      updateHome();
+      var from = data.code ? "（来自 " + data.code + "）" : "";
+      var foreign = data.app && data.app !== CONFIG.basePath
+        ? "，注意：文件来自另一份题库 " + data.app
+        : "";
+      homeNote("导入完成" + from + "：新增 " + added + " 条" +
+        (skipped ? "，跳过 " + skipped + " 条当前题库没有的题" : "") + foreign + "。");
+    };
+    reader.onerror = function () { homeNote("读取文件失败。"); };
+    reader.readAsText(file, "utf-8");
+  }
+
+  function clearLocalData() {
+    var total = Object.keys(state.wrong).length;
+    if (!total && !state.timer.on) {
+      homeNote("本机没有可清除的数据。");
+      return;
+    }
+    var msg = "将清除本机全部错题（" + total + " 条）与计时偏好，代号和昵称保留。确定？";
+    if (!window.confirm(msg)) return;
+    state.wrong = {};
+    saveWrong(state.wrong);
+    try {
+      localStorage.removeItem(CONFIG.storageTimer);
+      localStorage.removeItem(CONFIG.storageTimerMode);
+      localStorage.removeItem(CONFIG.storageTimerLimit);
+    } catch (err) { /* 忽略 */ }
+    state.timer.on = false;
+    state.timer.mode = "up";
+    state.timer.limit = TIMER_LIMIT_DEFAULT * 60000;
+    resetTimer();
+    updateTimerUi();
+    updateHome();
+    homeNote("已清除本机数据，代号 " + state.profile.code + " 保持不变。");
+  }
+
+  function bindProfile() {
+    saveProfile(state.profile);   // 新生成的代号立刻落盘，刷新不换号
+
+    var name = $("quiz-profile-name");
+    var input = $("quiz-profile-input");
+    var renaming = false;
+
+    function beginRename() {
+      if (!input || !name) return;
+      renaming = true;
+      input.value = state.profile.nickname;
+      name.hidden = true;
+      input.hidden = false;
+      input.focus();
+      if (input.select) input.select();
+    }
+
+    function commitRename() {
+      if (!renaming || !input) return;
+      renaming = false;
+      var v = String(input.value || "").trim().slice(0, 12);
+      state.profile.nickname = v || defaultNickname(state.profile.code);
+      saveProfile(state.profile);
+      renderProfile();
+    }
+
+    function cancelRename() {
+      renaming = false;
+      renderProfile();
+    }
+
+    if (name) name.addEventListener("click", beginRename);
+    if (input) {
+      input.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commitRename();
+        } else if (e.key === "Escape") {
+          cancelRename();
+        }
+      });
+      input.addEventListener("blur", commitRename);
+    }
+
+    var file = $("quiz-import-file");
+    if (file) {
+      file.addEventListener("change", function () {
+        importFile(file.files && file.files[0]);
+        file.value = "";   // 同一个文件可以重复导入
+      });
+    }
+
+    var host = $("quiz-profile");
+    if (host) {
+      host.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-profile-action]");
+        if (!btn) return;
+        var action = btn.getAttribute("data-profile-action");
+        if (action === "rename") beginRename();
+        else if (action === "export") exportData();
+        else if (action === "import" && file) file.click();
+        else if (action === "clear") clearLocalData();
+      });
+    }
+  }
+
   function bindSearch() {
     var input = $("quiz-search-input");
     if (!input) return;
@@ -1665,11 +1903,13 @@
     bindHome();
     bindPaper();
     bindTimer();
+    bindProfile();
     bindSearch();
     bindLightbox();
     bindKeyboard();
 
     renderMeta();
+    renderProfile();
     updateHome();
     updatePaperTotal();
     updateTimerUi();
