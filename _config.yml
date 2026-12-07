@@ -76,6 +76,7 @@ exclude:
   - html_source_file/
   - sync_notes.py
   - quiz_validate.py
+  - source_audit.py
   - deploy.ps1
   - "发布博客.bat"
   - .gitignore
