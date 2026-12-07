@@ -1554,6 +1554,18 @@ html[data-theme="dark"] .quiz-thumb-img {
   font-size: 0.9rem;
 }
 
+/* 按 ID 直达失败的提示，落在首页四个入口下方 */
+.quiz-notice {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--q-accent);
+  border-radius: 6px;
+  background-color: var(--q-accent-soft);
+  color: var(--q-text);
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
 /* 主页每日一言联动：小字落款，取不到就隐藏 */
 .quiz-quote {
   margin: 6px 0 0;

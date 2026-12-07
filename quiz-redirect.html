@@ -11,7 +11,12 @@ sitemap: false
   <meta name="robots" content="noindex">
   <title>题库已迁移</title>
   <link rel="canonical" href="/mechanical-engineering-question-bank/">
-  <meta http-equiv="refresh" content="0; url=/mechanical-engineering-question-bank/">
+  <noscript><meta http-equiv="refresh" content="0; url=/mechanical-engineering-question-bank/"></noscript>
+  <script>
+    // 旧地址 /quiz/?id=1753760 必须把查询串带过去，否则按 ID 直达会丢参数；
+    // meta refresh 带不了 query，所以默认走 JS，无 JS 时才退到 noscript 里的跳转。
+    location.replace("/mechanical-engineering-question-bank/" + location.search + location.hash);
+  </script>
 </head>
 <body>
   <p>题库地址已改为

@@ -867,6 +867,30 @@
     return locateInPool(id);
   }
 
+  // 链接里的目标：主键 id 优先；兼容旧链接把题号也当 q 传过来（1–N 回退到 byNo）。
+  function resolveTarget(raw) {
+    if (!raw) return "";
+    if (byId[raw]) return raw;
+    if (/^\d+$/.test(raw)) {
+      var item = byNo[parseInt(raw, 10)];
+      if (item) return item.id;
+    }
+    return "";
+  }
+
+  // 目标题不存在时留在首页给一句人话，不白屏也不硬塞第一题
+  function showNotice(text) {
+    var el = $("quiz-notice");
+    if (!el) return;
+    el.textContent = text;
+    el.hidden = false;
+  }
+
+  function hideNotice() {
+    var el = $("quiz-notice");
+    if (el) el.hidden = true;
+  }
+
   /* ---------------------------- 刷题渲染 ---------------------------- */
 
   function renderPractice() {
@@ -1333,6 +1357,7 @@
     var progress = $("quiz-progress");
 
     if (home) home.hidden = view !== "home";
+    if (view !== "home") hideNotice();
     if (toolbar) toolbar.hidden = view === "home";
     if (practice) practice.hidden = view !== "practice";
     if (search) search.hidden = view !== "search";
@@ -2165,7 +2190,9 @@
         if (state.onlyWrong) params.push("wrong=1");
       }
       if (state.pool[state.pos]) {
-        params.push("q=" + encodeURIComponent(state.pool[state.pos].id));
+        // 纯直达用 ?id=主键；带筛选/组卷时沿用 q，重开链接能接着同一个池往下做
+        var key = params.length ? "q" : "id";
+        params.push(key + "=" + encodeURIComponent(state.pool[state.pos].id));
       }
     }
     var qs = params.length ? "?" + params.join("&") : "";
@@ -2212,15 +2239,16 @@
     syncChips();
     buildPool();
 
-    if (p.q) {
-      if (!locateInPool(p.q)) {
-        // 不在当前池（比如换了组卷参数）时，退回全库定位
-        if (byId[p.q]) {
-          buildPoolById(p.q);
-        } else if (/^\d+$/.test(p.q) && byNo[parseInt(p.q, 10)]) {
-          buildPoolById(byNo[parseInt(p.q, 10)].id);
-        }
-      }
+    // 按 ID 直达：id 优先于 q，且不套筛选条件，直接落到那道题（交接文档 4.1）；
+    // q 是旧链接的别名，能落在当前筛选池里就不拆池，否则才退回全库。
+    var wantTarget = p.id || p.q;
+    var targetId = resolveTarget(wantTarget);
+    if (targetId && p.id) {
+      buildPoolById(targetId);
+    } else if (targetId && !locateInPool(targetId)) {
+      buildPoolById(targetId);
+    } else if (wantTarget && !targetId) {
+      showNotice("没有找到 ID 为 " + wantTarget + " 的题目，可能是题库版本不同。");
     }
 
     bindModes();
@@ -2244,11 +2272,13 @@
     updatePaperTotal();
     updateTimerUi();
 
-    if (state.paper) {
+    if (wantTarget && !targetId) {
+      setView("home");   // 失效 ID：留在首页，让提示可见
+    } else if (state.paper) {
       setView("practice");
     } else if (p.mode === "search") {
       setView("search");
-    } else if (p.mode === "practice" || p.q || p.type ||
+    } else if (p.mode === "practice" || targetId || p.type ||
                p.onlyImg || p.onlySolution || p.onlyWrong) {
       setView("practice");
     } else {
