@@ -507,7 +507,7 @@
       } else if (action === "export-wrong") {
         exportWrongMd();
       } else if (action === "print-wrong") {
-        printWrong();
+        exportWrongPdf();
       }
     });
   }
@@ -613,14 +613,25 @@
     homeNote("已导出 " + list.length + " 道错题；图片是站点链接，断网时看不到。");
   }
 
-  function printWrong() {
+  // 题库名：首页 kicker 就是各页自己的名字（机械工程题库 / 人工智能与计算科学 · 题库），
+  // 不要在引擎里写死某个题库的名字。
+  function bankName() {
+    var el = document.querySelector(".quiz-home-kicker");
+    var name = el ? (el.textContent || "").trim() : "";
+    return name || "题库";
+  }
+
+  // 错题导出 PDF：走浏览器打印 -> 目标选「另存为 PDF」。
+  // 不引 jsPDF 之类的库：中文要额外塞几 MB 字体，还不一定能排版公式，
+  // 浏览器自带的打印排版对中文和分页反而更稳。
+  function exportWrongPdf() {
     var list = wrongList();
     if (!list.length) {
       homeNote("错题本是空的，先刷几道吧。");
       return;
     }
     if (!window.print) {
-      homeNote("当前浏览器不支持直接打印，用「导出错题 .md」吧。");
+      homeNote("当前浏览器不支持打印，改用「导出错题 .md」吧。");
       return;
     }
 
@@ -629,9 +640,10 @@
 
     var wrap = ce("div", "quiz-print");
     wrap.id = "quiz-print";
-    wrap.appendChild(ce("h1", null, "机械工程题库 · 错题本"));
+    wrap.appendChild(ce("h1", null, bankName() + " · 错题本"));
     wrap.appendChild(ce("p", "quiz-print-meta",
-      "导出时间：" + fmtNow() + " · 共 " + list.length + " 题 · 按错误次数排序"));
+      "导出时间：" + fmtNow() + " · 共 " + list.length + " 题 · 按错误次数排序 · 代号 " +
+      state.profile.code));
 
     list.forEach(function (q) {
       var item = ce("article", "quiz-print-item");
@@ -673,8 +685,14 @@
     document.body.appendChild(wrap);
     document.body.classList.add("quiz-printing");
 
+    // 打印对话框里「另存为 PDF」默认拿 document.title 当文件名，
+    // 临时换成一个能认的标题，打印结束（含取消）再还原。
+    var oldTitle = document.title;
+    document.title = "错题本-" + state.profile.code + "-" + todayStamp();
+
     var cleanup = function () {
       document.body.classList.remove("quiz-printing");
+      document.title = oldTitle;
       if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
       window.removeEventListener("afterprint", cleanup);
     };
@@ -684,6 +702,9 @@
     function goPrint() {
       if (printed) return;
       printed = true;
+      // 打印对话框里把「目标 / 打印机」换成「另存为 PDF」就是导出 PDF，
+      // 这句只在屏幕上显示（.quiz-print 里没有它），不会印进纸面。
+      homeNote("在打印对话框里把「目标」选成「另存为 PDF」，即可得到 PDF。");
       window.print();
     }
 
