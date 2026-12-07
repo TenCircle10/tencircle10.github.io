@@ -780,35 +780,57 @@ html[data-quiz-slow-seen] .quiz-home-tip {
   color: var(--q-accent);
 }
 
-.quiz-option-check {
+/* 选项前的标记：单选是圆圈、多选是方框（形状不同，扫一眼就知道要不要多选）。
+   单选选中 = 实心圆 + 内白点；多选选中 = 实心方块 + 对勾。全部用 CSS 画，
+   不引图标字体、不加背景图。 */
+.quiz-option-pick {
+  display: flex;
   flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
   width: 15px;
   height: 15px;
   margin-top: 3px;
   border: 1.5px solid var(--q-border);
-  border-radius: 4px;
   background-color: var(--q-bg);
 }
 
-/* 选中时打勾：两条边旋转 45° 画出来，不用图标字体 / 背景图 */
-.quiz-option-check::after {
+.quiz-option-pick--radio {
+  border-radius: 50%;
+}
+
+.quiz-option-pick--check {
+  border-radius: 4px;
+}
+
+/* 单选：内部小白点（颜色跟卡片底色走，暗色下自动反色） */
+.quiz-option-pick--radio::after {
   content: "";
-  display: block;
-  width: 4px;
-  height: 8px;
-  margin: 0 auto;
-  border: solid var(--q-bg);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg) translate(-1px, -1px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--q-bg);
   opacity: 0;
 }
 
-.quiz-option.is-selected .quiz-option-check {
+/* 多选：对勾，两条边旋转 45° 画出来 */
+.quiz-option-pick--check::after {
+  content: "";
+  width: 4px;
+  height: 8px;
+  margin-top: -2px;
+  border: solid var(--q-bg);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  opacity: 0;
+}
+
+.quiz-option.is-selected .quiz-option-pick {
   border-color: var(--q-accent);
   background-color: var(--q-accent);
 }
 
-.quiz-option.is-selected .quiz-option-check::after {
+.quiz-option.is-selected .quiz-option-pick::after {
   opacity: 1;
 }
 
@@ -905,6 +927,11 @@ html[data-theme="dark"] .quiz-thumb-img {
 .quiz-option-text {
   flex: 1 1 auto;
   min-width: 0;
+}
+
+/* 图片是「点开看大图」，和选项的点击是两回事：光标先说清楚 */
+.quiz-app img.quiz-img {
+  cursor: zoom-in;
 }
 
 .quiz-option.is-selected {

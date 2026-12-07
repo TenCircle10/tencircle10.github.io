@@ -1022,8 +1022,13 @@ description: "…"                # 页面 meta，搜索引擎用
 **单选题与多选题怎么区分**（同一 `type: single`，靠 `multiple` 与答案个数）：
 
 - 题头徽章直接写「单选」/「多选」（`.quiz-badge--multi` 走主色），不再只写「选择」；
-- 多选的每个选项前面挂一个方框 `span.quiz-option-check`，选中打勾；单选没有方框；
+- 选项前统一挂标记 `span.quiz-option-pick`：**单选是圆圈**（`--radio`，选中=实心+内白点）、
+  **多选是方框**（`--check`，选中=实心+对勾）。形状不同，扫一眼就知道要不要多选；
 - 多选在选项下方多一句「选完点『提交』判分，少选、多选都算错」；
+- **点击语义拆开**：点在 `<img>` 上只放大（`cursor: zoom-in`），点在选项的其它区域
+  （标记、文字、留白）才是选选项 —— 一次点击只做一件事。所以 `renderSingle` 的
+  点击回调遇到 `IMG` 直接 return，`bindLightbox` 也只认 `<img>`（不再对
+  `.quiz-option-imgs` 容器生效，否则容器上的留白会被两套逻辑同时接管）；
 - 判定统一走 `isMulti(q)`（`type=single` + `multiple` + `answerLetters.length > 1`），
   徽章与选项都用它，**别各写一套条件**。
 

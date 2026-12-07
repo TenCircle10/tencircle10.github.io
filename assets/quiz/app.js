@@ -1423,9 +1423,11 @@
       btn.type = "button";
       btn.setAttribute("data-label", opt.label);
 
-      // 多选题：每个选项前面加个方框（单选的选项没有），选中有勾，
-      // 形状上就和「点一下就判」的单选分开了
-      if (multiple) btn.appendChild(ce("span", "quiz-option-check"));
+      // 选项前统一挂标记：单选圆圈、多选方框。形状不同，扫一眼就知道这题
+      // 要不要多选；选中态由 .is-selected 驱动，CSS 里画点 / 画勾。
+      btn.appendChild(ce("span", multiple
+        ? "quiz-option-pick quiz-option-pick--check"
+        : "quiz-option-pick quiz-option-pick--radio"));
       btn.appendChild(ce("span", "quiz-option-label", opt.label + "."));
       var body = ce("span", "quiz-option-text", opt.text || "");
       btn.appendChild(body);
@@ -1436,8 +1438,11 @@
         body.appendChild(iw);
       }
 
-      btn.addEventListener("click", function () {
+      btn.addEventListener("click", function (e) {
         if (state.current.done) return;
+        // 点在图上就是「看大图」，不当作选项：一次点击只做一件事。
+        // 题干 / 答案图同样由 bindLightbox 处理。
+        if (e.target && e.target.tagName === "IMG") return;
         if (multiple) {
           var i = state.current.selected.indexOf(opt.label);
           if (i >= 0) {
@@ -2713,17 +2718,11 @@
     document.addEventListener("click", function (e) {
       var t = e.target;
       if (!t || !t.classList) return;
-      if (t.classList.contains("quiz-img") || t.closest(".quiz-option-imgs")) {
-        var src = t.tagName === "IMG" ? t.src : null;
-        if (!src) {
-          var inner = t.querySelector("img");
-          src = inner ? inner.src : null;
-        }
-        if (src) {
-          img.src = src;
-          box.hidden = false;
-        }
-      }
+      // 只认图片本身：点选项的其它区域（含图片容器的留白）一律算选选项，
+      // 避免「点一下既选中又弹大图」。
+      if (t.tagName !== "IMG" || !t.classList.contains("quiz-img")) return;
+      img.src = t.src;
+      box.hidden = false;
     });
 
     box.addEventListener("click", function () {
