@@ -22,13 +22,17 @@
 |---|---|---|---|
 | 主页 | `index.md`（`layout: homepage`） | `_layouts/homepage.html` | `/` |
 | 笔记 | `notes/*.md`（脚本生成，`layout: note`） | `_layouts/note.html` | `/notes/<slug>/` |
+| 题库 | `quiz.html`、`review/questions.html`（`layout: null`） | 自带 `<!DOCTYPE>` / `<head>` / `<main class="quiz-page">`，**不套任何布局** | `/mechanical-engineering-question-bank/` 等 |
 
 - **主页**：经典 Minimal Light 结构 —— 左侧固定侧边栏（头像、社交图标、日夜开关、每日一言）+ 右侧正文
 - **笔记页**：后来重做的「顶部导航栏 + 居中阅读区」结构，**没有侧边栏**
   - 顶栏：左=头像+昵称（点击回主页）+「返回」按钮，中=笔记标题（`flex: 1` 撑满并居中、省略号）；右侧不再放「返回主页」
   - 阅读区 `max-width: 860px` 居中；右下角有返回顶部按钮
-  - 应用页（题库）在 front matter 写 `nav: false`：顶栏与右上主题钮整块不渲染；
-    「项目简介」底栏只留「开始使用」、不放回主页链接，明暗切换放在首页设置行与刷题工具栏（见 4.10）
+- **题库页**：独立 html 文档，跟主页、笔记页**平级**（`layout: null`），不套任何布局
+  - 自己写 `<html>/<head>/<main class="quiz-page">`，栏宽 860px 与笔记正文一致（见 `quiz.css`）
+  - 也因此没有加载遮罩、目录、MathJax、Mermaid、正文淡入：首屏只等 `quiz.css` 与数据
+  - 顶栏与右上主题钮都不存在；「项目简介」底栏只留「开始使用」、不放回主页链接，
+    明暗切换放在首页设置行与刷题工具栏（见 4.10）
 - **笔记列表**：`notes.md` 是个没有 front matter 的片段，被 `index.md` 用 `include_relative` 引入；列表用 Liquid 遍历 `site.pages` 自动生成，先按 `page.public == true` 过滤掉「隐藏仓」的笔记，再按文件名关键词（`test` / `torture` / `测试` / `demo`）过滤掉测试文件
 
 > ⚠️ 布局里刻意用 `<nav>` / `<main>` 而不是 `<header>` / `<section>`：主题 `_sass` 里有 `header{position:fixed;width:232px}`、`section{width:650px;float:right}` 这类**元素选择器**，用 `<section>` 会被那套侧边栏布局命中。
@@ -665,9 +669,12 @@ assets/css/obsidian-callouts.css.bak
 
 #### 按页面关闭（`toc: false`）
 
-应用页（题库等）在 front matter 写 `toc: false`：`note.html` 整块不渲染移动端
+少数阅读页在 front matter 写 `toc: false`：`note.html` 整块不渲染移动端
 按钮 / 遮罩 / 侧栏，Tocbot 的 CSS 与 JS 也不加载，`.note-container` 自动加
 `.no-toc`（收窄到 900px 并居中，正文仍按 860 收口）。
+
+**题库页不走这条路**：它是独立 html（`layout: null`），压根没有 `note.html` 参与，
+自然没有目录；front matter 里再写 `toc:` / `nav:` / `math:` 都是无效字段。
 
 不写这个开关时只能靠标题上的 `no-toc` 类逐个排除，因为 **Tocbot 扫的是
 `.note-main` 里所有 h2/h3，包括 `hidden` 的弹层**——题库介绍层就把「关于这个
@@ -878,9 +885,9 @@ tocbot.init({
 
 | 文件 | 作用 |
 |---|---|
-| `quiz.md` | 入口：`layout: note` + `permalink: /mechanical-engineering-question-bank/` + `render_with_liquid: false` + `giscus: false` |
+| `quiz.html` | 入口：**独立文档**（`layout: null` + `permalink: /mechanical-engineering-question-bank/`），自带 `<!DOCTYPE>` / `<head>` / `<main class="quiz-page">` |
 | `quiz-redirect.html` | 旧地址 `/quiz/` 的 meta refresh 跳转页，保旧链接不死 |
-| `_templates/quiz-page.html` | 新建题库页的模板（占位符 + 用法注释），复制到根目录即用 |
+| `_templates/quiz-page.html` | 新建题库页的模板（占位符 + 用法注释），复制到根目录改名为 `<slug>.html` 即用 |
 | `_templates/questions.example.js` | 数据骨架，五种题型各一条样本（注释删掉即合法 JSON） |
 | `quiz_validate.py` | 数据校验脚本（只读），发版前可加 `--strict` |
 | `assets/quiz/questions.js` | 数据（`window.QUIZ_DATA`），交接方导出，原样搬运 |
@@ -888,10 +895,18 @@ tocbot.init({
 | `assets/quiz/quiz.css` | 样式，三套暗色选择器齐全 |
 | `assets/quiz/img/` | 题目图片，1077 张 |
 
-**为什么 `render_with_liquid: false`**：题库 HTML 里可能出现 JS / CSS 的花括号，
-交给 Liquid 会被吃掉。代价是**本页不能用 `{% include %}`**，所以主题按钮的标记
-直接写在 `quiz.md` 里（`data-theme-toggle` 多实例组件，事件由 layout 末尾的
-`theme-toggle-script.html` 统一绑定），页面本身写 `nav: false` 隐藏顶栏。
+**为什么是独立 html（`layout: null`）而不是 `layout: note` + `.md`**：题库是个
+应用页，不需要笔记页那套骨架。挂在 `note.html` 下要白等加载遮罩、正文淡入、
+MathJax 探测（题库题干是纯文本，`$5 … $10` 这种写法还会被当公式）；而 `.md`
+扩展名会让内容过一遍 kramdown，页里的空白行、`<a>` 包 `<span>` 这类结构可能被
+重排。改成 `.html` + `layout: null` 后：
+
+- 扩展名 `.html` 不过 kramdown；front matter 保留 `title` / `permalink` / `description`
+- `<head>` 只引三份样式：`style.css`（主题）、`notes.css`（公共组件：`.theme-toggle`、
+  `.giscus-*`、`--ease-out`）、`quiz.css`；**不引** MathJax / Tocbot / callout / mermaid
+- 正文用 `<main class="quiz-page">` 撑栏宽（860px，与 `.note-main` 同宽），
+  明暗按钮的标记照旧写在页面里（`data-theme-toggle` 多实例组件，事件由
+  `{% include theme-toggle-script.html %}` 统一绑定），页面不再有顶栏
 
 **页面配置（`data-quiz-*`）**
 
@@ -1157,7 +1172,7 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 |---|---|---|
 | `/artificial-intelligence-review/` | 入口页：11 份材料分组卡片 + 关键词筛选 | `review/index.md`、`assets/review/review.css` |
 | `/artificial-intelligence-review/<slug>/` | 11 份阅读页，Jekyll 原生渲染 Markdown | `review/*.md`（由脚本生成） |
-| `/artificial-intelligence-review/question-bank/` | 刷题页，复用 `assets/quiz/app.js` | `review/questions.md` |
+| `/artificial-intelligence-review/question-bank/` | 刷题页，复用 `assets/quiz/app.js`，同样是独立 html | `review/questions.html` |
 
 - **数据源**：交接产物 `…/人工智能与计算科学题库/网页复习版/`。`md/` 是唯一内容源，
   根目录的原始 docx / pdf 不再解析；`assets/` 下 688 个图片文件（约 199 MB）
@@ -1184,9 +1199,15 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 - **来源展示**：每份阅读页正文保留原文件的 `> **来源标注**`，入口卡片也写明免责说明。
   08 是 CC BY-SA 4.0 作品，署名（BirdT 学习社，2024 年版，协议链接，已作格式转换）
   在卡片、页脚和正文三处保留；从它提取的题目属于演绎作品，沿用同一协议。
-- **公式**：刷题页写 `math: false`（与机械题库同）。部分简答题的解析含 LaTeX 源码，
-  由 JS 动态插入、MathJax 不会二次排版；完整的公式排版在阅读页。
-- 题量文案在 `review/index.md`、`review/questions.md` 里是手写的，改题库数据后要同步改。
+- **公式**：刷题页是独立 html、不引 MathJax（与机械题库同），部分简答题的解析里
+  留着 LaTeX 源码也原样显示；完整的公式排版在阅读页（那里有 MathJax）。
+- **材料导引**：入口页 `review-hero` 下面一行 `.review-source` 写明「材料来源于
+  北理工 bitshare 云盘共享文件夹」并给出文件夹链接（需校内账号）。这是唯一的
+  外部来源入口，别在卡片里再逐个贴盘符路径 —— 盘上文件会被清理，本站留的是副本。
+- **首次加载提示**：题库数据整份同步加载，头一回必然慢几秒。入口页刷题卡的
+  `.review-practice-tip`、题库首页的 `.quiz-home-tip` 各写一句，先把预期说清楚，
+  别让读者以为卡死了（之后走浏览器缓存）。
+- 题量文案在 `review/index.md`、`review/questions.html` 里是手写的，改题库数据后要同步改。
   题目数据校验：`python quiz_validate.py --data assets/review/questions.js --no-img`。
 
 ---

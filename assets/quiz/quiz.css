@@ -27,6 +27,23 @@
   line-height: 1.75;
 }
 
+/* ------------------------------ 页面外壳 ------------------------------
+   题库页是独立 html 文档（front matter 写 layout: null），没有 note 布局的
+   .note-main 提供栏宽与留白，这里补一个等宽的居中容器：860px 与笔记页正文
+   一致，从题库跳到笔记页不会觉得换了个站点。 */
+.quiz-page {
+  box-sizing: border-box;
+  max-width: 860px;   /* = .note-main 的 max-width */
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+}
+
+@media screen and (max-width: 900px) {
+  .quiz-page {
+    padding: 20px 14px 48px;
+  }
+}
+
 /* 触屏：去掉系统灰蓝高亮与双击缩放等待，按压反馈交给 :active */
 .quiz-app button,
 .quiz-app input,
@@ -110,6 +127,15 @@ html[data-theme="light"] .quiz-app {
   margin: 0 0 22px;
   color: var(--q-muted);
   font-size: 0.9rem;
+}
+
+/* 首次加载提示：挂在首页说明里当第二行，比单独一段更不抢戏；
+   题库数据整份同步加载，头一回必然慢，先把预期说清楚 */
+.quiz-home-tip {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  line-height: 1.65;
 }
 
 .quiz-home-actions {

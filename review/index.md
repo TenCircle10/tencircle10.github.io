@@ -7,7 +7,7 @@ toc: false
 source_note: "来源各异，每份材料单独标注；08 为 CC BY-SA 4.0 作品。"
 ---
 
-<link rel="stylesheet" href="/assets/review/review.css?v=20261207a">
+<link rel="stylesheet" href="/assets/review/review.css?v=20261207b">
 
 <div class="review-app" id="review-app">
 
@@ -19,6 +19,11 @@ source_note: "来源各异，每份材料单独标注；08 为 CC BY-SA 4.0 作�
       复习课扩充版、复习笔记与 MOOC / 乐学平台习题。每份材料的来源与免责说明都在卡片上，
       请与课程教材和课堂讲授核对。
     </p>
+    <p class="review-source">
+      材料来源于北理工 bitshare 云盘共享文件夹，原样转换：
+      <a href="https://app.bitshare.com.cn:10043/?folder=ff2e6981-9737-4f54-94c5-8f8a67d71710" target="_blank" rel="noopener">打开文件夹</a>
+      （需校内账号登录）。失效或被清空属于正常，本站已留副本。
+    </p>
   </header>
 
   <a class="review-practice" href="/artificial-intelligence-review/question-bank/">
@@ -26,6 +31,7 @@ source_note: "来源各异，每份材料单独标注；08 为 CC BY-SA 4.0 作�
     <strong class="review-practice-title">342 道题 · 选择 / 判断 / 简答</strong>
     <span class="review-practice-desc">
       组卷、搜索、错题重刷、收藏重刷、答题卡、学习统计。错题只存在本机，换设备可用导出 / 导入带走。
+      <span class="review-practice-tip">首次进入要把 342 道题下载到本地，会慢几秒；之后走浏览器缓存。</span>
     </span>
     <span class="review-practice-go">进入题库 →</span>
   </a>

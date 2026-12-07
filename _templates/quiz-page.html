@@ -1,13 +1,9 @@
 ---
-layout: note
+layout: null
 title: "__TITLE__"
 permalink: /__SLUG__/
-render_with_liquid: false
-giscus: false
-toc: false
-nav: false
-math: false
 description: "__DESCRIPTION__"
+sitemap: false
 ---
 
 <!--
@@ -20,17 +16,20 @@ description: "__DESCRIPTION__"
        `<IMG_PREFIX>` 对应目录；数据字段见 TECH_GUIDE 4.10。
     4. 本页依赖共享引擎 /assets/quiz/app.js 与 /assets/quiz/quiz.css；
        多个题库可以共用，只要 data-quiz-* 不同、localStorage 前缀不同。
-    5. `render_with_liquid: false` 不能删：页面 HTML 里的 JS / CSS 花括号
-       会被 Liquid 吃掉；这也意味着本页不能用 Liquid 的 include 标签。
+    5. 题库页是**独立 html 文档**（`layout: null`）：自己写 <html>/<head>/<body>，
+       不套 _layouts/note.html。好处是没有加载遮罩、目录、MathJax、Mermaid、
+       正文淡入那一整套，首屏只等 quiz.css 与数据；也不会被笔记页的正文
+       选择器（h1~h6、p、.note-main 栏宽）牵着走。扩展名必须是 .html：
+       .md 会过一遍 kramdown，页里的空白行和标签可能被重排。
     6. 评论区按 pathname 映射，每个题库一个讨论，和主页留言板互不干扰。
        题后的「反馈」不再依赖评论区：填了 __EMAIL__ 就直接发邮件，留空则不显示。
-    7. `toc: false` 别删：题库是应用页，标题多为按钮式布局，生成目录只会
-       把介绍层的 h2/h3 混进来；关掉后 note.html 连 Tocbot 都不加载。
-       `math: false` 同理——题库题干是纯文本，不需要 MathJax，也免得
-       「$5 … $10」这种写法被当成公式。真要在页面里写公式，删掉这一行。
-    8. `nav: false` 是题库页的默认：不显示顶栏（头像 / 标题 / 右上主题钮），
-       明暗切换放在首页设置行与刷题工具栏；「项目简介」底栏只留「开始使用」，
-       不放回主页之类的外链，让读者留在题库里。
+    7. 样式表只引三份：主题 `style.css`、公共组件 `notes.css`（`.theme-toggle`、
+       `.giscus-*`、`--ease-out` 在这里）、题库 `quiz.css`。页面栏宽由
+       `<main class="quiz-page">`（860px，见 quiz.css）提供，别再写内联宽度。
+       题库题干是纯文本，页面不引 MathJax —— 「$5 … $10」不会被当成公式。
+    8. 没有顶栏（头像 / 标题 / 右上主题钮）：明暗切换放在首页设置行与刷题
+       工具栏；「项目简介」底栏只留「开始使用」，不放回主页之类的外链，
+       让读者留在题库里。
     9. 介绍层的 __SOURCE__ 换成题目来源，写清原卷名 / 整理者；
        来源不明确的题库写「网络公开资料」，别含糊过去。__CREDIT__ 是协作 /
        致谢句，可改成你自己的，不需要就整行删掉。
@@ -44,7 +43,33 @@ description: "__DESCRIPTION__"
   =====================================================================
 -->
 
-<link rel="stylesheet" href="/assets/quiz/quiz.css?v=__VERSION__">
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ page.title }} | {{ site.title }}</title>
+
+  <!-- 主题初始化必须最早执行（暗色先闪白再变暗），与笔记页共用同一份 -->
+  {% include theme-head.html %}
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ page.description }}">
+  <link rel="icon" media="(prefers-color-scheme:dark)" href="/assets/img/favicon-dark.png" type="image/png" />
+  <link rel="icon" media="(prefers-color-scheme:light)" href="/assets/img/favicon.png" type="image/png" />
+  <script src="/assets/js/favicon-switcher.js" type="application/javascript"></script>
+
+  {% if site.font == "Sans Serif" %}
+  <link rel="stylesheet" href="/assets/css/font_sans_serif.css">
+  {% else %}
+  <link rel="stylesheet" href="/assets/css/font.css">
+  {% endif %}
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/notes.css?v={{ site.time | date: '%s' }}">
+  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=__VERSION__">
+</head>
+<body>
+
+<main class="quiz-page">
 
 <div id="quiz-app" class="quiz-app"
      data-quiz-data="__DATA_GLOBAL__"
@@ -372,7 +397,18 @@ description: "__DESCRIPTION__"
   <img id="quiz-lightbox-img" alt="">
 </div>
 
+<!-- 讨论区：必须留在 <main class="quiz-page"> 里，否则 .giscus-container
+       拿不到 860px 栏宽（它自己只写了分隔线和上下留白） -->
+{% include giscus.html mapping="pathname" %}
+
+</main>
+
 <!-- 数据文件：换题库时改这里的 src，或指向自己的 questions.js -->
 <script src="__DATA_SRC__"></script>
 <!-- 共享引擎；同一份可服务多个题库 -->
 <script src="/assets/quiz/app.js"></script>
+<!-- 主题切换事件绑定：首页设置行与工具栏的 [data-theme-toggle] 都靠它 -->
+{% include theme-toggle-script.html %}
+{% include back-nav.html %}
+</body>
+</html>

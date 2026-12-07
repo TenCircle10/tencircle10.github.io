@@ -101,6 +101,21 @@ html[data-theme="dark"] .review-app {
   line-height: 1.85;
 }
 
+/* 材料来源一行：紧跟说明，比正文小一号，链接用主色，只做指路不抢戏 */
+.review-source {
+  margin: 10px 0 0;
+  max-width: 760px;
+  color: var(--r-muted);
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+.review-source a {
+  color: var(--r-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* ------------------------------ 刷题入口 ------------------------------ */
 
 .review-practice {
@@ -135,6 +150,13 @@ html[data-theme="dark"] .review-app {
   color: var(--r-muted);
   font-size: 0.84rem;
   line-height: 1.7;
+}
+
+/* 首次加载提示：跟在卡片说明后面单起一行，字号再小一号 */
+.review-practice-tip {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
 }
 
 .review-practice-go {

@@ -1,29 +1,53 @@
 ---
-layout: note
-title: "人工智能与计算科学 · 刷题"
-permalink: /artificial-intelligence-review/question-bank/
-render_with_liquid: false
-toc: false
-nav: false
-math: false
-description: "人工智能与计算科学在线刷题：选择、判断与简答题，支持自定义组卷、错题重刷与关键词搜索。"
+layout: null
+title: "机械工程题库 · 刷题"
+permalink: /mechanical-engineering-question-bank/
+description: "机械工程题库在线刷题：1005 道选择、判断、数值、匹配、简答题，支持自定义组卷、错题重刷与关键词搜索。"
 ---
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ page.title }} | {{ site.title }}</title>
 
-<link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207j">
+  <!-- 主题初始化必须最早执行（暗色先闪白再变暗），与笔记页共用同一份 -->
+  {% include theme-head.html %}
 
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ page.description }}">
+  <link rel="icon" media="(prefers-color-scheme:dark)" href="/assets/img/favicon-dark.png" type="image/png" />
+  <link rel="icon" media="(prefers-color-scheme:light)" href="/assets/img/favicon.png" type="image/png" />
+  <script src="/assets/js/favicon-switcher.js" type="application/javascript"></script>
+
+  {% if site.font == "Sans Serif" %}
+  <link rel="stylesheet" href="/assets/css/font_sans_serif.css">
+  {% else %}
+  <link rel="stylesheet" href="/assets/css/font.css">
+  {% endif %}
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/notes.css?v={{ site.time | date: '%s' }}">
+  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207n">
+</head>
+<body>
+
+<!-- 题库页是独立文档：不走 _layouts/note.html，因此没有加载遮罩 / 目录 /
+     MathJax / Mermaid / 正文淡入那一套，首屏只等 quiz.css + 数据。
+     notes.css 只当公共组件表用（.theme-toggle、.giscus-*、--ease-out）。 -->
+<main class="quiz-page">
 <div id="quiz-app" class="quiz-app"
-     data-quiz-data="AI_QUIZ_DATA"
-     data-quiz-base="/artificial-intelligence-review/question-bank/"
-     data-quiz-img="/assets/review/"
-     data-quiz-storage="ai_quiz"
+     data-quiz-data="QUIZ_DATA"
+     data-quiz-base="/mechanical-engineering-question-bank/"
+     data-quiz-img="/assets/quiz/img/"
+     data-quiz-storage="quiz"
      data-quiz-email="3503289621@qq.com">
 
   <!-- 题库首页：默认落点，不直接进题（用 div，避开主题的 section 元素选择器） -->
   <div class="quiz-home" id="quiz-home">
-    <p class="quiz-home-kicker">人工智能与计算科学 · 题库</p>
+    <p class="quiz-home-kicker">机械工程题库</p>
     <h2 class="quiz-home-title no-toc">先选一种方式</h2>
     <p class="quiz-home-desc">
-      <span id="quiz-home-stat">342 道题</span> · 选择 / 判断 / 简答。题目来自真题回忆、试卷 D 解析、复习课扩充版、复习笔记、MOOC 与乐学平台习题；错题只记在本机。
+      <span id="quiz-home-stat">1005 道题</span> · 选择 / 判断 / 数值 / 匹配 / 简答。错题自动记在本机，换设备不同步。
+      <span class="quiz-home-tip">首次打开要下载整份题库（图片按需加载），会慢几秒；之后走浏览器缓存。</span>
     </p>
 
     <div class="quiz-home-actions">
@@ -61,9 +85,21 @@ description: "人工智能与计算科学在线刷题：选择、判断与简答
           <span class="quiz-paper-max" data-paper-max="judge">/ 0</span>
         </label>
         <label class="quiz-paper-row">
+          <span class="quiz-paper-label">数值</span>
+          <input type="number" class="quiz-paper-input" data-paper-type="numeric"
+                 min="0" value="0" inputmode="numeric" aria-label="数值题数">
+          <span class="quiz-paper-max" data-paper-max="numeric">/ 0</span>
+        </label>
+        <label class="quiz-paper-row">
+          <span class="quiz-paper-label">匹配</span>
+          <input type="number" class="quiz-paper-input" data-paper-type="match"
+                 min="0" value="0" inputmode="numeric" aria-label="匹配题数">
+          <span class="quiz-paper-max" data-paper-max="match">/ 0</span>
+        </label>
+        <label class="quiz-paper-row">
           <span class="quiz-paper-label">简答</span>
           <input type="number" class="quiz-paper-input" data-paper-type="short"
-                 min="0" value="5" inputmode="numeric" aria-label="简答题数">
+                 min="0" value="0" inputmode="numeric" aria-label="简答题数">
           <span class="quiz-paper-max" data-paper-max="short">/ 0</span>
         </label>
       </div>
@@ -203,6 +239,8 @@ description: "人工智能与计算科学在线刷题：选择、判断与简答
       <button type="button" class="quiz-chip is-active" data-filter="type" data-value="">全部</button>
       <button type="button" class="quiz-chip" data-filter="type" data-value="single">选择</button>
       <button type="button" class="quiz-chip" data-filter="type" data-value="judge">判断</button>
+      <button type="button" class="quiz-chip" data-filter="type" data-value="numeric">数值</button>
+      <button type="button" class="quiz-chip" data-filter="type" data-value="match">匹配</button>
     </div>
     <div class="quiz-chip-group" role="group" aria-label="附加筛选">
       <button type="button" class="quiz-chip" data-filter="img">含图</button>
@@ -254,7 +292,7 @@ description: "人工智能与计算科学在线刷题：选择、判断与简答
     <div class="quiz-search-results" id="quiz-search-results"></div>
   </div>
 
-  <!-- 数据集元信息（题量 / 版本 / 来源），由 app.js 从页面指定的数据变量读取填充 -->
+  <!-- 数据集元信息（题量 / 版本 / 来源），由 app.js 从 QUIZ_DATA 读取填充 -->
   <p class="quiz-foot" id="quiz-foot"></p>
   <!-- 主页「每日一言」联动：同一天显示同一句，取不到就静默隐藏 -->
   <p class="quiz-quote" id="quiz-quote" hidden></p>
@@ -288,16 +326,15 @@ description: "人工智能与计算科学在线刷题：选择、判断与简答
   <!-- 引导介绍：首次进入自动显示，累计 3 次后只从首页「项目简介」打开 -->
   <div class="quiz-intro" id="quiz-intro" hidden>
     <div class="quiz-intro-card" role="dialog" aria-modal="true" aria-labelledby="quiz-intro-title">
-      <p class="quiz-intro-kicker">人工智能与计算科学 · 题库</p>
+      <p class="quiz-intro-kicker">机械工程基础 · 题库</p>
       <h2 class="quiz-intro-title" id="quiz-intro-title">关于这个题库</h2>
       <p class="quiz-intro-text">
-        面向《人工智能与计算科学》课程的免费刷题站：220 道选择、判断与简答题，
+        面向《机械工程基础》课程的免费刷题站：1005 道选择、判断、数值、匹配与简答题，
         支持按题型组卷、关键词搜索和错题重刷。
       </p>
       <p class="quiz-intro-text">
-        题目整理自 2025 年真题回忆版、试卷 D 带解析版、复习课扩充版、复习笔记、
-        MOOC 与乐学平台习题。回忆版答案可能不准确，请以课程教材与课堂讲授为准；
-        源材料没附解析的题，解析由 AI 根据答案生成，界面会明确标注，仅供参考。
+        题库来自公开流传的《机械工程题库答案及详解》（整理者：恋恋小嘴花），
+        题目与图片按原卷录入；答案和解析仅供参考，有疑问请以课程教材与课堂讲授为准。
       </p>
       <p class="quiz-intro-text">
         由 <strong>TenCircle10</strong> 与 <strong>DeepSeek</strong> 合作完成题目整理、判分逻辑与页面开发。
@@ -309,7 +346,7 @@ description: "人工智能与计算科学在线刷题：选择、判断与简答
         <li><strong>随手可调</strong>：工具栏 ⏱ 开关计时、底栏「⇥ 自动下一题」开关跳题，不用回首页。</li>
         <li><strong>答题卡</strong>：工具栏打开，按题号跳题；做过 / 答错 / 收藏一眼看到。</li>
         <li><strong>数据只在本机</strong>：错题与进度存在这台浏览器；换设备用首页的「导出 / 导入」带走。</li>
-        <li><strong>判分口径</strong>：选择、判断自动判；简答自评；源材料未附答案的题不在题库里，可到阅读页查看。</li>
+        <li><strong>判分口径</strong>：选择、判断、数值、匹配自动判；简答自评；原卷答案缺失的题只展示、不判分。</li>
       </ul>
       <p class="quiz-intro-note">本介绍只自动出现 <strong>三次</strong>，之后可从首页「项目简介」随时打开。</p>
       <div class="quiz-intro-foot">
@@ -324,6 +361,16 @@ description: "人工智能与计算科学在线刷题：选择、判断与简答
 <div class="quiz-lightbox" id="quiz-lightbox" hidden>
   <img id="quiz-lightbox-img" alt="">
 </div>
+<!-- 讨论区：必须留在 <main class="quiz-page"> 里，否则 .giscus-container
+       拿不到 860px 栏宽（它自己只写了分隔线和上下留白） -->
+{% include giscus.html mapping="pathname" %}
 
-<script src="/assets/review/questions.js"></script>
+</main>
+
+<script src="/assets/quiz/questions.js"></script>
 <script src="/assets/quiz/app.js"></script>
+<!-- 主题切换事件绑定：多入口（首页设置行 / 工具栏），脚本必须照常加载 -->
+{% include theme-toggle-script.html %}
+{% include back-nav.html %}
+</body>
+</html>
