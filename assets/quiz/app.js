@@ -1917,6 +1917,10 @@
     if (search) search.hidden = view !== "search";
     if (progress) progress.hidden = view !== "practice";
 
+    // 交卷只在刷题页有意义：搜索 / 记录 / 回看 / 清单里不能拿旧题池结算
+    var submitBtn = $("quiz-submit");
+    if (submitBtn) submitBtn.hidden = view !== "practice";
+
     // 答题卡只在刷题页有意义，搜索页藏掉入口并关掉可能开着的层
     var sheetBtn = $("quiz-sheet-open");
     if (sheetBtn) sheetBtn.hidden = view !== "practice";
@@ -1970,7 +1974,10 @@
       }
     }
     var filters = $("quiz-filters");
-    if (filters) filters.hidden = state.view !== "practice" || !!state.paper;
+    // 专练 / 综合 / 错题专练 / 收藏专练 / 单题：题池是本次练习固定的，别再让筛选
+    // 把池子换掉（旧「错题重刷 / 收藏重刷」仍保留筛选，因为它们本质是自由刷题）。
+    var fixedSession = state.session && state.session.mode !== "free";
+    if (filters) filters.hidden = state.view !== "practice" || !!state.paper || fixedSession;
   }
 
   function homeNote(text) {
@@ -2507,6 +2514,7 @@
       wrong: Object.keys(state.wrong),
       marks: Object.keys(state.marks),
       stats: state.records,
+      sessions: state.sessions,   // 做题记录也一起带走
       exportedAt: new Date().toISOString()
     };
     var text = JSON.stringify(payload, null, 2);
@@ -2534,8 +2542,8 @@
 
   function importFile(file) {
     if (!file) return;
-    if (file.size > 1024 * 1024) {
-      homeNote("文件超过 1MB，可能不是本页导出的错题文件。");
+    if (file.size > 5 * 1024 * 1024) {
+      homeNote("文件超过 5MB，可能不是本页导出的题库文件。");
       return;
     }
     var reader = new FileReader();
@@ -2585,6 +2593,22 @@
         saveMarks(state.marks);
       }
 
+      // 做题记录按 id 去重合并；结构不完整的直接跳过，不让一个坏文件把记录毁掉
+      var sessionAdded = 0;
+      if (Array.isArray(data.sessions)) {
+        var seen = {};
+        state.sessions.forEach(function (r) { seen[r.id] = 1; });
+        data.sessions.forEach(function (rec) {
+          if (!rec || typeof rec.id !== "string" || seen[rec.id] || !Array.isArray(rec.items)) return;
+          seen[rec.id] = 1;
+          state.sessions.push(rec);
+          sessionAdded++;
+        });
+        state.sessions.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+        state.sessions = state.sessions.slice(0, MAX_SESSIONS);
+        saveSessions(state.sessions);
+      }
+
       saveWrong(state.wrong);
       renderStats();
       updateHome();
@@ -2594,6 +2618,7 @@
         : "";
       homeNote("导入完成" + from + "：新增 " + added + " 条错题" +
         (markAdded ? "、" + markAdded + " 条收藏" : "") +
+        (sessionAdded ? "、" + sessionAdded + " 次练习记录" : "") +
         (skipped ? "，跳过 " + skipped + " 条当前题库没有的题" : "") + foreign + "。");
     };
     reader.onerror = function () { homeNote("读取文件失败。"); };
@@ -2604,12 +2629,14 @@
     var total = Object.keys(state.wrong).length;
     var recCount = Object.keys(state.records).length;
     var markCount = Object.keys(state.marks).length;
-    if (!total && !recCount && !markCount && !state.timer.on) {
+    var sessionCount = state.sessions.length;
+    if (!total && !recCount && !markCount && !sessionCount && !state.timer.on) {
       homeNote("本机没有可清除的数据。");
       return;
     }
     var msg = "将清除本机全部错题（" + total + " 条）、收藏（" + markCount +
-      " 条）、作答统计（" + recCount + " 题）与计时偏好，代号和昵称保留。确定？";
+      " 条）、作答统计（" + recCount + " 题）、做题记录（" + sessionCount +
+      " 次）与计时偏好，代号和昵称保留。确定？";
     if (!window.confirm(msg)) return;
     state.wrong = {};
     saveWrong(state.wrong);
@@ -2617,6 +2644,8 @@
     saveMarks(state.marks);
     state.records = {};
     saveRecords(state.records);
+    state.sessions = [];
+    saveSessions(state.sessions);
     try {
       localStorage.removeItem(CONFIG.storageTimer);
       localStorage.removeItem(CONFIG.storageTimerMode);
@@ -2918,7 +2947,11 @@
     try {
       var raw = localStorage.getItem(CONFIG.storageSessions);
       var list = raw ? JSON.parse(raw) : [];
-      return Object.prototype.toString.call(list) === "[object Array]" ? list : [];
+      if (Object.prototype.toString.call(list) !== "[object Array]") return [];
+      // 老版本 / 手动改坏的记录不加载，免得一页记录里一个 NaN 就整页挂掉
+      return list.filter(function (r) {
+        return r && typeof r.id === "string" && Array.isArray(r.items);
+      });
     } catch (err) {
       return [];
     }
@@ -2967,13 +3000,9 @@
     };
   }
 
-  function hasSessionAnswer() {
-    return !!(state.session && Object.keys(state.session.items).length);
-  }
-
   function submitSession() {
     var s = state.session;
-    if (!s) {
+    if (!s || !state.pool.length) {
       homeNote("先开始一次练习，做完再交卷。");
       return;
     }
@@ -3075,6 +3104,7 @@
   /* ------------------------------ 答卷回看 ------------------------------ */
 
   function pickedText(q, it) {
+    if (q.type === "match" && it.picks && it.picks.length) return it.picks.join("；");
     if (!it.ans || !it.ans.length) return "";
     if (q.options && q.options.length) {
       return it.ans.map(function (label) {
@@ -3171,9 +3201,8 @@
     if (q.options && q.options.length) {
       var ul = ce("ul", "quiz-options");
       q.options.forEach(function (opt) {
-        var btn = ce("button", "quiz-option");
-        btn.type = "button";
-        btn.disabled = true;
+        // 回看层不是表单：用 div，禁用态 button 里的图片点不开大图
+        var btn = ce("div", "quiz-option");
         btn.setAttribute("data-label", opt.label);
         var isAns = (q.answerLetters || []).indexOf(opt.label) >= 0 ||
           (q.type === "judge" && norm(opt.label) === norm(q.answer));

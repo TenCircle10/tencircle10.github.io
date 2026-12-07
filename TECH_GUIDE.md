@@ -964,7 +964,7 @@ description: "…"                # 页面 meta，搜索引擎用
 | `data-quiz-data` | `QUIZ_DATA` | 数据挂到 `window` 上的变量名 |
 | `data-quiz-base` | `/quiz/` | 页面 URL；本页显式写 `/mechanical-engineering-question-bank/` |
 | `data-quiz-img` | `/assets/quiz/img/` | 图片目录 |
-| `data-quiz-storage` | `quiz` | localStorage 前缀，派生 `<前缀>WrongSet` / `<前缀>Marks` / `<前缀>Profile` / `<前缀>Stats` / `<前缀>IntroSeen` / `<前缀>TimerOn` / `<前缀>TimerMode` / `<前缀>TimerLimit` |
+| `data-quiz-storage` | `quiz` | localStorage 前缀，派生 `<前缀>WrongSet` / `<前缀>Marks` / `<前缀>Profile` / `<前缀>Stats` / `<前缀>IntroSeen` / `<前缀>Sessions`（练习记录）/ `<前缀>TimerOn` / `<前缀>TimerMode` / `<前缀>TimerLimit` |
 | `data-quiz-email` | 空 | 题目「反馈」的收件邮箱；拼 `mailto:`，留空则不显示反馈按钮 |
 
 **数据格式（`questions.js`）**
@@ -1149,6 +1149,26 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   `<button>`，打开时重建，非刷题视图隐藏入口并自动关层。
 - 收藏：题目右上角「☆ 收藏」切换，存 `<前缀>Marks`；错题重刷与收藏重刷都从
   `buildPool()` 里过滤，不走组卷。
+- **训练入口**：首页「训练与专练」里 ① 综合训练固定 35 题，`buildMixedPool()`
+  按题型轮流抽（各题型尽量均匀，抽完跳过，最后打乱）；② 题型专练按首页
+  `#quiz-train-count` 的题量随机抽；③ 错题专练按错次从多到少取前 N 道；
+  ④ 收藏专练随机取前 N 道。题型按钮由 `renderTrainTypes()` 按 `TYPE_TOTAL` 生成，
+  新题型不用手写入口。
+- **练习会话**：每次进入 practice 调 `beginSession()` 建一份内存快照；作答经
+  `noteSessionItem()` 记进 `state.session.items`（一题只记第一次，重复改答案以
+  第一次为准）。工具栏「交卷」调 `submitSession()`：把当前题池整卷存成一份记录，
+  **未作答按错算**，不可判分/简答自评记为待自评、不计入得分与正确率分母。
+- **做题记录**：存 `<前缀>Sessions`（`loadSessions/saveSessions`，只留最近 30 次，
+  配额满时降级只留 5 次）。`records` 视图列每次答卷的标签 / 时间 / 得分 / 正确率；
+  点进 `session` 视图后，答题卡**绿=对、红=错（含未答）、灰=待自评**，点格子看
+  当时的题干、你的答案、标答与详解。记录也随首页「导出 / 导入」带走，清理本机
+  数据时一起清。
+- **错题口径**：答错时加入错题本且 `rec.w++`；**答对不再从错题本删除**
+  （使用方明确要求「做对仍算错题」）。「错题本」清单里每题可手动「移出错题本」，
+  做错次数仍来自 `records[id].w`，专练按它降序抽。
+- **我的收藏**：`list` 视图（`state.listKind='marks'`）列全部收藏题，按题号排；
+  点某题以单题成卷进练习，行尾可取消收藏。「错题本」是同一个 `list` 视图的
+  `wrong` 形态，两者共用 `renderQList()`。
 - 反馈：题目右上角「反馈」按 `data-quiz-email` 拼 `mailto:`，主题与正文自动带
   题号、ID、题型和题干前 80 字；页面底部「讨论与反馈」区公开同一个邮箱地址，
   也可以直接写信。**不依赖评论区**——没配 `data-quiz-email` 就不渲染「反馈」

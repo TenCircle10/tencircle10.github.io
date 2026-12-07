@@ -2259,3 +2259,410 @@ body.quiz-dock-visible .back-to-top {
 .quiz-dock-auto {
   white-space: nowrap;
 }
+
+/* ==========================================================================
+   训练与专练 / 做题记录 / 答卷回看 / 错题本与收藏清单
+   全部走 --q-* 色板，明暗跟随站点，不新增一套主题变量。
+   ========================================================================== */
+
+/* ------------------------------ 训练入口 ------------------------------ */
+
+.quiz-train {
+  margin: 0 0 24px;
+  padding: 14px 16px;
+  border: 1px solid var(--q-border);
+  border-radius: var(--q-radius);
+  background-color: var(--q-soft);
+}
+
+.quiz-train-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 10px;
+}
+
+.quiz-train-head strong {
+  font-size: 0.95rem;
+}
+
+.quiz-train-head span {
+  color: var(--q-muted);
+  font-size: 0.78rem;
+}
+
+.quiz-train-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.quiz-train-label {
+  color: var(--q-muted);
+  font-size: 0.82rem;
+}
+
+.quiz-train-tip {
+  flex: 1 1 220px;
+  color: var(--q-muted);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.quiz-train-types {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quiz-train-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--q-border);
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--q-text);
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.quiz-train-btn:hover {
+  border-color: var(--q-accent);
+  color: var(--q-accent);
+}
+
+.quiz-train-btn--ghost {
+  color: var(--q-muted);
+}
+
+.quiz-train-num {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background-color: var(--q-accent-soft);
+  color: var(--q-accent);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.quiz-train-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--q-muted);
+  font-size: 0.8rem;
+}
+
+.quiz-train-count input {
+  box-sizing: border-box;
+  width: 72px;
+  padding: 4px 8px;
+  border: 1px solid var(--q-border);
+  border-radius: 8px;
+  background-color: var(--q-bg);
+  color: var(--q-text);
+  font: inherit;
+  font-size: 16px;   /* iOS 不自动放大 */
+}
+
+/* 工具栏里的「交卷」：和「下一题」同排，但用描边，别抢主按钮的视线 */
+.quiz-submit {
+  flex: 0 0 auto;
+  padding: 6px 14px;
+  border-color: var(--q-accent);
+  background-color: transparent;
+  color: var(--q-accent);
+  font-size: 0.86rem;
+}
+
+/* --------------------------- 记录 / 回看通用 --------------------------- */
+
+.quiz-records,
+.quiz-session,
+.quiz-list {
+  color: var(--q-text);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.quiz-rec-head {
+  position: relative;
+  margin: 8px 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--q-border);
+}
+
+.quiz-rec-back {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--q-accent);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.quiz-rec-title {
+  margin: 8px 0 0;
+  color: var(--q-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+.quiz-rec-meta {
+  margin: 0 0 14px;
+  color: var(--q-muted);
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+.quiz-rec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quiz-rec-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--q-border);
+  border-radius: var(--q-radius);
+  background-color: var(--q-soft);
+  color: var(--q-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.quiz-rec-item:hover {
+  border-color: var(--q-accent);
+}
+
+.quiz-rec-label {
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.quiz-rec-line {
+  color: var(--q-muted);
+  font-size: 0.8rem;
+  line-height: 1.65;
+}
+
+.quiz-rec-go {
+  margin-top: 2px;
+  color: var(--q-accent);
+  font-size: 0.78rem;
+}
+
+.quiz-rec-tools {
+  margin-top: 14px;
+}
+
+/* ------------------------------ 答卷回看 ------------------------------ */
+
+.quiz-rec-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 18px;
+  margin-bottom: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--q-accent);
+  border-radius: var(--q-radius);
+  background-color: var(--q-accent-soft);
+}
+
+.quiz-rec-score {
+  color: var(--q-accent);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.quiz-rec-score em {
+  color: var(--q-muted);
+  font-size: 0.9rem;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.quiz-rec-acc {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.quiz-rec-skip {
+  color: var(--q-muted);
+  font-size: 0.78rem;
+}
+
+/* 历史答题卡：绿 = 对，红 = 错（含未答），灰 = 待自评 */
+.quiz-rec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+  gap: 6px;
+  margin: 14px 0 18px;
+}
+
+.quiz-rec-cell {
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 4px;
+  border: 1px solid var(--q-border);
+  border-radius: 7px;
+  background-color: var(--q-bg);
+  color: var(--q-text);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.quiz-rec-cell.is-ok {
+  border-color: var(--q-ok);
+  background-color: var(--q-ok-soft);
+  color: var(--q-ok);
+}
+
+.quiz-rec-cell.is-bad {
+  border-color: var(--q-bad);
+  background-color: var(--q-bad-soft);
+  color: var(--q-bad);
+}
+
+.quiz-rec-cell.is-skip {
+  border-color: var(--q-border);
+  background-color: var(--q-soft);
+  color: var(--q-muted);
+}
+
+.quiz-rec-cell.is-active {
+  outline: 2px solid var(--q-accent);
+  outline-offset: 1px;
+}
+
+.quiz-rec-card {
+  padding: 14px 16px;
+  border: 1px solid var(--q-border);
+  border-radius: var(--q-radius);
+  background-color: var(--q-soft);
+}
+
+.quiz-rec-card .quiz-options {
+  margin: 8px 0 12px;
+}
+
+.quiz-rec-mine {
+  margin-top: 12px;
+  border-left: 3px solid var(--q-border);
+}
+
+.quiz-answer-text.is-ok {
+  color: var(--q-ok);
+}
+
+.quiz-answer-text.is-bad {
+  color: var(--q-bad);
+}
+
+.quiz-badge--ok {
+  background-color: var(--q-ok-soft);
+  color: var(--q-ok);
+}
+
+.quiz-badge--bad {
+  background-color: var(--q-bad-soft);
+  color: var(--q-bad);
+}
+
+/* 错题本 / 收藏清单：每行 = 一条可打开的题 + 一个移除按钮 */
+.quiz-rec-item--row {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  background-color: transparent;
+  cursor: default;
+}
+
+.quiz-rec-item--row:hover {
+  border-color: var(--q-border);
+}
+
+.quiz-rec-open {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 0;
+  background: none;
+  color: var(--q-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.quiz-rec-del {
+  flex: 0 0 auto;
+  margin-right: 10px;
+  color: var(--q-bad);
+  font-size: 0.78rem;
+}
+
+@media screen and (max-width: 560px) {
+  .quiz-train {
+    padding: 12px;
+  }
+
+  .quiz-train-row {
+    gap: 6px;
+  }
+
+  .quiz-train-count {
+    margin-left: 0;
+  }
+
+  .quiz-rec-grid {
+    grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+    gap: 5px;
+  }
+
+  .quiz-rec-card {
+    padding: 12px;
+  }
+}
+
+/* 回看层的选项只是展示，不给「能点」的错觉；但里面的图片仍可点开放大 */
+.quiz-rec-card .quiz-option {
+  cursor: default;
+}
+
+.quiz-rec-card .quiz-option:hover {
+  border-color: var(--q-border);
+  background-color: transparent;
+}
+
+.quiz-rec-card .quiz-option.is-correct:hover {
+  border-color: var(--q-ok);
+  background-color: var(--q-ok-soft);
+}
+
+.quiz-rec-card .quiz-option.is-wrong:hover {
+  border-color: var(--q-bad);
+  background-color: var(--q-bad-soft);
+}
