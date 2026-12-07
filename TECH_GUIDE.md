@@ -903,8 +903,10 @@ MathJax 探测（题库题干是纯文本，`$5 … $10` 这种写法还会被�
 重排。改成 `.html` + `layout: null` 后：
 
 - 扩展名 `.html` 不过 kramdown；front matter 保留 `title` / `permalink` / `description`
-- `<head>` 只引三份样式：`style.css`（主题）、`notes.css`（公共组件：`.theme-toggle`、
-  `.giscus-*`、`--ease-out`）、`quiz.css`；**不引** MathJax / Tocbot / callout / mermaid
+- `<head>` 引四份样式：`style.css`（主题）、**`publications.css`（暗色覆盖 +
+  Giscus 底色 + `--ease-out`，缺了它点明暗开关只换图标、底色不动）**、
+  `notes.css`（公共组件：`.theme-toggle`、`.giscus-*`）、`quiz.css`；
+  **不引** MathJax / Tocbot / callout / mermaid
 - 正文用 `<main class="quiz-page">` 撑栏宽（860px，与 `.note-main` 同宽），
   明暗按钮的标记照旧写在页面里（`data-theme-toggle` 多实例组件，事件由
   `{% include theme-toggle-script.html %}` 统一绑定），页面不再有顶栏
@@ -926,7 +928,8 @@ description: "…"                # 页面 meta，搜索引擎用
   {% include theme-head.html %}          <!-- 暗色首屏不闪白，且定义 giscusThemeName -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="/assets/css/style.css">
-  <link rel="stylesheet" href="/assets/css/notes.css?v=…">   <!-- 只借公共组件 -->
+  <link rel="stylesheet" href="/assets/css/publications.css?v=…">  <!-- 暗色覆盖在这里 -->
+  <link rel="stylesheet" href="/assets/css/notes.css?v=…">         <!-- 只借公共组件 -->
   <link rel="stylesheet" href="/assets/quiz/quiz.css?v=…">
 </head>
 <body>

@@ -38,6 +38,10 @@ description: "人工智能与计算科学在线刷题：选择、判断与简答
   <link rel="stylesheet" href="/assets/css/font.css">
   {% endif %}
   <link rel="stylesheet" href="/assets/css/style.css">
+  <!-- publications.css 不是"论文页样式"，主题那套暗色覆盖（html[data-theme="dark"]
+       body / h1~h6 / a）、Giscus iframe 底色与 --ease-out 都在里面。
+       少引它，点明暗开关只会换图标、页面底色不动 —— 三页必须都引。 -->
+  <link rel="stylesheet" href="/assets/css/publications.css?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="/assets/css/notes.css?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207o">
 </head>

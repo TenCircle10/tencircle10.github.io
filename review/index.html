@@ -38,9 +38,13 @@ description: "人工智能与计算科学复习资料与在线题库：11 份材
   <link rel="stylesheet" href="/assets/css/font.css">
   {% endif %}
   <link rel="stylesheet" href="/assets/css/style.css">
+  <!-- publications.css 不是"论文页样式"，主题那套暗色覆盖（html[data-theme="dark"]
+       body / h1~h6 / a）、Giscus iframe 底色与 --ease-out 都在里面。
+       少引它，点明暗开关只会换图标、页面底色不动 —— 三页必须都引。 -->
+  <link rel="stylesheet" href="/assets/css/publications.css?v={{ site.time | date: '%s' }}">
   <!-- notes.css 只为页脚那颗 .theme-toggle 圆钮，笔记页的骨架一个都不用 -->
   <link rel="stylesheet" href="/assets/css/notes.css?v={{ site.time | date: '%s' }}">
-  <link rel="stylesheet" href="/assets/review/review.css?v=20261207d">
+  <link rel="stylesheet" href="/assets/review/review.css?v=20261207e">
 </head>
 <body>
 

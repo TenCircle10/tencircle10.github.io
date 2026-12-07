@@ -383,8 +383,32 @@ html[data-quiz-slow-seen] .review-practice-tip {
   }
 }
 
-/* 页脚那颗明暗圆钮：inline-block 默认按基线对齐，会把行高顶开，压回居中 */
-.review-foot .theme-toggle {
-  vertical-align: middle;
+/* 页脚那颗明暗圆钮：notes.css 的 .theme-toggle 是给笔记页顶栏用的
+   position: fixed; top:14px; right:20px —— 不压回来就会飘到右上角。
+   选择器必须比 html[data-theme] .theme-toggle 高，否则又被刷回实心圆钮。 */
+.review-page .theme-toggle.theme-toggle--mini {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
   margin: 0 4px;
+  padding: 0;
+  border: 1px solid var(--r-border);
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--r-muted);
+  box-shadow: none;
+  vertical-align: -7px;   /* 落在文字行内，不把行盒撑高 */
+}
+
+.review-page .theme-toggle.theme-toggle--mini .theme-toggle__icon {
+  width: 15px;
+  height: 15px;
+}
+
+.review-page .theme-toggle.theme-toggle--mini:hover {
+  border-color: var(--r-accent);
+  color: var(--r-accent);
 }

@@ -23,8 +23,7 @@ sitemap: false
        .md 会过一遍 kramdown，页里的空白行和标签可能被重排。
     6. 评论区按 pathname 映射，每个题库一个讨论，和主页留言板互不干扰。
        题后的「反馈」不再依赖评论区：填了 __EMAIL__ 就直接发邮件，留空则不显示。
-    7. 样式表只引三份：主题 `style.css`、公共组件 `notes.css`（`.theme-toggle`、
-       `.giscus-*`、`--ease-out` 在这里）、题库 `quiz.css`。页面栏宽由
+    7. 样式表引四份：`style.css`（主题）、`publications.css`（暗色覆盖 + Giscus 底色 + `--ease-out`，**少了它明暗开关不生效**）、`notes.css`（`.theme-toggle` 等公共组件）、`quiz.css`。页面栏宽由
        `<main class="quiz-page">`（860px，见 quiz.css）提供，别再写内联宽度。
        题库题干是纯文本，页面不引 MathJax —— 「$5 … $10」不会被当成公式。
     8. 没有顶栏（头像 / 标题 / 右上主题钮）：明暗切换放在首页设置行与刷题
@@ -64,6 +63,10 @@ sitemap: false
   <link rel="stylesheet" href="/assets/css/font.css">
   {% endif %}
   <link rel="stylesheet" href="/assets/css/style.css">
+  <!-- ⚠️ publications.css 必引：主题的暗色覆盖（html[data-theme="dark"] body /
+       h1~h6 / a）、Giscus iframe 底色、--ease-out 都在这个文件里。
+       少了它，点明暗开关只换图标、页面底色不变。 -->
+  <link rel="stylesheet" href="/assets/css/publications.css?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="/assets/css/notes.css?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="/assets/quiz/quiz.css?v=__VERSION__">
 </head>
