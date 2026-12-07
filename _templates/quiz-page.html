@@ -36,6 +36,8 @@ description: "__DESCRIPTION__"
        致谢句，可改成你自己的，不需要就整行删掉。
    10. __EMAIL__ 是反馈邮箱：题后「反馈」会带着题号与 ID 打开邮件客户端，
        页面底部也公开这个地址。留空则不显示「反馈」，但页面底部的地址要手动删掉。
+   11. 底部常驻栏 #quiz-dock 别删：翻题按钮只在那里渲染一次，键盘提示也靠它常显；
+       删掉后 PC 就得向下翻才能点「下一题」。
   =====================================================================
 -->
 
@@ -256,6 +258,25 @@ description: "__DESCRIPTION__"
 
   <!-- 刷题区 -->
   <div class="quiz-practice" id="quiz-practice" hidden></div>
+
+  <!-- 底部常驻操作栏：翻题 / 收藏 / 进度 / 键盘提示，PC 不用向下翻 -->
+  <div class="quiz-dock" id="quiz-dock" hidden>
+    <div class="quiz-dock-inner">
+      <button type="button" class="quiz-btn quiz-prev" data-dock-action="prev"
+              aria-label="上一题（←）">← 上一题</button>
+      <div class="quiz-dock-center">
+        <span class="quiz-dock-meta" id="quiz-dock-meta"></span>
+        <span class="quiz-dock-keys" aria-hidden="true">
+          <kbd>1</kbd>–<kbd>9</kbd> 选项 · <kbd>←</kbd><kbd>→</kbd> 翻题 ·
+          <kbd>S</kbd> 看答案 · <kbd>Enter</kbd> 下一题
+        </span>
+      </div>
+      <button type="button" class="quiz-mark" id="quiz-dock-mark" data-dock-action="mark">☆ 收藏</button>
+      <button type="button" class="quiz-btn quiz-btn--primary quiz-next" data-dock-action="next"
+              aria-label="下一题（→）">下一题 →</button>
+    </div>
+  </div>
+
 
   <!-- 搜索区 -->
   <div class="quiz-search" id="quiz-search" hidden>

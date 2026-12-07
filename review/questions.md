@@ -213,6 +213,25 @@ description: "人工智能与计算科学在线刷题：选择、判断与简答
   <!-- 刷题区 -->
   <div class="quiz-practice" id="quiz-practice" hidden></div>
 
+  <!-- 底部常驻操作栏：翻题 / 收藏 / 进度 / 键盘提示，PC 不用向下翻 -->
+  <div class="quiz-dock" id="quiz-dock" hidden>
+    <div class="quiz-dock-inner">
+      <button type="button" class="quiz-btn quiz-prev" data-dock-action="prev"
+              aria-label="上一题（←）">← 上一题</button>
+      <div class="quiz-dock-center">
+        <span class="quiz-dock-meta" id="quiz-dock-meta"></span>
+        <span class="quiz-dock-keys" aria-hidden="true">
+          <kbd>1</kbd>–<kbd>9</kbd> 选项 · <kbd>←</kbd><kbd>→</kbd> 翻题 ·
+          <kbd>S</kbd> 看答案 · <kbd>Enter</kbd> 下一题
+        </span>
+      </div>
+      <button type="button" class="quiz-mark" id="quiz-dock-mark" data-dock-action="mark">☆ 收藏</button>
+      <button type="button" class="quiz-btn quiz-btn--primary quiz-next" data-dock-action="next"
+              aria-label="下一题（→）">下一题 →</button>
+    </div>
+  </div>
+
+
   <!-- 搜索区 -->
   <div class="quiz-search" id="quiz-search" hidden>
     <div class="quiz-search-box">

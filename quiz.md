@@ -9,7 +9,7 @@ math: false
 description: "机械工程题库在线刷题：1005 道选择、判断、数值、匹配、简答题，支持自定义组卷、错题重刷与关键词搜索。"
 ---
 
-<link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207k">
+<link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207l">
 
 <div id="quiz-app" class="quiz-app"
      data-quiz-data="QUIZ_DATA"
@@ -226,6 +226,25 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
 
   <!-- 刷题区 -->
   <div class="quiz-practice" id="quiz-practice" hidden></div>
+
+  <!-- 底部常驻操作栏：翻题 / 收藏 / 进度 / 键盘提示，PC 不用向下翻 -->
+  <div class="quiz-dock" id="quiz-dock" hidden>
+    <div class="quiz-dock-inner">
+      <button type="button" class="quiz-btn quiz-prev" data-dock-action="prev"
+              aria-label="上一题（←）">← 上一题</button>
+      <div class="quiz-dock-center">
+        <span class="quiz-dock-meta" id="quiz-dock-meta"></span>
+        <span class="quiz-dock-keys" aria-hidden="true">
+          <kbd>1</kbd>–<kbd>9</kbd> 选项 · <kbd>←</kbd><kbd>→</kbd> 翻题 ·
+          <kbd>S</kbd> 看答案 · <kbd>Enter</kbd> 下一题
+        </span>
+      </div>
+      <button type="button" class="quiz-mark" id="quiz-dock-mark" data-dock-action="mark">☆ 收藏</button>
+      <button type="button" class="quiz-btn quiz-btn--primary quiz-next" data-dock-action="next"
+              aria-label="下一题（→）">下一题 →</button>
+    </div>
+  </div>
+
 
   <!-- 搜索区 -->
   <div class="quiz-search" id="quiz-search" hidden>

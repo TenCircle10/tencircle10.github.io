@@ -1185,6 +1185,7 @@
       btn.setAttribute("aria-pressed", nowOn ? "true" : "false");
       btn.title = nowOn ? "取消收藏" : "收藏这道题，之后可从首页「收藏重刷」只看收藏";
       updateHome();
+      refreshDock();   // 底部常驻栏也有收藏按钮，状态要一起变
     });
 
     return btn;
@@ -1289,6 +1290,7 @@
 
     host.appendChild(card);
     updateProgress();
+    refreshDock();
   }
 
   function renderSingle(card, q) {
@@ -1564,7 +1566,6 @@
     card.appendChild(verdict);
 
     appendAnswerBlocks(card, q);
-    appendResultActions(card);
     disableCard(card);
   }
 
@@ -1586,27 +1587,6 @@
       appendImgs(solBlock, q.solutionImgs);
       card.appendChild(solBlock);
     }
-  }
-
-  function appendResultActions(card) {
-    var actions = ce("div", "quiz-actions");
-    var prev = ce("button", "quiz-btn quiz-prev", "← 上一题");
-    prev.type = "button";
-    prev.addEventListener("click", prevQuestion);
-    actions.appendChild(prev);
-
-    var next = ce("button", "quiz-btn quiz-btn--primary quiz-next", "下一题 →");
-    next.type = "button";
-    next.addEventListener("click", nextQuestion);
-    actions.appendChild(next);
-    card.appendChild(actions);
-  }
-
-  function disableCard(card) {
-    var input = card.querySelector(".quiz-input");
-    if (input) input.disabled = true;
-    var selects = card.querySelectorAll(".quiz-select");
-    for (var k = 0; k < selects.length; k++) selects[k].disabled = true;
   }
 
   function nextQuestion() {
@@ -1657,8 +1637,63 @@
 
     card.appendChild(ce("p", "quiz-verdict", "已显示答案，本题不计分。"));
     appendAnswerBlocks(card, q);
-    appendResultActions(card);
     disableCard(card);
+  }
+
+  /* ---------------------------- 底部常驻操作栏 ---------------------------- */
+
+  function refreshDock() {
+    var dock = $("quiz-dock");
+    if (!dock) return;
+    var q = state.current && state.current.q;
+    var mark = $("quiz-dock-mark");
+
+    if (mark) {
+      var on = !!(q && state.marks[q.id]);
+      mark.className = "quiz-mark" + (on ? " is-on" : "");
+      mark.textContent = on ? "★ 已收藏" : "☆ 收藏";
+      mark.setAttribute("aria-pressed", on ? "true" : "false");
+      mark.disabled = !q;
+    }
+
+    var meta = $("quiz-dock-meta");
+    if (meta) {
+      meta.textContent = state.pool.length
+        ? "第 " + (state.pos + 1) + " / " + state.pool.length + " 题" +
+          (q ? " · ID " + q.id : "")
+        : "";
+    }
+  }
+
+  function bindDock() {
+    var dock = $("quiz-dock");
+    if (!dock) return;
+
+    dock.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-dock-action]");
+      if (!btn) return;
+      var action = btn.getAttribute("data-dock-action");
+      if (action === "prev") prevQuestion();
+      else if (action === "next") nextQuestion();
+      else if (action === "mark") {
+        var q = state.current && state.current.q;
+        if (!q) return;
+        if (state.marks[q.id]) delete state.marks[q.id];
+        else state.marks[q.id] = 1;
+        saveMarks(state.marks);
+        refreshDock();
+        // 卡片里的收藏按钮同步（同一道题有两个入口）
+        var card = cardOf();
+        var cm = card && card.querySelector(".quiz-mark");
+        if (cm) {
+          var on = !!state.marks[q.id];
+          cm.className = "quiz-mark" + (on ? " is-on" : "");
+          cm.textContent = on ? "★ 已收藏" : "☆ 收藏";
+          cm.setAttribute("aria-pressed", on ? "true" : "false");
+        }
+        updateHome();
+      }
+    });
   }
 
   function updateProgress() {
@@ -1740,6 +1775,9 @@
     // 答题卡只在刷题页有意义，搜索页藏掉入口并关掉可能开着的层
     var sheetBtn = $("quiz-sheet-open");
     if (sheetBtn) sheetBtn.hidden = view !== "practice";
+    var dock = $("quiz-dock");
+    if (dock) dock.hidden = view !== "practice";
+    document.body.classList.toggle("quiz-dock-visible", view === "practice");
     if (view !== "practice") closeSheet();
 
     var modes = document.querySelectorAll(".quiz-mode");
@@ -2668,7 +2706,7 @@
       if ((intro && !intro.hidden) || (sheet && !sheet.hidden)) return;
 
       if (e.key === "Enter") {
-        var next = document.querySelector("#quiz-practice .quiz-next");
+        var next = document.querySelector("#quiz-dock .quiz-next");
         if (next && state.current && state.current.done) {
           e.preventDefault();
           next.click();
@@ -2796,6 +2834,7 @@
     bindSearch();
     bindLightbox();
     bindSheet();
+    bindDock();
     bindKeyboard();
 
     loadQuote();
