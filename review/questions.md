@@ -115,7 +115,7 @@ description: "人工智能与计算科学在线刷题：选择、判断与简答
         <span>计时</span>
       </label>
       <label class="quiz-switch" title="答对后自动进入下一题，答错停下来看解析">
-        <input type="checkbox" id="quiz-auto-next">
+        <input type="checkbox" id="quiz-auto-next" data-auto-next>
         <span class="quiz-switch-track" aria-hidden="true"></span>
         <span>答对自动下一题</span>
       </label>
@@ -184,6 +184,8 @@ description: "人工智能与计算科学在线刷题：选择、判断与简答
           <path d="M20.3 14.7A8.5 8.5 0 0 1 9.3 3.7a8.5 8.5 0 1 0 11 11z"></path>
         </svg>
       </button>
+      <button type="button" class="quiz-timer-toggle" id="quiz-timer-toggle-btn"
+              aria-label="开启 / 关闭计时" aria-pressed="false" title="点击开启计时">⏱</button>
       <span class="quiz-timer" id="quiz-timer" hidden aria-label="本次用时">00:00</span>
       <div class="quiz-progress" id="quiz-progress" aria-live="polite"></div>
     </div>
@@ -225,6 +227,9 @@ description: "人工智能与计算科学在线刷题：选择、判断与简答
           <kbd>S</kbd> 看答案 · <kbd>Enter</kbd> 下一题
         </span>
       </div>
+      <button type="button" class="quiz-mark quiz-dock-auto" id="quiz-dock-auto"
+              aria-label="答对自动下一题" aria-pressed="false"
+              title="答对自动下一题：已关（点击开启）">⇥ 自动下一题</button>
       <button type="button" class="quiz-mark" id="quiz-dock-mark" data-dock-action="mark">☆ 收藏</button>
       <button type="button" class="quiz-btn quiz-btn--primary quiz-next" data-dock-action="next"
               aria-label="下一题（→）">下一题 →</button>
@@ -301,6 +306,7 @@ description: "人工智能与计算科学在线刷题：选择、判断与简答
       <h3 class="quiz-intro-sub">怎么用</h3>
       <ul class="quiz-intro-list">
         <li><strong>五个入口</strong>：直接刷、自定义组卷、错题重刷、收藏重刷、关键词搜索。</li>
+        <li><strong>随手可调</strong>：工具栏 ⏱ 开关计时、底栏「⇥ 自动下一题」开关跳题，不用回首页。</li>
         <li><strong>答题卡</strong>：工具栏打开，按题号跳题；做过 / 答错 / 收藏一眼看到。</li>
         <li><strong>数据只在本机</strong>：错题与进度存在这台浏览器；换设备用首页的「导出 / 导入」带走。</li>
         <li><strong>判分口径</strong>：选择、判断自动判；简答自评；源材料未附答案的题不在题库里，可到阅读页查看。</li>

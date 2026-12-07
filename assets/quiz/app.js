@@ -818,6 +818,15 @@
     } catch (err) { /* 隐私模式下忽略 */ }
   }
 
+  // 首页开关与刷题工具栏按钮共用；开关即开新一轮
+  function setTimerOn(on) {
+    state.timer.on = !!on;
+    saveTimerPref(state.timer.on);
+    resetTimer();
+    if (state.timer.on && state.view === "practice") startTimer();
+    updateTimerUi();
+  }
+
   // 正计时 / 倒计时；倒计时时长按分钟存，范围 1–180
   var TIMER_LIMIT_DEFAULT = 30;
   var TIMER_LIMIT_MIN = 1;
@@ -841,6 +850,26 @@
     try {
       localStorage.setItem(CONFIG.storageAutoNext, on ? "1" : "0");
     } catch (err) { /* 隐私模式下忽略 */ }
+  }
+
+  // 首页开关与刷题底栏开关都走这里，状态始终一致
+  function setAutoNext(on) {
+    state.autoNext = !!on;
+    saveAutoNext(state.autoNext);
+    if (!state.autoNext) clearAutoNext();
+    var inputs = document.querySelectorAll("[data-auto-next]");
+    for (var i = 0; i < inputs.length; i++) {
+      inputs[i].checked = state.autoNext;
+      inputs[i].setAttribute("aria-pressed", state.autoNext ? "true" : "false");
+    }
+    var btn = $("quiz-dock-auto");
+    if (btn) {
+      btn.classList.toggle("is-on", state.autoNext);
+      btn.setAttribute("aria-pressed", state.autoNext ? "true" : "false");
+      btn.title = state.autoNext
+        ? "答对自动下一题：已开（点击关闭）"
+        : "答对自动下一题：已关（点击开启）";
+    }
   }
 
   var AUTO_NEXT_DELAY = 900;   // 留一点时间让用户看到「回答正确」
@@ -1035,6 +1064,13 @@
 
     var toggle = $("quiz-timer-toggle");
     if (toggle) toggle.checked = state.timer.on;
+
+    var timerBtn = $("quiz-timer-toggle-btn");
+    if (timerBtn) {
+      timerBtn.classList.toggle("is-on", state.timer.on);
+      timerBtn.setAttribute("aria-pressed", state.timer.on ? "true" : "false");
+      timerBtn.title = state.timer.on ? "计时中，点击关闭" : "点击开启计时";
+    }
 
     var autoNext = $("quiz-auto-next");
     if (autoNext) autoNext.checked = state.autoNext;
@@ -1755,6 +1791,7 @@
   }
 
   function setView(view) {
+    if (view !== "practice") clearAutoNext();
     state.view = view;
     state.mode = view === "search" ? "search" : "practice";
 
@@ -2267,28 +2304,30 @@
   }
 
   function bindAutoNext() {
-    var input = $("quiz-auto-next");
-    if (!input) return;
-    input.checked = state.autoNext;
-    input.addEventListener("change", function () {
-      state.autoNext = input.checked;
-      saveAutoNext(state.autoNext);
-      if (!state.autoNext) clearAutoNext();
-    });
+    var inputs = document.querySelectorAll("[data-auto-next]");
+    for (var i = 0; i < inputs.length; i++) {
+      inputs[i].addEventListener("change", function () {
+        setAutoNext(this.checked);
+      });
+    }
+    var btn = $("quiz-dock-auto");
+    if (btn) {
+      btn.addEventListener("click", function () { setAutoNext(!state.autoNext); });
+    }
+    setAutoNext(state.autoNext);
   }
 
   function bindTimer() {
     var toggle = $("quiz-timer-toggle");
     if (toggle) {
       toggle.checked = state.timer.on;
-      toggle.addEventListener("change", function () {
-        state.timer.on = toggle.checked;
-        saveTimerPref(state.timer.on);
-        // 开关即开新一轮：正计时从 0 起，倒计时从设定时长起
-        resetTimer();
-        if (state.timer.on && state.view === "practice") startTimer();
-        updateTimerUi();
-      });
+      toggle.addEventListener("change", function () { setTimerOn(this.checked); });
+    }
+
+    // 刷题工具栏的计时按钮：随时开关，不必回首页
+    var timerBtn = $("quiz-timer-toggle-btn");
+    if (timerBtn) {
+      timerBtn.addEventListener("click", function () { setTimerOn(!state.timer.on); });
     }
 
     var segs = document.querySelectorAll("[data-timer-mode]");

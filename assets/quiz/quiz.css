@@ -2121,3 +2121,36 @@ body.quiz-dock-visible .back-to-top {
     padding: 8px 2px;
   }
 }
+
+/* ---- 刷题工具栏的计时开关：与首页 checkbox 双向同步 ---- */
+.quiz-timer-toggle {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--q-border);
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--q-muted);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.quiz-timer-toggle.is-on {
+  border-color: var(--q-accent);
+  background-color: var(--q-accent-soft);
+  color: var(--q-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiz-timer-toggle:hover {
+    border-color: var(--q-accent);
+    color: var(--q-accent);
+  }
+}
+
+/* 底栏的「自动下一题」开关：比收藏按钮更醒目一点 */
+.quiz-dock-auto {
+  white-space: nowrap;
+}
