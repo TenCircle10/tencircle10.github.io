@@ -1019,6 +1019,14 @@ description: "…"                # 页面 meta，搜索引擎用
 | `match` | 逐行下拉 | 每一行都对才算对 | `answer` 按 `,` 分条、`→`（或 `->`）切左右 |
 | `short` | 自评「会 / 不会」 | 不计正确率 | 只展示答案 |
 
+**单选题与多选题怎么区分**（同一 `type: single`，靠 `multiple` 与答案个数）：
+
+- 题头徽章直接写「单选」/「多选」（`.quiz-badge--multi` 走主色），不再只写「选择」；
+- 多选的每个选项前面挂一个方框 `span.quiz-option-check`，选中打勾；单选没有方框；
+- 多选在选项下方多一句「选完点『提交』判分，少选、多选都算错」；
+- 判定统一走 `isMulti(q)`（`type=single` + `multiple` + `answerLetters.length > 1`），
+  徽章与选项都用它，**别各写一套条件**。
+
 不判分条件：`single` 的 `answerLetters` 为空；`judge` / `numeric` 的 `answer`
 为空；`match` 的 `answer` 解析不出「左 → 右」行。这类题标「不支持自动判分」，
 可作答、可看答案，但不计对错、不计入正确率。

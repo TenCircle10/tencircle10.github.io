@@ -773,6 +773,51 @@ html[data-quiz-slow-seen] .quiz-home-tip {
   color: var(--q-bad);
 }
 
+/* 单选 / 多选：徽章先换色，多选的选项前面再挂一个方框（单选没有），
+   文案与形状双重区分，别让人点完第一个才发现这题要多选 */
+.quiz-badge--multi {
+  background-color: var(--q-accent-soft);
+  color: var(--q-accent);
+}
+
+.quiz-option-check {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  margin-top: 3px;
+  border: 1.5px solid var(--q-border);
+  border-radius: 4px;
+  background-color: var(--q-bg);
+}
+
+/* 选中时打勾：两条边旋转 45° 画出来，不用图标字体 / 背景图 */
+.quiz-option-check::after {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 8px;
+  margin: 0 auto;
+  border: solid var(--q-bg);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+  opacity: 0;
+}
+
+.quiz-option.is-selected .quiz-option-check {
+  border-color: var(--q-accent);
+  background-color: var(--q-accent);
+}
+
+.quiz-option.is-selected .quiz-option-check::after {
+  opacity: 1;
+}
+
+.quiz-multi-tip {
+  margin: 10px 0 0;
+  color: var(--q-muted);
+  font-size: 0.82rem;
+}
+
 .quiz-stem {
   margin: 0 0 16px;
   font-size: 1.05rem;

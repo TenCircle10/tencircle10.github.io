@@ -1317,6 +1317,13 @@
     return a;
   }
 
+  // 单选 / 多选的唯一判定：题型是 single、标了 multiple、且答案不止一个字母。
+  // 题头徽章与选项渲染都必须用这一处，否则会出现「标着单选、其实要多选再提交」。
+  function isMulti(q) {
+    return q.type === "single" && !!q.multiple &&
+      !!(q.answerLetters && q.answerLetters.length > 1);
+  }
+
   function renderPractice() {
     clearAutoNext();
     var host = $("quiz-practice");
@@ -1344,8 +1351,13 @@
     // 元信息
     var meta = ce("div", "quiz-meta");
     meta.appendChild(ce("span", null, "第 " + q.no + " 题"));
-    meta.appendChild(ce("span", "quiz-badge", TYPE_LABEL[q.type] || q.type));
-    if (q.multiple && q.type === "single") meta.appendChild(ce("span", "quiz-badge", "多选"));
+    if (q.type === "single") {
+      meta.appendChild(ce("span",
+        isMulti(q) ? "quiz-badge quiz-badge--multi" : "quiz-badge quiz-badge--single",
+        isMulti(q) ? "多选" : "单选"));
+    } else {
+      meta.appendChild(ce("span", "quiz-badge", TYPE_LABEL[q.type] || q.type));
+    }
     if (hasImgs(q)) meta.appendChild(ce("span", "quiz-badge", "含图"));
     var famSize = groupSize(q);
     if (famSize > 1) {
@@ -1402,8 +1414,8 @@
   }
 
   function renderSingle(card, q) {
-    var list = ce("ul", "quiz-options");
-    var multiple = !!(q.multiple && q.answerLetters && q.answerLetters.length > 1);
+    var multiple = isMulti(q);
+    var list = ce("ul", multiple ? "quiz-options quiz-options--multi" : "quiz-options");
 
     q.options.forEach(function (opt) {
       var li = ce("li");
@@ -1411,6 +1423,9 @@
       btn.type = "button";
       btn.setAttribute("data-label", opt.label);
 
+      // 多选题：每个选项前面加个方框（单选的选项没有），选中有勾，
+      // 形状上就和「点一下就判」的单选分开了
+      if (multiple) btn.appendChild(ce("span", "quiz-option-check"));
       btn.appendChild(ce("span", "quiz-option-label", opt.label + "."));
       var body = ce("span", "quiz-option-text", opt.text || "");
       btn.appendChild(body);
@@ -1445,6 +1460,8 @@
     card.appendChild(list);
 
     if (multiple) {
+      card.appendChild(ce("p", "quiz-multi-tip",
+        "多选：选完点「提交」判分，少选、多选都算错。"));
       var actions = ce("div", "quiz-actions");
       var submit = ce("button", "quiz-btn quiz-btn--primary", "提交");
       submit.type = "button";
