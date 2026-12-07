@@ -1534,14 +1534,6 @@ html[data-theme="dark"] .quiz-thumb-img {
   line-height: 1.8;
 }
 
-.quiz-intro-text code {
-  padding: 1px 5px;
-  border-radius: 4px;
-  background-color: var(--q-soft);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.85em;
-}
-
 .quiz-intro-wish {
   margin: 0 0 14px;
   color: var(--q-accent);

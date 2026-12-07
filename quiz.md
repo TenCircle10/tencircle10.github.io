@@ -217,11 +217,11 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
       <h2 class="quiz-intro-title" id="quiz-intro-title">关于这个题库</h2>
       <p class="quiz-intro-text">
         面向《机械工程基础》课程的免费刷题站：1005 道选择、判断、数值、匹配与简答题，
-        支持按题型组卷、关键词搜索和错题重刷。题目与图片整理自公开课程题库，答案以原卷为准。
+        支持按题型组卷、关键词搜索和错题重刷。
       </p>
       <p class="quiz-intro-text">
-        由 <strong>TenCircle10</strong>（代号 <code>tencircle10</code>）制作，与
-        <strong>DeepSeek</strong> 合作完成题目整理、判分逻辑与页面开发。
+        题库来自公开流传的《机械工程题库答案及详解》（整理者：恋恋小嘴花），
+        题目与图片按原卷录入；答案和解析仅供参考，有疑问请以课程教材与课堂讲授为准。
       </p>
       <p class="quiz-intro-wish">祝学习顺利。</p>
       <h3 class="quiz-intro-sub">怎么用</h3>
