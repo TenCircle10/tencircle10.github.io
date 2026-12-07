@@ -36,9 +36,6 @@
     storageAutoNext: STORAGE_PREFIX + "AutoNext",
     storageTimerMode: STORAGE_PREFIX + "TimerMode",
     storageTimerLimit: STORAGE_PREFIX + "TimerLimit",
-    // 题目反馈的收件邮箱：点「反馈」弹层里可以复制内容或直接发邮件。
-    // 仓库的 Issues 是关着的（/issues/new 返回 404），所以走邮件这条。
-    email: quizAttr("data-quiz-email", ""),
     types: ["single", "judge", "numeric", "match", "short"],
     labels: { single: "选择", judge: "判断", numeric: "数值", match: "匹配", short: "简答" },
     searchLimit: 60   // 搜索结果最多渲染多少条；命中更多时摘要会注明
@@ -1191,90 +1188,54 @@
     return btn;
   }
 
-  // 反馈：静态站没有后端，整理好题目信息让用户复制 / 发邮件，比外链可靠
-  function feedbackText(q) {
-    var stem = String(q.stem || "").replace(/\s+/g, " ").trim();
-    if (stem.length > 80) stem = stem.slice(0, 80) + "…";
-    return "题目 ID：" + q.id +
-      "\n题号：第 " + q.no + " 题" +
-      "\n题型：" + (TYPE_LABEL[q.type] || q.type) +
-      "\n题干：" + stem +
-      "\n\n我遇到的问题是：\n";
-  }
-
+  // 反馈走页面底部评论区（Giscus，pathname 映射，和主页留言板是两个讨论）
   function feedbackButton(q) {
+    if (!document.querySelector(".giscus-container")) return null;
     var btn = ce("button", "quiz-feedback", "反馈");
     btn.type = "button";
-    btn.title = "答案有误 / 题干缺字 / 图片错位，都可以从这里提";
-    btn.addEventListener("click", function () { openFeedback(q); });
+    btn.title = "到下方评论区留言，题目信息会顺手复制给你";
+    btn.addEventListener("click", function () { goToComments(q); });
     return btn;
   }
 
-  function openFeedback(q) {
-    var layer = $("quiz-feedback-layer");
-    if (!layer) return;
-
-    var text = $("quiz-feedback-text");
-    var body = feedbackText(q);
-    if (text) text.value = body;
-
-    var copyBtn = document.querySelector('[data-feedback-action="copy"]');
-    if (copyBtn) copyBtn.textContent = "复制";
-
-    var mail = $("quiz-feedback-mail");
-    if (mail) {
-      if (CONFIG.email) {
-        mail.hidden = false;
-        mail.href = "mailto:" + CONFIG.email +
-          "?subject=" + encodeURIComponent("题目反馈：第 " + q.no + " 题（ID " + q.id + "）") +
-          "&body=" + encodeURIComponent(body);
-      } else {
-        mail.hidden = true;
-      }
-    }
-
-    layer.hidden = false;
-    if (text && text.focus) text.focus();
+  function copyText(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
   }
 
-  function closeFeedback() {
-    var layer = $("quiz-feedback-layer");
-    if (!layer || layer.hidden) return;
-    layer.hidden = true;
-  }
+  function goToComments(q) {
+    var host = document.querySelector(".giscus-container");
+    if (!host) return;
 
-  function copyFeedback() {
-    var text = $("quiz-feedback-text");
-    if (!text) return;
-    var done = function () {
-      var btn = document.querySelector('[data-feedback-action="copy"]');
-      if (btn) btn.textContent = "已复制";
-    };
-    text.select();
-    text.setSelectionRange(0, text.value.length);
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text.value).then(done, function () {
-        try { document.execCommand("copy"); done(); } catch (err) { /* 交给用户手动复制 */ }
-      });
-      return;
-    }
-    try { document.execCommand("copy"); done(); } catch (err) { /* 忽略 */ }
-  }
+    var tag = "ID " + q.id + " · 第 " + q.no + " 题";
+    var copied = copyText("题目 ID：" + q.id + "（第 " + q.no + " 题）");
 
-  function bindFeedback() {
-    var layer = $("quiz-feedback-layer");
-    if (!layer) return;
+    // 评论区在页面底部，滚过去顺手给一句提示；Giscus 是 iframe，没法预填，
+    // 所以把题目标识复制到剪贴板，用户粘一下就行。
+    var hint = document.getElementById("quiz-comment-hint");
+    if (hint && hint.parentNode) hint.parentNode.removeChild(hint);
+    hint = ce("p", "quiz-comment-hint", copied
+      ? "已复制「" + tag + "」，粘贴到下方评论框即可。"
+      : "在下方评论框留言，记得写上「" + tag + "」。");
+    hint.id = "quiz-comment-hint";
+    host.parentNode.insertBefore(hint, host);
+    setTimeout(function () {
+      if (hint.parentNode) hint.parentNode.removeChild(hint);
+    }, 8000);
 
-    document.addEventListener("click", function (e) {
-      var btn = e.target.closest("[data-feedback-action]");
-      if (!btn) return;
-      var action = btn.getAttribute("data-feedback-action");
-      if (action === "copy") copyFeedback();
-      else closeFeedback();
-    });
-
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") closeFeedback();
+    host.scrollIntoView({
+      behavior: window.siteScrollBehavior ? window.siteScrollBehavior() : "smooth",
+      block: "start"
     });
   }
 
@@ -1330,10 +1291,11 @@
       }
     }
 
-    // 右侧：收藏 + 反馈（反馈弹层里的「发邮件」依赖 data-quiz-email）
+    // 右侧：收藏 + 反馈（没有评论区时 feedbackButton 返回 null，只留收藏）
     var tools = ce("span", "quiz-meta-tools");
     tools.appendChild(markButton(q));
-    tools.appendChild(feedbackButton(q));
+    var fb = feedbackButton(q);
+    if (fb) tools.appendChild(fb);
     meta.appendChild(tools);
     card.appendChild(meta);
 
@@ -2864,7 +2826,6 @@
     bindSearch();
     bindLightbox();
     bindSheet();
-    bindFeedback();
     bindKeyboard();
 
     loadQuote();

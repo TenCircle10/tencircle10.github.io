@@ -75,7 +75,7 @@ gem "webrick", "~> 1.8"
 | 日夜切换开关 | 主页 `_includes/theme-switch.html`（手绘风）；笔记页 `_includes/theme-toggle.html`（32px 圆钮） | 共用 `localStorage.theme`，`publications.css` / `notes.css` 各管一套样式 |
 | 返回顶部按钮 | `_layouts/note.html` + `assets/css/notes.css` | Uiverse 展开式（vinodjangid07 版），滚动 300px 后出现 |
 | 霞鹜文楷字体 | `assets/css/publications.css` 第 1 行 `@import` | 只用于侧边栏「每日一言」 |
-| Giscus 评论 | `_includes/giscus.html` + `notes.css` / `publications.css` | 主页留言板 + 每篇文章独立评论区 |
+| Giscus 评论 | `_includes/giscus.html` + `notes.css` / `publications.css` | 主页留言板 + 每篇文章独立评论区 + 题库页讨论区 |
 | Callout 样式 | `assets/css/obsidian-callouts.css` | 24 种类型，**全部 SVG + mask（Base64 内联，零字体依赖）**，详见 `callout-for-web.md` |
 | 目录侧边栏 | `_layouts/note.html` + `assets/css/notes.css` | Tocbot 4.18.2；桌面 sticky 250px，≤900px 变右侧抽屉，规范见 4.6 |
 
@@ -309,13 +309,14 @@ python sync_notes.py --no-clean                # 跳过清理（调试用，正�
 |---|---|---|
 | 主页留言板 | `specific` | `data-term="homepage-guestbook"` |
 | 每篇笔记 | `pathname` | 按 URL 自动区分 |
+| 题库页 | `pathname` | 讨论标题是 `/mechanical-engineering-question-bank/`，和主页留言板互不干扰 |
 
 - 统一由 `_includes/giscus.html` 生成（接受 `mapping` / `term` 参数）
 - **不是写死的静态 `<script>`**：用 JS 动态创建，`data-theme` 按当前 `data-theme` 或系统偏好计算（`dark` / `light`），避免 `preferred_color_scheme` 不理会手动切换的问题
 - **切换时跨 iframe 同步**：`window.updateGiscusTheme(theme)` 用 `postMessage` 通知；另外监听 `data.giscus.discussion` 事件，在 iframe 就绪后补发一次（解决懒加载时序）
 - **尺寸**：`.giscus-container` 保持 100%（不缩放），iframe 加 `color-scheme: light dark` + `border: none` + `width: 100%`
 - ⚠️ 头像来自 `avatars.githubusercontent.com`，国内可能加载失败 → **破图通常是网络问题**
-- **按页面关闭**：`note.html` 里 Giscus 包了 `{% unless page.giscus == false %}`，题库页 front matter 写 `giscus: false` 即可，其它笔记不受影响
+- **按页面关闭**：`note.html` 里 Giscus 包了 `{% unless page.giscus == false %}`，哪一页不想开就写 `giscus: false`。题库页现在是**开着**的，题后「反馈」就是滚到这里；关掉它反馈按钮会一起消失（`feedbackButton()` 找不到 `.giscus-container` 就不渲染）
 
 ### 4.3 每日一言
 
@@ -898,7 +899,6 @@ tocbot.init({
 | `data-quiz-base` | `/quiz/` | 页面 URL；本页显式写 `/mechanical-engineering-question-bank/` |
 | `data-quiz-img` | `/assets/quiz/img/` | 图片目录 |
 | `data-quiz-storage` | `quiz` | localStorage 前缀，派生 `<前缀>WrongSet` / `<前缀>Marks` / `<前缀>Profile` / `<前缀>Stats` / `<前缀>IntroSeen` / `<前缀>TimerOn` / `<前缀>TimerMode` / `<前缀>TimerLimit` |
-| `data-quiz-email` | 空 | 题目反馈的收件邮箱；弹层里「发邮件」用它拼 `mailto:`，留空则只保留「复制」 |
 
 **数据格式（`questions.js`）**
 
@@ -1064,10 +1064,11 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   `<button>`，打开时重建，非刷题视图隐藏入口并自动关层。
 - 收藏：题目右上角「☆ 收藏」切换，存 `<前缀>Marks`；错题重刷与收藏重刷都从
   `buildPool()` 里过滤，不走组卷。
-- 反馈：题目右上角「反馈」打开弹层，里面是一段整理好的文本（ID / 题号 / 题型 /
-  题干前 80 字 + 填空区），可以「复制」发微信 QQ，或按 `data-quiz-email` 拼
-  `mailto:` 直接发信。**不再外链 GitHub Issues**——仓库的 `/issues/new` 是 404，
-  外链等于点不开；留空邮箱时只保留复制。
+- 反馈：题目右上角「反馈」直接滚到页面底部评论区（Giscus，`mapping="pathname"`，
+  讨论标题就是 `/mechanical-engineering-question-bank/`，**和主页留言板的
+  `homepage-guestbook` 是两个独立讨论**），并把「ID xxx · 第 N 题」复制到剪贴板，
+  评论区上方给一句 8 秒提示，粘一下就能留言。Giscus 是 iframe，没法预填正文。
+  **页面没有评论区时（`giscus: false`）这个按钮不渲染**，不会留下死链接。
 - 错题导出 / 打印：学习统计详情里的「导出错题 .md / 打印错题」，内容来自
   当前错题本，**按错误次数从多到少**排序（同次数按题号），与错题重刷顺序一致。
   Markdown 图片用站点绝对地址，断网打不开；打印用 JS 临时插入 `#quiz-print`
@@ -1088,15 +1089,13 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
    按上一节的字段表填题；五种题型各有一条样本可参照。
 2. 复制 `_templates/quiz-page.html` 到仓库根目录，改名成英文 slug（单词用 `-` 连），
    替换全部 `__XXX__` 占位符（`__TITLE__` / `__SLUG__` / `__DATA_GLOBAL__` /
-   `__STORAGE_PREFIX__` / `__COUNT__` / `__SOURCE__` / `__CREDIT__` /
-   `__EMAIL__` 等）。`__SOURCE__` 与 `__CREDIT__` 只影响介绍层：前者写
+   `__STORAGE_PREFIX__` / `__COUNT__` / `__SOURCE__` / `__CREDIT__` 等）。
+   `__SOURCE__` 与 `__CREDIT__` 只影响介绍层：前者写
    原卷名与整理者（来源不明就写「网络公开资料」），后者是协作 / 致谢句，
-   不需要就整行删掉。`__EMAIL__` 是反馈收件邮箱（弹层里「发邮件」用），
-   留空就只保留「复制」按钮。
+   不需要就整行删掉。题后的「反馈」依赖评论区，需要它就别写 `giscus: false`。
 3. 改页面 `<div id="quiz-app">` 上的 `data-quiz-*` 属性：
    `data-quiz-data` 对应数据变量名，`data-quiz-storage` 必须与其它题库不同；
-   `permalink` 与 `data-quiz-base` 保持同一个 URL；`data-quiz-email` 填反馈邮箱，
-   不填就只能复制文本。
+   `permalink` 与 `data-quiz-base` 保持同一个 URL。
 4. 图片放进 `data-quiz-img` 对应目录，文件名与数据里的 `stemImgs` / `imgs` 一致。
 5. 跑 `python quiz_validate.py --data <文件> --img-dir <目录>`，直到 0 错误；
    新题库建议连警告一起清零（加 `--strict`）。当前这份题库有 43 条已知警告，
@@ -1104,8 +1103,10 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 6. 可选：改页面标题、`description`（里面有手写题量）、首页 kicker / 文案、搜索提示词；
    介绍层的「关于这个题库」「祝学习顺利」也按自己的题库改写。
 
-**Giscus**：题库页 front matter 写 `giscus: false`，`note.html` 用
-`{% unless page.giscus == false %}` 跳过评论区；其它笔记不受影响。
+**Giscus**：题库页**开着**评论区（pathname 映射，讨论标题
+`/mechanical-engineering-question-bank/`，与主页 `homepage-guestbook` 分开），
+题后「反馈」就是滚到这里；哪一页不想开就写 `giscus: false`，`note.html` 用
+`{% unless page.giscus == false %}` 跳过，其它页面不受影响。
 
 **注意**
 

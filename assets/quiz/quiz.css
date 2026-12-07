@@ -1959,94 +1959,50 @@ html[data-theme="dark"] .quiz-thumb-img {
   color: var(--q-accent);
 }
 
-/* ---- 反馈弹层 ---- */
-.quiz-feedback-layer {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 66;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background-color: rgba(14, 17, 26, 0.55);
+/* 反馈提示：由 JS 插在评论区上方，几秒后自动消失。
+   它在 .quiz-app 外面（Giscus 是布局插的），拿不到 --q-* 变量，只能写死两套色 */
+.quiz-comment-hint {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-left: 3px solid #0b63c5;
+  border-radius: 6px;
+  background-color: rgba(11, 99, 197, 0.09);
+  color: inherit;
+  font-size: 0.85rem;
+  line-height: 1.7;
 }
 
-.quiz-feedback-card {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 460px;
-  max-height: 82vh;
-  padding: 16px 18px;
-  border: 1px solid var(--q-border);
-  border-radius: 14px;
-  background-color: var(--q-bg);
-  color: var(--q-text);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+html[data-theme="dark"] .quiz-comment-hint {
+  border-left-color: #8ac6ff;
+  background-color: rgba(138, 198, 255, 0.12);
 }
 
-.quiz-feedback-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .quiz-comment-hint {
+    border-left-color: #8ac6ff;
+    background-color: rgba(138, 198, 255, 0.12);
+  }
 }
 
-.quiz-feedback-title {
+/* 评论区标题：Giscus 由布局插在正文之后，这里只负责把话说明白 */
+.quiz-comments-title {
+  margin: 32px 0 6px;
+  padding-top: 20px;
+  border-top: 1px solid var(--q-border);
   font-size: 1rem;
 }
 
-.quiz-feedback-head .quiz-sheet-close {
-  margin-left: auto;
-}
-
-.quiz-feedback-tip {
-  margin: 0 0 10px;
+.quiz-comments-tip {
+  margin: 0 0 14px;
   color: var(--q-muted);
   font-size: 0.82rem;
   line-height: 1.7;
 }
 
-.quiz-feedback-text {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--q-border);
-  border-radius: 8px;
-  background-color: var(--q-soft);
-  color: var(--q-text);
-  font: inherit;
-  font-size: 0.82rem;
-  line-height: 1.7;
-  resize: vertical;
-}
-
-.quiz-feedback-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-@media screen and (max-width: 560px) {
-  .quiz-feedback-layer {
-    padding: 12px;
-  }
-
-  .quiz-feedback-card {
-    padding: 14px;
-    max-height: 86vh;
-  }
-}
-
-/* 「发邮件」是 <a>，按按钮外观对齐，别带下划线 */
-.quiz-feedback-actions .quiz-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
+/* 题库页的评论区紧跟在「讨论与反馈」标题后面，去掉 notes.css 里给文章用的
+   4rem 上间距与分隔线，避免出现两条横线 */
+.quiz-app ~ .giscus-container {
+  margin-top: 10px;
+  padding-top: 0;
+  border-top: 0;
 }

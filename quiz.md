@@ -3,20 +3,18 @@ layout: note
 title: "机械工程题库 · 刷题"
 permalink: /mechanical-engineering-question-bank/
 render_with_liquid: false
-giscus: false
 toc: false
 nav: false
 description: "机械工程题库在线刷题：1005 道选择、判断、数值、匹配、简答题，支持自定义组卷、错题重刷与关键词搜索。"
 ---
 
-<link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207h">
+<link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207i">
 
 <div id="quiz-app" class="quiz-app"
      data-quiz-data="QUIZ_DATA"
      data-quiz-base="/mechanical-engineering-question-bank/"
      data-quiz-img="/assets/quiz/img/"
-     data-quiz-storage="quiz"
-     data-quiz-email="3503289621@qq.com">
+     data-quiz-storage="quiz">
 
   <!-- 题库首页：默认落点，不直接进题（用 div，避开主题的 section 元素选择器） -->
   <div class="quiz-home" id="quiz-home">
@@ -249,6 +247,10 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
   <!-- 主页「每日一言」联动：同一天显示同一句，取不到就静默隐藏 -->
   <p class="quiz-quote" id="quiz-quote" hidden></p>
 
+  <!-- 讨论区标题：Giscus 由 note.html 紧接正文插入，题后「反馈」滚到这里 -->
+  <h2 class="quiz-comments-title" id="quiz-comments">讨论与反馈</h2>
+  <p class="quiz-comments-tip">答案有误、题干缺字、图片错位，都可以在下面留一句，记得带上题号。</p>
+
   <!-- 答题卡：当前池子的题号网格，点题号直接跳过去 -->
   <div class="quiz-sheet" id="quiz-sheet" hidden>
     <div class="quiz-sheet-card" role="dialog" aria-modal="true" aria-labelledby="quiz-sheet-title">
@@ -265,24 +267,6 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
         <span class="quiz-sheet-key"><i class="quiz-sheet-dot is-mark"></i>收藏</span>
       </div>
       <div class="quiz-sheet-grid" id="quiz-sheet-grid"></div>
-    </div>
-  </div>
-
-  <!-- 反馈：整理好题目信息，复制发给作者或直接发邮件（仓库未开 Issues） -->
-  <div class="quiz-feedback-layer" id="quiz-feedback-layer" hidden>
-    <div class="quiz-feedback-card" role="dialog" aria-modal="true" aria-labelledby="quiz-feedback-title">
-      <div class="quiz-feedback-head">
-        <strong class="quiz-feedback-title" id="quiz-feedback-title">反馈这道题</strong>
-        <button type="button" class="quiz-sheet-close" data-feedback-action="close" aria-label="关闭反馈">×</button>
-      </div>
-      <p class="quiz-feedback-tip">复制下面这段发给我（微信 / QQ 都行），或者点「发邮件」。</p>
-      <textarea class="quiz-feedback-text" id="quiz-feedback-text" rows="6" readonly
-                aria-label="反馈内容"></textarea>
-      <div class="quiz-feedback-actions">
-        <button type="button" class="quiz-btn" data-feedback-action="copy">复制</button>
-        <a class="quiz-btn quiz-btn--primary" id="quiz-feedback-mail" href="#">发邮件</a>
-        <button type="button" class="quiz-btn" data-feedback-action="close">关闭</button>
-      </div>
     </div>
   </div>
 

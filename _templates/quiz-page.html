@@ -21,7 +21,8 @@ description: "__DESCRIPTION__"
        多个题库可以共用，只要 data-quiz-* 不同、localStorage 前缀不同。
     5. `render_with_liquid: false` 不能删：页面 HTML 里的 JS / CSS 花括号
        会被 Liquid 吃掉；这也意味着本页不能用 Liquid 的 include 标签。
-    6. 不需要评论区就保留 `giscus: false`；需要就把这一行删掉。
+    6. 评论区：需要题后「反馈」就删掉 `giscus: false`。评论区按 pathname 映射，
+       每个题库一个讨论，和主页留言板（homepage-guestbook）互不干扰。
     7. `toc: false` 别删：题库是应用页，标题多为按钮式布局，生成目录只会
        把介绍层的 h2/h3 混进来；关掉后 note.html 连 Tocbot 都不加载。
     8. `nav: false` 是题库页的默认：不显示顶栏（头像 / 标题 / 右上主题钮），
@@ -30,8 +31,8 @@ description: "__DESCRIPTION__"
     9. 介绍层的 __SOURCE__ 换成题目来源，写清原卷名 / 整理者；
        来源不明确的题库写「网络公开资料」，别含糊过去。__CREDIT__ 是协作 /
        致谢句，可改成你自己的，不需要就整行删掉。
-   10. __EMAIL__ 填反馈收件邮箱：每道题右上角「反馈」会弹出整理好的文本，
-       可复制也可发邮件；留空则只保留「复制」。
+   10. 题后「反馈」按钮只在页面有评论区时渲染：点它滚到底部 Giscus 并复制
+       「ID xxx · 第 N 题」。想用它就别按第 6 条留着 `giscus: false`。
   =====================================================================
 -->
 
@@ -41,8 +42,7 @@ description: "__DESCRIPTION__"
      data-quiz-data="__DATA_GLOBAL__"
      data-quiz-base="/__SLUG__/"
      data-quiz-img="__IMG_PREFIX__"
-     data-quiz-storage="__STORAGE_PREFIX__"
-     data-quiz-email="__EMAIL__">
+     data-quiz-storage="__STORAGE_PREFIX__">
 
   <!-- 题库首页：默认落点，不直接进题（用 div，避开主题的 section 元素选择器） -->
   <div class="quiz-home" id="quiz-home">
@@ -275,6 +275,10 @@ description: "__DESCRIPTION__"
   <!-- 主页「每日一言」联动：同一天显示同一句，取不到就静默隐藏 -->
   <p class="quiz-quote" id="quiz-quote" hidden></p>
 
+  <!-- 讨论区标题：Giscus 由 note.html 紧接正文插入，题后「反馈」滚到这里 -->
+  <h2 class="quiz-comments-title" id="quiz-comments">讨论与反馈</h2>
+  <p class="quiz-comments-tip">答案有误、题干缺字、图片错位，都可以在下面留一句，记得带上题号。</p>
+
   <!-- 答题卡：当前池子的题号网格，点题号直接跳过去 -->
   <div class="quiz-sheet" id="quiz-sheet" hidden>
     <div class="quiz-sheet-card" role="dialog" aria-modal="true" aria-labelledby="quiz-sheet-title">
@@ -291,24 +295,6 @@ description: "__DESCRIPTION__"
         <span class="quiz-sheet-key"><i class="quiz-sheet-dot is-mark"></i>收藏</span>
       </div>
       <div class="quiz-sheet-grid" id="quiz-sheet-grid"></div>
-    </div>
-  </div>
-
-  <!-- 反馈：整理好题目信息，复制发给作者或直接发邮件（仓库未开 Issues） -->
-  <div class="quiz-feedback-layer" id="quiz-feedback-layer" hidden>
-    <div class="quiz-feedback-card" role="dialog" aria-modal="true" aria-labelledby="quiz-feedback-title">
-      <div class="quiz-feedback-head">
-        <strong class="quiz-feedback-title" id="quiz-feedback-title">反馈这道题</strong>
-        <button type="button" class="quiz-sheet-close" data-feedback-action="close" aria-label="关闭反馈">×</button>
-      </div>
-      <p class="quiz-feedback-tip">复制下面这段发给我（微信 / QQ 都行），或者点「发邮件」。</p>
-      <textarea class="quiz-feedback-text" id="quiz-feedback-text" rows="6" readonly
-                aria-label="反馈内容"></textarea>
-      <div class="quiz-feedback-actions">
-        <button type="button" class="quiz-btn" data-feedback-action="copy">复制</button>
-        <a class="quiz-btn quiz-btn--primary" id="quiz-feedback-mail" href="#">发邮件</a>
-        <button type="button" class="quiz-btn" data-feedback-action="close">关闭</button>
-      </div>
     </div>
   </div>
 
