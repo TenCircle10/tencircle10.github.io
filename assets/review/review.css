@@ -1,0 +1,338 @@
+/* ==========================================================================
+   复习与题库 · 入口页样式
+   色板与 assets/quiz/quiz.css 同源（换前缀 --r-*），两套页面观感一致。
+   明暗跟随站点：html[data-theme] 优先，其次系统偏好。
+   ========================================================================== */
+
+.review-app [hidden] {
+  display: none !important;
+}
+
+.review-app {
+  --r-text: #24262f;
+  --r-muted: #5a6270;
+  --r-border: #e3e5eb;
+  --r-bg: #fcfcfa;
+  --r-soft: #f4f5f8;
+  --r-accent: #0b63c5;
+  --r-accent-soft: rgba(11, 99, 197, 0.09);
+  --r-warn: #a6631b;
+  --r-warn-soft: rgba(166, 99, 27, 0.1);
+  --r-license: #6c4aa8;
+  --r-license-soft: rgba(108, 74, 168, 0.1);
+  --r-radius: 12px;
+
+  color: var(--r-text);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .review-app {
+    --r-text: #e2e5ee;
+    --r-muted: #a5acba;
+    --r-border: #373a49;
+    --r-bg: #1d1f28;
+    --r-soft: #252733;
+    --r-accent: #8ac6ff;
+    --r-accent-soft: rgba(138, 198, 255, 0.12);
+    --r-warn: #e0a869;
+    --r-warn-soft: rgba(224, 168, 105, 0.12);
+    --r-license: #c4a6ff;
+    --r-license-soft: rgba(196, 166, 255, 0.12);
+  }
+}
+
+html[data-theme="dark"] .review-app {
+  --r-text: #e2e5ee;
+  --r-muted: #a5acba;
+  --r-border: #373a49;
+  --r-bg: #1d1f28;
+  --r-soft: #252733;
+  --r-accent: #8ac6ff;
+  --r-accent-soft: rgba(138, 198, 255, 0.12);
+  --r-warn: #e0a869;
+  --r-warn-soft: rgba(224, 168, 105, 0.12);
+  --r-license: #c4a6ff;
+  --r-license-soft: rgba(196, 166, 255, 0.12);
+}
+
+.review-app a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.review-app button,
+.review-app input {
+  font: inherit;
+}
+
+.review-app :focus-visible {
+  outline: 2px solid var(--r-accent);
+  outline-offset: 2px;
+}
+
+/* ------------------------------ 头部 ------------------------------ */
+
+.review-hero {
+  margin: 8px 0 22px;
+}
+
+.review-kicker {
+  margin: 0 0 2px;
+  color: var(--r-accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.review-title {
+  margin: 0 0 10px;
+  color: var(--r-text) !important;
+  font-size: 1.9rem;
+  line-height: 1.3;
+}
+
+.review-desc {
+  margin: 0;
+  max-width: 760px;
+  color: var(--r-muted);
+  font-size: 0.92rem;
+  line-height: 1.85;
+}
+
+/* ------------------------------ 刷题入口 ------------------------------ */
+
+.review-practice {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 18px;
+  align-items: center;
+  box-sizing: border-box;
+  margin: 0 0 26px;
+  padding: 18px 20px;
+  border: 1px solid var(--r-accent);
+  border-radius: var(--r-radius);
+  background-color: var(--r-accent-soft);
+  color: var(--r-text);
+}
+
+.review-practice-tag {
+  grid-column: 1 / -1;
+  color: var(--r-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.review-practice-title {
+  grid-column: 1;
+  font-size: 1.1rem;
+}
+
+.review-practice-desc {
+  grid-column: 1;
+  color: var(--r-muted);
+  font-size: 0.84rem;
+  line-height: 1.7;
+}
+
+.review-practice-go {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  color: var(--r-accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ------------------------------ 筛选 ------------------------------ */
+
+.review-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.review-search {
+  flex: 1 1 auto;
+  max-width: 420px;
+}
+
+.review-search input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--r-border);
+  border-radius: 999px;
+  background-color: var(--r-bg);
+  color: var(--r-text);
+  font-size: 16px;   /* iOS 上小于 16px 会触发自动放大 */
+}
+
+.review-count {
+  color: var(--r-muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+/* ------------------------------ 分组与卡片 ------------------------------ */
+
+.review-group {
+  margin: 0 0 26px;
+}
+
+.review-group-title {
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--r-border);
+  color: var(--r-text) !important;
+  font-size: 1rem;
+}
+
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.review-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-sizing: border-box;
+  min-height: 168px;
+  padding: 15px 16px;
+  border: 1px solid var(--r-border);
+  border-radius: var(--r-radius);
+  background-color: var(--r-soft);
+  color: var(--r-text);
+}
+
+.review-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.review-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--r-border);
+  border-radius: 999px;
+  color: var(--r-muted);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.review-badge--source {
+  border-color: var(--r-accent);
+  background-color: var(--r-accent-soft);
+  color: var(--r-accent);
+}
+
+.review-badge--warn {
+  border-color: var(--r-warn);
+  background-color: var(--r-warn-soft);
+  color: var(--r-warn);
+}
+
+.review-badge--license {
+  border-color: var(--r-license);
+  background-color: var(--r-license-soft);
+  color: var(--r-license);
+}
+
+.review-card-title {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.review-card-note {
+  color: var(--r-muted);
+  font-size: 0.8rem;
+  line-height: 1.75;
+}
+
+.review-card-note a {
+  color: var(--r-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.review-card-go {
+  margin-top: auto;
+  color: var(--r-accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .review-card:hover,
+  .review-practice:hover {
+    border-color: var(--r-accent);
+    transform: translateY(-1px);
+  }
+}
+
+.review-card:active,
+.review-practice:active {
+  transform: translateY(0);
+}
+
+.review-empty {
+  margin: 12px 0 24px;
+  padding: 14px;
+  border-radius: var(--r-radius);
+  background-color: var(--r-soft);
+  color: var(--r-muted);
+  font-size: 0.9rem;
+}
+
+/* ------------------------------ 页脚 ------------------------------ */
+
+.review-foot {
+  margin-top: 30px;
+  padding-top: 16px;
+  border-top: 1px solid var(--r-border);
+  color: var(--r-muted);
+  font-size: 0.8rem;
+}
+
+.review-foot p {
+  margin: 0 0 6px;
+}
+
+.review-foot a {
+  color: var(--r-accent);
+}
+
+/* ------------------------------ 窄屏 ------------------------------ */
+
+@media screen and (max-width: 600px) {
+  .review-title {
+    font-size: 1.6rem;
+  }
+
+  .review-practice {
+    grid-template-columns: 1fr;
+    padding: 15px 16px;
+  }
+
+  .review-practice-go {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 4px;
+  }
+
+  .review-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .review-card {
+    min-height: 0;
+  }
+}

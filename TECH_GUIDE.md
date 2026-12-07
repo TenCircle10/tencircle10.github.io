@@ -1126,6 +1126,44 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   洋红尺寸线打成虚线，无损重压只能省约 12%，而 git 历史会再存一份全量图片。
   收益不抵代价，维持原图。
 
+### 4.11 人工智能与计算科学「复习与题库」
+
+三个地址，共用一套色板与主题：
+
+| 地址 | 内容 | 文件 |
+|---|---|---|
+| `/artificial-intelligence-review/` | 入口页：11 份材料分组卡片 + 关键词筛选 | `review/index.md`、`assets/review/review.css` |
+| `/artificial-intelligence-review/<slug>/` | 11 份阅读页，Jekyll 原生渲染 Markdown | `review/*.md`（由脚本生成） |
+| `/artificial-intelligence-review/question-bank/` | 刷题页，复用 `assets/quiz/app.js` | `review/questions.md` |
+
+- **数据源**：交接产物 `…/人工智能与计算科学题库/网页复习版/`。`md/` 是唯一内容源，
+  根目录的原始 docx / pdf 不再解析；`assets/` 下 688 个图片文件（约 199 MB）
+  一次性复制到 `assets/review/`，**全量保留原图**。
+- **生成脚本** `build_review.py`：读 11 份 md，生成阅读页与 `assets/review/questions.js`。
+  改图片路径 `../assets/...` → `/assets/review/...`；front matter 带
+  `generated_by: build_review.py`，重新跑脚本即可幂等覆盖。
+  `python build_review.py --dry-run` 只看提取数量，`--src` 可换交接目录。
+- **slug 用英译连字符**（如 `paper-d-explained`），与机械题库同一约定；
+  阅读页 permalink 与文件名不一一对应，改地址要同步改脚本的 `PAGES` 表。
+- **题源与提取口径**（共 342 题）：07 复习课扩充 97（带逐步解析）、04 试卷 D 解析 42、
+  01 真题回忆 45、09 复习笔记 101（后半段两份题库）、11 乐学 31、08 lamper 手册 21、
+  10 MOOC 5。02 / 03 源材料没有答案，只做阅读页，不硬造判分数据；
+  10 的答案串与题号对不上的组整组跳过，避免给错题答案。
+- **AI 解析**：源材料没附解析的 203 题，解析写在 `assets/review/ai_solutions.json`，
+  由脚本读入并在文本前加 `【AI 生成解析，仅供复习参考】`。刷题页介绍层已声明。
+  这份 JSON 由人工审阅后维护，新增题目没有对应条目就保持空解析。
+- **刷题页配置**：`data-quiz-data="AI_QUIZ_DATA"`、`data-quiz-storage="ai_quiz"`、
+  `data-quiz-base="/artificial-intelligence-review/question-bank/"`、
+  `data-quiz-img="/assets/review/"`。storage 前缀必须和机械题库不同，否则错题与统计会串。
+  引擎、样式仍是 `/assets/quiz/app.js` 与 `quiz.css`，不复制第二份。
+- **来源展示**：每份阅读页正文保留原文件的 `> **来源标注**`，入口卡片也写明免责说明。
+  08 是 CC BY-SA 4.0 作品，署名（BirdT 学习社，2024 年版，协议链接，已作格式转换）
+  在卡片、页脚和正文三处保留；从它提取的题目属于演绎作品，沿用同一协议。
+- **公式**：刷题页写 `math: false`（与机械题库同）。部分简答题的解析含 LaTeX 源码，
+  由 JS 动态插入、MathJax 不会二次排版；完整的公式排版在阅读页。
+- 题量文案在 `review/index.md`、`review/questions.md` 里是手写的，改题库数据后要同步改。
+  题目数据校验：`python quiz_validate.py --data assets/review/questions.js --no-img`。
+
 ---
 
 ## 5. 常见故障排查
