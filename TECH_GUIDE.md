@@ -16,7 +16,7 @@
 
 ### 1.1 主页与笔记的分离架构
 
-两类页面由**两个完全独立的整页布局**渲染（都不继承主题的默认布局）：
+三类页面各自成篇：主页与笔记页**各有一整套整页布局**，题库页**不用布局**、自己写文档骨架（都不继承主题的默认布局）：
 
 | 角色 | 入口 | 布局 | URL |
 |---|---|---|---|
@@ -305,7 +305,7 @@ python sync_notes.py --no-clean                # 跳过清理（调试用，正�
 - **覆盖机制**：主题的暗色是 `@media (prefers-color-scheme: dark)` 写的、无法禁用，所以用 `html[data-theme="dark"]` / `html[data-theme="light"]` **双向覆盖**
 - **手绘质感**（仅主页）：依赖 `filter: url(#sketchy)` / `url(#sketchy-sm)`，SVG 滤镜定义在 `theme-switch.html` 里
 - **笔记页图标切换**：`.theme-toggle__icon--sun` / `--moon` 由 `html[data-theme]` 控制显隐，不靠 JS，首屏不会先画错再换
-- **可复用**：`_includes/theme-toggle.html` 改用 `data-theme-toggle` 绑定（不再用 id），一页可以放多个实例；绑定逻辑单独放在 `_includes/theme-toggle-script.html`（`note.html` 末尾统一引入），按钮只管标记，放在哪都能生效。题库页不显示顶栏，按钮落在「项目简介」底栏，用 `.theme-toggle--inline` 改成行内胶囊
+- **可复用**：`_includes/theme-toggle.html` 改用 `data-theme-toggle` 绑定（不再用 id），一页可以放多个实例；绑定逻辑单独放在 `_includes/theme-toggle-script.html`（`note.html` 末尾统一引入），按钮只管标记，放在哪都能生效。题库页没有顶栏，按钮落在首页设置行与刷题工具栏，用 `.theme-toggle--mini` 收成 30px 圆钮
 
 ### 4.2 Giscus 评论区
 
@@ -324,7 +324,8 @@ python sync_notes.py --no-clean                # 跳过清理（调试用，正�
 - **这两套规则在 `publications.css`**：主页不加载 `notes.css`，而留言板用的是同一个组件，通用外观只能放共享的那份；`notes.css` 只留文章特有的 `.giscus-container` 间距与分隔线
 - **加载提示**：JS 插一句「正在加载评论…」，`iframe` 的 `load` 事件后撤掉（只等 iframe 元素出现不够，lazy 模式下元素早插进来了），12 秒兜底；无 JS 时用 `<noscript>` 说一句
 - ⚠️ 头像来自 `avatars.githubusercontent.com`，国内可能加载失败 → **破图通常是网络问题**
-- **按页面关闭**：`note.html` 里 Giscus 包了 `{% unless page.giscus == false %}`，哪一页不想开就写 `giscus: false`。题库页现在是**开着**的，作为公开讨论区；题后的「反馈」已经独立成 `mailto:`，不依赖评论区
+- **按页面关闭**：`note.html` 里 Giscus 包了 `{% unless page.giscus == false %}`，哪一页不想开就写 `giscus: false`。
+- **题库页**：不走 note 布局，所以自己写 `{% include giscus.html mapping="pathname" %}`（放在 `<main class="quiz-page">` 里面，否则拿不到 860px 栏宽），照样按 pathname 一个题库一个讨论；题后的「反馈」已经独立成 `mailto:`，不依赖评论区
 
 ### 4.3 每日一言
 
@@ -908,6 +909,49 @@ MathJax 探测（题库题干是纯文本，`$5 … $10` 这种写法还会被�
   明暗按钮的标记照旧写在页面里（`data-theme-toggle` 多实例组件，事件由
   `{% include theme-toggle-script.html %}` 统一绑定），页面不再有顶栏
 
+页面骨架（两个题库、模板都长这样，换题库只改 front matter 与 `data-quiz-*`）：
+
+```html
+---
+layout: null                    # 关键：不套任何布局
+title: "…题库 · 刷题"
+permalink: /<slug>/             # URL 与文件名无关，改名不动链接
+description: "…"                # 页面 meta，搜索引擎用
+---
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ page.title }} | {{ site.title }}</title>
+  {% include theme-head.html %}          <!-- 暗色首屏不闪白，且定义 giscusThemeName -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/notes.css?v=…">   <!-- 只借公共组件 -->
+  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=…">
+</head>
+<body>
+<main class="quiz-page">
+  <div id="quiz-app" class="quiz-app" data-quiz-data="…" data-quiz-storage="…" …>
+    … 首页 / 工具栏 / 刷题区 / 答题卡 / 介绍层 …
+  </div>
+  {% include giscus.html mapping="pathname" %}   <!-- 必须在 <main> 里 -->
+</main>
+<script src="/assets/quiz/questions.js"></script>
+<script src="/assets/quiz/app.js"></script>
+{% include theme-toggle-script.html %}
+{% include back-nav.html %}
+</body>
+</html>
+```
+
+**易踩的三处**
+
+| 坑 | 后果 | 做法 |
+|---|---|---|
+| 把 Giscus 写在 `</main>` 之后 | `.giscus-container` 只有分隔线与留白、没有栏宽，评论铺满整屏 | include 放在 `<main class="quiz-page">` 内 |
+| 数据脚本抄成隔壁题库那份 | 要么 404，要么加载了错的 `window.*`，首页题量显示成 0 | 机械用 `/assets/quiz/questions.js`，AI 用 `/assets/review/questions.js` |
+| 又写 `toc:` / `nav:` / `math:` / `render_with_liquid:` | 无效字段，看着像生效其实是假的（没有布局读它） | 独立页只留 `title` / `permalink` / `description` |
+
 **页面配置（`data-quiz-*`）**
 
 引擎不再把路径写死，全部从 `#quiz-app` 的属性读，换题库不用改 `app.js`：
@@ -1058,7 +1102,7 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 
 - 首页：页面地址无参数时落在「题库首页」，不直接进题；五个入口（开始刷题 /
   自定义组卷 / 错题重刷 / 收藏重刷 / 搜索题目，最后一项占满整行）之后依次是
-  学习统计、计时配置与本机身份。题库页不显示顶栏（`nav: false`），「项目简介」
+  学习统计、计时配置与本机身份。题库页是独立 html、**没有顶栏**，「项目简介」
   底栏只留「开始使用」、不放回主页链接；**明暗切换随时可用**——首页设置行与刷题
   工具栏各放一个 30px 圆钮，两处都是 `data-theme-toggle` 实例。
 - 项目简介（引导层）：首次进入自动弹出，累计 3 次后不再自动出现；首页
@@ -1146,9 +1190,9 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
    介绍层的「关于这个题库」「祝学习顺利」也按自己的题库改写。
 
 **Giscus**：题库页**开着**评论区（pathname 映射，讨论标题
-`/mechanical-engineering-question-bank/`，与主页 `homepage-guestbook` 分开），
-题库页开着评论区作为公开讨论；哪一页不想开就写 `giscus: false`，`note.html` 用
-`{% unless page.giscus == false %}` 跳过，其它页面不受影响。
+`/mechanical-engineering-question-bank/`，与主页 `homepage-guestbook` 分开）。
+题目页自己不套布局，所以在页面末尾直接 `{% include giscus.html mapping="pathname" %}`；
+想关掉就删掉这一行。笔记页仍由 `note.html` 的 `{% unless page.giscus == false %}` 控制。
 
 **注意**
 
@@ -1367,7 +1411,9 @@ Personal-Website/
 ├── deploy.ps1               # 一键发布（PowerShell，UTF-8 BOM）
 ├── 发布博客.bat             # 双击发布（纯 ASCII 启动壳，调用 deploy.ps1）
 ├── TECH_GUIDE.md            # 本文档（exclude，不发布）
-├── _layouts/                # homepage.html / note.html（两套独立整页布局）
+├── quiz.html                # 机械题库（独立 html，layout: null，不套布局）
+├── review/                  # AI 复习与题库：index.md（入口）+ questions.html（刷题）+ 11 个阅读页
+├── _layouts/                # homepage.html / note.html（两套整页布局；题库页不用布局）
 ├── _includes/               # giscus / mathjax / theme-head / theme-switch(主页) / theme-toggle(按钮) / theme-toggle-script(绑定)
 ├── _sass/                   # 主题样式副本（会覆盖 remote_theme 的同名文件）
 ├── assets/
@@ -1377,6 +1423,21 @@ Personal-Website/
 │   └── img/                 # 头像、favicon、示意图
 └── html_source_file/        # 旧版手写 HTML（exclude，不参与构建）
 ```
+
+### 5.8 题库页排版不对（文字叠在一起 / 栏宽变窄 / 出现加载遮罩）
+
+先按「这页到底是谁在渲染」的顺序查，三步足够：
+
+| 现象 | 先查 | 说明 |
+|---|---|---|
+| 顶部出现三球加载动画、正文先透明再淡入、左下角冒目录 | front matter 是不是被改回 `layout: note` | 题库页必须 `layout: null`；被套进 note 布局就会带上笔记页那一整套 |
+| 正文被挤成窄栏、和卡片叠在一起 | `<main class="quiz-page">` 还在不在；`quiz.css` 的版本号有没有漏改 | 栏宽只有 `.quiz-page`（860px）在给，标签没了就退回整窗宽，和内部固定宽度的块互相压 |
+| 文字有「重影」、同一段话淡一份浓一份 | 浏览器是不是刚切过缩放（Ctrl+滚轮 / 触摸板双指） | 这是 Chromium 换倍率时旧合成层没重绘完的中间帧，**刷新即消失**，不是 CSS 写的。`review.css` / `quiz.css` 里这几块没有 `position:absolute`、`float`、`column-count`，按样式表压不起来 |
+| 评论区铺满整屏、没有分隔线对齐 | `{% include giscus.html … %}` 是不是被放到了 `</main>` 外面 | 见 4.10「易踩的三处」 |
+
+排查时**不要**先怀疑"样式表坏了"：题库页的样式只有三份（`style.css` / `notes.css` /
+`quiz.css`），`quiz.css` 的每条规则都以 `.quiz-app` 或 `.quiz-page` 开头，作用域是封闭的。
+真出现冲突，多数是页面上少了 `class="quiz-app"` 这层壳。
 
 ## 四条铁律
 
