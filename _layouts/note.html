@@ -50,10 +50,13 @@
     <link rel="stylesheet" href="/assets/css/notes.css?v={{ site.time | date: '%s' }}">
     <!-- 👆 新增结束 -->
 
-    <!-- 👇 Tocbot：笔记页左侧目录（运行时生成，仅扫 h2/h3，不碰 MathJax 与 Giscus） -->
+    <!-- 👇 Tocbot：笔记页左侧目录（运行时生成，仅扫 h2/h3，不碰 MathJax 与 Giscus）
+         toc: false 的应用页不加载，省两个请求 -->
+    {% unless page.toc == false %}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.18.2/tocbot.css">
     <!-- defer：不阻塞首屏解析；initToc 在 DOMContentLoaded 之后执行，顺序安全 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.18.2/tocbot.min.js" defer></script>
+    {% endunless %}
     <!-- 👆 新增结束 -->
 
   </head>
@@ -104,6 +107,8 @@
     </nav>
     <!-- ======================================================================= -->
 
+    <!-- ===== 目录整块（front matter 写 toc: false 的应用页不渲染） ===== -->
+    {% unless page.toc == false %}
     <!-- ===== 移动端目录触发按钮（≤900px 才显示） ===== -->
     <button class="toc-mobile-btn" id="toc-mobile-btn" type="button"
             aria-label="打开目录" aria-controls="toc-sidebar" aria-expanded="false">
@@ -114,15 +119,18 @@
 
     <!-- ===== 移动端抽屉遮罩（打开时显示） ===== -->
     <div class="toc-overlay" id="toc-overlay" aria-hidden="true"></div>
+    {% endunless %}
 
     <!-- ================= 笔记正文阅读区（左侧目录 + 正文） ================= -->
-    <div class="note-container">
+    <div class="note-container{% if page.toc == false %} no-toc{% endif %}">
 
+      {% unless page.toc == false %}
       <!-- 左侧目录（桌面常驻 sticky，移动端抽屉） -->
       <aside class="toc-sidebar" id="toc-sidebar" aria-label="文章目录">
         <div class="toc-title">目录</div>
         <div class="js-toc toc-list"></div>
       </aside>
+      {% endunless %}
 
       <main class="note-main">
 
@@ -216,6 +224,10 @@
     <!-- ============ 目录（Tocbot）：桌面常驻 + 移动端抽屉 ============ -->
     <script>
       (function () {
+        // 应用页（题库等）在 front matter 写 toc: false，目录 DOM 不渲染，这里直接跳过，
+        // 免得 tocbot.init 拿不到 .js-toc 报错。
+        if (!document.querySelector(".js-toc")) return;
+
         var MOBILE_BREAKPOINT = 900;
 
         // ---- 1) 初始化 Tocbot（只扫正文里的 h2/h3，不碰 MathJax 与 Giscus）----

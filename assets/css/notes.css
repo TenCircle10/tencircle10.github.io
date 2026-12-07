@@ -700,6 +700,13 @@ html[data-theme="light"] .back-to-top {
   padding: 0 20px;
 }
 
+/* 应用页（front matter 写 toc: false，如题库）：没有侧边栏，
+   容器收窄到「860 正文 + 左右 20」并居中，避免正文贴左 */
+.note-container.no-toc {
+  max-width: 900px;
+  justify-content: center;
+}
+
 /* ---- 桌面端侧边栏 ---- */
 .toc-sidebar {
   flex: 0 0 250px;

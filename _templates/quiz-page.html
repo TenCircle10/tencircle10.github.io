@@ -4,6 +4,7 @@ title: "__TITLE__"
 permalink: /__SLUG__/
 render_with_liquid: false
 giscus: false
+toc: false
 description: "__DESCRIPTION__"
 ---
 
@@ -20,8 +21,11 @@ description: "__DESCRIPTION__"
     5. `render_with_liquid: false` 不能删：页面 HTML 里的 JS / CSS 花括号
        会被 Liquid 吃掉；这也意味着本页不能用 Liquid 的 include 标签。
     6. 不需要评论区就保留 `giscus: false`；需要就把这一行删掉。
-    7. 介绍层的 __SOURCE__ 换成题目来源，写清原卷名 / 整理者；
-       来源不明确的题库写「网络公开资料」，别含糊过去。
+    7. `toc: false` 别删：题库是应用页，标题多为按钮式布局，生成目录只会
+       把介绍层的 h2/h3 混进来；关掉后 note.html 连 Tocbot 都不加载。
+    8. 介绍层的 __SOURCE__ 换成题目来源，写清原卷名 / 整理者；
+       来源不明确的题库写「网络公开资料」，别含糊过去。__CREDIT__ 是协作 /
+       致谢句，可改成你自己的，不需要就整行删掉。
   =====================================================================
 -->
 
@@ -241,6 +245,8 @@ description: "__DESCRIPTION__"
         题库来自 __SOURCE__，题目与图片按原卷录入；答案和解析仅供参考，
         有疑问请以课程教材与课堂讲授为准。
       </p>
+      <!-- 协作 / 致谢署名：不需要就整行删掉 -->
+      <p class="quiz-intro-text">__CREDIT__</p>
       <p class="quiz-intro-wish">祝学习顺利。</p>
       <h3 class="quiz-intro-sub">怎么用</h3>
       <ul class="quiz-intro-list">

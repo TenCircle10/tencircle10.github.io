@@ -4,6 +4,7 @@ title: "机械工程题库 · 刷题"
 permalink: /mechanical-engineering-question-bank/
 render_with_liquid: false
 giscus: false
+toc: false
 description: "机械工程题库在线刷题：1005 道选择、判断、数值、匹配、简答题，支持自定义组卷、错题重刷与关键词搜索。"
 ---
 
@@ -222,6 +223,9 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
       <p class="quiz-intro-text">
         题库来自公开流传的《机械工程题库答案及详解》（整理者：恋恋小嘴花），
         题目与图片按原卷录入；答案和解析仅供参考，有疑问请以课程教材与课堂讲授为准。
+      </p>
+      <p class="quiz-intro-text">
+        由 <strong>TenCircle10</strong> 与 <strong>DeepSeek</strong> 合作完成题目整理、判分逻辑与页面开发。
       </p>
       <p class="quiz-intro-wish">祝学习顺利。</p>
       <h3 class="quiz-intro-sub">怎么用</h3>
