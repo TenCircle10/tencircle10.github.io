@@ -32,6 +32,7 @@
     storageProfile: STORAGE_PREFIX + "Profile",
     storageStats: STORAGE_PREFIX + "Stats",
     storageIntro: STORAGE_PREFIX + "IntroSeen",
+    storageSessions: STORAGE_PREFIX + "Sessions",   // 每次交卷的答卷快照（做题记录）
     storageSlowLoad: STORAGE_PREFIX + "SlowLoadSeen",   // 首屏「首次加载慢」提示已说过
     storageTimer: STORAGE_PREFIX + "TimerOn",
     storageAutoNext: STORAGE_PREFIX + "AutoNext",
@@ -990,7 +991,7 @@
   }
 
   var state = {
-    view: "home",        // home | practice | search
+    view: "home",        // home | practice | search | records | session | list
     mode: "practice",    // 兼容旧逻辑：practice | search
     type: "",
     onlyImg: false,
@@ -1007,6 +1008,10 @@
     introCount: loadIntroCount(),
     introAuto: false,
     stats: { answered: 0, correct: 0 },
+    sessions: loadSessions(),   // 历史答卷（最近 MAX_SESSIONS 次）
+    session: null,              // 本次练习的作答快照；交卷后归档进 sessions
+    viewing: null,              // 正在回看的那份答卷
+    listKind: "wrong",          // list 视图在看哪张清单：wrong | marks
     current: null,       // 当前题的作答状态
     searchIndex: null,
     autoNext: loadAutoNext(),   // 答对后自动进入下一题（可选，默认关）
@@ -1588,6 +1593,7 @@
         state.current.selected = [label];
         state.current.correct = null;   // 自评不计入正确率
         state.current.done = true;
+        noteSessionItem(q, state.current, null, true);
         showResult(card, q, null, false);
       });
       actions.appendChild(btn);
@@ -1606,6 +1612,7 @@
 
     // 不可判分的题：只展示答案，不显示对错
     if (!isAutoGradable(q)) {
+      noteSessionItem(q, cur, null, true);
       showResult(cardOf(), q, null, true);
       return;
     }
@@ -1635,14 +1642,13 @@
 
     cur.correct = correct;
     recordAnswer(q.id, correct);
+    noteSessionItem(q, cur, correct, false);
 
     state.stats.answered++;
     if (correct) {
       state.stats.correct++;
-      if (state.wrong[q.id]) {
-        delete state.wrong[q.id];
-        saveWrong(state.wrong);
-      }
+      // 错题做对**不移出**错题本（使用方口径：做对仍算错题，只有答错才让次数 +1）。
+      // 想清掉某道题请到「错题本」里手动移出。
     } else {
       state.wrong[q.id] = 1;
       saveWrong(state.wrong);
@@ -1890,6 +1896,9 @@
     state.mode = view === "search" ? "search" : "practice";
 
     var home = $("quiz-home");
+    var records = $("quiz-records");
+    var sessionEl = $("quiz-session");
+    var listEl = $("quiz-list");
     var toolbar = $("quiz-toolbar");
     var filters = $("quiz-filters");
     var practice = $("quiz-practice");
@@ -1897,8 +1906,13 @@
     var progress = $("quiz-progress");
 
     if (home) home.hidden = view !== "home";
+    if (records) records.hidden = view !== "records";
+    if (sessionEl) sessionEl.hidden = view !== "session";
+    if (listEl) listEl.hidden = view !== "list";
     if (view !== "home") hideNotice();
-    if (toolbar) toolbar.hidden = view === "home";
+    // 工具栏（刷题 / 搜索 / 答题卡 / 交卷）只在刷题与搜索页出现
+    if (toolbar) toolbar.hidden = view === "home" || view === "records" ||
+      view === "session" || view === "list";
     if (practice) practice.hidden = view !== "practice";
     if (search) search.hidden = view !== "search";
     if (progress) progress.hidden = view !== "practice";
@@ -1926,6 +1940,15 @@
     } else if (view === "practice") {
       renderPractice();
       startTimer();
+    } else if (view === "records") {
+      renderRecords();
+      pauseTimer();
+    } else if (view === "session") {
+      renderSession(state.viewing);
+      pauseTimer();
+    } else if (view === "list") {
+      renderQList(state.listKind);
+      pauseTimer();
     } else {
       pauseTimer();
     }
@@ -1963,6 +1986,12 @@
     var marked = Object.keys(state.marks).length;
     var markCount = $("quiz-mark-count");
     if (markCount) markCount.textContent = String(marked);
+
+    // 专练入口上的角标：错题 / 收藏各多少道
+    var trainWrong = $("quiz-train-wrong");
+    if (trainWrong) trainWrong.textContent = String(wrongCount);
+    var trainMark = $("quiz-train-mark");
+    if (trainMark) trainMark.textContent = String(marked);
 
     // 题量从数据算，换题库时首页文案不用手改
     var stat = $("quiz-home-stat");
@@ -2018,6 +2047,7 @@
       homeNote("这个条件下没有题目，换一组试试。");
       return false;
     }
+    beginSession("free", defaultSessionLabel());
     setView("practice");
     return true;
   }
@@ -2870,9 +2900,504 @@
     });
   }
 
+  /* ================= 练习会话 / 做题记录 / 专练与清单 =================
+
+     一份「练习」= 一次进入 practice 的题池。作答边做边记进 state.session，
+     点「交卷」时做成一份快照存进 localStorage，之后可以在「做题记录」里回看：
+     答题卡按答对（绿）/ 答错（红）/ 待自评（灰）着色，点某一格看当时的作答
+     与标准答案。没作答的题一律按错算（与你要求的口径一致）。
+
+     快照结构：
+       { id, at, mode, label, total, scored, right,
+         items: [ { id, no, type, ok, ungraded, ans: [...], picks: [...] } ] }
+     */
+
+  var MAX_SESSIONS = 30;   // 只留最近 30 次，别把 localStorage 撑爆
+
+  function loadSessions() {
+    try {
+      var raw = localStorage.getItem(CONFIG.storageSessions);
+      var list = raw ? JSON.parse(raw) : [];
+      return Object.prototype.toString.call(list) === "[object Array]" ? list : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function saveSessions(list) {
+    try {
+      localStorage.setItem(CONFIG.storageSessions, JSON.stringify(list.slice(0, MAX_SESSIONS)));
+    } catch (err) {
+      // 配额满 / 隐私模式：只留最近几次再试一次，至少别整个失败
+      try {
+        localStorage.setItem(CONFIG.storageSessions, JSON.stringify(list.slice(0, 5)));
+      } catch (err2) { /* 放弃 */ }
+    }
+  }
+
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
+      " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  // 会话名字：从当前筛选条件推，首页「怎么进来的」不重要
+  function defaultSessionLabel() {
+    if (state.paper) return "自定义组卷";
+    if (state.onlyWrong) return "错题重刷";
+    if (state.onlyMark) return "收藏重刷";
+    if (state.type) return (TYPE_LABEL[state.type] || state.type) + "专练";
+    return "自由刷题";
+  }
+
+  function beginSession(mode, label) {
+    state.session = { mode: mode, label: label, at: Date.now(), items: {} };
+  }
+
+  // 一题只记第一次作答（交卷前重复改答案以第一次为准，和判分一致）
+  function noteSessionItem(q, cur, correct, ungraded) {
+    var s = state.session;
+    if (!s || s.items[q.id]) return;
+    s.items[q.id] = {
+      ans: (cur.selected || []).slice(),
+      picks: (cur.matchPicks || []).slice(),
+      ok: ungraded ? null : correct,
+      ungraded: !!ungraded
+    };
+  }
+
+  function hasSessionAnswer() {
+    return !!(state.session && Object.keys(state.session.items).length);
+  }
+
+  function submitSession() {
+    var s = state.session;
+    if (!s) {
+      homeNote("先开始一次练习，做完再交卷。");
+      return;
+    }
+    var items = state.pool.map(function (q) {
+      var it = s.items[q.id];
+      var ungraded = !isAutoGradable(q);
+      if (it) {
+        return {
+          id: q.id, no: q.no, type: q.type,
+          ok: it.ungraded ? null : it.ok,
+          ungraded: !!it.ungraded,
+          ans: it.ans || [], picks: it.picks || []
+        };
+      }
+      // 没作答：能判分的按错算，不能判分的记为待自评
+      return {
+        id: q.id, no: q.no, type: q.type,
+        ok: ungraded ? null : false,
+        ungraded: ungraded,
+        ans: [], picks: []
+      };
+    });
+    var scored = items.filter(function (x) { return !x.ungraded; });
+    var right = scored.filter(function (x) { return x.ok; }).length;
+
+    var rec = {
+      id: "s" + Date.now(),
+      at: Date.now(),
+      mode: s.mode,
+      label: s.label,
+      total: items.length,
+      scored: scored.length,
+      right: right,
+      items: items
+    };
+    state.sessions.unshift(rec);
+    state.sessions = state.sessions.slice(0, MAX_SESSIONS);
+    saveSessions(state.sessions);
+    state.session = null;
+    state.viewing = rec;
+    pauseTimer();
+    setView("session");
+  }
+
+  /* ------------------------------ 做题记录 ------------------------------ */
+
+  function renderRecords() {
+    var host = $("quiz-records");
+    if (!host) return;
+    host.textContent = "";
+
+    var head = ce("div", "quiz-rec-head");
+    var back = ce("button", "quiz-rec-back", "← 题库首页");
+    back.type = "button";
+    back.setAttribute("data-home-action", "home");
+    head.appendChild(back);
+    head.appendChild(ce("h2", "quiz-rec-title", "做题记录"));
+    host.appendChild(head);
+
+    if (!state.sessions.length) {
+      host.appendChild(ce("p", "quiz-empty", "还没有记录。做一次练习并点「交卷」，这里就会留下答卷。"));
+      return;
+    }
+
+    host.appendChild(ce("p", "quiz-rec-meta",
+      "共 " + state.sessions.length + " 次，只留最近 " + MAX_SESSIONS + " 次。"));
+
+    var list = ce("div", "quiz-rec-list");
+    state.sessions.forEach(function (rec) {
+      var acc = rec.scored ? Math.round(rec.right / rec.scored * 100) : 0;
+      var item = ce("button", "quiz-rec-item");
+      item.type = "button";
+      item.appendChild(ce("span", "quiz-rec-label", rec.label));
+      item.appendChild(ce("span", "quiz-rec-line",
+        fmtTime(rec.at) + " · 得分 " + rec.right + " / " + rec.scored +
+        " · 正确率 " + acc + "%"));
+      item.appendChild(ce("span", "quiz-rec-go", "查看答卷 →"));
+      item.addEventListener("click", function () {
+        state.viewing = rec;
+        setView("session");
+      });
+      list.appendChild(item);
+    });
+    host.appendChild(list);
+
+    var tools = ce("div", "quiz-rec-tools");
+    var clear = ce("button", "quiz-link-btn quiz-stats-reset", "清空记录");
+    clear.type = "button";
+    clear.addEventListener("click", function () {
+      if (!window.confirm("清空全部做题记录？错题本与收藏不受影响。")) return;
+      state.sessions = [];
+      saveSessions(state.sessions);
+      renderRecords();
+    });
+    tools.appendChild(clear);
+    host.appendChild(tools);
+  }
+
+  /* ------------------------------ 答卷回看 ------------------------------ */
+
+  function pickedText(q, it) {
+    if (!it.ans || !it.ans.length) return "";
+    if (q.options && q.options.length) {
+      return it.ans.map(function (label) {
+        for (var i = 0; i < q.options.length; i++) {
+          if (q.options[i].label === label) return (q.options[i].text || label);
+        }
+        return label;
+      }).join("；");
+    }
+    return it.ans.join("；");
+  }
+
+  function renderSession(rec) {
+    var host = $("quiz-session");
+    if (!host) return;
+    host.textContent = "";
+
+    var head = ce("div", "quiz-rec-head");
+    var back = ce("button", "quiz-rec-back", "← 做题记录");
+    back.type = "button";
+    back.addEventListener("click", function () { setView("records"); });
+    head.appendChild(back);
+    head.appendChild(ce("h2", "quiz-rec-title", (rec ? rec.label : "答卷")));
+    host.appendChild(head);
+
+    if (!rec) {
+      host.appendChild(ce("p", "quiz-empty", "没有这份答卷。"));
+      return;
+    }
+
+    var acc = rec.scored ? Math.round(rec.right / rec.scored * 100) : 0;
+    var meta = ce("div", "quiz-rec-summary");
+    meta.appendChild(ce("span", "quiz-rec-score", "得分 " + rec.right +
+      " <em>/ " + rec.scored + "</em>"));
+    meta.appendChild(ce("span", "quiz-rec-acc", "正确率 " + acc + "%"));
+    if (rec.total > rec.scored) {
+      meta.appendChild(ce("span", "quiz-rec-skip",
+        (rec.total - rec.scored) + " 题待自评（不计分）"));
+    }
+    host.appendChild(meta);
+    host.appendChild(ce("p", "quiz-rec-meta",
+      fmtTime(rec.at) + " · 共 " + rec.total + " 题 · 未作答按错计"));
+
+    // 答题卡：绿 = 对，红 = 错（含未作答），灰 = 待自评
+    var grid = ce("div", "quiz-rec-grid");
+    var detail = ce("div", "quiz-rec-detail");
+    var cells = [];
+
+    rec.items.forEach(function (it) {
+      var b = ce("button", "quiz-rec-cell" + (it.ungraded ? " is-skip" : (it.ok ? " is-ok" : " is-bad")),
+        String(it.no));
+      b.type = "button";
+      b.title = it.ungraded ? "待自评" : (it.ok ? "答对" : "答错");
+      b.addEventListener("click", function () {
+        for (var i = 0; i < cells.length; i++) cells[i].classList.remove("is-active");
+        b.classList.add("is-active");
+        renderSessionItem(detail, it);
+      });
+      cells.push(b);
+      grid.appendChild(b);
+    });
+    host.appendChild(grid);
+    host.appendChild(detail);
+
+    // 默认展开第一道错的，没有就第一题
+    var first = rec.items.filter(function (x) { return !x.ungraded && !x.ok; })[0] || rec.items[0];
+    if (first) {
+      var idx = rec.items.indexOf(first);
+      if (cells[idx]) cells[idx].classList.add("is-active");
+      renderSessionItem(detail, first);
+    }
+  }
+
+  function renderSessionItem(host, it) {
+    host.textContent = "";
+    var q = byId[it.id];
+    if (!q) {
+      host.appendChild(ce("p", "quiz-empty", "这道题已经不在题库里了（题库换过版本）。"));
+      return;
+    }
+
+    var card = ce("article", "quiz-rec-card");
+    var meta = ce("div", "quiz-meta");
+    meta.appendChild(ce("span", null, "第 " + it.no + " 题"));
+    meta.appendChild(ce("span", "quiz-badge", TYPE_LABEL[q.type] || q.type));
+    meta.appendChild(ce("span", "quiz-badge " +
+      (it.ungraded ? "" : (it.ok ? "quiz-badge--ok" : "quiz-badge--bad")),
+      it.ungraded ? "待自评" : (it.ok ? "答对" : "答错")));
+    card.appendChild(meta);
+
+    card.appendChild(ce("p", "quiz-stem", q.stem || ""));
+    appendImgs(card, q.stemImgs);
+
+    if (q.options && q.options.length) {
+      var ul = ce("ul", "quiz-options");
+      q.options.forEach(function (opt) {
+        var btn = ce("button", "quiz-option");
+        btn.type = "button";
+        btn.disabled = true;
+        btn.setAttribute("data-label", opt.label);
+        var isAns = (q.answerLetters || []).indexOf(opt.label) >= 0 ||
+          (q.type === "judge" && norm(opt.label) === norm(q.answer));
+        var isSel = (it.ans || []).indexOf(opt.label) >= 0;
+        if (isAns) btn.classList.add("is-correct");
+        else if (isSel) btn.classList.add("is-wrong");
+        btn.appendChild(ce("span", "quiz-option-label", opt.label + "."));
+        var body = ce("span", "quiz-option-text", opt.text || "");
+        if (opt.imgs && opt.imgs.length) {
+          var iw = ce("span", "quiz-option-imgs");
+          opt.imgs.forEach(function (n) { iw.appendChild(imgEl(n)); });
+          body.appendChild(iw);
+        }
+        btn.appendChild(body);
+        var li = ce("li");
+        li.appendChild(btn);
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+    }
+
+    var mine = ce("div", "quiz-answer-block quiz-rec-mine");
+    mine.appendChild(ce("p", "quiz-block-title", "你的答案"));
+    var txt = pickedText(q, it);
+    mine.appendChild(ce("p", "quiz-answer-text" + (it.ungraded ? "" : (it.ok ? " is-ok" : " is-bad")),
+      txt || "（未作答）"));
+    card.appendChild(mine);
+
+    appendAnswerBlocks(card, q);   // 正确答案 + 详解
+    host.appendChild(card);
+  }
+
+  /* --------------------------- 错题本 / 收藏清单 --------------------------- */
+
+  function renderQList(kind) {
+    var host = $("quiz-list");
+    if (!host) return;
+    host.textContent = "";
+    var isWrong = kind === "wrong";
+    var map = isWrong ? state.wrong : state.marks;
+    var ids = Object.keys(map);
+
+    var head = ce("div", "quiz-rec-head");
+    var back = ce("button", "quiz-rec-back", "← 题库首页");
+    back.type = "button";
+    back.setAttribute("data-home-action", "home");
+    head.appendChild(back);
+    head.appendChild(ce("h2", "quiz-rec-title", isWrong ? "错题本" : "我的收藏"));
+    host.appendChild(head);
+
+    if (!ids.length) {
+      host.appendChild(ce("p", "quiz-empty", isWrong
+        ? "还没有错题。答错的题会自动记进来，做对了也留着（可手动移出）。"
+        : "还没有收藏。刷题时点题目右上角的「☆ 收藏」就行。"));
+      return;
+    }
+
+    var qs = ids.map(function (id) { return byId[id]; }).filter(Boolean);
+    if (isWrong) {
+      qs.sort(function (a, b) { return (wrongWeight(b.id) - wrongWeight(a.id)) || (a.no - b.no); });
+    } else {
+      qs.sort(function (a, b) { return a.no - b.no; });
+    }
+
+    host.appendChild(ce("p", "quiz-rec-meta", "共 " + qs.length + " 题：" +
+      (isWrong ? "按答错次数从多到少排。" : "按题号排。")));
+
+    var list = ce("div", "quiz-rec-list");
+    qs.forEach(function (q) {
+      var row = ce("div", "quiz-rec-item quiz-rec-item--row");
+
+      var open = ce("button", "quiz-rec-open");
+      open.type = "button";
+      open.appendChild(ce("span", "quiz-rec-label", "第 " + q.no + " 题"));
+      open.appendChild(ce("span", "quiz-rec-line",
+        (TYPE_LABEL[q.type] || q.type) +
+        (isWrong ? " · 错 " + wrongWeight(q.id) + " 次" : "") +
+        " · " + String(q.stem || "").replace(/\s+/g, " ").slice(0, 46)));
+      open.addEventListener("click", function () {
+        // 单题成卷：直接进练习做这一道
+        state.paper = null;
+        clearFilters();
+        state.pool = [q];
+        state.pos = 0;
+        state.current = null;
+        state.stats = { answered: 0, correct: 0 };
+        resetTimer();
+        beginSession("single", "单题：" + (TYPE_LABEL[q.type] || q.type));
+        setView("practice");
+      });
+      row.appendChild(open);
+
+      var del = ce("button", "quiz-link-btn quiz-rec-del", isWrong ? "移出错题本" : "取消收藏");
+      del.type = "button";
+      del.addEventListener("click", function () {
+        if (isWrong) {
+          delete state.wrong[q.id];
+          saveWrong(state.wrong);
+        } else {
+          delete state.marks[q.id];
+          saveMarks(state.marks);
+        }
+        renderQList(kind);
+        updateHome();
+      });
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+    host.appendChild(list);
+  }
+
+  /* ------------------------------ 专练入口 ------------------------------ */
+
+  // 综合训练：按题型轮流抽，谁抽完就跳过，尽量各题型都占一份
+  function buildMixedPool(n) {
+    var groups = {};
+    QS.forEach(function (q) {
+      if (!groups[q.type]) groups[q.type] = [];
+      groups[q.type].push(q);
+    });
+    var keys = CONFIG.types.filter(function (t) { return groups[t] && groups[t].length; });
+    keys.forEach(function (t) { groups[t] = shuffled(groups[t].slice(), Math.random); });
+
+    var out = [];
+    while (out.length < n) {
+      var moved = false;
+      for (var i = 0; i < keys.length && out.length < n; i++) {
+        var g = groups[keys[i]];
+        if (g.length) { out.push(g.pop()); moved = true; }
+      }
+      if (!moved) break;
+    }
+    return shuffled(out, Math.random);
+  }
+
+  function readTrainCount() {
+    var el = $("quiz-train-count");
+    var n = el ? parseInt(el.value, 10) : 20;
+    if (!(n > 0)) n = 20;
+    return Math.min(n, 200);
+  }
+
+  function startTrain(kind) {
+    var n = readTrainCount();
+    var pool = null;
+    var label = "";
+
+    if (kind === "mixed") {
+      pool = buildMixedPool(35);
+      label = "综合训练";
+    } else if (kind === "wrong") {
+      var wids = Object.keys(state.wrong);
+      if (!wids.length) { homeNote("还没有错题，先刷几道吧。"); return; }
+      var wq = wids.map(function (id) { return byId[id]; }).filter(Boolean);
+      wq.sort(function (a, b) { return (wrongWeight(b.id) - wrongWeight(a.id)) || (a.no - b.no); });
+      pool = wq.slice(0, n);
+      label = "错题专练";
+    } else if (kind === "mark") {
+      var mids = Object.keys(state.marks);
+      if (!mids.length) { homeNote("还没有收藏的题。"); return; }
+      pool = shuffled(mids.map(function (id) { return byId[id]; }).filter(Boolean), Math.random).slice(0, n);
+      label = "收藏专练";
+    } else {
+      var tq = QS.filter(function (q) { return q.type === kind; });
+      if (!tq.length) { homeNote("这个题型暂时没有题。"); return; }
+      pool = shuffled(tq, Math.random).slice(0, n);
+      label = (TYPE_LABEL[kind] || kind) + "专练";
+    }
+
+    if (!pool || !pool.length) { homeNote("没有可练的题目。"); return; }
+
+    state.paper = null;
+    clearFilters();
+    state.pool = pool;
+    state.pos = 0;
+    state.current = null;
+    state.stats = { answered: 0, correct: 0 };
+    resetTimer();
+    beginSession(kind, label);
+    setView("practice");
+  }
+
+  function renderTrainTypes() {
+    var host = $("quiz-train-types");
+    if (!host) return;
+    host.textContent = "";
+    CONFIG.types.forEach(function (t) {
+      if (!(TYPE_TOTAL[t] > 0)) return;
+      var b = ce("button", "quiz-train-btn", TYPE_LABEL[t] || t);
+      b.type = "button";
+      b.setAttribute("data-train", t);
+      host.appendChild(b);
+    });
+  }
+
+  function bindTrain() {
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || typeof t.closest !== "function") return;
+
+      var train = t.closest("[data-train]");
+      if (train) {
+        startTrain(train.getAttribute("data-train"));
+        return;
+      }
+
+      var view = t.closest("[data-view]");
+      if (view) {
+        var v = view.getAttribute("data-view");
+        var list = view.getAttribute("data-list");
+        if (list) state.listKind = list;
+        setView(v);
+        return;
+      }
+
+      if (t.closest("#quiz-submit")) submitSession();
+    });
+  }
+
   /* ---------------------------- URL 同步 ---------------------------- */
 
   function syncUrl() {
+    // 记录 / 答卷回看 / 清单都不是「题目状态」，不往地址栏写参数
+    if (state.view === "records" || state.view === "session" || state.view === "list") return;
     var params = [];
     if (state.view === "search") params.push("mode=search");
     if (state.view === "practice") {
@@ -2963,6 +3488,7 @@
     bindSheet();
     bindDock();
     bindKeyboard();
+    bindTrain();
 
     loadQuote();
     migrateRecords();
@@ -2970,6 +3496,7 @@
     markSlowLoadSeen();
     renderProfile();
     renderStats();
+    renderTrainTypes();
     updateHome();
     updatePaperTotal();
     updateTimerUi();

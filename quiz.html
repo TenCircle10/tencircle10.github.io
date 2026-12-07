@@ -81,6 +81,40 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
       <button type="button" class="quiz-home-btn" data-home-action="search">搜索题目</button>
     </div>
 
+    <!-- 训练与专练：综合 35 题、题型专练、错题 / 收藏专练，以及记录与清单入口 -->
+    <div class="quiz-train" id="quiz-train">
+      <div class="quiz-train-head">
+        <strong>训练与专练</strong>
+        <span>每次交卷都会留一份答卷，可在「做题记录」里回看</span>
+      </div>
+
+      <div class="quiz-train-row">
+        <button type="button" class="quiz-home-btn quiz-home-btn--primary" data-train="mixed">综合训练 · 35 题</button>
+        <span class="quiz-train-tip">按题型轮流抽，各题型尽量都占一份；交卷后给正确率与得分（一题一分）</span>
+      </div>
+
+      <div class="quiz-train-row">
+        <span class="quiz-train-label">题型专练</span>
+        <span class="quiz-train-types" id="quiz-train-types"></span>
+        <label class="quiz-train-count">题量
+          <input type="number" id="quiz-train-count" min="1" max="200" step="5" value="20"
+                 inputmode="numeric" aria-label="专练题量">
+        </label>
+      </div>
+
+      <div class="quiz-train-row">
+        <button type="button" class="quiz-train-btn" data-train="wrong">
+          错题专练<span class="quiz-train-num" id="quiz-train-wrong">0</span>
+        </button>
+        <button type="button" class="quiz-train-btn" data-train="mark">
+          收藏专练<span class="quiz-train-num" id="quiz-train-mark">0</span>
+        </button>
+        <button type="button" class="quiz-train-btn quiz-train-btn--ghost" data-view="records">做题记录</button>
+        <button type="button" class="quiz-train-btn quiz-train-btn--ghost" data-view="list" data-list="wrong">错题本</button>
+        <button type="button" class="quiz-train-btn quiz-train-btn--ghost" data-view="list" data-list="marks">我的收藏</button>
+      </div>
+    </div>
+
     <!-- 按 ID 直达失败时的提示：链接里的题号在本版题库找不到才显示 -->
     <p class="quiz-notice" id="quiz-notice" role="status" hidden></p>
 
@@ -243,6 +277,7 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
       <button type="button" class="quiz-timer-toggle" id="quiz-timer-toggle-btn"
               aria-label="开启 / 关闭计时" aria-pressed="false" title="点击开启计时">⏱</button>
       <span class="quiz-timer" id="quiz-timer" hidden aria-label="本次用时">00:00</span>
+      <button type="button" class="quiz-btn quiz-submit" id="quiz-submit">交卷</button>
       <div class="quiz-progress" id="quiz-progress" aria-live="polite"></div>
     </div>
   </div>
@@ -311,6 +346,15 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
     <p class="quiz-search-hint" id="quiz-search-hint">试试：左视图、螺纹、根切、公差、轴承</p>
     <div class="quiz-search-results" id="quiz-search-results"></div>
   </div>
+
+  <!-- 做题记录：每次交卷的答卷快照（答题卡 + 逐题回看） -->
+  <div class="quiz-records" id="quiz-records" hidden></div>
+
+  <!-- 单次答卷回看 -->
+  <div class="quiz-session" id="quiz-session" hidden></div>
+
+  <!-- 错题本 / 我的收藏清单 -->
+  <div class="quiz-list" id="quiz-list" hidden></div>
 
   <!-- 数据集元信息（题量 / 版本 / 来源），由 app.js 从 QUIZ_DATA 读取填充 -->
   <p class="quiz-foot" id="quiz-foot"></p>
