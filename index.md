@@ -20,7 +20,7 @@ I am a student at Beijing Institute of Technology (BIT). Welcome to my homepage!
 ## 工具 / Tools
 
 - [机械工程题库 · 刷题 / 组卷 / 搜索](/mechanical-engineering-question-bank/) —— 支持自定义组卷、计时与错题重刷
-- [人工智能与计算科学 · 复习与题库](/artificial-intelligence-review/) —— 11 份复习材料与 342 道可判分题，支持组卷、搜索与错题重刷
+- [人工智能与计算科学 · 复习与题库](/artificial-intelligence-review/) —— 11 份复习材料与 404 道可判分题，支持组卷、搜索与错题重刷
 
 ## 个人笔记 / Personal Notes
 

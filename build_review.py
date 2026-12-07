@@ -194,6 +194,51 @@ def opt(label, text):
     return {"label": label, "text": clean(text), "imgs": []}
 
 
+def split_stem_options(lines):
+    """把一段正文分成「题干行」和「选项行」。
+
+    判定：一行里有两个以上选项标签，或行首就是标签 → 算选项行；
+    只有一处标签且不在行首（如题干里的「（A）」）→ 仍算题干行。
+    """
+    stem_lines, opt_lines = [], []
+    for ln in lines:
+        labels = LABEL_RE.findall(ln)
+        if len(labels) >= 2 or (labels and LABEL_RE.match(ln)):
+            opt_lines.append(ln)
+        else:
+            stem_lines.append(ln)
+    return stem_lines, opt_lines
+
+
+LABEL_RE = re.compile(r"(?<![A-Za-z0-9])([A-Da-d])\s*\\?\s*[.．、)）]\s*")
+
+
+def parse_options(text):
+    """从一段文字里抽出选项。
+
+    源材料的选项写法很杂：A. / A．/ A、/ a\\. / A)，选项之间可能用空格、
+    换行、· 或 / 分隔，甚至挤在同一行。统一按「标签 + 分隔符」切，
+    取到下一个标签之前的文字作为选项内容；同一字母只取第一次。
+    """
+    out = []
+    seen = set()
+    for line in text.split("\n"):
+        marks = list(LABEL_RE.finditer(line))
+        if not marks:
+            continue
+        for i, m in enumerate(marks):
+            label = m.group(1).lower()
+            if label in seen:
+                continue
+            seen.add(label)
+            end = marks[i + 1].start() if i + 1 < len(marks) else len(line)
+            value = clean(line[m.end():end]).lstrip("·.．、 \t")
+            if not value:
+                continue
+            out.append(opt(label, value))
+    return out
+
+
 def extract_04(src):
     """试卷 D 带解析：### N. 是题，#### (N) 是主观题的子问。"""
     path = os.path.join(src, "md", "04-试卷D-带解析.md")
@@ -318,22 +363,39 @@ def extract_09(src):
     for k, i in enumerate(heads):
         end = heads[k + 1] if k + 1 < len(heads) else len(section)
         head = section[i]
-        am = re.search(r"[（(]\s*([A-Da-d])\s*[）)]", head)
+        # 题干可能跨行（答案落在续行里），所以把到下一题之前的正文都并进来看；
+        # 但选项行要单独摘出去，否则会混进题干里
+        body = [section[i]] + [x for x in section[i + 1:end] if x]
+        stem_lines, opt_lines = split_stem_options(body)
+        stem_source = " ".join(stem_lines)
+
+        # 答案两种形态：括号里是单个字母 = 选择题；括号里是文字 = 填空 / 简答
+        # （「（ ）」这种空格不算答案）
+        am = re.search(r"[（(]\s*([A-Da-d])\s*[）)]", stem_source)
+        am_text = None
         if not am:
-            warns.append("09-A 第 %d 题括号里没答案，跳过" % (k + 1))
-            continue
-        answer = am.group(1).lower()
-        stem = clean(head[:am.start()] + "____" + head[am.end():])
-        opts = []
-        for line in section[i + 1:end]:
-            for fm in re.finditer(r"([A-D])[．.]\s*(.*?)(?=\s+[A-D][．.]|$)", line):
-                opts.append(opt(fm.group(1).lower(), fm.group(2)))
-        if len(opts) < 2:
+            am_text = re.search(r"[（(]\s*([^（）()\s][^（）()]{0,29})\s*[）)]", stem_source)
+
+        # 选项：源里分隔符有四种写法 A. / A．/ A、/ A)，且常常挤在一行
+        opts = parse_options("\n".join(opt_lines))
+
+        if am and len(opts) >= 2:
+            answer = am.group(1).lower()
+            stem = clean(stem_source[:am.start()] + "____" + stem_source[am.end():])
+            text_of = next((o["text"] for o in opts if o["label"] == answer), answer)
+            out.append(make_q("ai09-a-q%d" % (k + 1), "single", stem,
+                              opts, text_of, [answer], ""))
+        elif am_text:
+            # 括号里是一段文字 = 填空 / 名词解释，按简答题录（不判分，只展示）
+            answer = clean(am_text.group(1))
+            stem = clean(stem_source[:am_text.start()] + "____" + stem_source[am_text.end():])
+            out.append(make_q("ai09-a-q%d" % (k + 1), "short", stem, [], answer, [], ""))
+        elif am:
             warns.append("09-A 第 %d 题选项不足，跳过" % (k + 1))
             continue
-        text_of = next((o["text"] for o in opts if o["label"] == answer), answer)
-        out.append(make_q("ai09-a-q%d" % (k + 1), "single", stem,
-                          opts, text_of, [answer], ""))
+        else:
+            warns.append("09-A 第 %d 题括号里没答案，跳过" % (k + 1))
+            continue
 
     # B 段：题号开头，题后 1~8 行内有「正确答案是」
     section = lines[b_start + 1:]
@@ -345,11 +407,11 @@ def extract_09(src):
         block = [plain(x) for x in section[i:end]]
         block = [x for x in block if x]
         ai = next((j for j, line in enumerate(block)
-                   if re.match(r"^正确的?答案是", line)), None)
+                   if re.match(r"^正确的?答案[是：:]", line)), None)
         if ai is None:
             warns.append("09-B 第 %d 题没有「正确答案是」，跳过" % (k + 1))
             continue
-        answer = clean(re.sub(r"^正确的?答案是[：:]?\s*", "", block[ai]))
+        answer = clean(re.sub(r"^正确的?答案[是：:]?\s*", "", block[ai]))
         answer = answer.strip('"“” ').rstrip("。.").strip('"“” ')
         before = block[:ai]
         stem_parts, opts = [], []
@@ -363,16 +425,16 @@ def extract_09(src):
         stem = clean(" ".join(stem_parts))
         seq += 1
         if answer in ("对", "错"):
-            out.append(make_q("ai09-b-q%d" % seq, "judge", stem,
+            out.append(make_q("ai09-b-q%d" % (k + 1), "judge", stem,
                               [opt("对", ""), opt("错", "")], answer, [], ""))
         elif (len(answer) >= 1 and answer[0] in "abcd" and
               (len(answer) == 1 or answer[1:2] in ".．、 ")) and opts:
             letter = answer[0]
             text_of = next((o["text"] for o in opts if o["label"] == letter), answer)
-            out.append(make_q("ai09-b-q%d" % seq, "single", stem,
+            out.append(make_q("ai09-b-q%d" % (k + 1), "single", stem,
                               opts, text_of, [letter], ""))
         else:
-            out.append(make_q("ai09-b-q%d" % seq, "short", stem, [], answer, [], ""))
+            out.append(make_q("ai09-b-q%d" % (k + 1), "short", stem, [], answer, [], ""))
     return out, warns
 
 
@@ -429,8 +491,14 @@ def extract_07(src):
         title = lines[start][4:].strip()
         m = re.match(r"^(选择题|判断题|填空题|综合题)\s*(\d+)\s*(.*)$", title)
         if m:
-            cur = {"kind": m.group(1), "num": m.group(2),
-                   "lines": [m.group(3)] + lines[start + 1:end]}
+            kind, num, rest = m.group(1), m.group(2), m.group(3)
+            if rest.startswith("解答") and cur is not None and cur["num"] == num:
+                # 同一题的「解答」块（综合题把解答单独开成小标题）：
+                # 并回题目块，题干取解答之前的内容，解答全文当解析
+                cur["lines"].extend([rest] + lines[start + 1:end])
+                continue
+            cur = {"kind": kind, "num": num,
+                   "lines": [rest] + lines[start + 1:end]}
             blocks.append(cur)
         elif cur is not None:
             # 没有题型前缀的 ### 块，是上一题被拆开的题干
@@ -446,7 +514,31 @@ def extract_07(src):
         ai = next((i for i, line in enumerate(raw)
                    if re.match(r"^答案[：:]?", line)), None)
         if ai is None:
-            warns.append("07 %s 第 %s 题没有答案，跳过" % (b["kind"], b["num"]))
+            # 综合题：答案不在「答案：」行，而在同一题的「解答」块里
+            si = next((i for i, line in enumerate(raw)
+                       if line.strip().startswith("解答")), None)
+            if si is None:
+                warns.append("07 %s 第 %s 题没有答案，跳过" % (b["kind"], b["num"]))
+                continue
+            head_part = raw[:si]
+            sol_part = raw[si:]
+            stem_lines = []
+            for line in head_part:
+                found = list(re.finditer(r"([A-D])\.\s*(.*?)(?=\s+[A-D]\.|$)", line))
+                if len(found) >= 2:
+                    continue
+                stem_lines.append(line)
+            stem = clean(" ".join(stem_lines))
+            stem = re.sub(r"^题目[：:]\s*", "", stem)
+            if not stem:
+                warns.append("07 %s 第 %s 题题干为空，跳过" % (b["kind"], b["num"]))
+                continue
+            qid_s = "ai07-%s-q%s" % ({"选择题": "c", "判断题": "j",
+                                       "填空题": "f", "综合题": "s"}.get(b["kind"], "x"),
+                                      b["num"])
+            out.append(make_q(qid_s, "short", stem, [],
+                              "见下方详解（该题的解答写在解析里）", [],
+                              " ".join(sol_part)))
             continue
         answer_line = re.sub(r"^答案[：:]?\s*", "", raw[ai]).strip()
 
@@ -545,11 +637,17 @@ def extract_11(src):
     chunks = re.split(r"(?=\*\*试题\s*\d+\*\*)", text)
     out, warns = [], []
     seq = 0
+    set_no = 1
+    last_num = 0
     for chunk in chunks:
         m = re.match(r"\*\*试题\s*(\d+)\*\*\s*(.*)", chunk, re.S)
         if not m:
             continue
         num, rest = m.group(1), m.group(2)
+        # 几套题各从 1 开始编号，题号回到 1 就说明换了一套
+        if int(num) <= int(last_num or 0):
+            set_no += 1
+        last_num = num
         # 答案取第一个括号：后半段常跟「(7000H-3001H+1=...)」这类演算，
         # 取最后一个会把演算当成答案。
         am = re.search(r"[（(]([^（）()]*)[）)]", rest)
@@ -558,6 +656,9 @@ def extract_11(src):
             continue
         answer = clean(am.group(1)).lower()
         stem = rest[:am.start()].strip()
+        if not stem:
+            # 答案写在最前面（如「（ 寄存器 ）是用来临时存放数据…」），题干在答案之后
+            stem = rest[am.end():].strip()
         if not stem:
             warns.append("11 第 %s 题答案写在题干开头，题干为空，跳过" % num)
             continue
@@ -576,14 +677,14 @@ def extract_11(src):
         seq += 1
         if answer in ("t", "f", "true", "false", "对", "错", "√", "×"):
             letter = "对" if answer in ("t", "true", "对", "√") else "错"
-            out.append(make_q("ai11-q%d" % seq, "judge", stem,
+            out.append(make_q("ai11-s%d-q%s" % (set_no, num), "judge", stem,
                               [opt("对", ""), opt("错", "")], letter, [], ""))
         elif len(answer) == 1 and answer in "abcd" and options:
             text_of = next((o["text"] for o in options if o["label"] == answer), answer)
-            out.append(make_q("ai11-q%d" % seq, "single", stem,
+            out.append(make_q("ai11-s%d-q%s" % (set_no, num), "single", stem,
                               options, text_of, [answer], ""))
         else:
-            out.append(make_q("ai11-q%d" % seq, "short", stem, [], answer, [], ""))
+            out.append(make_q("ai11-s%d-q%s" % (set_no, num), "short", stem, [], answer, [], ""))
     return out, warns
 
 
@@ -600,34 +701,52 @@ def extract_10(src):
         end = ans_positions[gi + 1][0] if gi + 1 < len(ans_positions) else len(lines)
         segment = lines[start + 1:end]
         items = []
+        seen_nums = set()
         for i, line in enumerate(segment):
             m = re.match(r"^\s*(\d+)\s*\\?\.?\s*(单选|判断|填空)?\s*(.+)$", line)
             if not m:
                 continue
             num, kind, stem = m.group(1), m.group(2) or "", m.group(3)
-            opts = []
-            # 选项常分成两行（A/B 一行、C/D 一行），多看几行并按代号去重
-            seen = set()
-            for follow in segment[i + 1:i + 8]:
-                for fm in re.finditer(r"·\s*([A-D])\.\s*(.*?)(?=\s*·\s*[A-D]\.|$)", follow):
-                    label = fm.group(1).lower()
-                    if label in seen:
-                        continue
-                    seen.add(label)
-                    opts.append(opt(label, fm.group(2)))
+            # 同一个题号只算一题：源里一道题的题干常占好几行，
+            # 按行数配答案会把「一道题」数成好几道，整组就判成数量不符被丢掉
+            if num in seen_nums:
+                continue
+            seen_nums.add(num)
+            # 选项：本题到下一题之间的正文（选项常分两行，甚至挤在一行）
+            tail = []
+            for follow in segment[i + 1:]:
+                if re.match(r"^\s*(\d+)\s*\\?\.?\s*(单选|判断|填空)?\s*\S", follow):
+                    break        # 下一题开始了，选项别越界
+                tail.append(follow)
+            opts = parse_options("\n".join(tail))
             items.append((num, kind, stem.strip(), opts))
 
-        usable = [it for it in items if it[3] or it[1] == "判断"]
-        if len(usable) != len(answers):
-            warns.append("10 第 %d 组答案 %d 个、可判题 %d 道，数量不符，整组跳过"
-                         % (gi + 1, len(answers), len(usable)))
+        # 答案串按顺序对到题目上（每组「答案个数」与「题号个数」相等，已核对）。
+        # 对不上的组整组丢弃：宁可少收，也不能把答案安到别的题上。
+        letters = [a.lower() for a in answers]
+        paired = []
+        broken = False
+        for k, (num, kind, stem, opts) in enumerate(items):
+            if k >= len(letters):
+                broken = True
+                break
+            a = letters[k]
+            if a in ("t", "f", "true", "false", "对", "错", "√", "×"):
+                paired.append((num, stem, opts, a, "judge"))
+            elif a in "abcd" and opts:
+                paired.append((num, stem, opts, a, "single"))
+            else:
+                broken = True
+                break
+        if broken or len(paired) != len(letters):
+            warns.append("10 第 %d 组答案 %d 个、可配题 %d 道，数量或题型不符，整组跳过"
+                         % (gi + 1, len(answers), len(paired)))
             continue
-        for k, (num, kind, stem, opts) in enumerate(usable):
-            a = answers[k].lower()
-            if kind == "判断":
+        for num, stem, opts, a, kind in paired:
+            if kind == "judge":
                 out.append(make_q("ai10-%d-j-%s" % (gi + 1, num), "judge", stem,
                                   [opt("对", ""), opt("错", "")],
-                                  "对" if a == "t" else "错", [], ""))
+                                  "对" if a in ("t", "true", "对", "√") else "错", [], ""))
             else:
                 text_of = next((o["text"] for o in opts if o["label"] == a), a)
                 out.append(make_q("ai10-%d-c-%s" % (gi + 1, num), "single",
@@ -635,20 +754,156 @@ def extract_10(src):
     return out, warns
 
 
+# ---------------------------------------------------------------- 怪题判定
+#
+# 题库是从 PDF / Word 转出来的 Markdown 里挑的，有些条目并不是一道干净的题：
+#   · 题干里混进了大段讲义正文或相邻题目（多题粘连）；
+#   · 括号里的答案与题干对不上（上下答案不符）；
+#   · 答案本身异常（空、或长到不像答案）。
+# 这类条目按使用方的规矩当作「怪题」：单独整理成 Word 供人工复核，
+# **不进题库**，以免刷题时遇到莫名其妙的内容。
+
+ODD_STEM_MAX = 120          # 题干超过这个字数，判定为混入了无关内容
+QNUM_RE = re.compile(r"(?:(?<=^)|(?<=[\s，。；、]))\d{1,2}\s*[．.、](?!\d)")
+
+
+# 人工复核后判定为怪题的条目（id → 理由）。
+# 这些题源里确实写了个「答案」，但答案和题干对不上，照样不入库，
+# 单独列进怪题清单交人工定夺。
+MANUAL_ODD = {
+    "ai09-a-q61": "选项四项读下来都对，原题的「错误项」指不出来",
+    "ai09-a-q72": "题问「既可输入又可输出」，答案却是硬盘驱动器（属存储设备）",
+    "ai09-a-q81": "题干说字长 4 位，答案却是 32 位（按 4 字节才对）",
+    "ai09-a-q135": "答案是「P13 表1.2」，指向教材插图而不是答案",
+    "ai09-a-q141": "答案是「P13 表1.2」，指向教材插图而不是答案",
+    "ai09-a-q175": "题干残缺（问主存储器的优点），答案「内存」答非所问",
+    "ai10-5-j-5": "题干问「描述正确的是」却按判断题给对/错，题型与题干矛盾",
+}
+
+
+def odd_reason(q):
+    """返回空字符串表示这题没问题；否则返回判定理由。"""
+    stem = (q.get("stem") or "").strip()
+    answer = (q.get("answer") or "").strip()
+    if q.get("id") in MANUAL_ODD:
+        return MANUAL_ODD[q["id"]]
+    if not stem:
+        return "题干为空"
+    if len(stem) > ODD_STEM_MAX:
+        return "题干超过 %d 字，混入了大段无关内容" % ODD_STEM_MAX
+    marks = QNUM_RE.findall(stem)
+    if len(marks) >= 2:
+        return "题干里出现 %d 处题号，多题粘连" % len(marks)
+    if q.get("type") == "single":
+        labels = set(o["label"] for o in q.get("options") or [])
+        letters = q.get("answerLetters") or []
+        if letters and not all(l in labels for l in letters):
+            return "答案字母不在选项里（上下答案不符）"
+    if len(answer) > 40:
+        return "答案异常（超过 40 字）"
+    if answer == "略":
+        return "原文件此处没有给出答案（只写了「略」）"
+    if len(answer) == 1 and answer.isdigit():
+        return "答案是单个数字，多半是把原文件的序号当成了答案"
+    return ""
+
+
+def write_odd(odd, dry_run):
+    """怪题清单：JSON 存档 + Word 清单（Word 需要 python-docx，没有就只出 JSON）。"""
+    if not odd:
+        return None
+    path = os.path.join(DEST, "assets", "review", "odd_questions.json")
+    if not dry_run:
+        io.open(path, "w", encoding="utf-8", newline="\n").write(
+            json.dumps(odd, ensure_ascii=False, indent=1))
+    try:
+        from docx import Document
+        from docx.shared import Pt
+    except Exception:
+        print("（没装 python-docx，怪题只出 JSON，不生成 Word）")
+        return path
+
+    doc = Document()
+    style = doc.styles["Normal"]
+    style.font.name = "Microsoft YaHei"
+    style.font.size = Pt(10.5)
+    doc.add_heading("人工智能与计算科学题库 · 怪题清单", level=1)
+    doc.add_paragraph(
+        "下列条目从复习材料里提取出来时判定为「怪题」，按约定不录入题库，"
+        "请人工复核后决定去留。判定标准见 build_review.py 的 odd_reason()。")
+    doc.add_paragraph("共 %d 条。" % len(odd))
+    for i, q in enumerate(odd, 1):
+        doc.add_heading("%d. [%s] %s" % (i, q["id"], q.get("odd_reason", "")), level=3)
+        doc.add_paragraph("题型：%s" % q.get("type", ""))
+        doc.add_paragraph("题干：%s" % (q.get("stem") or "").strip())
+        opts = q.get("options") or []
+        if opts:
+            doc.add_paragraph("选项：%s" % "　".join(
+                "%s. %s" % (o["label"], o["text"]) for o in opts))
+        doc.add_paragraph("提取到的答案：%s" % (q.get("answer") or "").strip())
+    word = os.path.join(DEST, "AI题库怪题清单.docx")
+    if not dry_run:
+        doc.save(word)
+    print("怪题清单 -> %s" % os.path.relpath(word, DEST))
+    return word
+
+
+def stem_key(stem):
+    """题干归一化：去掉所有空白后作比较键，用来在 id 变化时找回同一条题。"""
+    return re.sub(r"[\s\u3000]+", "", stem or "")
+
+
+def dedupe_ids(questions):
+    """id 必须唯一：同 id 的题共用一份解析与错题记录，重复就等于出错。
+    发现重复就给后面的加 -2、-3 后缀，并打日志。"""
+    seen = {}
+    for q in questions:
+        base = q["id"]
+        n = seen.get(base, 0) + 1
+        seen[base] = n
+        if n > 1:
+            q["id"] = "%s-%d" % (base, n)
+            print("  [id] 重复的 id %s 改为 %s" % (base, q["id"]))
+
+
 def write_questions(questions, dry_run):
     # 源材料没给解析的题，用 ai_solutions.json 里的 AI 解析补上，并显式标注来源。
     # 该文件由人工审阅后维护，脚本只读；新增题目没有对应解析就保持空着。
     sol_path = os.path.join(DEST, "assets", "review", "ai_solutions.json")
     ai_solutions = {}
+    sol_by_stem = {}
     if os.path.exists(sol_path):
-        ai_solutions = json.loads(io.open(sol_path, encoding="utf-8").read())
+        raw = json.loads(io.open(sol_path, encoding="utf-8").read())
+        if isinstance(raw.get("by_id"), dict):
+            ai_solutions = raw["by_id"]
+            sol_by_stem = raw.get("by_stem") or {}
+        else:
+            ai_solutions = raw          # 老格式：整份就是 id → 解析
     filled = 0
+    used = {}
     for i, q in enumerate(questions, 1):
         q["no"] = i
-        if not q.get("solution", "").strip() and q["id"] in ai_solutions:
-            q["solution"] = "【AI 生成解析，仅供复习参考】" + ai_solutions[q["id"]]
-            filled += 1
+        if not q.get("solution", "").strip():
+            # 先按 id 找；id 变了（抽题规则调整）就按题干找，解析不会丢
+            text = ai_solutions.get(q["id"]) or sol_by_stem.get(stem_key(q.get("stem")))
+            if text:
+                q["solution"] = "【AI 生成解析，仅供复习参考】" + text
+                used[q["id"]] = text
+                filled += 1
     print("AI 解析补入 %d 题（标注「AI 生成解析」）" % filled)
+    # 回写：把这次用上的解析并回 ai_solutions.json，文件始终是「全量映射」
+    merged_map = dict(ai_solutions)
+    merged_map.update(used)
+    # 题干索引：以后抽题规则改了、id 位移了，也能按题干把解析找回来
+    stem_index = dict(sol_by_stem)
+    for q in questions:
+        if q["id"] in merged_map:
+            stem_index[stem_key(q.get("stem"))] = q["id"]
+    if not dry_run:
+        io.open(sol_path, "w", encoding="utf-8", newline="\n").write(
+            json.dumps({"by_id": merged_map, "by_stem": stem_index},
+                       ensure_ascii=False, indent=1))
+    dedupe_ids(questions)
     data = {
         "generated": "2026-12-07",
         "total": len(questions),
@@ -687,8 +942,27 @@ def main():
         questions.extend(qs)
         warns.extend(ws)
 
-    path = write_questions(questions, args.dry_run)
-    print("题目总数 %d -> %s" % (len(questions), os.path.relpath(path, DEST)))
+    # 怪题分流 + 题干去重：不合格的、重复的都不进题库
+    clean, odd, seen_stem = [], [], {}
+    for q in questions:
+        reason = odd_reason(q)
+        if reason:
+            q["odd_reason"] = reason
+            odd.append(q)
+            continue
+        key = re.sub(r"[\s\u3000]+", "", q.get("stem") or "")
+        if key in seen_stem:
+            q["odd_reason"] = "与 %s 题干重复" % seen_stem[key]
+            odd.append(q)
+            continue
+        seen_stem[key] = q["id"]
+        clean.append(q)
+    print("题库收录 %d 题；判为怪题 %d 题（不进库，见 odd_questions.json / Word 清单）"
+          % (len(clean), len(odd)))
+    write_odd(odd, args.dry_run)
+
+    path = write_questions(clean, args.dry_run)
+    print("题目总数 %d -> %s" % (len(clean), os.path.relpath(path, DEST)))
     if warns:
         print("跳过 %d 条（源材料本身缺答案或格式不确定）：" % len(warns))
         for w in warns[:20]:

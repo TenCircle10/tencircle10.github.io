@@ -77,6 +77,7 @@ exclude:
   - sync_notes.py
   - quiz_validate.py
   - source_audit.py
+  - AI题库怪题清单.docx
   - deploy.ps1
   - "发布博客.bat"
   - .gitignore
