@@ -90,7 +90,9 @@
       <div class="note-nav-left">
         <!-- 头像 + 昵称合成回主页的入口：删掉右侧「返回主页」按钮后，
              点名字回首页是最省心的替代，也符合多数博客的习惯 -->
-        <a class="note-nav-home" href="{{ '/' | relative_url }}" aria-label="返回主页">
+        <!-- 默认点头像回主页；复习区块的阅读页在 front matter 写 home_link: false，
+             渲染成不带 href 的 <a>（没有链接语义、也不进 Tab 序列），单向入口 -->
+        <a class="note-nav-home"{% if page.home_link == false %} aria-disabled="true"{% else %} href="{{ '/' | relative_url }}" aria-label="返回主页"{% endif %}>
           {% if site.avatar %}
           <!-- site.avatar 是 "./assets/img/..." 这样的相对路径，在 /notes/xxx/ 下会被解析成
                /notes/xxx/assets/img/... 而 404，所以这里统一规范化成站点绝对路径 -->

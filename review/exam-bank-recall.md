@@ -6,6 +6,7 @@ description: "同学回忆整合的考试题库，原文件自述可能不准确
 source_note: "原文件首页注明：该回忆版由各位同学考试后提供的回忆数据整合而成，可能不准确。"
 review_group: "题库"
 generated_by: build_review.py
+home_link: false
 ---
 > **来源标注**：原文件首页注明：该回忆版由各位同学考试后提供的回忆数据整合而成，可能不准确。
 

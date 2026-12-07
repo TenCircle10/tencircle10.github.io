@@ -6,6 +6,7 @@ description: "外部复习笔记，带 BITFJH 水印，仅作参考"
 source_note: "原 PDF 带 BITFJH 水印，未标注作者；文字提取只能得到水印，正文以整页图片为准，仅作参考。"
 review_group: "笔记"
 generated_by: build_review.py
+home_link: false
 ---
 > **来源标注**：原 PDF 带 BITFJH 水印，未标注作者；文字提取只能得到水印，正文以整页图片为准，仅作参考。
 

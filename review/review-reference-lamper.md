@@ -6,6 +6,7 @@ description: "BirdT 学习社复习手册，CC BY-SA 4.0"
 source_note: "BirdT 学习社《人工智能与计算科学 复习手册》2024 年版，采用 CC BY-SA 4.0 协议（https://creativecommons.org/licenses/by-sa/4.0/）；本页为格式转换版，未改动原文。复习手册.pdf 与本文件哈希相同，已合并。"
 review_group: "笔记"
 generated_by: build_review.py
+home_link: false
 ---
 > **来源标注**：BirdT 学习社《人工智能与计算科学 复习手册》2024 年版，采用 CC BY-SA 4.0 协议（https://creativecommons.org/licenses/by-sa/4.0/）；本页为格式转换版，未改动原文。复习手册.pdf 与本文件哈希相同，已合并。
 

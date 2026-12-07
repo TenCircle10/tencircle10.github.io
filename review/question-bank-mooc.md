@@ -6,6 +6,7 @@ description: "MOOC 平台课程习题"
 source_note: "来自 MOOC 平台的课程习题；题库（MOOC） (1).docx 与本文件哈希相同，已合并。"
 review_group: "题库"
 generated_by: build_review.py
+home_link: false
 ---
 > **来源标注**：来自 MOOC 平台的课程习题；题库（MOOC） (1).docx 与本文件哈希相同，已合并。
 

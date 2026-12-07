@@ -6,6 +6,7 @@ description: "2025 年真题回忆版，考生整理，非官方"
 source_note: "作者王思宇。文档自述：题目中括号表示回忆不确定，括号内为答案；非官方真题，请与课程资料核对。"
 review_group: "真题"
 generated_by: build_review.py
+home_link: false
 ---
 > **来源标注**：作者王思宇。文档自述：题目中括号表示回忆不确定，括号内为答案；非官方真题，请与课程资料核对。
 

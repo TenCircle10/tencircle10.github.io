@@ -6,6 +6,7 @@ description: "试卷 D 题目清单，来源未标注"
 source_note: "原文件为试卷 D 的题目清单，未标注命题来源与答案；同目录另有带解析版（04）。"
 review_group: "试卷"
 generated_by: build_review.py
+home_link: false
 ---
 > **来源标注**：原文件为试卷 D 的题目清单，未标注命题来源与答案；同目录另有带解析版（04）。
 

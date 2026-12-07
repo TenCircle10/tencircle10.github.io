@@ -381,6 +381,8 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
 <div class="quiz-lightbox" id="quiz-lightbox" hidden>
   <img id="quiz-lightbox-img" alt="">
 </div>
+<!-- 单向入口：题库里的任何页面都不放回主页的链接（含页脚、介绍层、底栏）。
+     要回主页请从浏览器地址栏或主页入口进，别在题库里开口子。 -->
 <!-- 讨论区：必须留在 <main class="quiz-page"> 里，否则 .giscus-container
        拿不到 860px 栏宽（它自己只写了分隔线和上下留白） -->
 {% include giscus.html mapping="pathname" %}

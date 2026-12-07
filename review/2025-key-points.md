@@ -6,6 +6,7 @@ description: "2025 划重点粗记，学生个人笔记，非官方重点"
 source_note: "学生个人整理的 2025 划重点粗记，非官方重点；原 docx 内嵌一张试卷结构图，已单独提取。"
 review_group: "笔记"
 generated_by: build_review.py
+home_link: false
 ---
 > **来源标注**：学生个人整理的 2025 划重点粗记，非官方重点；原 docx 内嵌一张试卷结构图，已单独提取。
 

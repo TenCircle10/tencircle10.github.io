@@ -6,6 +6,7 @@ description: "乐学平台课程习题，年份与作者未标注"
 source_note: "来自乐学平台的课程习题，原文件未注明年份与作者。"
 review_group: "题库"
 generated_by: build_review.py
+home_link: false
 ---
 > **来源标注**：来自乐学平台的课程习题，原文件未注明年份与作者。
 

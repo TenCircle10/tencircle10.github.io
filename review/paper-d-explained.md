@@ -6,6 +6,7 @@ description: "试卷 D 带解析版，解析作者未标注"
 source_note: "原文件为试卷 D 的带解析版，未标注解析作者；解析仅供自查，请自行核对。"
 review_group: "试卷"
 generated_by: build_review.py
+home_link: false
 ---
 > **来源标注**：原文件为试卷 D 的带解析版，未标注解析作者；解析仅供自查，请自行核对。
 

@@ -141,6 +141,11 @@ body {
 }
 
 /* 头像 + 昵称合成的回主页链接（取代原来的右下角「返回主页」按钮） */
+/* home_link: false 的页面（复习阅读页）：<a> 没有 href，别给手型，看着像能点 */
+.note-nav-home:not([href]) {
+  cursor: default;
+}
+
 .note-nav-home {
   display: inline-flex;
   align-items: center;

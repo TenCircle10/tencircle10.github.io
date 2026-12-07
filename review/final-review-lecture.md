@@ -6,6 +6,7 @@ description: "期末考点复习课扩充版，按 2026 大纲与课件整理"
 source_note: "文件内注明：根据 2026 考试大纲和课件内容整理；主讲教师唐刚，日期 2026 年 11 月 23 日。图片取自同名 PDF。"
 review_group: "笔记"
 generated_by: build_review.py
+home_link: false
 ---
 > **来源标注**：文件内注明：根据 2026 考试大纲和课件内容整理；主讲教师唐刚，日期 2026 年 11 月 23 日。图片取自同名 PDF。
 

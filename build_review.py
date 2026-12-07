@@ -125,6 +125,8 @@ def build_pages(src, dry_run):
             "source_note: " + yaml_str(note),
             "review_group: " + yaml_str(group),
             "generated_by: build_review.py",
+            # 复习区块是单向入口：导航栏的头像 / 昵称不链接到主页
+            "home_link: false",
             "---",
             "",
         ])
