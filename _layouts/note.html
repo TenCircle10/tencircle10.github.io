@@ -39,8 +39,10 @@
     <link rel="stylesheet" href="/assets/css/publications-no-dark-mode.css">
     {% endif %}
 
-    <!-- 数学公式渲染配置：见 _includes/mathjax.html（仅笔记页加载，主页不加载 MathJax） -->
-    {% include mathjax.html %}
+    <!-- 数学公式渲染配置：见 _includes/mathjax.html（仅笔记页加载，主页不加载 MathJax）
+         应用页（题库）在 front matter 写 `math: false`：省下几百 KB 的引擎下载，
+         也避免题干里的「$5 … $10」这类写法被 MathJax 当成公式拆掉 -->
+    {% if page.math != false %}{% include mathjax.html %}{% endif %}
 
     <!-- 👇 新增：引入 Obsidian Callout 样式 -->
     <link rel="stylesheet" href="/assets/css/obsidian-callouts.css?v={{ site.time | date: '%s' }}">
@@ -597,8 +599,11 @@
         // 正文里既没有 $...$ 公式、也没有 mermaid 图时，没必要挂着遮罩等。
         // 行内公式要求 $ 后、$ 前都不是空白：正文里成对的 "$5 … $10" 这种
         // 价格写法就不会被误判成公式，白白等 MathJax 最多 3 秒。
+        // 页面写了 math: false（题库这类应用页）就根本没加载引擎，直接跳过。
+        var mathEnabled = {% if page.math == false %}false{% else %}true{% endif %};
         var text = content.textContent || "";
-        var hasMath = /\$(?![\s$])[^$\n]*?[^\s$]\$/.test(text) || /\$\$/.test(text);
+        var hasMath = mathEnabled &&
+          (/\$(?![\s$])[^$\n]*?[^\s$]\$/.test(text) || /\$\$/.test(text));
         var hasMermaid = !!content.querySelector(".mermaid") || !!window.__mermaidHasNodes;
 
         if (!hasMath && !hasMermaid) {

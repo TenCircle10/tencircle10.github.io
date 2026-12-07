@@ -1233,7 +1233,10 @@
       if (hint.parentNode) hint.parentNode.removeChild(hint);
     }, 8000);
 
-    host.scrollIntoView({
+    // 滚到「讨论与反馈」标题，而不是 iframe 本身：提示条插在两者之间，
+    // 只滚 iframe 的话提示会被顶到视口外面，等于没给
+    var target = document.getElementById("quiz-comments") || host;
+    target.scrollIntoView({
       behavior: window.siteScrollBehavior ? window.siteScrollBehavior() : "smooth",
       block: "start"
     });

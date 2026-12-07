@@ -126,12 +126,67 @@ blockquote { background: var(--global-bg-color); border-left: 2px solid var(--gl
   border-top: none;
 }
 
-/* iframe：跟随明暗色 + 去掉默认边框 */
-.homepage-guestbook .giscus-container iframe {
+/* iframe：跟随明暗色 + 去掉默认边框。
+   通用外观写在这里的原因：主页与笔记页都会加载本文件，而主页不加载 notes.css，
+   主题相关的几条规则只写一份才不会两边不一致。 */
+.giscus-thread {
+  /* 懒加载（data-loading="lazy"）要滚到附近才请求，没有高度占位的话
+     页面会先短后长、滚动位置突然跳一下 */
+  min-height: 150px;
+  background-color: #fff;
+}
+
+.giscus-loading {
+  margin: 0;
+  padding: 18px 0;
+  color: #828282;
+  font-size: 0.9rem;
+}
+
+.giscus-container iframe {
   width: 100% !important;
   border: none !important;
-  color-scheme: light dark;
+  /* 不能写 light dark：那是「按系统偏好选」，手动切成暗色而系统还是亮色时，
+     iframe 里的滚动条和原生控件仍是浅色 */
+  color-scheme: light;
+  background-color: #fff;
   display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  /* 没手动切过主题时，分隔线也得跟着系统走；本文件后面那两条
+     html[data-theme="dark"|"light"] 只处理手动切换，默认路径靠这一条 */
+  html:not([data-theme="light"]) .giscus-container {
+    border-top-color: #34363f;
+  }
+
+  html:not([data-theme="light"]) .giscus-thread,
+  html:not([data-theme="light"]) .giscus-container iframe {
+    /* 与 giscus 的 dark_dimmed 主题同色（#22272e），加载与切换主题时不闪白 */
+    background-color: #22272e;
+  }
+
+  html:not([data-theme="light"]) .giscus-container iframe {
+    color-scheme: dark;
+  }
+
+  html:not([data-theme="light"]) .giscus-loading {
+    color: #a5acba;
+  }
+}
+
+/* 系统是亮色、用户手动切暗：上面那条 media 不生效，这里补一份 */
+html[data-theme="dark"] .giscus-thread,
+html[data-theme="dark"] .giscus-container iframe {
+  background-color: #22272e;
+}
+
+html[data-theme="dark"] .giscus-container iframe {
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] .giscus-loading {
+  color: #a5acba;
 }
 
 @media (prefers-color-scheme: dark) {

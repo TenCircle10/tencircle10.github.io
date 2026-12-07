@@ -10,6 +10,9 @@
 <div class="giscus-container">
   <div class="giscus-thread"></div>
 </div>
+<noscript>
+  <p class="giscus-loading">评论需要启用 JavaScript 才会显示。</p>
+</noscript>
 
 <script>
   (function () {
@@ -26,9 +29,37 @@
         : "light";
     }
 
-    // Giscus 官方主题名
+    // 主题名只在 theme-head.html 里映射一次（暗色 = dark_dimmed），这里兜底
     function giscusTheme(theme) {
-      return theme === "dark" ? "dark" : "light";
+      if (typeof window.giscusThemeName === "function") return window.giscusThemeName(theme);
+      return theme === "dark" ? "dark_dimmed" : "light";
+    }
+
+    // 加载提示：放在容器里占住位置，也告一声「不是没反应」
+    var loading = document.createElement("p");
+    loading.className = "giscus-loading";
+    loading.textContent = "正在加载评论…";
+    container.appendChild(loading);
+
+    // iframe 的 load 完成后才撤掉提示；只等 iframe 元素出现是不够的，
+    // lazy 模式下元素早就插进来了，里面还是一片空白
+    function dropLoading() {
+      if (loading && loading.parentNode) loading.parentNode.removeChild(loading);
+    }
+    var watch = function () {
+      var iframe = container.querySelector("iframe.giscus-frame");
+      if (!iframe) return false;
+      iframe.addEventListener("load", dropLoading);
+      // 网络太差时也别让提示一直挂着；12 秒是「lazy 到真正加载完」的宽限
+      setTimeout(dropLoading, 12000);
+      return true;
+    };
+    if (watch() === false && window.MutationObserver) {
+      var mo = new MutationObserver(function () {
+        if (!watch()) return;
+        mo.disconnect();
+      });
+      mo.observe(container, { childList: true, subtree: true });
     }
 
     var script = document.createElement("script");

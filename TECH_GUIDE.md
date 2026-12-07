@@ -312,9 +312,13 @@ python sync_notes.py --no-clean                # 跳过清理（调试用，正�
 | 题库页 | `pathname` | 讨论标题是 `/mechanical-engineering-question-bank/`，和主页留言板互不干扰 |
 
 - 统一由 `_includes/giscus.html` 生成（接受 `mapping` / `term` 参数）
-- **不是写死的静态 `<script>`**：用 JS 动态创建，`data-theme` 按当前 `data-theme` 或系统偏好计算（`dark` / `light`），避免 `preferred_color_scheme` 不理会手动切换的问题
+- **不是写死的静态 `<script>`**：用 JS 动态创建，`data-theme` 按当前 `data-theme` 或系统偏好计算，避免 `preferred_color_scheme` 不理会手动切换的问题
+- **暗色用 `dark_dimmed`，不是 `dark`**：giscus 的 `dark` 画布是 `#0d1117`，比站点 body 的 `#20212b`（题库 `--q-bg` 是 `#1d1f28`）暗一档，接在页面底部像一块黑斑；`dark_dimmed` 的 `#22272e` 与站点基本同档。**主题名只在 `theme-head.html` 的 `window.giscusThemeName()` 里映射一次**，`giscus.html` 与所有切换入口都调它，别再各写一套
 - **切换时跨 iframe 同步**：`window.updateGiscusTheme(theme)` 用 `postMessage` 通知；另外监听 `data.giscus.discussion` 事件，在 iframe 就绪后补发一次（解决懒加载时序）
-- **尺寸**：`.giscus-container` 保持 100%（不缩放），iframe 加 `color-scheme: light dark` + `border: none` + `width: 100%`
+- **尺寸与底色**：`.giscus-container` 保持 100%（不缩放）；`.giscus-thread` 给 `min-height: 150px` 占位（lazy 加载前不留高度，滚到底会突然跳），并与 iframe 一起铺 `#fff` / `#22272e` 底色——主题切换时 iframe 要重绘，底色不一致会闪一下白
+- **`color-scheme` 要按主题写死**，不能用 `light dark`：那个值是「按系统偏好选」，手动切成暗色而系统是亮色时，iframe 里的滚动条还是浅色
+- **这两套规则在 `publications.css`**：主页不加载 `notes.css`，而留言板用的是同一个组件，通用外观只能放共享的那份；`notes.css` 只留文章特有的 `.giscus-container` 间距与分隔线
+- **加载提示**：JS 插一句「正在加载评论…」，`iframe` 的 `load` 事件后撤掉（只等 iframe 元素出现不够，lazy 模式下元素早插进来了），12 秒兜底；无 JS 时用 `<noscript>` 说一句
 - ⚠️ 头像来自 `avatars.githubusercontent.com`，国内可能加载失败 → **破图通常是网络问题**
 - **按页面关闭**：`note.html` 里 Giscus 包了 `{% unless page.giscus == false %}`，哪一页不想开就写 `giscus: false`。题库页现在是**开着**的，题后「反馈」就是滚到这里；关掉它反馈按钮会一起消失（`feedbackButton()` 找不到 `.giscus-container` 就不渲染）
 

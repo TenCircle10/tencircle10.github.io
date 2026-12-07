@@ -524,19 +524,8 @@ h1, h2, h3, h4, h5, h6 {
   border-top: 1px solid #eaeaea;
 }
 
-/* iframe 本身：让里面的原生控件与滚动条跟随明暗色，并去掉默认边框 */
-.giscus-container iframe {
-  width: 100% !important;
-  border: none !important;
-  color-scheme: light dark;
-  display: block;
-}
-
-@media (prefers-color-scheme: dark) {
-  .giscus-container {
-    border-top-color: #34363f;
-  }
-}
+/* 主题相关的 iframe 底色、占位高度、color-scheme 放在 publications.css：
+   那套样式主页与笔记页都会加载，主页留言板用的也是同一个组件。 */
 
 /* ---------------- 返回顶部按钮（From Uiverse.io by vinodjangid07） ---------------- */
 /* 注意：原组件用的是 .button / .svgIcon 这类很通用的类名，

@@ -6,6 +6,7 @@ render_with_liquid: false
 giscus: false
 toc: false
 nav: false
+math: false
 description: "__DESCRIPTION__"
 ---
 
@@ -25,6 +26,8 @@ description: "__DESCRIPTION__"
        每个题库一个讨论，和主页留言板（homepage-guestbook）互不干扰。
     7. `toc: false` 别删：题库是应用页，标题多为按钮式布局，生成目录只会
        把介绍层的 h2/h3 混进来；关掉后 note.html 连 Tocbot 都不加载。
+       `math: false` 同理——题库题干是纯文本，不需要 MathJax，也免得
+       「$5 … $10」这种写法被当成公式。真要在页面里写公式，删掉这一行。
     8. `nav: false` 是题库页的默认：不显示顶栏（头像 / 标题 / 右上主题钮），
        回主页与明暗切换都在「项目简介」底部。`href="/"` 指的是站点根，
        题库若独立部署成别的域名，要自己改这个链接。

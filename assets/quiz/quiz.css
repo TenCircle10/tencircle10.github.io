@@ -1984,11 +1984,15 @@ html[data-theme="dark"] .quiz-comment-hint {
   }
 }
 
-/* 评论区标题：Giscus 由布局插在正文之后，这里只负责把话说明白 */
-.quiz-comments-title {
+/* 评论区标题：Giscus 由布局插在正文之后，这里只负责把话说明白。
+   选择器带 .quiz-app 前缀是必要的：publications.css 里的
+   `html[data-theme="dark"] h2` 是 (0,1,2) 且带 !important，光靠
+   .quiz-comments-title 的 (0,1,0) 压不过，暗色下会变成一行蓝标题 */
+.quiz-app .quiz-comments-title {
   margin: 32px 0 6px;
   padding-top: 20px;
   border-top: 1px solid var(--q-border);
+  color: var(--q-text) !important;
   font-size: 1rem;
 }
 
