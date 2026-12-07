@@ -28,12 +28,16 @@
     basePath: quizAttr("data-quiz-base", "/quiz/"),
     imgPrefix: quizAttr("data-quiz-img", "/assets/quiz/img/"),
     storageWrong: STORAGE_PREFIX + "WrongSet",
+    storageMarks: STORAGE_PREFIX + "Marks",
     storageProfile: STORAGE_PREFIX + "Profile",
     storageStats: STORAGE_PREFIX + "Stats",
     storageIntro: STORAGE_PREFIX + "IntroSeen",
     storageTimer: STORAGE_PREFIX + "TimerOn",
     storageTimerMode: STORAGE_PREFIX + "TimerMode",
     storageTimerLimit: STORAGE_PREFIX + "TimerLimit",
+    // 题目反馈的去处（GitHub Issues 新建页）；不填就不显示「反馈」入口，
+    // 换题库时不用改引擎。
+    issueUrl: quizAttr("data-quiz-issue", ""),
     types: ["single", "judge", "numeric", "match", "short"],
     labels: { single: "选择", judge: "判断", numeric: "数值", match: "匹配", short: "简答" },
     searchLimit: 60   // 搜索结果最多渲染多少条；命中更多时摘要会注明
@@ -45,6 +49,7 @@
   var QS = DATA.questions;
   var IMG_PREFIX = CONFIG.imgPrefix;
   var WRONG_KEY = CONFIG.storageWrong;
+  var MARKS_KEY = CONFIG.storageMarks;
   var PROFILE_KEY = CONFIG.storageProfile;
   var RECORDS_KEY = CONFIG.storageStats;
   var INTRO_KEY = CONFIG.storageIntro;
@@ -244,6 +249,27 @@
     } catch (err) { /* 隐私模式下忽略 */ }
   }
 
+  // 收藏（标记）与错题分开存：错题是判分结果，收藏是主观想再看
+  function loadMarks() {
+    var map = {};
+    try {
+      var raw = localStorage.getItem(MARKS_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      (arr || []).forEach(function (key) {
+        if (byId[key]) map[key] = 1;
+      });
+    } catch (err) {
+      return {};
+    }
+    return map;
+  }
+
+  function saveMarks(map) {
+    try {
+      localStorage.setItem(MARKS_KEY, JSON.stringify(Object.keys(map)));
+    } catch (err) { /* 隐私模式下忽略 */ }
+  }
+
   /* ---------------------------- 本机身份 ---------------------------- */
 
   // 5 位代号，字符集去掉 0/O/1/I 这类肉眼易混的，避免口头/手抄出错。
@@ -427,6 +453,15 @@
         " 题，错 3 次以上 " + s.more + " 题。";
     }
 
+    // 错题本为空时，导出 / 打印按钮置灰
+    var hasWrong = Object.keys(state.wrong).length > 0;
+    ["export-wrong", "print-wrong"].forEach(function (action) {
+      var btn = document.querySelector('[data-stats-action="' + action + '"]');
+      if (!btn) return;
+      btn.disabled = !hasWrong;
+      btn.title = hasWrong ? "" : "错题本是空的";
+    });
+
     var table = $("quiz-stats-table");
     if (table) {
       table.textContent = "";
@@ -468,6 +503,10 @@
         renderStats();
       } else if (action === "reset") {
         resetStats();
+      } else if (action === "export-wrong") {
+        exportWrongMd();
+      } else if (action === "print-wrong") {
+        printWrong();
       }
     });
   }
@@ -483,6 +522,186 @@
     renderStats();
     updateHome();
     homeNote("统计已清空，错题本保留。");
+  }
+
+  /* ------------------- 错题本：导出 Markdown / 打印 ------------------- */
+
+  function fmtNow() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
+      " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  // 错题按错误次数从多到少；同次数按题号，导出与重刷顺序一致
+  function wrongList() {
+    var list = QS.filter(function (q) { return !!state.wrong[q.id]; });
+    list.sort(function (a, b) {
+      return (wrongWeight(b.id) - wrongWeight(a.id)) || (a.no - b.no);
+    });
+    return list;
+  }
+
+  function imgAbs(name) {
+    var path = IMG_PREFIX.charAt(0) === "/" ? IMG_PREFIX : "/" + IMG_PREFIX;
+    return (location.origin || "") + path + name;
+  }
+
+  function downloadText(filename, text, mime) {
+    var blob = null;
+    // BOM：Windows 记事本打开 md 不会把中文认成乱码
+    try { blob = new Blob(["\ufeff" + text], { type: mime }); } catch (err) { blob = null; }
+    if (!blob || !window.URL || !window.URL.createObjectURL) {
+      homeNote("当前浏览器不支持文件导出，请换一个浏览器再试。");
+      return;
+    }
+    var url = window.URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () {
+      try { window.URL.revokeObjectURL(url); } catch (err) { /* 忽略 */ }
+    }, 1000);
+  }
+
+  function buildWrongMarkdown() {
+    var list = wrongList();
+    var lines = ["# 机械工程题库 · 错题本", ""];
+    lines.push("- 导出时间：" + fmtNow());
+    lines.push("- 共 " + list.length + " 题，按错误次数从多到少排");
+    lines.push("- 本机代号：" + state.profile.code);
+    lines.push("");
+
+    list.forEach(function (q) {
+      lines.push("---", "");
+      lines.push("## 第 " + q.no + " 题（错 " + wrongWeight(q.id) + " 次）· " +
+        (TYPE_LABEL[q.type] || q.type), "");
+      if (q.stem) lines.push(q.stem, "");
+      (q.stemImgs || []).forEach(function (n) {
+        lines.push("![第 " + q.no + " 题图](" + imgAbs(n) + ")", "");
+      });
+      (q.options || []).forEach(function (opt) {
+        lines.push("- " + opt.label + ". " + (opt.text || ""));
+        (opt.imgs || []).forEach(function (n) {
+          lines.push("  ![](" + imgAbs(n) + ")");
+        });
+      });
+      if (q.options && q.options.length) lines.push("");
+      lines.push("**答案**：" + answerText(q), "");
+      (q.answerImgs || []).forEach(function (n) { lines.push("![](" + imgAbs(n) + ")", ""); });
+      if (hasSolution(q)) {
+        if (q.solution && q.solution.trim()) lines.push("**详解**：" + q.solution, "");
+        (q.solutionImgs || []).forEach(function (n) { lines.push("![](" + imgAbs(n) + ")", ""); });
+      }
+    });
+
+    return lines.join("\n");
+  }
+
+  function exportWrongMd() {
+    var list = wrongList();
+    if (!list.length) {
+      homeNote("错题本是空的，先刷几道吧。");
+      return;
+    }
+    downloadText("quiz-wrong-" + state.profile.code + "-" + todayStamp() + ".md",
+      buildWrongMarkdown(), "text/markdown;charset=utf-8");
+    homeNote("已导出 " + list.length + " 道错题；图片是站点链接，断网时看不到。");
+  }
+
+  function printWrong() {
+    var list = wrongList();
+    if (!list.length) {
+      homeNote("错题本是空的，先刷几道吧。");
+      return;
+    }
+    if (!window.print) {
+      homeNote("当前浏览器不支持直接打印，用「导出错题 .md」吧。");
+      return;
+    }
+
+    var old = document.getElementById("quiz-print");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+
+    var wrap = ce("div", "quiz-print");
+    wrap.id = "quiz-print";
+    wrap.appendChild(ce("h1", null, "机械工程题库 · 错题本"));
+    wrap.appendChild(ce("p", "quiz-print-meta",
+      "导出时间：" + fmtNow() + " · 共 " + list.length + " 题 · 按错误次数排序"));
+
+    list.forEach(function (q) {
+      var item = ce("article", "quiz-print-item");
+      item.appendChild(ce("h2", null, "第 " + q.no + " 题（错 " +
+        wrongWeight(q.id) + " 次）· " + (TYPE_LABEL[q.type] || q.type)));
+      item.appendChild(ce("p", "quiz-print-stem", q.stem || ""));
+      appendImgs(item, q.stemImgs, "quiz-print-img");
+
+      if (q.options && q.options.length) {
+        var ul = ce("ul", "quiz-print-options");
+        q.options.forEach(function (opt) {
+          var li = ce("li", null, opt.label + ". " + (opt.text || ""));
+          if (opt.imgs && opt.imgs.length) {
+            var iw = ce("span", "quiz-print-opt-imgs");
+            opt.imgs.forEach(function (n) { iw.appendChild(imgEl(n, "quiz-print-img")); });
+            li.appendChild(iw);
+          }
+          ul.appendChild(li);
+        });
+        item.appendChild(ul);
+      }
+
+      item.appendChild(ce("p", "quiz-print-answer", "答案：" + answerText(q)));
+      appendImgs(item, q.answerImgs, "quiz-print-img");
+      if (hasSolution(q)) {
+        if (q.solution && q.solution.trim()) {
+          item.appendChild(ce("p", "quiz-print-solution", "详解：" + q.solution));
+        }
+        appendImgs(item, q.solutionImgs, "quiz-print-img");
+      }
+      wrap.appendChild(item);
+    });
+
+    // 打印层平时是 display:none，懒加载图不会去取；改成 eager 并等加载完再调起打印，
+    // 否则图片位置会印成空白。
+    var imgs = wrap.querySelectorAll("img");
+    for (var i = 0; i < imgs.length; i++) imgs[i].loading = "eager";
+
+    document.body.appendChild(wrap);
+    document.body.classList.add("quiz-printing");
+
+    var cleanup = function () {
+      document.body.classList.remove("quiz-printing");
+      if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      window.removeEventListener("afterprint", cleanup);
+    };
+    window.addEventListener("afterprint", cleanup);
+
+    var printed = false;
+    function goPrint() {
+      if (printed) return;
+      printed = true;
+      window.print();
+    }
+
+    var pending = imgs.length;
+    if (!pending) {
+      goPrint();
+      return;
+    }
+    var tick = function () {
+      pending--;
+      if (pending <= 0) goPrint();
+    };
+    for (var j = 0; j < imgs.length; j++) {
+      if (imgs[j].complete) { tick(); continue; }
+      imgs[j].addEventListener("load", tick);
+      imgs[j].addEventListener("error", tick);
+    }
+    // 网络慢也最多等 2.5 秒，别让打印按钮看起来没反应
+    setTimeout(goPrint, 2500);
   }
 
   /* ---------------------------- 引导介绍 ---------------------------- */
@@ -645,10 +864,12 @@
     onlyImg: false,
     onlySolution: false,
     onlyWrong: false,
+    onlyMark: false,
     paper: null,         // { counts: {single: 10, ...}, seed: 123 } 或 null
     pool: [],
     pos: 0,
     wrong: loadWrong(),
+    marks: loadMarks(),          // { <id>: 1 } 收藏
     profile: loadProfile(),      // { code: "MQ-7F3A2", nickname: "访客 3A2" }
     records: loadRecords(),      // { <id>: { a: 作答次数, w: 错误次数, t: 最近答错 } }
     introCount: loadIntroCount(),
@@ -829,6 +1050,12 @@
 
   /* ---------------------------- 题池 ---------------------------- */
 
+  // 错题权重：历史错误次数，决定「错题重刷」的先后
+  function wrongWeight(id) {
+    var r = state.records[id];
+    return r && r.w ? r.w : 0;
+  }
+
   function buildPool() {
     if (state.paper) {
       // 组卷：按题型与题数随机抽题，忽略普通筛选
@@ -839,8 +1066,15 @@
         if (state.onlyImg && !hasImgs(q)) return false;
         if (state.onlySolution && !hasSolution(q)) return false;
         if (state.onlyWrong && !state.wrong[q.id]) return false;
+        if (state.onlyMark && !state.marks[q.id]) return false;
         return true;
       });
+      // 错得多的先刷：同样次数按题号，保证每次顺序稳定
+      if (state.onlyWrong) {
+        state.pool.sort(function (a, b) {
+          return (wrongWeight(b.id) - wrongWeight(a.id)) || (a.no - b.no);
+        });
+      }
     }
     if (state.pos >= state.pool.length) state.pos = 0;
   }
@@ -862,6 +1096,7 @@
     state.onlyImg = false;
     state.onlySolution = false;
     state.onlyWrong = false;
+    state.onlyMark = false;
     syncChips();
     buildPool();
     return locateInPool(id);
@@ -892,6 +1127,50 @@
   }
 
   /* ---------------------------- 刷题渲染 ---------------------------- */
+
+  /* ---------------------------- 收藏与反馈 ---------------------------- */
+
+  function markButton(q) {
+    var on = !!state.marks[q.id];
+    var btn = ce("button", "quiz-mark" + (on ? " is-on" : ""), on ? "★ 已收藏" : "☆ 收藏");
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.title = on ? "取消收藏" : "收藏这道题，之后可从首页「收藏重刷」只看收藏";
+
+    btn.addEventListener("click", function () {
+      if (state.marks[q.id]) delete state.marks[q.id];
+      else state.marks[q.id] = 1;
+      saveMarks(state.marks);
+
+      var nowOn = !!state.marks[q.id];
+      btn.className = "quiz-mark" + (nowOn ? " is-on" : "");
+      btn.textContent = nowOn ? "★ 已收藏" : "☆ 收藏";
+      btn.setAttribute("aria-pressed", nowOn ? "true" : "false");
+      btn.title = nowOn ? "取消收藏" : "收藏这道题，之后可从首页「收藏重刷」只看收藏";
+      updateHome();
+    });
+
+    return btn;
+  }
+
+  // 反馈走 GitHub Issues 新建页：静态站没有后端，带题号与 ID 就够定位
+  function feedbackLink(q) {
+    if (!CONFIG.issueUrl) return null;
+    var title = "题目反馈：第 " + q.no + " 题（ID " + q.id + "）";
+    var body = "题目 ID：" + q.id +
+      "\n题号：第 " + q.no + " 题" +
+      "\n题型：" + (TYPE_LABEL[q.type] || q.type) +
+      "\n\n我遇到的问题是：\n";
+    var a = ce("a", "quiz-feedback", "反馈");
+    a.href = CONFIG.issueUrl +
+      (CONFIG.issueUrl.indexOf("?") >= 0 ? "&" : "?") +
+      "title=" + encodeURIComponent(title) +
+      "&body=" + encodeURIComponent(body);
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.title = "答案有误 / 题干缺字 / 图片错位，都可以从这里提";
+    return a;
+  }
 
   function renderPractice() {
     var host = $("quiz-practice");
@@ -943,6 +1222,13 @@
         meta.appendChild(tw);
       }
     }
+
+    // 右侧：收藏 + 反馈（反馈依赖 data-quiz-issue，没配就不出现）
+    var tools = ce("span", "quiz-meta-tools");
+    tools.appendChild(markButton(q));
+    var fb = feedbackLink(q);
+    if (fb) tools.appendChild(fb);
+    meta.appendChild(tools);
     card.appendChild(meta);
 
     // 题干
@@ -1238,6 +1524,13 @@
     }
     card.appendChild(verdict);
 
+    appendAnswerBlocks(card, q);
+    appendResultActions(card);
+    disableCard(card);
+  }
+
+  // 答案 / 详解：判分后与「主动看答案」共用
+  function appendAnswerBlocks(card, q) {
     // 正确答案：只显示内容，不显示 a/b/c 代号
     var ansBlock = ce("div", "quiz-answer-block");
     ansBlock.appendChild(ce("p", "quiz-block-title", "正确答案"));
@@ -1245,7 +1538,6 @@
     appendImgs(ansBlock, q.answerImgs);
     card.appendChild(ansBlock);
 
-    // 详解
     if (hasSolution(q)) {
       var solBlock = ce("div", "quiz-solution-block");
       solBlock.appendChild(ce("p", "quiz-block-title", "详解"));
@@ -1255,16 +1547,23 @@
       appendImgs(solBlock, q.solutionImgs);
       card.appendChild(solBlock);
     }
+  }
 
-    // 下一题
+  function appendResultActions(card) {
     var actions = ce("div", "quiz-actions");
+    var prev = ce("button", "quiz-btn quiz-prev", "← 上一题");
+    prev.type = "button";
+    prev.addEventListener("click", prevQuestion);
+    actions.appendChild(prev);
+
     var next = ce("button", "quiz-btn quiz-btn--primary quiz-next", "下一题 →");
     next.type = "button";
     next.addEventListener("click", nextQuestion);
     actions.appendChild(next);
     card.appendChild(actions);
+  }
 
-    // 禁用输入
+  function disableCard(card) {
     var input = card.querySelector(".quiz-input");
     if (input) input.disabled = true;
     var selects = card.querySelectorAll(".quiz-select");
@@ -1287,6 +1586,38 @@
     renderPractice();
     syncUrl();
     window.scrollTo({ top: 0, behavior: window.siteScrollBehavior ? window.siteScrollBehavior() : "smooth" });
+  }
+
+  function prevQuestion() {
+    if (!state.pool.length) return;
+    state.pos = state.pos > 0 ? state.pos - 1 : state.pool.length - 1;
+    renderPractice();
+    syncUrl();
+    window.scrollTo({ top: 0, behavior: window.siteScrollBehavior ? window.siteScrollBehavior() : "smooth" });
+  }
+
+  // 快捷键 S：主动展开答案，只标正确答案、不判分也不写统计
+  function revealAnswer() {
+    var cur = state.current;
+    if (!cur || cur.done) return;
+    var q = cur.q;
+    var card = cardOf();
+    if (!card) return;
+
+    cur.done = true;
+    var opts = card.querySelectorAll(".quiz-option");
+    for (var i = 0; i < opts.length; i++) {
+      var label = opts[i].getAttribute("data-label");
+      opts[i].disabled = true;
+      var isAns = (q.answerLetters && q.answerLetters.indexOf(label) >= 0) ||
+        (q.type === "judge" && norm(label) === norm(q.answer));
+      if (isAns) opts[i].classList.add("is-correct");
+    }
+
+    card.appendChild(ce("p", "quiz-verdict", "已显示答案，本题不计分。"));
+    appendAnswerBlocks(card, q);
+    appendResultActions(card);
+    disableCard(card);
   }
 
   function updateProgress() {
@@ -1326,6 +1657,8 @@
         state.onlySolution = !state.onlySolution;
       } else if (filter === "wrong") {
         state.onlyWrong = !state.onlyWrong;
+      } else if (filter === "mark") {
+        state.onlyMark = !state.onlyMark;
       }
 
       state.pos = 0;
@@ -1362,6 +1695,11 @@
     if (practice) practice.hidden = view !== "practice";
     if (search) search.hidden = view !== "search";
     if (progress) progress.hidden = view !== "practice";
+
+    // 答题卡只在刷题页有意义，搜索页藏掉入口并关掉可能开着的层
+    var sheetBtn = $("quiz-sheet-open");
+    if (sheetBtn) sheetBtn.hidden = view !== "practice";
+    if (view !== "practice") closeSheet();
 
     var modes = document.querySelectorAll(".quiz-mode");
     for (var i = 0; i < modes.length; i++) {
@@ -1412,6 +1750,10 @@
     var count = $("quiz-wrong-count");
     if (count) count.textContent = String(wrongCount);
 
+    var marked = Object.keys(state.marks).length;
+    var markCount = $("quiz-mark-count");
+    if (markCount) markCount.textContent = String(marked);
+
     // 题量从数据算，换题库时首页文案不用手改
     var stat = $("quiz-home-stat");
     if (stat) stat.textContent = QS.length + " 道题";
@@ -1441,6 +1783,7 @@
       else if (f === "img") on = state.onlyImg;
       else if (f === "solution") on = state.onlySolution;
       else if (f === "wrong") on = state.onlyWrong;
+      else if (f === "mark") on = state.onlyMark;
       chips[i].classList.toggle("is-active", on);
       chips[i].setAttribute("aria-pressed", on ? "true" : "false");
     }
@@ -1451,6 +1794,7 @@
     state.onlyImg = false;
     state.onlySolution = false;
     state.onlyWrong = false;
+    state.onlyMark = false;
     syncChips();
   }
 
@@ -1804,6 +2148,19 @@
         state.onlyWrong = true;
         syncChips();
         startPractice();
+        return;
+      }
+
+      if (action === "mark") {
+        if (!Object.keys(state.marks).length) {
+          homeNote("还没有收藏的题，刷题时点题目右上角的「☆ 收藏」就行。");
+          return;
+        }
+        state.paper = null;
+        clearFilters();
+        state.onlyMark = true;
+        syncChips();
+        startPractice();
       }
     });
   }
@@ -1895,6 +2252,7 @@
       code: state.profile.code,
       nickname: state.profile.nickname,
       wrong: Object.keys(state.wrong),
+      marks: Object.keys(state.marks),
       stats: state.records,
       exportedAt: new Date().toISOString()
     };
@@ -1962,6 +2320,18 @@
         saveRecords(state.records);
       }
 
+      // 收藏同样只认当前题库存在的 id
+      var markAdded = 0;
+      if (Array.isArray(data.marks)) {
+        data.marks.forEach(function (id) {
+          var key = String(id);
+          if (!byId[key]) return;
+          if (!state.marks[key]) markAdded++;
+          state.marks[key] = 1;
+        });
+        saveMarks(state.marks);
+      }
+
       saveWrong(state.wrong);
       renderStats();
       updateHome();
@@ -1969,7 +2339,8 @@
       var foreign = data.app && data.app !== CONFIG.basePath
         ? "，注意：文件来自另一份题库 " + data.app
         : "";
-      homeNote("导入完成" + from + "：新增 " + added + " 条" +
+      homeNote("导入完成" + from + "：新增 " + added + " 条错题" +
+        (markAdded ? "、" + markAdded + " 条收藏" : "") +
         (skipped ? "，跳过 " + skipped + " 条当前题库没有的题" : "") + foreign + "。");
     };
     reader.onerror = function () { homeNote("读取文件失败。"); };
@@ -1979,17 +2350,19 @@
   function clearLocalData() {
     var total = Object.keys(state.wrong).length;
     var recCount = Object.keys(state.records).length;
-    if (!total && !recCount && !state.timer.on) {
+    var markCount = Object.keys(state.marks).length;
+    if (!total && !recCount && !markCount && !state.timer.on) {
       homeNote("本机没有可清除的数据。");
       return;
     }
-    var msg = "将清除本机全部错题（" + total + " 条）、作答统计（" + recCount +
-      " 题）与计时偏好，代号和昵称保留。确定？";
+    var msg = "将清除本机全部错题（" + total + " 条）、收藏（" + markCount +
+      " 条）、作答统计（" + recCount + " 题）与计时偏好，代号和昵称保留。确定？";
     if (!window.confirm(msg)) return;
     state.wrong = {};
     saveWrong(state.wrong);
+    state.marks = {};
+    saveMarks(state.marks);
     state.records = {};
-    saveRecords(state.records);
     saveRecords(state.records);
     try {
       localStorage.removeItem(CONFIG.storageTimer);
@@ -2148,11 +2521,99 @@
     });
   }
 
+  /* ---------------------------- 答题卡 ---------------------------- */
+
+  function renderSheet() {
+    var grid = $("quiz-sheet-grid");
+    if (!grid) return;
+    grid.textContent = "";
+
+    var frag = document.createDocumentFragment();
+    var done = 0, wrongCount = 0, marked = 0;
+
+    state.pool.forEach(function (q, i) {
+      var rec = state.records[q.id];
+      var isDone = !!(rec && rec.a);
+      var isWrong = !!(rec && rec.w);
+      var isMark = !!state.marks[q.id];
+      if (isDone) done++;
+      if (isWrong) wrongCount++;
+      if (isMark) marked++;
+
+      var cell = ce("button", "quiz-sheet-cell", String(q.no));
+      cell.type = "button";
+      if (isDone) cell.classList.add("is-done");
+      if (isWrong) cell.classList.add("is-wrong");
+      if (isMark) cell.classList.add("is-mark");
+      if (i === state.pos) cell.classList.add("is-current");
+      cell.title = "第 " + q.no + " 题" +
+        (isWrong ? "（答错过 " + rec.w + " 次）" : isDone ? "（做过）" : "") +
+        (isMark ? " · 已收藏" : "");
+      cell.addEventListener("click", function () {
+        state.pos = i;
+        closeSheet();
+        renderPractice();
+        syncUrl();
+        window.scrollTo({ top: 0, behavior: window.siteScrollBehavior ? window.siteScrollBehavior() : "smooth" });
+      });
+      frag.appendChild(cell);
+    });
+
+    grid.appendChild(frag);
+
+    var summary = $("quiz-sheet-summary");
+    if (summary) {
+      summary.textContent = "共 " + state.pool.length + " 题 · 做过 " + done +
+        " · 答错 " + wrongCount + " · 收藏 " + marked;
+    }
+  }
+
+  function openSheet() {
+    var layer = $("quiz-sheet");
+    if (!layer) return;
+    renderSheet();
+    layer.hidden = false;
+    var close = $("quiz-sheet-close");
+    if (close && close.focus) close.focus();
+  }
+
+  function closeSheet() {
+    var layer = $("quiz-sheet");
+    if (!layer || layer.hidden) return;
+    layer.hidden = true;
+    var open = $("quiz-sheet-open");
+    if (open && open.focus) open.focus();
+  }
+
+  function bindSheet() {
+    var layer = $("quiz-sheet");
+    if (!layer) return;
+
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-sheet-action]");
+      if (btn) {
+        if (btn.getAttribute("data-sheet-action") === "open") openSheet();
+        else closeSheet();
+        return;
+      }
+      if (e.target === layer) closeSheet();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeSheet();
+    });
+  }
+
   function bindKeyboard() {
     document.addEventListener("keydown", function (e) {
       if (state.view !== "practice") return;
       var tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+      // 弹层开着时只让 Esc 生效，别在答题卡/简介上继续翻题
+      var intro = $("quiz-intro");
+      var sheet = $("quiz-sheet");
+      if ((intro && !intro.hidden) || (sheet && !sheet.hidden)) return;
 
       if (e.key === "Enter") {
         var next = document.querySelector("#quiz-practice .quiz-next");
@@ -2160,6 +2621,24 @@
           e.preventDefault();
           next.click();
         }
+        return;
+      }
+
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        prevQuestion();
+        return;
+      }
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        nextQuestion();
+        return;
+      }
+
+      if (e.key === "s" || e.key === "S") {
+        e.preventDefault();
+        revealAnswer();
         return;
       }
 
@@ -2188,6 +2667,7 @@
         if (state.onlyImg) params.push("img=1");
         if (state.onlySolution) params.push("sol=1");
         if (state.onlyWrong) params.push("wrong=1");
+        if (state.onlyMark) params.push("mark=1");
       }
       if (state.pool[state.pos]) {
         // 纯直达用 ?id=主键；带筛选/组卷时沿用 q，重开链接能接着同一个池往下做
@@ -2234,6 +2714,7 @@
     if (p.img === "1") state.onlyImg = true;
     if (p.sol === "1") state.onlySolution = true;
     if (p.wrong === "1") state.onlyWrong = true;
+    if (p.mark === "1") state.onlyMark = true;
     if (p.paper) state.paper = parsePaper(p.paper, p.seed);
 
     syncChips();
@@ -2261,6 +2742,7 @@
     bindIntro();
     bindSearch();
     bindLightbox();
+    bindSheet();
     bindKeyboard();
 
     loadQuote();
@@ -2279,7 +2761,7 @@
     } else if (p.mode === "search") {
       setView("search");
     } else if (p.mode === "practice" || targetId || p.type ||
-               p.onlyImg || p.onlySolution || p.onlyWrong) {
+               p.onlyImg || p.onlySolution || p.onlyWrong || p.onlyMark) {
       setView("practice");
     } else {
       setView("home");

@@ -897,7 +897,8 @@ tocbot.init({
 | `data-quiz-data` | `QUIZ_DATA` | 数据挂到 `window` 上的变量名 |
 | `data-quiz-base` | `/quiz/` | 页面 URL；本页显式写 `/mechanical-engineering-question-bank/` |
 | `data-quiz-img` | `/assets/quiz/img/` | 图片目录 |
-| `data-quiz-storage` | `quiz` | localStorage 前缀，派生 `<前缀>WrongSet` / `<前缀>Profile` / `<前缀>Stats` / `<前缀>IntroSeen` / `<前缀>TimerOn` / `<前缀>TimerMode` / `<前缀>TimerLimit` |
+| `data-quiz-storage` | `quiz` | localStorage 前缀，派生 `<前缀>WrongSet` / `<前缀>Marks` / `<前缀>Profile` / `<前缀>Stats` / `<前缀>IntroSeen` / `<前缀>TimerOn` / `<前缀>TimerMode` / `<前缀>TimerLimit` |
+| `data-quiz-issue` | 空 | 题目「反馈」的去处，一般填 GitHub 仓库的 `/issues/new`；留空则不显示反馈入口 |
 
 **数据格式（`questions.js`）**
 
@@ -983,11 +984,12 @@ python quiz_validate.py --data <文件> --img-dir <目录>
 |---|---|
 | 代号 | 首次进入生成 `MQ-XXXXX`（5 位，字符集去掉 `0/O/1/I`），存 `<前缀>Profile` |
 | 昵称 | 默认「访客 + 代号后三位」，点名字可就地改，最长 12 字，与代号同存 |
-| 导出 | 下载 `quiz-<代号>-<YYYYMMDD>.json`，含 `code` / `nickname` / `wrong` / `exportedAt` |
+| 导出 | 下载 `quiz-<代号>-<YYYYMMDD>.json`，含 `code` / `nickname` / `wrong` / `marks` / `stats` / `exportedAt` |
 | 导入 | 只合并当前题库存在的 id，失效 id 跳过并回报条数；同一文件可重复导入 |
-| 清理 | 二次确认后清空错题、统计与计时偏好，代号与昵称保留 |
+| 清理 | 二次确认后清空错题、收藏、统计与计时偏好，代号与昵称保留 |
 | 死数据 | 启动时 `loadWrong()` 丢弃当前题库不存在的 id 并写回，不会越攒越脏 |
 | 统计 | `<前缀>Stats` 每题一条 `{a: 作答次数, w: 错误次数, t: 最近答错}`；只记可判分的题 |
+| 收藏 | `<前缀>Marks` 存 id 数组；和错题分开（错题是判分结果，收藏是主观想再看） |
 | 项目简介 | `<前缀>IntroSeen` 记自动展示次数，满 3 次后不再自动弹；首页「项目简介」可随时打开（手动不计次） |
 
 导出格式（`version: 1`，字段只增不改，便于以后迁移）：
@@ -999,6 +1001,7 @@ python quiz_validate.py --data <文件> --img-dir <目录>
   "code": "MQ-7F3A2",
   "nickname": "访客 3A2",
   "wrong": ["1753760", "1753766"],
+  "marks": ["1753760"],
   "stats": {
     "1753760": { "a": 2, "w": 1, "t": 1765000000000 }
   },
@@ -1032,7 +1035,8 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 
 **功能与 URL**
 
-- 首页：页面地址无参数时落在「题库首页」，不直接进题；四个入口之后依次是
+- 首页：页面地址无参数时落在「题库首页」，不直接进题；五个入口（开始刷题 /
+  自定义组卷 / 错题重刷 / 收藏重刷 / 搜索题目，最后一项占满整行）之后依次是
   学习统计、计时配置与本机身份。题库页不显示顶栏（`nav: false`），回主页与
   明暗切换放在「项目简介」底栏：左边「← 回主页」+ 主题胶囊，右边「开始使用」。
 - 项目简介（引导层）：首次进入自动弹出，累计 3 次后不再自动出现；首页
@@ -1051,6 +1055,22 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   `?type=…&q=主键`，这样分享出去的筛选链接重开还能接着同一个池。
 - 旧地址 `/quiz/` 由 `quiz-redirect.html` 跳转，跳转带 `location.search`，
   所以 `/quiz/?id=1753760` 一样直达（无 JS 时退到 `noscript` 里的 meta refresh）。
+- 只刷收藏：`?mark=1`，与 `?wrong=1` 同构；`onlyMark` 与 `onlyWrong` 可以叠加，
+  但首页两个入口各自会先 `clearFilters()`，不会叠着进去。
+- 答题卡：工具栏「答题卡」打开当前池子的题号网格，格子按「做过 / 答错过 /
+  收藏 / 当前」着色，`★` 标收藏，点格直接跳题；1005 题一次渲染成
+  `<button>`，打开时重建，非刷题视图隐藏入口并自动关层。
+- 收藏：题目右上角「☆ 收藏」切换，存 `<前缀>Marks`；错题重刷与收藏重刷都从
+  `buildPool()` 里过滤，不走组卷。
+- 反馈：题目右上角「反馈」按 `data-quiz-issue` 拼 GitHub Issues 新建链接
+  （标题带题号与 ID，正文带题型与填空区）。**没配 `data-quiz-issue` 就不显示**，
+  换题库时不会指向错误仓库。
+- 错题导出 / 打印：学习统计详情里的「导出错题 .md / 打印错题」，内容来自
+  当前错题本，**按错误次数从多到少**排序（同次数按题号），与错题重刷顺序一致。
+  Markdown 图片用站点绝对地址，断网打不开；打印用 JS 临时插入 `#quiz-print`
+  再 `window.print()`，`@media print` 只显示这一块，`afterprint` 清理。
+- 键盘：`1–9` 选项、`Enter` 下一题（已答时）、`←/→` 上一题 / 下一题、
+  `S` 展开答案（不计分、不写统计）、`Esc` 关弹层。弹层或简介打开时只留 `Esc`。
 - 计时：首页开关，支持**正计时 / 倒计时**（1–180 分钟，默认 30）。偏好存
   `localStorage.<前缀>TimerOn` / `<前缀>TimerMode`（`up` / `down`）/
   `<前缀>TimerLimit`（分钟）；只在刷题视图累加，切到搜索或首页暂停，
@@ -1062,12 +1082,15 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
    按上一节的字段表填题；五种题型各有一条样本可参照。
 2. 复制 `_templates/quiz-page.html` 到仓库根目录，改名成英文 slug（单词用 `-` 连），
    替换全部 `__XXX__` 占位符（`__TITLE__` / `__SLUG__` / `__DATA_GLOBAL__` /
-   `__STORAGE_PREFIX__` / `__COUNT__` / `__SOURCE__` / `__CREDIT__` 等）。
-   `__SOURCE__` 与 `__CREDIT__` 只影响介绍层：前者写原卷名与整理者（来源不明
-   就写「网络公开资料」），后者是协作 / 致谢句，不需要就整行删掉。
-3. 改页面 `<div id="quiz-app">` 上的 `data-quiz-*` 四个属性：
+   `__STORAGE_PREFIX__` / `__COUNT__` / `__SOURCE__` / `__CREDIT__` /
+   `__ISSUE_URL__` 等）。`__SOURCE__` 与 `__CREDIT__` 只影响介绍层：前者写
+   原卷名与整理者（来源不明就写「网络公开资料」），后者是协作 / 致谢句，
+   不需要就整行删掉。`__ISSUE_URL__` 是题目反馈的去处（如
+   `https://github.com/<你>/<仓库>/issues/new`），留空则不显示反馈入口。
+3. 改页面 `<div id="quiz-app">` 上的 `data-quiz-*` 属性：
    `data-quiz-data` 对应数据变量名，`data-quiz-storage` 必须与其它题库不同；
-   `permalink` 与 `data-quiz-base` 保持同一个 URL。
+   `permalink` 与 `data-quiz-base` 保持同一个 URL；`data-quiz-issue` 填反馈地址，
+   不填就没有「反馈」链接。
 4. 图片放进 `data-quiz-img` 对应目录，文件名与数据里的 `stemImgs` / `imgs` 一致。
 5. 跑 `python quiz_validate.py --data <文件> --img-dir <目录>`，直到 0 错误；
    新题库建议连警告一起清零（加 `--strict`）。当前这份题库有 43 条已知警告，

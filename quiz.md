@@ -9,13 +9,14 @@ nav: false
 description: "机械工程题库在线刷题：1005 道选择、判断、数值、匹配、简答题，支持自定义组卷、错题重刷与关键词搜索。"
 ---
 
-<link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207f">
+<link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207g">
 
 <div id="quiz-app" class="quiz-app"
      data-quiz-data="QUIZ_DATA"
      data-quiz-base="/mechanical-engineering-question-bank/"
      data-quiz-img="/assets/quiz/img/"
-     data-quiz-storage="quiz">
+     data-quiz-storage="quiz"
+     data-quiz-issue="https://github.com/TenCircle10/tencircle10.github.io/issues/new">
 
   <!-- 题库首页：默认落点，不直接进题（用 div，避开主题的 section 元素选择器） -->
   <div class="quiz-home" id="quiz-home">
@@ -30,6 +31,9 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
       <button type="button" class="quiz-home-btn" data-home-action="paper">自定义组卷</button>
       <button type="button" class="quiz-home-btn" data-home-action="wrong">
         错题重刷<span class="quiz-home-count" id="quiz-wrong-count">0</span>
+      </button>
+      <button type="button" class="quiz-home-btn" data-home-action="mark">
+        收藏重刷<span class="quiz-home-count" id="quiz-mark-count">0</span>
       </button>
       <button type="button" class="quiz-home-btn" data-home-action="search">搜索题目</button>
     </div>
@@ -108,7 +112,11 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
       <div class="quiz-stats-detail" id="quiz-stats-detail" hidden>
         <p class="quiz-stats-line" id="quiz-stats-errors"></p>
         <div class="quiz-stats-table" id="quiz-stats-table"></div>
-        <button type="button" class="quiz-link-btn quiz-stats-reset" data-stats-action="reset">清空统计</button>
+        <div class="quiz-stats-tools">
+          <button type="button" class="quiz-link-btn" data-stats-action="export-wrong">导出错题 .md</button>
+          <button type="button" class="quiz-link-btn" data-stats-action="print-wrong">打印错题</button>
+          <button type="button" class="quiz-link-btn quiz-stats-reset" data-stats-action="reset">清空统计</button>
+        </div>
       </div>
     </div>
 
@@ -158,6 +166,8 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
         <button type="button" class="quiz-mode is-active" data-mode="practice" role="tab" aria-selected="true">刷题</button>
         <button type="button" class="quiz-mode" data-mode="search" role="tab" aria-selected="false">搜索</button>
       </div>
+      <button type="button" class="quiz-sheet-open" id="quiz-sheet-open"
+              data-sheet-action="open" aria-haspopup="dialog" aria-controls="quiz-sheet">答题卡</button>
     </div>
     <div class="quiz-toolbar-right">
       <span class="quiz-timer" id="quiz-timer" hidden aria-label="本次用时">00:00</span>
@@ -184,6 +194,7 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
       <button type="button" class="quiz-chip" data-filter="img">含图</button>
       <button type="button" class="quiz-chip" data-filter="solution">有详解</button>
       <button type="button" class="quiz-chip" data-filter="wrong">只刷错题</button>
+      <button type="button" class="quiz-chip" data-filter="mark">只刷收藏</button>
     </div>
   </div>
 
@@ -212,6 +223,25 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
   <!-- 主页「每日一言」联动：同一天显示同一句，取不到就静默隐藏 -->
   <p class="quiz-quote" id="quiz-quote" hidden></p>
 
+  <!-- 答题卡：当前池子的题号网格，点题号直接跳过去 -->
+  <div class="quiz-sheet" id="quiz-sheet" hidden>
+    <div class="quiz-sheet-card" role="dialog" aria-modal="true" aria-labelledby="quiz-sheet-title">
+      <div class="quiz-sheet-head">
+        <strong class="quiz-sheet-title" id="quiz-sheet-title">答题卡</strong>
+        <span class="quiz-sheet-summary" id="quiz-sheet-summary"></span>
+        <button type="button" class="quiz-sheet-close" id="quiz-sheet-close"
+                data-sheet-action="close" aria-label="关闭答题卡">×</button>
+      </div>
+      <div class="quiz-sheet-legend">
+        <span class="quiz-sheet-key"><i class="quiz-sheet-dot"></i>未做</span>
+        <span class="quiz-sheet-key"><i class="quiz-sheet-dot is-done"></i>做过</span>
+        <span class="quiz-sheet-key"><i class="quiz-sheet-dot is-wrong"></i>答错过</span>
+        <span class="quiz-sheet-key"><i class="quiz-sheet-dot is-mark"></i>收藏</span>
+      </div>
+      <div class="quiz-sheet-grid" id="quiz-sheet-grid"></div>
+    </div>
+  </div>
+
   <!-- 引导介绍：首次进入自动显示，累计 3 次后只从首页「项目简介」打开 -->
   <div class="quiz-intro" id="quiz-intro" hidden>
     <div class="quiz-intro-card" role="dialog" aria-modal="true" aria-labelledby="quiz-intro-title">
@@ -231,7 +261,8 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
       <p class="quiz-intro-wish">祝学习顺利。</p>
       <h3 class="quiz-intro-sub">怎么用</h3>
       <ul class="quiz-intro-list">
-        <li><strong>四种入口</strong>：直接刷、自定义组卷、错题重刷、关键词搜索。</li>
+        <li><strong>五个入口</strong>：直接刷、自定义组卷、错题重刷、收藏重刷、关键词搜索。</li>
+        <li><strong>答题卡</strong>：工具栏打开，按题号跳题；做过 / 答错 / 收藏一眼看到。</li>
         <li><strong>数据只在本机</strong>：错题与进度存在这台浏览器；换设备用首页的「导出 / 导入」带走。</li>
         <li><strong>判分口径</strong>：选择、判断、数值、匹配自动判；简答自评；原卷答案缺失的题只展示、不判分。</li>
       </ul>
