@@ -38,7 +38,9 @@
     storageTimerLimit: STORAGE_PREFIX + "TimerLimit",
     types: ["single", "judge", "numeric", "match", "short"],
     labels: { single: "选择", judge: "判断", numeric: "数值", match: "匹配", short: "简答" },
-    searchLimit: 60   // 搜索结果最多渲染多少条；命中更多时摘要会注明
+    searchLimit: 60,  // 搜索结果最多渲染多少条；命中更多时摘要会注明
+    // 题目「反馈」直接发邮件；页面可用 data-quiz-email 覆盖，留空则不显示
+    email: quizAttr("data-quiz-email", "")
   };
 
   var DATA = window[CONFIG.dataGlobal];
@@ -1189,57 +1191,22 @@
   }
 
   // 反馈走页面底部评论区（Giscus，pathname 映射，和主页留言板是两个讨论）
+  // 反馈直接发邮件：主题与正文带题号、ID，作者拿到就能定位。
+  // 页面没配 data-quiz-email 就不渲染，换题库不会把反馈发到别人的邮箱。
   function feedbackButton(q) {
-    if (!document.querySelector(".giscus-container")) return null;
-    var btn = ce("button", "quiz-feedback", "反馈");
-    btn.type = "button";
-    btn.title = "到下方评论区留言，题目信息会顺手复制给你";
-    btn.addEventListener("click", function () { goToComments(q); });
-    return btn;
-  }
-
-  function copyText(text) {
-    var ta = document.createElement("textarea");
-    ta.value = text;
-    ta.setAttribute("readonly", "");
-    ta.style.position = "fixed";
-    ta.style.top = "-1000px";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    var ok = false;
-    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
-    document.body.removeChild(ta);
-    return ok;
-  }
-
-  function goToComments(q) {
-    var host = document.querySelector(".giscus-container");
-    if (!host) return;
-
-    var tag = "ID " + q.id + " · 第 " + q.no + " 题";
-    var copied = copyText("题目 ID：" + q.id + "（第 " + q.no + " 题）");
-
-    // 评论区在页面底部，滚过去顺手给一句提示；Giscus 是 iframe，没法预填，
-    // 所以把题目标识复制到剪贴板，用户粘一下就行。
-    var hint = document.getElementById("quiz-comment-hint");
-    if (hint && hint.parentNode) hint.parentNode.removeChild(hint);
-    hint = ce("p", "quiz-comment-hint", copied
-      ? "已复制「" + tag + "」，粘贴到下方评论框即可。"
-      : "在下方评论框留言，记得写上「" + tag + "」。");
-    hint.id = "quiz-comment-hint";
-    host.parentNode.insertBefore(hint, host);
-    setTimeout(function () {
-      if (hint.parentNode) hint.parentNode.removeChild(hint);
-    }, 8000);
-
-    // 滚到「讨论与反馈」标题，而不是 iframe 本身：提示条插在两者之间，
-    // 只滚 iframe 的话提示会被顶到视口外面，等于没给
-    var target = document.getElementById("quiz-comments") || host;
-    target.scrollIntoView({
-      behavior: window.siteScrollBehavior ? window.siteScrollBehavior() : "smooth",
-      block: "start"
-    });
+    if (!CONFIG.email) return null;
+    var subject = "题目反馈：第 " + q.no + " 题（ID " + q.id + "）";
+    var body = "题目 ID：" + q.id +
+      "\n题号：第 " + q.no + " 题" +
+      "\n题型：" + (TYPE_LABEL[q.type] || q.type) +
+      "\n题干：" + String(q.stem || "").replace(/\s+/g, " ").slice(0, 80) +
+      "\n\n我遇到的问题是：\n";
+    var a = ce("a", "quiz-feedback", "反馈");
+    a.href = "mailto:" + CONFIG.email +
+      "?subject=" + encodeURIComponent(subject) +
+      "&body=" + encodeURIComponent(body);
+    a.title = "答案有误 / 题干缺字 / 图片错位，点这里发邮件告诉我";
+    return a;
   }
 
   function renderPractice() {

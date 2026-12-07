@@ -9,13 +9,14 @@ math: false
 description: "机械工程题库在线刷题：1005 道选择、判断、数值、匹配、简答题，支持自定义组卷、错题重刷与关键词搜索。"
 ---
 
-<link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207j">
+<link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207k">
 
 <div id="quiz-app" class="quiz-app"
      data-quiz-data="QUIZ_DATA"
      data-quiz-base="/mechanical-engineering-question-bank/"
      data-quiz-img="/assets/quiz/img/"
-     data-quiz-storage="quiz">
+     data-quiz-storage="quiz"
+     data-quiz-email="3503289621@qq.com">
 
   <!-- 题库首页：默认落点，不直接进题（用 div，避开主题的 section 元素选择器） -->
   <div class="quiz-home" id="quiz-home">
@@ -250,7 +251,10 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
 
   <!-- 讨论区标题：Giscus 由 note.html 紧接正文插入，题后「反馈」滚到这里 -->
   <h2 class="quiz-comments-title" id="quiz-comments">讨论与反馈</h2>
-  <p class="quiz-comments-tip">答案有误、题干缺字、图片错位，都可以在下面留一句，记得带上题号。</p>
+  <p class="quiz-comments-tip">
+    答案有误、题干缺字、图片错位，点题目右上角的「反馈」直接发邮件，
+    也可以写信到 <a class="quiz-email" href="mailto:3503289621@qq.com">3503289621@qq.com</a>。
+  </p>
 
   <!-- 答题卡：当前池子的题号网格，点题号直接跳过去 -->
   <div class="quiz-sheet" id="quiz-sheet" hidden>
@@ -297,9 +301,6 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
       </ul>
       <p class="quiz-intro-note">本介绍只自动出现 <strong>三次</strong>，之后可从首页「项目简介」随时打开。</p>
       <div class="quiz-intro-foot">
-        <div class="quiz-intro-links">
-          <a class="quiz-link-btn" href="/">← 回主页</a>
-        </div>
         <button type="button" class="quiz-home-btn quiz-home-btn--primary" id="quiz-intro-close" data-intro-action="close">开始使用</button>
       </div>
     </div>

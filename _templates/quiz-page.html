@@ -22,20 +22,20 @@ description: "__DESCRIPTION__"
        多个题库可以共用，只要 data-quiz-* 不同、localStorage 前缀不同。
     5. `render_with_liquid: false` 不能删：页面 HTML 里的 JS / CSS 花括号
        会被 Liquid 吃掉；这也意味着本页不能用 Liquid 的 include 标签。
-    6. 评论区：需要题后「反馈」就删掉 `giscus: false`。评论区按 pathname 映射，
-       每个题库一个讨论，和主页留言板（homepage-guestbook）互不干扰。
+    6. 评论区按 pathname 映射，每个题库一个讨论，和主页留言板互不干扰。
+       题后的「反馈」不再依赖评论区：填了 __EMAIL__ 就直接发邮件，留空则不显示。
     7. `toc: false` 别删：题库是应用页，标题多为按钮式布局，生成目录只会
        把介绍层的 h2/h3 混进来；关掉后 note.html 连 Tocbot 都不加载。
        `math: false` 同理——题库题干是纯文本，不需要 MathJax，也免得
        「$5 … $10」这种写法被当成公式。真要在页面里写公式，删掉这一行。
     8. `nav: false` 是题库页的默认：不显示顶栏（头像 / 标题 / 右上主题钮），
-       回主页与明暗切换都在「项目简介」底部。`href="/"` 指的是站点根，
-       题库若独立部署成别的域名，要自己改这个链接。
+       明暗切换放在首页设置行与刷题工具栏；「项目简介」底栏只留「开始使用」，
+       不放回主页之类的外链，让读者留在题库里。
     9. 介绍层的 __SOURCE__ 换成题目来源，写清原卷名 / 整理者；
        来源不明确的题库写「网络公开资料」，别含糊过去。__CREDIT__ 是协作 /
        致谢句，可改成你自己的，不需要就整行删掉。
-   10. 题后「反馈」按钮只在页面有评论区时渲染：点它滚到底部 Giscus 并复制
-       「ID xxx · 第 N 题」。想用它就别按第 6 条留着 `giscus: false`。
+   10. __EMAIL__ 是反馈邮箱：题后「反馈」会带着题号与 ID 打开邮件客户端，
+       页面底部也公开这个地址。留空则不显示「反馈」，但页面底部的地址要手动删掉。
   =====================================================================
 -->
 
@@ -45,7 +45,8 @@ description: "__DESCRIPTION__"
      data-quiz-data="__DATA_GLOBAL__"
      data-quiz-base="/__SLUG__/"
      data-quiz-img="__IMG_PREFIX__"
-     data-quiz-storage="__STORAGE_PREFIX__">
+     data-quiz-storage="__STORAGE_PREFIX__"
+     data-quiz-email="__EMAIL__">
 
   <!-- 题库首页：默认落点，不直接进题（用 div，避开主题的 section 元素选择器） -->
   <div class="quiz-home" id="quiz-home">
@@ -280,7 +281,10 @@ description: "__DESCRIPTION__"
 
   <!-- 讨论区标题：Giscus 由 note.html 紧接正文插入，题后「反馈」滚到这里 -->
   <h2 class="quiz-comments-title" id="quiz-comments">讨论与反馈</h2>
-  <p class="quiz-comments-tip">答案有误、题干缺字、图片错位，都可以在下面留一句，记得带上题号。</p>
+  <p class="quiz-comments-tip">
+    答案有误、题干缺字、图片错位，点题目右上角的「反馈」直接发邮件，
+    也可以写信到 <a class="quiz-email" href="mailto:__EMAIL__">__EMAIL__</a>。
+  </p>
 
   <!-- 答题卡：当前池子的题号网格，点题号直接跳过去 -->
   <div class="quiz-sheet" id="quiz-sheet" hidden>
@@ -326,9 +330,6 @@ description: "__DESCRIPTION__"
       </ul>
       <p class="quiz-intro-note">本介绍只自动出现 <strong>三次</strong>，之后可从首页「项目简介」随时打开。</p>
       <div class="quiz-intro-foot">
-        <div class="quiz-intro-links">
-          <a class="quiz-link-btn" href="/">← 回主页</a>
-        </div>
         <button type="button" class="quiz-home-btn quiz-home-btn--primary" id="quiz-intro-close" data-intro-action="close">开始使用</button>
       </div>
     </div>

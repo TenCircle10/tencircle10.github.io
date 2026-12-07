@@ -1959,31 +1959,6 @@ html[data-theme="dark"] .quiz-thumb-img {
   color: var(--q-accent);
 }
 
-/* 反馈提示：由 JS 插在评论区上方，几秒后自动消失。
-   它在 .quiz-app 外面（Giscus 是布局插的），拿不到 --q-* 变量，只能写死两套色 */
-.quiz-comment-hint {
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border-left: 3px solid #0b63c5;
-  border-radius: 6px;
-  background-color: rgba(11, 99, 197, 0.09);
-  color: inherit;
-  font-size: 0.85rem;
-  line-height: 1.7;
-}
-
-html[data-theme="dark"] .quiz-comment-hint {
-  border-left-color: #8ac6ff;
-  background-color: rgba(138, 198, 255, 0.12);
-}
-
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]) .quiz-comment-hint {
-    border-left-color: #8ac6ff;
-    background-color: rgba(138, 198, 255, 0.12);
-  }
-}
-
 /* 评论区标题：Giscus 由布局插在正文之后，这里只负责把话说明白。
    选择器带 .quiz-app 前缀是必要的：publications.css 里的
    `html[data-theme="dark"] h2` 是 (0,1,2) 且带 !important，光靠
@@ -2009,4 +1984,16 @@ html[data-theme="dark"] .quiz-comment-hint {
   margin-top: 10px;
   padding-top: 0;
   border-top: 0;
+}
+
+/* 反馈入口改成 mailto 链接（<a>），与题目右上角的其它小按钮对齐 */
+.quiz-feedback {
+  display: inline-block;
+}
+
+.quiz-email {
+  color: var(--q-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-all;
 }

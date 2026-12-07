@@ -28,7 +28,7 @@
   - 顶栏：左=头像+昵称（点击回主页）+「返回」按钮，中=笔记标题（`flex: 1` 撑满并居中、省略号）；右侧不再放「返回主页」
   - 阅读区 `max-width: 860px` 居中；右下角有返回顶部按钮
   - 应用页（题库）在 front matter 写 `nav: false`：顶栏与右上主题钮整块不渲染；
-    回主页入口在「项目简介」底栏，明暗切换放在首页设置行与刷题工具栏（见 4.10）
+    「项目简介」底栏只留「开始使用」、不放回主页链接，明暗切换放在首页设置行与刷题工具栏（见 4.10）
 - **笔记列表**：`notes.md` 是个没有 front matter 的片段，被 `index.md` 用 `include_relative` 引入；列表用 Liquid 遍历 `site.pages` 自动生成，先按 `page.public == true` 过滤掉「隐藏仓」的笔记，再按文件名关键词（`test` / `torture` / `测试` / `demo`）过滤掉测试文件
 
 > ⚠️ 布局里刻意用 `<nav>` / `<main>` 而不是 `<header>` / `<section>`：主题 `_sass` 里有 `header{position:fixed;width:232px}`、`section{width:650px;float:right}` 这类**元素选择器**，用 `<section>` 会被那套侧边栏布局命中。
@@ -320,7 +320,7 @@ python sync_notes.py --no-clean                # 跳过清理（调试用，正�
 - **这两套规则在 `publications.css`**：主页不加载 `notes.css`，而留言板用的是同一个组件，通用外观只能放共享的那份；`notes.css` 只留文章特有的 `.giscus-container` 间距与分隔线
 - **加载提示**：JS 插一句「正在加载评论…」，`iframe` 的 `load` 事件后撤掉（只等 iframe 元素出现不够，lazy 模式下元素早插进来了），12 秒兜底；无 JS 时用 `<noscript>` 说一句
 - ⚠️ 头像来自 `avatars.githubusercontent.com`，国内可能加载失败 → **破图通常是网络问题**
-- **按页面关闭**：`note.html` 里 Giscus 包了 `{% unless page.giscus == false %}`，哪一页不想开就写 `giscus: false`。题库页现在是**开着**的，题后「反馈」就是滚到这里；关掉它反馈按钮会一起消失（`feedbackButton()` 找不到 `.giscus-container` 就不渲染）
+- **按页面关闭**：`note.html` 里 Giscus 包了 `{% unless page.giscus == false %}`，哪一页不想开就写 `giscus: false`。题库页现在是**开着**的，作为公开讨论区；题后的「反馈」已经独立成 `mailto:`，不依赖评论区
 
 ### 4.3 每日一言
 
@@ -903,6 +903,7 @@ tocbot.init({
 | `data-quiz-base` | `/quiz/` | 页面 URL；本页显式写 `/mechanical-engineering-question-bank/` |
 | `data-quiz-img` | `/assets/quiz/img/` | 图片目录 |
 | `data-quiz-storage` | `quiz` | localStorage 前缀，派生 `<前缀>WrongSet` / `<前缀>Marks` / `<前缀>Profile` / `<前缀>Stats` / `<前缀>IntroSeen` / `<前缀>TimerOn` / `<前缀>TimerMode` / `<前缀>TimerLimit` |
+| `data-quiz-email` | 空 | 题目「反馈」的收件邮箱；拼 `mailto:`，留空则不显示反馈按钮 |
 
 **数据格式（`questions.js`）**
 
@@ -1043,7 +1044,7 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 - 首页：页面地址无参数时落在「题库首页」，不直接进题；五个入口（开始刷题 /
   自定义组卷 / 错题重刷 / 收藏重刷 / 搜索题目，最后一项占满整行）之后依次是
   学习统计、计时配置与本机身份。题库页不显示顶栏（`nav: false`），「项目简介」
-  底栏只留「← 回主页」+「开始使用」；**明暗切换随时可用**——首页设置行与刷题
+  底栏只留「开始使用」、不放回主页链接；**明暗切换随时可用**——首页设置行与刷题
   工具栏各放一个 30px 圆钮，两处都是 `data-theme-toggle` 实例。
 - 项目简介（引导层）：首次进入自动弹出，累计 3 次后不再自动出现；首页
   「项目简介」可手动打开，不计入自动次数。内容含项目说明、题目来源、协作署名与使用口径。
@@ -1068,11 +1069,11 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   `<button>`，打开时重建，非刷题视图隐藏入口并自动关层。
 - 收藏：题目右上角「☆ 收藏」切换，存 `<前缀>Marks`；错题重刷与收藏重刷都从
   `buildPool()` 里过滤，不走组卷。
-- 反馈：题目右上角「反馈」直接滚到页面底部评论区（Giscus，`mapping="pathname"`，
-  讨论标题就是 `/mechanical-engineering-question-bank/`，**和主页留言板的
-  `homepage-guestbook` 是两个独立讨论**），并把「ID xxx · 第 N 题」复制到剪贴板，
-  评论区上方给一句 8 秒提示，粘一下就能留言。Giscus 是 iframe，没法预填正文。
-  **页面没有评论区时（`giscus: false`）这个按钮不渲染**，不会留下死链接。
+- 反馈：题目右上角「反馈」按 `data-quiz-email` 拼 `mailto:`，主题与正文自动带
+  题号、ID、题型和题干前 80 字；页面底部「讨论与反馈」区公开同一个邮箱地址，
+  也可以直接写信。**不依赖评论区**——没配 `data-quiz-email` 就不渲染「反馈」
+  按钮（页面底部的地址需手动删掉）。Giscus 评论区仍在，按 pathname 映射，
+  与主页 `homepage-guestbook` 独立，作为公开讨论区保留。
 - 错题导出 / 打印：学习统计详情里的「导出错题 .md / 打印错题」，内容来自
   当前错题本，**按错误次数从多到少**排序（同次数按题号），与错题重刷顺序一致。
   Markdown 图片用站点绝对地址，断网打不开；打印用 JS 临时插入 `#quiz-print`
@@ -1093,10 +1094,10 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
    按上一节的字段表填题；五种题型各有一条样本可参照。
 2. 复制 `_templates/quiz-page.html` 到仓库根目录，改名成英文 slug（单词用 `-` 连），
    替换全部 `__XXX__` 占位符（`__TITLE__` / `__SLUG__` / `__DATA_GLOBAL__` /
-   `__STORAGE_PREFIX__` / `__COUNT__` / `__SOURCE__` / `__CREDIT__` 等）。
+   `__STORAGE_PREFIX__` / `__COUNT__` / `__SOURCE__` / `__CREDIT__` / `__EMAIL__` 等）。
    `__SOURCE__` 与 `__CREDIT__` 只影响介绍层：前者写
    原卷名与整理者（来源不明就写「网络公开资料」），后者是协作 / 致谢句，
-   不需要就整行删掉。题后的「反馈」依赖评论区，需要它就别写 `giscus: false`。
+   不需要就整行删掉。题后的「反馈」走 `data-quiz-email` 发邮件，与评论区无关。
 3. 改页面 `<div id="quiz-app">` 上的 `data-quiz-*` 属性：
    `data-quiz-data` 对应数据变量名，`data-quiz-storage` 必须与其它题库不同；
    `permalink` 与 `data-quiz-base` 保持同一个 URL。
@@ -1109,7 +1110,7 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 
 **Giscus**：题库页**开着**评论区（pathname 映射，讨论标题
 `/mechanical-engineering-question-bank/`，与主页 `homepage-guestbook` 分开），
-题后「反馈」就是滚到这里；哪一页不想开就写 `giscus: false`，`note.html` 用
+题库页开着评论区作为公开讨论；哪一页不想开就写 `giscus: false`，`note.html` 用
 `{% unless page.giscus == false %}` 跳过，其它页面不受影响。
 
 **注意**
@@ -1156,6 +1157,8 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   `data-quiz-base="/artificial-intelligence-review/question-bank/"`、
   `data-quiz-img="/assets/review/"`。storage 前缀必须和机械题库不同，否则错题与统计会串。
   引擎、样式仍是 `/assets/quiz/app.js` 与 `quiz.css`，不复制第二份。
+- **反馈**：两个题库页都在 `data-quiz-email` 配了 3503289621@qq.com，题后「反馈」
+  直接发邮件，页脚公开同一地址；题库页的介绍层不放回主页链接。
 - **来源展示**：每份阅读页正文保留原文件的 `> **来源标注**`，入口卡片也写明免责说明。
   08 是 CC BY-SA 4.0 作品，署名（BirdT 学习社，2024 年版，协议链接，已作格式转换）
   在卡片、页脚和正文三处保留；从它提取的题目属于演绎作品，沿用同一协议。
