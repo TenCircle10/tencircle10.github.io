@@ -94,6 +94,33 @@ def yaml_str(value):
     return json.dumps(value, ensure_ascii=False)
 
 
+# PDF 转 md 时每页的页眉 / 页脚 / 水印都会被一起带进来，同一段话在正文里
+# 重复七八次。只认两种形态：以「注：」开头的免责句、纯大写水印字样。
+# 正文里成对出现的句子（如「课件依据（PDF页码）」）不在此列，绝不能一刀切去重。
+BOILERPLATE_RE = re.compile(r"^(?:注[:：][^\n]*|(?:[A-Z]{3,}[ \t]*)+)$")
+
+
+def drop_page_boilerplate(text):
+    """页眉 / 页脚 / 水印只各保留一次，返回 (新正文, 删掉的段数)。
+
+    按「种类」去重而不是按原文：水印每页字数不一样（BITFJH / BITFJH BITFJH …），
+    逐字比对会留下七八个变体，仍然是一屏噪声。
+    """
+    kinds = set()
+    kept = []
+    dropped = 0
+    for block in text.split("\n\n"):
+        t = block.strip()
+        if t and BOILERPLATE_RE.match(t):
+            kind = "note" if t.startswith("注") else "mark"
+            if kind in kinds:
+                dropped += 1
+                continue
+            kinds.add(kind)
+        kept.append(block)
+    return "\n\n".join(kept), dropped
+
+
 def build_pages(src, dry_run):
     """生成 11 个 Jekyll 阅读页。"""
     made = []
@@ -112,6 +139,11 @@ def build_pages(src, dry_run):
         # 浏览器会当未知 HTML 标签吃掉，按键名反而看不见；转义成文本。
         body = re.sub(r"<(Ctrl|Shift|shift|F10|Alt|A)>", r"&lt;\1&gt;", body)
         body = re.sub(r"<([A-Da-d])\.(?=\s)", r"&lt;\1.", body)
+
+        # 页眉 / 页脚 / 水印去重（见 drop_page_boilerplate）
+        body, dup = drop_page_boilerplate(body)
+        if dup:
+            print("  [dedupe] %s 删除重复样板段落 %d 处" % (filename, dup))
 
         title = clean(fm.get("title") or os.path.splitext(filename)[0])
         note = clean(fm.get("source_note") or "")
