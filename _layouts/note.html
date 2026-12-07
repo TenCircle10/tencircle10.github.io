@@ -101,12 +101,16 @@
           <!-- 昵称：目前写死为 TenCircle10；若要跟随 _config.yml 里的 title，请自行修改这一行 -->
           <span class="note-nav-name">TenCircle10</span>
         </a>
-        <!-- 站内跳转返回：跨页回上一页、页内锚点回原位（逻辑见 _includes/back-nav.html） -->
+        <!-- 站内跳转返回：跨页回上一页、页内锚点回原位（逻辑见 _includes/back-nav.html）。
+             复习区块（home_link: false）整块不渲染这个按钮：栈顶是主页时它会把读者送回
+             主页，和「单向入口」冲突。连按钮都不存在，就没有绕回去的路。 -->
+        {% unless page.home_link == false %}
         <button class="note-back-btn" id="note-back-btn" type="button"
                 aria-label="返回上一页" title="返回上一页" hidden>
           <span class="note-back-btn__arrow" aria-hidden="true"></span>
           <span class="note-back-btn__text">返回</span>
         </button>
+        {% endunless %}
       </div>
       <div class="note-nav-title">{{ page.title }}</div>
     </nav>
