@@ -9,7 +9,7 @@ nav: false
 description: "机械工程题库在线刷题：1005 道选择、判断、数值、匹配、简答题，支持自定义组卷、错题重刷与关键词搜索。"
 ---
 
-<link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207e">
+<link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207f">
 
 <div id="quiz-app" class="quiz-app"
      data-quiz-data="QUIZ_DATA"

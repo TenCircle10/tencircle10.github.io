@@ -1539,7 +1539,9 @@ html[data-theme="dark"] .quiz-thumb-img {
   gap: 14px;
 }
 
-.quiz-intro .theme-toggle--inline {
+/* 选择器要比 notes.css 里 html[data-theme] .theme-toggle 更高，
+   否则暗色下会被强制刷成实心圆钮 */
+.quiz-intro .theme-toggle.theme-toggle--inline {
   position: static;
   display: inline-flex;
   align-items: center;
@@ -1555,6 +1557,12 @@ html[data-theme="dark"] .quiz-thumb-img {
   font: inherit;
   font-size: 0.78rem;
   line-height: 1;
+}
+
+.quiz-intro .theme-toggle.theme-toggle--inline:hover {
+  border-color: var(--q-accent);
+  background-color: var(--q-accent-soft);
+  color: var(--q-accent);
 }
 
 .quiz-intro .theme-toggle--inline .theme-toggle__icon {
