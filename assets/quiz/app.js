@@ -214,6 +214,43 @@
     host.appendChild(wrap);
   }
 
+  /* ---------------------------- 图片预取 ----------------------------
+
+     题干与选项的图是 loading="lazy" 的，翻到下一题时才去拉，网慢时那一下
+     会白一块。这里在渲染当前题时，顺手把「当前题 + 后 2 题」的图用
+     new Image() 拉进浏览器缓存 —— 只发请求、不插 DOM，翻页时直接命中缓存。
+     当前题也一起拉，是为了答案 / 详解里的图（点「看答案」时不白）。
+     同一张图只请求一次；省流量模式与 2G 下不预取。 */
+
+  var PRELOAD_AHEAD = 2;     // 往后预取几题
+  var preloaded = {};        // 已经发过请求的 src
+
+  function preloadQImages(q) {
+    if (!q) return;
+    var names = [].concat(q.stemImgs || [], q.answerImgs || [], q.solutionImgs || []);
+    (q.options || []).forEach(function (opt) {
+      names = names.concat(opt.imgs || []);
+    });
+    for (var i = 0; i < names.length; i++) {
+      var src = IMG_PREFIX + names[i];
+      if (preloaded[src]) continue;
+      preloaded[src] = 1;
+      var img = new Image();
+      img.decoding = "async";
+      img.src = src;
+    }
+  }
+
+  function preloadAhead() {
+    var conn = navigator.connection;
+    // 省流量 / 2G：不预取，按需加载更划算
+    if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ""))) return;
+    if (!state.pool.length) return;
+    for (var i = 0; i <= PRELOAD_AHEAD; i++) {
+      preloadQImages(state.pool[state.pos + i]);
+    }
+  }
+
   /* ---------------------------- 状态 ---------------------------- */
 
   function loadWrong() {
@@ -1361,6 +1398,7 @@
     host.appendChild(card);
     updateProgress();
     refreshDock();
+    preloadAhead();
   }
 
   function renderSingle(card, q) {
