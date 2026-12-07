@@ -1539,37 +1539,6 @@ html[data-theme="dark"] .quiz-thumb-img {
   gap: 14px;
 }
 
-/* 选择器要比 notes.css 里 html[data-theme] .theme-toggle 更高，
-   否则暗色下会被强制刷成实心圆钮 */
-.quiz-intro .theme-toggle.theme-toggle--inline {
-  position: static;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  width: auto;
-  height: 30px;
-  padding: 0 10px;
-  border: 1px solid var(--q-border);
-  border-radius: 999px;
-  background-color: transparent;
-  color: var(--q-accent);
-  box-shadow: none;
-  font: inherit;
-  font-size: 0.78rem;
-  line-height: 1;
-}
-
-.quiz-intro .theme-toggle.theme-toggle--inline:hover {
-  border-color: var(--q-accent);
-  background-color: var(--q-accent-soft);
-  color: var(--q-accent);
-}
-
-.quiz-intro .theme-toggle--inline .theme-toggle__icon {
-  width: 15px;
-  height: 15px;
-}
-
 .quiz-intro-text {
   margin: 0 0 10px;
   font-size: 0.86rem;
@@ -1675,12 +1644,16 @@ html[data-theme="dark"] .quiz-thumb-img {
 }
 
 .quiz-feedback {
+  padding: 0;
   border: 0;
+  background: transparent;
   color: var(--q-muted);
+  font: inherit;
   font-size: 0.75rem;
   white-space: nowrap;
   text-decoration: underline;
   text-underline-offset: 2px;
+  cursor: pointer;
 }
 
 /* ---- 学习统计：导出 / 打印 / 清空 ---- */
@@ -1955,4 +1928,125 @@ html[data-theme="dark"] .quiz-thumb-img {
   .quiz-meta-tools {
     gap: 6px;
   }
+}
+
+/* ---- 明暗切换：首页设置行与刷题工具栏各放一个，随时可切 ----
+   选择器要比 notes.css 的 html[data-theme] .theme-toggle 高，否则会被
+   刷成固定定位的实心圆钮 */
+.quiz-app .theme-toggle.theme-toggle--mini {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--q-border);
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--q-muted);
+  box-shadow: none;
+}
+
+.quiz-app .theme-toggle.theme-toggle--mini .theme-toggle__icon {
+  width: 16px;
+  height: 16px;
+}
+
+.quiz-app .theme-toggle.theme-toggle--mini:hover {
+  border-color: var(--q-accent);
+  color: var(--q-accent);
+}
+
+/* ---- 反馈弹层 ---- */
+.quiz-feedback-layer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 66;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: rgba(14, 17, 26, 0.55);
+}
+
+.quiz-feedback-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 460px;
+  max-height: 82vh;
+  padding: 16px 18px;
+  border: 1px solid var(--q-border);
+  border-radius: 14px;
+  background-color: var(--q-bg);
+  color: var(--q-text);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+}
+
+.quiz-feedback-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.quiz-feedback-title {
+  font-size: 1rem;
+}
+
+.quiz-feedback-head .quiz-sheet-close {
+  margin-left: auto;
+}
+
+.quiz-feedback-tip {
+  margin: 0 0 10px;
+  color: var(--q-muted);
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+.quiz-feedback-text {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--q-border);
+  border-radius: 8px;
+  background-color: var(--q-soft);
+  color: var(--q-text);
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.quiz-feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+@media screen and (max-width: 560px) {
+  .quiz-feedback-layer {
+    padding: 12px;
+  }
+
+  .quiz-feedback-card {
+    padding: 14px;
+    max-height: 86vh;
+  }
+}
+
+/* 「发邮件」是 <a>，按按钮外观对齐，别带下划线 */
+.quiz-feedback-actions .quiz-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
 }

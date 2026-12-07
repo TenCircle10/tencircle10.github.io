@@ -9,14 +9,14 @@ nav: false
 description: "机械工程题库在线刷题：1005 道选择、判断、数值、匹配、简答题，支持自定义组卷、错题重刷与关键词搜索。"
 ---
 
-<link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207g">
+<link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207h">
 
 <div id="quiz-app" class="quiz-app"
      data-quiz-data="QUIZ_DATA"
      data-quiz-base="/mechanical-engineering-question-bank/"
      data-quiz-img="/assets/quiz/img/"
      data-quiz-storage="quiz"
-     data-quiz-issue="https://github.com/TenCircle10/tencircle10.github.io/issues/new">
+     data-quiz-email="3503289621@qq.com">
 
   <!-- 题库首页：默认落点，不直接进题（用 div，避开主题的 section 元素选择器） -->
   <div class="quiz-home" id="quiz-home">
@@ -126,6 +126,22 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
         <span class="quiz-switch-track" aria-hidden="true"></span>
         <span>计时</span>
       </label>
+      <label class="quiz-switch" title="答对后自动进入下一题，答错停下来看解析">
+        <input type="checkbox" id="quiz-auto-next">
+        <span class="quiz-switch-track" aria-hidden="true"></span>
+        <span>答对自动下一题</span>
+      </label>
+      <button type="button" class="theme-toggle theme-toggle--mini" data-theme-toggle
+              aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
+        <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.1"></circle>
+          <path d="M12 2.7v2.1M12 19.2v2.1M2.7 12h2.1M19.2 12h2.1M5.45 5.45l1.5 1.5M17.05 17.05l1.5 1.5M18.55 5.45l-1.5 1.5M6.95 17.05l-1.5 1.5"></path>
+        </svg>
+        <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.3 14.7A8.5 8.5 0 0 1 9.3 3.7a8.5 8.5 0 1 0 11 11z"></path>
+        </svg>
+      </button>
+
       <div class="quiz-timer-config" id="quiz-timer-config" hidden>
         <div class="quiz-seg" role="group" aria-label="计时方式">
           <button type="button" class="quiz-seg-btn is-active" data-timer-mode="up" aria-pressed="true">正计时</button>
@@ -170,6 +186,16 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
               data-sheet-action="open" aria-haspopup="dialog" aria-controls="quiz-sheet">答题卡</button>
     </div>
     <div class="quiz-toolbar-right">
+      <button type="button" class="theme-toggle theme-toggle--mini" data-theme-toggle
+              aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
+        <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.1"></circle>
+          <path d="M12 2.7v2.1M12 19.2v2.1M2.7 12h2.1M19.2 12h2.1M5.45 5.45l1.5 1.5M17.05 17.05l1.5 1.5M18.55 5.45l-1.5 1.5M6.95 17.05l-1.5 1.5"></path>
+        </svg>
+        <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.3 14.7A8.5 8.5 0 0 1 9.3 3.7a8.5 8.5 0 1 0 11 11z"></path>
+        </svg>
+      </button>
       <span class="quiz-timer" id="quiz-timer" hidden aria-label="本次用时">00:00</span>
       <div class="quiz-progress" id="quiz-progress" aria-live="polite"></div>
     </div>
@@ -242,6 +268,24 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
     </div>
   </div>
 
+  <!-- 反馈：整理好题目信息，复制发给作者或直接发邮件（仓库未开 Issues） -->
+  <div class="quiz-feedback-layer" id="quiz-feedback-layer" hidden>
+    <div class="quiz-feedback-card" role="dialog" aria-modal="true" aria-labelledby="quiz-feedback-title">
+      <div class="quiz-feedback-head">
+        <strong class="quiz-feedback-title" id="quiz-feedback-title">反馈这道题</strong>
+        <button type="button" class="quiz-sheet-close" data-feedback-action="close" aria-label="关闭反馈">×</button>
+      </div>
+      <p class="quiz-feedback-tip">复制下面这段发给我（微信 / QQ 都行），或者点「发邮件」。</p>
+      <textarea class="quiz-feedback-text" id="quiz-feedback-text" rows="6" readonly
+                aria-label="反馈内容"></textarea>
+      <div class="quiz-feedback-actions">
+        <button type="button" class="quiz-btn" data-feedback-action="copy">复制</button>
+        <a class="quiz-btn quiz-btn--primary" id="quiz-feedback-mail" href="#">发邮件</a>
+        <button type="button" class="quiz-btn" data-feedback-action="close">关闭</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 引导介绍：首次进入自动显示，累计 3 次后只从首页「项目简介」打开 -->
   <div class="quiz-intro" id="quiz-intro" hidden>
     <div class="quiz-intro-card" role="dialog" aria-modal="true" aria-labelledby="quiz-intro-title">
@@ -270,18 +314,6 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
       <div class="quiz-intro-foot">
         <div class="quiz-intro-links">
           <a class="quiz-link-btn" href="/">← 回主页</a>
-          <!-- 题库页不显示顶栏，主题开关挪到这里（脚本已给所有 [data-theme-toggle] 绑定事件） -->
-          <button type="button" class="theme-toggle theme-toggle--inline" data-theme-toggle
-                  aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
-            <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="4.1"></circle>
-              <path d="M12 2.7v2.1M12 19.2v2.1M2.7 12h2.1M19.2 12h2.1M5.45 5.45l1.5 1.5M17.05 17.05l1.5 1.5M18.55 5.45l-1.5 1.5M6.95 17.05l-1.5 1.5"></path>
-            </svg>
-            <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M20.3 14.7A8.5 8.5 0 0 1 9.3 3.7a8.5 8.5 0 1 0 11 11z"></path>
-            </svg>
-            <span>主题</span>
-          </button>
         </div>
         <button type="button" class="quiz-home-btn quiz-home-btn--primary" id="quiz-intro-close" data-intro-action="close">开始使用</button>
       </div>

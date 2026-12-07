@@ -33,11 +33,12 @@
     storageStats: STORAGE_PREFIX + "Stats",
     storageIntro: STORAGE_PREFIX + "IntroSeen",
     storageTimer: STORAGE_PREFIX + "TimerOn",
+    storageAutoNext: STORAGE_PREFIX + "AutoNext",
     storageTimerMode: STORAGE_PREFIX + "TimerMode",
     storageTimerLimit: STORAGE_PREFIX + "TimerLimit",
-    // 题目反馈的去处（GitHub Issues 新建页）；不填就不显示「反馈」入口，
-    // 换题库时不用改引擎。
-    issueUrl: quizAttr("data-quiz-issue", ""),
+    // 题目反馈的收件邮箱：点「反馈」弹层里可以复制内容或直接发邮件。
+    // 仓库的 Issues 是关着的（/issues/new 返回 404），所以走邮件这条。
+    email: quizAttr("data-quiz-email", ""),
     types: ["single", "judge", "numeric", "match", "short"],
     labels: { single: "选择", judge: "判断", numeric: "数值", match: "匹配", short: "简答" },
     searchLimit: 60   // 搜索结果最多渲染多少条；命中更多时摘要会注明
@@ -829,6 +830,38 @@
     return Math.min(TIMER_LIMIT_MAX, Math.max(TIMER_LIMIT_MIN, n));
   }
 
+  function loadAutoNext() {
+    try {
+      return localStorage.getItem(CONFIG.storageAutoNext) === "1";
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function saveAutoNext(on) {
+    try {
+      localStorage.setItem(CONFIG.storageAutoNext, on ? "1" : "0");
+    } catch (err) { /* 隐私模式下忽略 */ }
+  }
+
+  var AUTO_NEXT_DELAY = 900;   // 留一点时间让用户看到「回答正确」
+
+  function scheduleAutoNext(correct) {
+    clearAutoNext();
+    if (!correct || !state.autoNext) return;
+    state.autoTimer = setTimeout(function () {
+      state.autoTimer = null;
+      nextQuestion();
+    }, AUTO_NEXT_DELAY);
+  }
+
+  function clearAutoNext() {
+    if (state.autoTimer) {
+      clearTimeout(state.autoTimer);
+      state.autoTimer = null;
+    }
+  }
+
   function loadTimerMode() {
     try {
       return localStorage.getItem(CONFIG.storageTimerMode) === "down" ? "down" : "up";
@@ -877,6 +910,8 @@
     stats: { answered: 0, correct: 0 },
     current: null,       // 当前题的作答状态
     searchIndex: null,
+    autoNext: loadAutoNext(),   // 答对后自动进入下一题（可选，默认关）
+    autoTimer: null,
     timer: {
       on: loadTimerPref(),
       mode: loadTimerMode(),          // up = 正计时；down = 倒计时
@@ -1001,6 +1036,9 @@
 
     var toggle = $("quiz-timer-toggle");
     if (toggle) toggle.checked = state.timer.on;
+
+    var autoNext = $("quiz-auto-next");
+    if (autoNext) autoNext.checked = state.autoNext;
 
     var config = $("quiz-timer-config");
     if (config) config.hidden = !state.timer.on;
@@ -1153,26 +1191,95 @@
     return btn;
   }
 
-  // 反馈走 GitHub Issues 新建页：静态站没有后端，带题号与 ID 就够定位
-  function feedbackLink(q) {
-    if (!CONFIG.issueUrl) return null;
-    var title = "题目反馈：第 " + q.no + " 题（ID " + q.id + "）";
-    var body = "题目 ID：" + q.id +
+  // 反馈：静态站没有后端，整理好题目信息让用户复制 / 发邮件，比外链可靠
+  function feedbackText(q) {
+    var stem = String(q.stem || "").replace(/\s+/g, " ").trim();
+    if (stem.length > 80) stem = stem.slice(0, 80) + "…";
+    return "题目 ID：" + q.id +
       "\n题号：第 " + q.no + " 题" +
       "\n题型：" + (TYPE_LABEL[q.type] || q.type) +
+      "\n题干：" + stem +
       "\n\n我遇到的问题是：\n";
-    var a = ce("a", "quiz-feedback", "反馈");
-    a.href = CONFIG.issueUrl +
-      (CONFIG.issueUrl.indexOf("?") >= 0 ? "&" : "?") +
-      "title=" + encodeURIComponent(title) +
-      "&body=" + encodeURIComponent(body);
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.title = "答案有误 / 题干缺字 / 图片错位，都可以从这里提";
-    return a;
+  }
+
+  function feedbackButton(q) {
+    var btn = ce("button", "quiz-feedback", "反馈");
+    btn.type = "button";
+    btn.title = "答案有误 / 题干缺字 / 图片错位，都可以从这里提";
+    btn.addEventListener("click", function () { openFeedback(q); });
+    return btn;
+  }
+
+  function openFeedback(q) {
+    var layer = $("quiz-feedback-layer");
+    if (!layer) return;
+
+    var text = $("quiz-feedback-text");
+    var body = feedbackText(q);
+    if (text) text.value = body;
+
+    var copyBtn = document.querySelector('[data-feedback-action="copy"]');
+    if (copyBtn) copyBtn.textContent = "复制";
+
+    var mail = $("quiz-feedback-mail");
+    if (mail) {
+      if (CONFIG.email) {
+        mail.hidden = false;
+        mail.href = "mailto:" + CONFIG.email +
+          "?subject=" + encodeURIComponent("题目反馈：第 " + q.no + " 题（ID " + q.id + "）") +
+          "&body=" + encodeURIComponent(body);
+      } else {
+        mail.hidden = true;
+      }
+    }
+
+    layer.hidden = false;
+    if (text && text.focus) text.focus();
+  }
+
+  function closeFeedback() {
+    var layer = $("quiz-feedback-layer");
+    if (!layer || layer.hidden) return;
+    layer.hidden = true;
+  }
+
+  function copyFeedback() {
+    var text = $("quiz-feedback-text");
+    if (!text) return;
+    var done = function () {
+      var btn = document.querySelector('[data-feedback-action="copy"]');
+      if (btn) btn.textContent = "已复制";
+    };
+    text.select();
+    text.setSelectionRange(0, text.value.length);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text.value).then(done, function () {
+        try { document.execCommand("copy"); done(); } catch (err) { /* 交给用户手动复制 */ }
+      });
+      return;
+    }
+    try { document.execCommand("copy"); done(); } catch (err) { /* 忽略 */ }
+  }
+
+  function bindFeedback() {
+    var layer = $("quiz-feedback-layer");
+    if (!layer) return;
+
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-feedback-action]");
+      if (!btn) return;
+      var action = btn.getAttribute("data-feedback-action");
+      if (action === "copy") copyFeedback();
+      else closeFeedback();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeFeedback();
+    });
   }
 
   function renderPractice() {
+    clearAutoNext();
     var host = $("quiz-practice");
     if (!host) return;
     host.textContent = "";
@@ -1223,11 +1330,10 @@
       }
     }
 
-    // 右侧：收藏 + 反馈（反馈依赖 data-quiz-issue，没配就不出现）
+    // 右侧：收藏 + 反馈（反馈弹层里的「发邮件」依赖 data-quiz-email）
     var tools = ce("span", "quiz-meta-tools");
     tools.appendChild(markButton(q));
-    var fb = feedbackLink(q);
-    if (fb) tools.appendChild(fb);
+    tools.appendChild(feedbackButton(q));
     meta.appendChild(tools);
     card.appendChild(meta);
 
@@ -1481,6 +1587,7 @@
     showResult(cardOf(), q, correct, false);
     updateProgress();
     renderStats();
+    scheduleAutoNext(correct);
   }
 
   function cardOf() {
@@ -1571,6 +1678,7 @@
   }
 
   function nextQuestion() {
+    clearAutoNext();
     if (!state.pool.length) return;
     state.pos++;
     if (state.pos >= state.pool.length) {
@@ -1589,6 +1697,7 @@
   }
 
   function prevQuestion() {
+    clearAutoNext();
     if (!state.pool.length) return;
     state.pos = state.pos > 0 ? state.pos - 1 : state.pool.length - 1;
     renderPractice();
@@ -2187,6 +2296,17 @@
     }
   }
 
+  function bindAutoNext() {
+    var input = $("quiz-auto-next");
+    if (!input) return;
+    input.checked = state.autoNext;
+    input.addEventListener("change", function () {
+      state.autoNext = input.checked;
+      saveAutoNext(state.autoNext);
+      if (!state.autoNext) clearAutoNext();
+    });
+  }
+
   function bindTimer() {
     var toggle = $("quiz-timer-toggle");
     if (toggle) {
@@ -2737,12 +2857,14 @@
     bindHome();
     bindPaper();
     bindTimer();
+    bindAutoNext();
     bindProfile();
     bindStats();
     bindIntro();
     bindSearch();
     bindLightbox();
     bindSheet();
+    bindFeedback();
     bindKeyboard();
 
     loadQuote();

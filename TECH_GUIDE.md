@@ -27,8 +27,8 @@
 - **笔记页**：后来重做的「顶部导航栏 + 居中阅读区」结构，**没有侧边栏**
   - 顶栏：左=头像+昵称（点击回主页）+「返回」按钮，中=笔记标题（`flex: 1` 撑满并居中、省略号）；右侧不再放「返回主页」
   - 阅读区 `max-width: 860px` 居中；右下角有返回顶部按钮
-  - 应用页（题库）在 front matter 写 `nav: false`：顶栏与右上主题钮整块不渲染，
-    回主页入口与明暗切换都放进「项目简介」底栏（见 4.10）
+  - 应用页（题库）在 front matter 写 `nav: false`：顶栏与右上主题钮整块不渲染；
+    回主页入口在「项目简介」底栏，明暗切换放在首页设置行与刷题工具栏（见 4.10）
 - **笔记列表**：`notes.md` 是个没有 front matter 的片段，被 `index.md` 用 `include_relative` 引入；列表用 Liquid 遍历 `site.pages` 自动生成，先按 `page.public == true` 过滤掉「隐藏仓」的笔记，再按文件名关键词（`test` / `torture` / `测试` / `demo`）过滤掉测试文件
 
 > ⚠️ 布局里刻意用 `<nav>` / `<main>` 而不是 `<header>` / `<section>`：主题 `_sass` 里有 `header{position:fixed;width:232px}`、`section{width:650px;float:right}` 这类**元素选择器**，用 `<section>` 会被那套侧边栏布局命中。
@@ -898,7 +898,7 @@ tocbot.init({
 | `data-quiz-base` | `/quiz/` | 页面 URL；本页显式写 `/mechanical-engineering-question-bank/` |
 | `data-quiz-img` | `/assets/quiz/img/` | 图片目录 |
 | `data-quiz-storage` | `quiz` | localStorage 前缀，派生 `<前缀>WrongSet` / `<前缀>Marks` / `<前缀>Profile` / `<前缀>Stats` / `<前缀>IntroSeen` / `<前缀>TimerOn` / `<前缀>TimerMode` / `<前缀>TimerLimit` |
-| `data-quiz-issue` | 空 | 题目「反馈」的去处，一般填 GitHub 仓库的 `/issues/new`；留空则不显示反馈入口 |
+| `data-quiz-email` | 空 | 题目反馈的收件邮箱；弹层里「发邮件」用它拼 `mailto:`，留空则只保留「复制」 |
 
 **数据格式（`questions.js`）**
 
@@ -990,6 +990,7 @@ python quiz_validate.py --data <文件> --img-dir <目录>
 | 死数据 | 启动时 `loadWrong()` 丢弃当前题库不存在的 id 并写回，不会越攒越脏 |
 | 统计 | `<前缀>Stats` 每题一条 `{a: 作答次数, w: 错误次数, t: 最近答错}`；只记可判分的题 |
 | 收藏 | `<前缀>Marks` 存 id 数组；和错题分开（错题是判分结果，收藏是主观想再看） |
+| 自动跳题 | `<前缀>AutoNext` = `1` / `0`；只在答对后自动进下一题 |
 | 项目简介 | `<前缀>IntroSeen` 记自动展示次数，满 3 次后不再自动弹；首页「项目简介」可随时打开（手动不计次） |
 
 导出格式（`version: 1`，字段只增不改，便于以后迁移）：
@@ -1037,8 +1038,9 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 
 - 首页：页面地址无参数时落在「题库首页」，不直接进题；五个入口（开始刷题 /
   自定义组卷 / 错题重刷 / 收藏重刷 / 搜索题目，最后一项占满整行）之后依次是
-  学习统计、计时配置与本机身份。题库页不显示顶栏（`nav: false`），回主页与
-  明暗切换放在「项目简介」底栏：左边「← 回主页」+ 主题胶囊，右边「开始使用」。
+  学习统计、计时配置与本机身份。题库页不显示顶栏（`nav: false`），「项目简介」
+  底栏只留「← 回主页」+「开始使用」；**明暗切换随时可用**——首页设置行与刷题
+  工具栏各放一个 30px 圆钮，两处都是 `data-theme-toggle` 实例。
 - 项目简介（引导层）：首次进入自动弹出，累计 3 次后不再自动出现；首页
   「项目简介」可手动打开，不计入自动次数。内容含项目说明、题目来源、协作署名与使用口径。
 - 每日一言：页脚小字与主页共用 `/assets/data/quotes.md`，同样按
@@ -1062,15 +1064,19 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   `<button>`，打开时重建，非刷题视图隐藏入口并自动关层。
 - 收藏：题目右上角「☆ 收藏」切换，存 `<前缀>Marks`；错题重刷与收藏重刷都从
   `buildPool()` 里过滤，不走组卷。
-- 反馈：题目右上角「反馈」按 `data-quiz-issue` 拼 GitHub Issues 新建链接
-  （标题带题号与 ID，正文带题型与填空区）。**没配 `data-quiz-issue` 就不显示**，
-  换题库时不会指向错误仓库。
+- 反馈：题目右上角「反馈」打开弹层，里面是一段整理好的文本（ID / 题号 / 题型 /
+  题干前 80 字 + 填空区），可以「复制」发微信 QQ，或按 `data-quiz-email` 拼
+  `mailto:` 直接发信。**不再外链 GitHub Issues**——仓库的 `/issues/new` 是 404，
+  外链等于点不开；留空邮箱时只保留复制。
 - 错题导出 / 打印：学习统计详情里的「导出错题 .md / 打印错题」，内容来自
   当前错题本，**按错误次数从多到少**排序（同次数按题号），与错题重刷顺序一致。
   Markdown 图片用站点绝对地址，断网打不开；打印用 JS 临时插入 `#quiz-print`
   再 `window.print()`，`@media print` 只显示这一块，`afterprint` 清理。
 - 键盘：`1–9` 选项、`Enter` 下一题（已答时）、`←/→` 上一题 / 下一题、
   `S` 展开答案（不计分、不写统计）、`Esc` 关弹层。弹层或简介打开时只留 `Esc`。
+- 自动跳题：首页开关「答对自动下一题」，默认关；只在 `correct === true` 后等
+  900ms 跳，答错 / 自评 / 看答案都不跳。偏好存 `<前缀>AutoNext`，导航或切视图
+  时清掉待触发的定时器，不会在别的题上突然翻页。
 - 计时：首页开关，支持**正计时 / 倒计时**（1–180 分钟，默认 30）。偏好存
   `localStorage.<前缀>TimerOn` / `<前缀>TimerMode`（`up` / `down`）/
   `<前缀>TimerLimit`（分钟）；只在刷题视图累加，切到搜索或首页暂停，
@@ -1083,14 +1089,14 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 2. 复制 `_templates/quiz-page.html` 到仓库根目录，改名成英文 slug（单词用 `-` 连），
    替换全部 `__XXX__` 占位符（`__TITLE__` / `__SLUG__` / `__DATA_GLOBAL__` /
    `__STORAGE_PREFIX__` / `__COUNT__` / `__SOURCE__` / `__CREDIT__` /
-   `__ISSUE_URL__` 等）。`__SOURCE__` 与 `__CREDIT__` 只影响介绍层：前者写
+   `__EMAIL__` 等）。`__SOURCE__` 与 `__CREDIT__` 只影响介绍层：前者写
    原卷名与整理者（来源不明就写「网络公开资料」），后者是协作 / 致谢句，
-   不需要就整行删掉。`__ISSUE_URL__` 是题目反馈的去处（如
-   `https://github.com/<你>/<仓库>/issues/new`），留空则不显示反馈入口。
+   不需要就整行删掉。`__EMAIL__` 是反馈收件邮箱（弹层里「发邮件」用），
+   留空就只保留「复制」按钮。
 3. 改页面 `<div id="quiz-app">` 上的 `data-quiz-*` 属性：
    `data-quiz-data` 对应数据变量名，`data-quiz-storage` 必须与其它题库不同；
-   `permalink` 与 `data-quiz-base` 保持同一个 URL；`data-quiz-issue` 填反馈地址，
-   不填就没有「反馈」链接。
+   `permalink` 与 `data-quiz-base` 保持同一个 URL；`data-quiz-email` 填反馈邮箱，
+   不填就只能复制文本。
 4. 图片放进 `data-quiz-img` 对应目录，文件名与数据里的 `stemImgs` / `imgs` 一致。
 5. 跑 `python quiz_validate.py --data <文件> --img-dir <目录>`，直到 0 错误；
    新题库建议连警告一起清零（加 `--strict`）。当前这份题库有 43 条已知警告，
