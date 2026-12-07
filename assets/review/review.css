@@ -8,6 +8,25 @@
   display: none !important;
 }
 
+/* ------------------------------ 页面外壳 ------------------------------
+   本页是独立 html（layout: null），没有 note 布局的 .note-main 给栏宽；
+   这里补一个等宽的居中容器：860px 与笔记页正文、题库页 .quiz-page 一致。
+   ⚠️ 页面里一律用 <div class="review-*">，不要用 <header>/<section>/<footer>：
+   主题 _sass 有 header{position:fixed;width:232px}、section{width:650px;float:right}、
+   footer{position:fixed;bottom:30px} 三条元素选择器，命中后正文会互相重叠。 */
+.review-page {
+  box-sizing: border-box;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+}
+
+@media screen and (max-width: 900px) {
+  .review-page {
+    padding: 20px 14px 48px;
+  }
+}
+
 .review-app {
   --r-text: #24262f;
   --r-muted: #5a6270;
@@ -357,4 +376,10 @@ html[data-theme="dark"] .review-app {
   .review-card {
     min-height: 0;
   }
+}
+
+/* 页脚那颗明暗圆钮：inline-block 默认按基线对齐，会把行高顶开，压回居中 */
+.review-foot .theme-toggle {
+  vertical-align: middle;
+  margin: 0 4px;
 }

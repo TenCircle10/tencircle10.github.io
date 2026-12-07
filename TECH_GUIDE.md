@@ -22,7 +22,7 @@
 |---|---|---|---|
 | 主页 | `index.md`（`layout: homepage`） | `_layouts/homepage.html` | `/` |
 | 笔记 | `notes/*.md`（脚本生成，`layout: note`） | `_layouts/note.html` | `/notes/<slug>/` |
-| 题库 | `quiz.html`、`review/questions.html`（`layout: null`） | 自带 `<!DOCTYPE>` / `<head>` / `<main class="quiz-page">`，**不套任何布局** | `/mechanical-engineering-question-bank/` 等 |
+| 题库 | `quiz.html`、`review/index.html`、`review/questions.html`（`layout: null`） | 自带 `<!DOCTYPE>` / `<head>` / `<main class="quiz-page">`，**不套任何布局** | `/mechanical-engineering-question-bank/` 等 |
 
 - **主页**：经典 Minimal Light 结构 —— 左侧固定侧边栏（头像、社交图标、日夜开关、每日一言）+ 右侧正文
 - **笔记页**：后来重做的「顶部导航栏 + 居中阅读区」结构，**没有侧边栏**
@@ -1214,7 +1214,7 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 
 | 地址 | 内容 | 文件 |
 |---|---|---|
-| `/artificial-intelligence-review/` | 入口页：11 份材料分组卡片 + 关键词筛选 | `review/index.md`、`assets/review/review.css` |
+| `/artificial-intelligence-review/` | 入口页：11 份材料分组卡片 + 关键词筛选，独立 html | `review/index.html`、`assets/review/review.css` |
 | `/artificial-intelligence-review/<slug>/` | 11 份阅读页，Jekyll 原生渲染 Markdown | `review/*.md`（由脚本生成） |
 | `/artificial-intelligence-review/question-bank/` | 刷题页，复用 `assets/quiz/app.js`，同样是独立 html | `review/questions.html` |
 
@@ -1251,7 +1251,7 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 - **首次加载提示**：题库数据整份同步加载，头一回必然慢几秒。入口页刷题卡的
   `.review-practice-tip`、题库首页的 `.quiz-home-tip` 各写一句，先把预期说清楚，
   别让读者以为卡死了（之后走浏览器缓存）。
-- 题量文案在 `review/index.md`、`review/questions.html` 里是手写的，改题库数据后要同步改。
+- 题量文案在 `review/index.html`、`review/questions.html` 里是手写的，改题库数据后要同步改。
   题目数据校验：`python quiz_validate.py --data assets/review/questions.js --no-img`。
 
 ---
@@ -1431,6 +1431,7 @@ Personal-Website/
 | 现象 | 先查 | 说明 |
 |---|---|---|
 | 顶部出现三球加载动画、正文先透明再淡入、左下角冒目录 | front matter 是不是被改回 `layout: note` | 题库页必须 `layout: null`；被套进 note 布局就会带上笔记页那一整套 |
+| **一段话压住另一段话、块被挤到窄栏、页脚浮在半空** | 页面里是不是用了 `<header>` / `<section>` / `<footer>` 当容器 | **头号元凶**：主题 `_sass/minimal-light.scss` 有 `header{width:232px;float:left;position:fixed}`、`section{width:650px;float:right;padding-top:4em}`、`footer{width:232px;float:left;position:fixed;bottom:30px}` 三条**元素选择器**。命中后：hero 变 232px 定宽+固定定位 → 压住刷题卡；每个分组 650px 右浮 → 脱离文档流互相重叠；页脚被钉在视口底部。**一律换成 `<div class="…">`**（`review/index.html` 2026-12-07 就是这么翻的车） |
 | 正文被挤成窄栏、和卡片叠在一起 | `<main class="quiz-page">` 还在不在；`quiz.css` 的版本号有没有漏改 | 栏宽只有 `.quiz-page`（860px）在给，标签没了就退回整窗宽，和内部固定宽度的块互相压 |
 | 文字有「重影」、同一段话淡一份浓一份 | 浏览器是不是刚切过缩放（Ctrl+滚轮 / 触摸板双指） | 这是 Chromium 换倍率时旧合成层没重绘完的中间帧，**刷新即消失**，不是 CSS 写的。`review.css` / `quiz.css` 里这几块没有 `position:absolute`、`float`、`column-count`，按样式表压不起来 |
 | 评论区铺满整屏、没有分隔线对齐 | `{% include giscus.html … %}` 是不是被放到了 `</main>` 外面 | 见 4.10「易踩的三处」 |
