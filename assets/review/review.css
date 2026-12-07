@@ -178,6 +178,11 @@ html[data-theme="dark"] .review-app {
   font-size: 0.8rem;
 }
 
+/* 进过题库一次（本地已缓存题库数据）就不再提示；标记由页面头部脚本打上 */
+html[data-quiz-slow-seen] .review-practice-tip {
+  display: none !important;
+}
+
 .review-practice-go {
   grid-column: 2;
   grid-row: 2 / span 2;

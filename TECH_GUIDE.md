@@ -1248,9 +1248,17 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 - **材料导引**：入口页 `review-hero` 下面一行 `.review-source` 写明「材料来源于
   北理工 bitshare 云盘共享文件夹」并给出文件夹链接（需校内账号）。这是唯一的
   外部来源入口，别在卡片里再逐个贴盘符路径 —— 盘上文件会被清理，本站留的是副本。
-- **首次加载提示**：题库数据整份同步加载，头一回必然慢几秒。入口页刷题卡的
-  `.review-practice-tip`、题库首页的 `.quiz-home-tip` 各写一句，先把预期说清楚，
-  别让读者以为卡死了（之后走浏览器缓存）。
+- **首次加载提示（只说一次）**：题库数据整份同步加载，头一回必然慢几秒
+  （机械 1005 题 412KB、AI 342 题 205KB，都是未压缩；图片按需加载），不提示读者会以为卡死了。
+  - 两处文案：入口页刷题卡 `.review-practice-tip`、题库首页 `.quiz-home-tip`，
+    默认**可见**放在 HTML 里 —— 数据还在下载时它就已经在屏幕上了。
+  - 只出现一次：`<head>` 里一段脚本先读 `localStorage[<前缀>SlowLoadSeen]`，
+    命中就给 `<html>` 打 `data-quiz-slow-seen`，两条 CSS 把提示藏掉（**在渲染前**，
+    不会先闪一下）；`app.js` 数据就绪后（`markSlowLoadSeen()`）写这个键并打标记，
+    所以本次会话里提示随加载完成一起消失，下次进来压根不出现。
+  - 键名 = `#quiz-app` 的 `data-quiz-storage` + `SlowLoadSeen`（`quizSlowLoadSeen`
+    / `ai_quizSlowLoadSeen`）：**改前缀时头部脚本要一起改**，否则提示会一直出现。
+  - 隐私模式读不到 localStorage：照常提示一次，不报错。
 - 题量文案在 `review/index.html`、`review/questions.html` 里是手写的，改题库数据后要同步改。
   题目数据校验：`python quiz_validate.py --data assets/review/questions.js --no-img`。
 

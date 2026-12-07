@@ -13,6 +13,19 @@ description: "人工智能与计算科学复习资料与在线题库：11 份材
   <!-- 主题初始化必须最早执行（暗色先闪白再变暗），与笔记页共用同一份 -->
   {% include theme-head.html %}
 
+  <!-- 首屏「首次加载慢」提示只在第一次打开时说一句，之后就闭嘴。
+       键名 = #quiz-app 的 data-quiz-storage + "SlowLoadSeen"（改前缀要一起改），
+       这里在 <body> 解析前先给 <html> 打标记，靠 CSS 藏掉提示，不会先闪一下。 -->
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("ai_quizSlowLoadSeen") === "1") {
+          document.documentElement.setAttribute("data-quiz-slow-seen", "1");
+        }
+      } catch (err) { /* 隐私模式读不到，就照常提示一次 */ }
+    })();
+  </script>
+
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{{ page.description }}">
   <link rel="icon" media="(prefers-color-scheme:dark)" href="/assets/img/favicon-dark.png" type="image/png" />
@@ -27,7 +40,7 @@ description: "人工智能与计算科学复习资料与在线题库：11 份材
   <link rel="stylesheet" href="/assets/css/style.css">
   <!-- notes.css 只为页脚那颗 .theme-toggle 圆钮，笔记页的骨架一个都不用 -->
   <link rel="stylesheet" href="/assets/css/notes.css?v={{ site.time | date: '%s' }}">
-  <link rel="stylesheet" href="/assets/review/review.css?v=20261207c">
+  <link rel="stylesheet" href="/assets/review/review.css?v=20261207d">
 </head>
 <body>
 

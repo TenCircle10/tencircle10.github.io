@@ -138,6 +138,13 @@ html[data-theme="light"] .quiz-app {
   line-height: 1.65;
 }
 
+/* 只在真正第一次打开时说一次：app.js 数据就绪后给 <html> 打这个标记，
+   或者页面头部脚本读到底层 localStorage 里已经加载过，同样先打标记再来渲染，
+   两种情况都由这一条把提示藏掉（不闪） */
+html[data-quiz-slow-seen] .quiz-home-tip {
+  display: none !important;
+}
+
 .quiz-home-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

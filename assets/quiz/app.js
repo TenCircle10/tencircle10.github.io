@@ -32,6 +32,7 @@
     storageProfile: STORAGE_PREFIX + "Profile",
     storageStats: STORAGE_PREFIX + "Stats",
     storageIntro: STORAGE_PREFIX + "IntroSeen",
+    storageSlowLoad: STORAGE_PREFIX + "SlowLoadSeen",   // 首屏「首次加载慢」提示已说过
     storageTimer: STORAGE_PREFIX + "TimerOn",
     storageAutoNext: STORAGE_PREFIX + "AutoNext",
     storageTimerMode: STORAGE_PREFIX + "TimerMode",
@@ -762,6 +763,18 @@
 
     // 首次进入自动展示；累计 3 次后不再打扰，但首页「项目简介」随时可看
     if (state.introCount < INTRO_LIMIT) showIntro(true);
+  }
+
+  /* ------------------------- 首次加载慢提示 ------------------------- */
+
+  // 题库数据整份同步加载，头一回必然慢几秒；提示只在「还没加载过」时出现。
+  // 走到这里说明数据已经就绪，把提示撤掉并记一笔，下次连出现都不用出现。
+  // 撤销走 html 上的标记（quiz.css 里一条 display:none），不碰 DOM 结构。
+  function markSlowLoadSeen() {
+    document.documentElement.setAttribute("data-quiz-slow-seen", "1");
+    try {
+      localStorage.setItem(CONFIG.storageSlowLoad, "1");
+    } catch (err) { /* 隐私模式下写不进去，下次照常提示 */ }
   }
 
   /* ---------------------------- 主页每日一言 ---------------------------- */
@@ -2879,6 +2892,7 @@
     loadQuote();
     migrateRecords();
     renderMeta();
+    markSlowLoadSeen();
     renderProfile();
     renderStats();
     updateHome();
