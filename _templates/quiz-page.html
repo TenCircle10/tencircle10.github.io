@@ -5,6 +5,7 @@ permalink: /__SLUG__/
 render_with_liquid: false
 giscus: false
 toc: false
+nav: false
 description: "__DESCRIPTION__"
 ---
 
@@ -23,7 +24,10 @@ description: "__DESCRIPTION__"
     6. 不需要评论区就保留 `giscus: false`；需要就把这一行删掉。
     7. `toc: false` 别删：题库是应用页，标题多为按钮式布局，生成目录只会
        把介绍层的 h2/h3 混进来；关掉后 note.html 连 Tocbot 都不加载。
-    8. 介绍层的 __SOURCE__ 换成题目来源，写清原卷名 / 整理者；
+    8. `nav: false` 是题库页的默认：不显示顶栏（头像 / 标题 / 右上主题钮），
+       回主页与明暗切换都在「项目简介」底部。`href="/"` 指的是站点根，
+       题库若独立部署成别的域名，要自己改这个链接。
+    9. 介绍层的 __SOURCE__ 换成题目来源，写清原卷名 / 整理者；
        来源不明确的题库写「网络公开资料」，别含糊过去。__CREDIT__ 是协作 /
        致谢句，可改成你自己的，不需要就整行删掉。
   =====================================================================
@@ -256,6 +260,21 @@ description: "__DESCRIPTION__"
       </ul>
       <p class="quiz-intro-note">本介绍只自动出现 <strong>三次</strong>，之后可从首页「项目简介」随时打开。</p>
       <div class="quiz-intro-foot">
+        <div class="quiz-intro-links">
+          <a class="quiz-link-btn" href="/">← 回主页</a>
+          <!-- 题库页不显示顶栏，主题开关挪到这里（脚本已给所有 [data-theme-toggle] 绑定事件） -->
+          <button type="button" class="theme-toggle theme-toggle--inline" data-theme-toggle
+                  aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
+            <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.1"></circle>
+              <path d="M12 2.7v2.1M12 19.2v2.1M2.7 12h2.1M19.2 12h2.1M5.45 5.45l1.5 1.5M17.05 17.05l1.5 1.5M18.55 5.45l-1.5 1.5M6.95 17.05l-1.5 1.5"></path>
+            </svg>
+            <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.3 14.7A8.5 8.5 0 0 1 9.3 3.7a8.5 8.5 0 1 0 11 11z"></path>
+            </svg>
+            <span>主题</span>
+          </button>
+        </div>
         <button type="button" class="quiz-home-btn quiz-home-btn--primary" id="quiz-intro-close" data-intro-action="close">开始使用</button>
       </div>
     </div>

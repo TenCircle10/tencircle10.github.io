@@ -5,10 +5,11 @@ permalink: /mechanical-engineering-question-bank/
 render_with_liquid: false
 giscus: false
 toc: false
+nav: false
 description: "机械工程题库在线刷题：1005 道选择、判断、数值、匹配、简答题，支持自定义组卷、错题重刷与关键词搜索。"
 ---
 
-<link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207d">
+<link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207e">
 
 <div id="quiz-app" class="quiz-app"
      data-quiz-data="QUIZ_DATA"
@@ -236,6 +237,21 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
       </ul>
       <p class="quiz-intro-note">本介绍只自动出现 <strong>三次</strong>，之后可从首页「项目简介」随时打开。</p>
       <div class="quiz-intro-foot">
+        <div class="quiz-intro-links">
+          <a class="quiz-link-btn" href="/">← 回主页</a>
+          <!-- 题库页不显示顶栏，主题开关挪到这里（脚本已给所有 [data-theme-toggle] 绑定事件） -->
+          <button type="button" class="theme-toggle theme-toggle--inline" data-theme-toggle
+                  aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
+            <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.1"></circle>
+              <path d="M12 2.7v2.1M12 19.2v2.1M2.7 12h2.1M19.2 12h2.1M5.45 5.45l1.5 1.5M17.05 17.05l1.5 1.5M18.55 5.45l-1.5 1.5M6.95 17.05l-1.5 1.5"></path>
+            </svg>
+            <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.3 14.7A8.5 8.5 0 0 1 9.3 3.7a8.5 8.5 0 1 0 11 11z"></path>
+            </svg>
+            <span>主题</span>
+          </button>
+        </div>
         <button type="button" class="quiz-home-btn quiz-home-btn--primary" id="quiz-intro-close" data-intro-action="close">开始使用</button>
       </div>
     </div>

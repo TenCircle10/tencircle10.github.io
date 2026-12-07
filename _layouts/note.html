@@ -77,6 +77,7 @@
       })();
     </script>
 
+    {% unless page.nav == false %}
     <!-- 笔记页用简洁版主题切换（主页仍是手绘开关），固定右上角 -->
     <div class="note-topbar">
       {% include theme-toggle.html %}
@@ -106,6 +107,7 @@
       <div class="note-nav-title">{{ page.title }}</div>
     </nav>
     <!-- ======================================================================= -->
+    {% endunless %}
 
     <!-- ===== 目录整块（front matter 写 toc: false 的应用页不渲染） ===== -->
     {% unless page.toc == false %}
@@ -634,6 +636,8 @@
         Promise.all(tasks).then(ready, ready);
       })();
     </script>
+
+    {% include theme-toggle-script.html %}
 
     {% include back-nav.html %}
 

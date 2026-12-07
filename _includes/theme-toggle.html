@@ -1,7 +1,8 @@
 <!-- 笔记页专用的简洁主题切换：一个圆钮，太阳 / 月亮随当前主题切换。
      与主页那套手绘开关共用 localStorage.theme，两页状态全局一致。
      图标显隐交给 CSS（html[data-theme]），不靠 JS 判断初始状态，
-     避免首屏渲染出来再换图标的闪烁。 -->
+     避免首屏渲染出来再换图标的闪烁。
+     绑定逻辑在 _includes/theme-toggle-script.html（页面里可以放多个按钮）。 -->
 <button class="theme-toggle" data-theme-toggle type="button"
         aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
   <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true">
@@ -12,48 +13,3 @@
     <path d="M20.3 14.7A8.5 8.5 0 0 1 9.3 3.7a8.5 8.5 0 1 0 11 11z"></path>
   </svg>
 </button>
-
-<script>
-  (function () {
-    var buttons = document.querySelectorAll("[data-theme-toggle]");
-    if (!buttons.length) return;
-
-    function systemTheme() {
-      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
-    }
-
-    function currentTheme() {
-      var attr = document.documentElement.getAttribute("data-theme");
-      return attr === "dark" || attr === "light" ? attr : systemTheme();
-    }
-
-    function syncPressed() {
-      var pressed = currentTheme() === "dark" ? "true" : "false";
-      for (var i = 0; i < buttons.length; i++) {
-        buttons[i].setAttribute("aria-pressed", pressed);
-      }
-    }
-
-    function toggleTheme() {
-      var next = currentTheme() === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      try {
-        localStorage.setItem("theme", next);
-      } catch (err) {
-        /* 写不进去也不影响本次切换 */
-      }
-      // 评论区在跨域 iframe 里，只能靠 postMessage 同步
-      if (typeof window.updateGiscusTheme === "function") {
-        window.updateGiscusTheme(next);
-      }
-      syncPressed();
-    }
-
-    for (var i = 0; i < buttons.length; i++) {
-      buttons[i].addEventListener("click", toggleTheme);
-    }
-    syncPressed();
-  })();
-</script>

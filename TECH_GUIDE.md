@@ -27,6 +27,8 @@
 - **笔记页**：后来重做的「顶部导航栏 + 居中阅读区」结构，**没有侧边栏**
   - 顶栏：左=头像+昵称（点击回主页）+「返回」按钮，中=笔记标题（`flex: 1` 撑满并居中、省略号）；右侧不再放「返回主页」
   - 阅读区 `max-width: 860px` 居中；右下角有返回顶部按钮
+  - 应用页（题库）在 front matter 写 `nav: false`：顶栏与右上主题钮整块不渲染，
+    回主页入口与明暗切换都放进「项目简介」底栏（见 4.10）
 - **笔记列表**：`notes.md` 是个没有 front matter 的片段，被 `index.md` 用 `include_relative` 引入；列表用 Liquid 遍历 `site.pages` 自动生成，先按 `page.public == true` 过滤掉「隐藏仓」的笔记，再按文件名关键词（`test` / `torture` / `测试` / `demo`）过滤掉测试文件
 
 > ⚠️ 布局里刻意用 `<nav>` / `<main>` 而不是 `<header>` / `<section>`：主题 `_sass` 里有 `header{position:fixed;width:232px}`、`section{width:650px;float:right}` 这类**元素选择器**，用 `<section>` 会被那套侧边栏布局命中。
@@ -299,7 +301,7 @@ python sync_notes.py --no-clean                # 跳过清理（调试用，正�
 - **覆盖机制**：主题的暗色是 `@media (prefers-color-scheme: dark)` 写的、无法禁用，所以用 `html[data-theme="dark"]` / `html[data-theme="light"]` **双向覆盖**
 - **手绘质感**（仅主页）：依赖 `filter: url(#sketchy)` / `url(#sketchy-sm)`，SVG 滤镜定义在 `theme-switch.html` 里
 - **笔记页图标切换**：`.theme-toggle__icon--sun` / `--moon` 由 `html[data-theme]` 控制显隐，不靠 JS，首屏不会先画错再换
-- **可复用**：`_includes/theme-toggle.html` 改用 `data-theme-toggle` 绑定（不再用 id），一页可以放多个实例；脚本用 `querySelectorAll` 统一绑定并同步 `aria-pressed`。题库页 `/mechanical-engineering-question-bank/` 直接沿用布局里的这个按钮
+- **可复用**：`_includes/theme-toggle.html` 改用 `data-theme-toggle` 绑定（不再用 id），一页可以放多个实例；绑定逻辑单独放在 `_includes/theme-toggle-script.html`（`note.html` 末尾统一引入），按钮只管标记，放在哪都能生效。题库页不显示顶栏，按钮落在「项目简介」底栏，用 `.theme-toggle--inline` 改成行内胶囊
 
 ### 4.2 Giscus 评论区
 
@@ -882,9 +884,9 @@ tocbot.init({
 | `assets/quiz/img/` | 题目图片，1077 张 |
 
 **为什么 `render_with_liquid: false`**：题库 HTML 里可能出现 JS / CSS 的花括号，
-交给 Liquid 会被吃掉。代价是**本页不能用 `{% include %}`**，所以主题开关仍由
-`note.html` 的 `.note-topbar` 提供（`_includes/theme-toggle.html` 已改成
-`data-theme-toggle` 多实例组件，可以在任意页面放多个）。
+交给 Liquid 会被吃掉。代价是**本页不能用 `{% include %}`**，所以主题按钮的标记
+直接写在 `quiz.md` 里（`data-theme-toggle` 多实例组件，事件由 layout 末尾的
+`theme-toggle-script.html` 统一绑定），页面本身写 `nav: false` 隐藏顶栏。
 
 **页面配置（`data-quiz-*`）**
 
@@ -1031,7 +1033,8 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 **功能与 URL**
 
 - 首页：页面地址无参数时落在「题库首页」，不直接进题；四个入口之后依次是
-  学习统计、计时配置与本机身份。
+  学习统计、计时配置与本机身份。题库页不显示顶栏（`nav: false`），回主页与
+  明暗切换放在「项目简介」底栏：左边「← 回主页」+ 主题胶囊，右边「开始使用」。
 - 项目简介（引导层）：首次进入自动弹出，累计 3 次后不再自动出现；首页
   「项目简介」可手动打开，不计入自动次数。内容含项目说明、题目来源、协作署名与使用口径。
 - 每日一言：页脚小字与主页共用 `/assets/data/quotes.md`，同样按
@@ -1247,7 +1250,7 @@ Personal-Website/
 ├── 发布博客.bat             # 双击发布（纯 ASCII 启动壳，调用 deploy.ps1）
 ├── TECH_GUIDE.md            # 本文档（exclude，不发布）
 ├── _layouts/                # homepage.html / note.html（两套独立整页布局）
-├── _includes/               # giscus / mathjax / theme-head / theme-switch(主页) / theme-toggle(笔记页)
+├── _includes/               # giscus / mathjax / theme-head / theme-switch(主页) / theme-toggle(按钮) / theme-toggle-script(绑定)
 ├── _sass/                   # 主题样式副本（会覆盖 remote_theme 的同名文件）
 ├── assets/
 │   ├── css/                 # style.scss、publications.css、notes.css、obsidian-callouts.css

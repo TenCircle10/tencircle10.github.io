@@ -1,0 +1,56 @@
+<!-- 主题切换的绑定逻辑：给页面上所有 [data-theme-toggle] 按钮挂事件。
+     单独抽成一个 include，是因为应用页（front matter 写 nav: false）不渲染
+     右上角圆钮，但页面正文里还放着别的入口，脚本必须照常加载。
+     放在 </body> 前引入；若提前引入，DOMContentLoaded 会兜住。 -->
+<script>
+  (function () {
+    function init() {
+      var buttons = document.querySelectorAll("[data-theme-toggle]");
+      if (!buttons.length) return;
+
+      function systemTheme() {
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+      }
+
+      function currentTheme() {
+        var attr = document.documentElement.getAttribute("data-theme");
+        return attr === "dark" || attr === "light" ? attr : systemTheme();
+      }
+
+      function syncPressed() {
+        var pressed = currentTheme() === "dark" ? "true" : "false";
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].setAttribute("aria-pressed", pressed);
+        }
+      }
+
+      function toggleTheme() {
+        var next = currentTheme() === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem("theme", next);
+        } catch (err) {
+          /* 写不进去也不影响本次切换 */
+        }
+        // 评论区在跨域 iframe 里，只能靠 postMessage 同步
+        if (typeof window.updateGiscusTheme === "function") {
+          window.updateGiscusTheme(next);
+        }
+        syncPressed();
+      }
+
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].addEventListener("click", toggleTheme);
+      }
+      syncPressed();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+  })();
+</script>
