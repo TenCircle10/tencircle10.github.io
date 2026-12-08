@@ -184,7 +184,10 @@
   }
 
   function hasSolution(q) {
-    return !!(q.solution && q.solution.replace(/\s/g, "")) ||
+    // 用剥掉旧 AI 前缀后的正文判断：前缀本身不算解析，避免数据里只剩前缀时
+    // 渲染出「详解」空块 + 一个孤零零的胶囊。
+    var text = solutionText(q);
+    return !!text.replace(/\s/g, "") ||
       !!(q.solutionImgs && q.solutionImgs.length);
   }
 
