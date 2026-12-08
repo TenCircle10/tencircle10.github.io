@@ -568,9 +568,9 @@ html[data-quiz-slow-seen] .quiz-home-tip {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
-  padding-bottom: 14px;
+  padding-bottom: 6px;
   border-bottom: 1px solid var(--q-border);
 }
 
@@ -1456,19 +1456,28 @@ html[data-theme="dark"] .quiz-thumb-img {
   }
 }
 
-/* 平板与手机：工具栏分两行，进度不再和模式抢宽度 */
+/* 平板与手机：左右两组按内容宽度排，放得下就同一行；放不下才换行。
+   原来两组各占 100% 宽，硬生生把工具栏摁成两行，这里改回自适应。 */
 @media screen and (max-width: 768px) {
   .quiz-toolbar {
-    align-items: stretch;
+    align-items: center;
+    gap: 6px 8px;
   }
 
   .quiz-toolbar-left,
   .quiz-toolbar-right {
-    width: 100%;
+    width: auto;
+    gap: 6px;
   }
 
   .quiz-toolbar-right {
-    justify-content: space-between;
+    margin-left: auto;
+  }
+
+  /* 进度和底栏题号、题卡题号重复，窄屏藏掉省一整行；
+     正确率仍在首页「学习统计」里看。 */
+  .quiz-progress {
+    display: none;
   }
 
   .quiz-card {
@@ -2104,16 +2113,17 @@ html[data-theme="dark"] .quiz-thumb-img {
 }
 
 /* ==========================================================================
-   底部常驻操作栏：翻题 / 收藏 / 进度 / 键盘提示
+   底部常驻操作栏：只留翻题 / 题号 / 键盘提示（低频按钮一律不上底栏）
    目的：PC 不必向下翻就能换题；键盘提示跟着按钮常驻，不必去简介里找。
    ========================================================================== */
 
-/* 工具栏吸顶：滚动看长解析时模式 / 答题卡 / 主题 / 计时仍在手边 */
+/* 工具栏吸顶：滚动看长解析时模式 / 答题卡 / 主题 / 计时仍在手边。
+   上下留白压到 6px，和底栏一起把正文的可视高度让出来；再小就要贴着按钮了。 */
 .quiz-toolbar {
   position: sticky;
   top: 0;
   z-index: 40;
-  padding: 10px 2px;
+  padding: 6px 2px;
   background-color: var(--q-bg);
   border-bottom: 1px solid var(--q-border);
 }
@@ -2124,7 +2134,7 @@ html[data-theme="dark"] .quiz-thumb-img {
   bottom: 0;
   left: 0;
   z-index: 60;
-  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 16px calc(6px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--q-border);
   background-color: var(--q-bg);
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
@@ -2133,7 +2143,7 @@ html[data-theme="dark"] .quiz-thumb-img {
 .quiz-dock-inner {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   max-width: 860px;
   margin: 0 auto;
 }
@@ -2175,23 +2185,20 @@ html[data-theme="dark"] .quiz-thumb-img {
   line-height: 1.4;
 }
 
+/* 底栏只剩翻题：按钮不参与伸缩、不换行，避免窄屏被挤成竖排把整栏撑高 */
 .quiz-dock .quiz-btn {
   flex: 0 0 auto;
+  white-space: nowrap;
 }
 
-.quiz-dock .quiz-mark[disabled] {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-/* 常驻栏会盖住正文末尾，给刷题区留出高度 */
+/* 常驻栏会盖住正文末尾，给刷题区留出高度（栏高压缩后同步收窄） */
 body.quiz-dock-visible .quiz-practice {
-  padding-bottom: 86px;
+  padding-bottom: 64px;
 }
 
 /* 返回顶部按钮上移，别压在常驻栏右下角 */
 body.quiz-dock-visible .back-to-top {
-  bottom: 86px;
+  bottom: 64px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2211,19 +2218,21 @@ body.quiz-dock-visible .back-to-top {
     gap: 8px;
   }
 
+  /* 翻题按钮不换行：宁可中间题号缩短，也别让「上一题」竖排把栏高撑上去 */
   .quiz-dock .quiz-btn {
-    flex: 1 1 auto;
-    min-height: 44px;
-    padding: 8px 10px;
+    flex: 0 1 auto;
+    min-height: 42px;
+    padding: 7px 12px;
+    white-space: nowrap;
   }
 
-  .quiz-dock .quiz-mark {
-    min-height: 44px;
-    padding: 6px 10px;
+  /* 自动跳题已上移到工具栏，触控点按区仍需够大 */
+  .quiz-toolbar .quiz-dock-auto {
+    min-height: 34px;
   }
 
   .quiz-toolbar {
-    padding: 8px 2px;
+    padding: 5px 2px;
   }
 }
 
@@ -2255,7 +2264,7 @@ body.quiz-dock-visible .back-to-top {
   }
 }
 
-/* 底栏的「自动下一题」开关：比收藏按钮更醒目一点 */
+/* 自动跳题开关已从底栏上移到工具栏，id 不变，setAutoNext() 照旧驱动 */
 .quiz-dock-auto {
   white-space: nowrap;
 }

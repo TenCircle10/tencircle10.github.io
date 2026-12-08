@@ -36,10 +36,12 @@ sitemap: false
    10. __EMAIL__ 是反馈邮箱：题后「反馈」会带着题号与 ID 打开邮件客户端，
        页面底部也公开这个地址。留空则不显示「反馈」，但页面底部的地址要手动删掉。
    11. 底部常驻栏 #quiz-dock 别删：翻题按钮只在那里渲染一次，键盘提示也靠它常显；
-       删掉后 PC 就得向下翻才能点「下一题」。#quiz-dock-auto 是刷题中的自动跳题
-       开关，和首页 checkbox 共用 setAutoNext()；工具栏 #quiz-timer-toggle-btn
-       同理共用 setTimerOn()。新增状态时照这个范式：多个入口、一个 setter、
-       界面由 state 推导。
+       删掉后 PC 就得向下翻才能点「下一题」。**按钮按使用频率摆：最高频的翻题
+       留在底栏，低频开关（自动跳题只需设一次）放工具栏，题卡顶部已有的收藏
+       不要在底栏重复。** 底栏太窄，按钮多了会把「上一题 / 下一题」挤成竖排、
+       把整栏撑高。#quiz-dock-auto 虽移到工具栏，id 保持不变，和首页 checkbox
+       共用 setAutoNext()；工具栏 #quiz-timer-toggle-btn 同理共用 setTimerOn()。
+       新增状态时照这个范式：多个入口、一个 setter、界面由 state 推导。
  12. 练习记录存 `<前缀>Sessions`（最多 30 次），随本机「导出 / 导入」一起带走；
      错题做对不移出（要手动到「错题本」里移），改口径前先读 TECH_GUIDE 4.10。
  13. `data-quiz-search-hints` 与 `__SEARCH_HINTS__` 要填**本题库**的关键词：
@@ -304,6 +306,10 @@ sitemap: false
       <button type="button" class="quiz-timer-toggle" id="quiz-timer-toggle-btn"
               aria-label="开启 / 关闭计时" aria-pressed="false" title="点击开启计时">⏱</button>
       <span class="quiz-timer" id="quiz-timer" hidden aria-label="本次用时">00:00</span>
+      <!-- 自动跳题一次设置全程生效，属低频操作，放工具栏；底栏只留高频翻题 -->
+      <button type="button" class="quiz-mark quiz-dock-auto" id="quiz-dock-auto"
+              aria-label="答对自动下一题" aria-pressed="false"
+              title="答对自动下一题：已关（点击开启）">⇥ 自动下一题</button>
       <button type="button" class="quiz-btn quiz-submit" id="quiz-submit">交卷</button>
       <div class="quiz-progress" id="quiz-progress" aria-live="polite"></div>
     </div>
@@ -335,7 +341,7 @@ sitemap: false
   <!-- 刷题区 -->
   <div class="quiz-practice" id="quiz-practice" hidden></div>
 
-  <!-- 底部常驻操作栏：翻题 / 收藏 / 进度 / 键盘提示，PC 不用向下翻 -->
+  <!-- 底栏只留最高频的翻题 + 题号；收藏在题卡顶部已有，自动跳题已上移工具栏 -->
   <div class="quiz-dock" id="quiz-dock" hidden>
     <div class="quiz-dock-inner">
       <button type="button" class="quiz-btn quiz-prev" data-dock-action="prev"
@@ -347,10 +353,6 @@ sitemap: false
           <kbd>S</kbd> 看答案 · <kbd>Enter</kbd> 下一题
         </span>
       </div>
-      <button type="button" class="quiz-mark quiz-dock-auto" id="quiz-dock-auto"
-              aria-label="答对自动下一题" aria-pressed="false"
-              title="答对自动下一题：已关（点击开启）">⇥ 自动下一题</button>
-      <button type="button" class="quiz-mark" id="quiz-dock-mark" data-dock-action="mark">☆ 收藏</button>
       <button type="button" class="quiz-btn quiz-btn--primary quiz-next" data-dock-action="next"
               aria-label="下一题（→）">下一题 →</button>
     </div>
@@ -433,7 +435,7 @@ sitemap: false
       <h3 class="quiz-intro-sub">怎么用</h3>
       <ul class="quiz-intro-list">
         <li><strong>五个入口</strong>：直接刷、自定义组卷、错题重刷、收藏重刷、关键词搜索。</li>
-        <li><strong>随手可调</strong>：工具栏 ⏱ 开关计时、底栏「⇥ 自动下一题」开关跳题，不用回首页。</li>
+        <li><strong>随手可调</strong>：工具栏 ⏱ 开关计时、⇥ 自动下一题开关跳题，不用回首页。</li>
         <li><strong>答题卡</strong>：工具栏打开，按题号跳题；做过 / 答错 / 收藏一眼看到。</li>
         <li><strong>数据只在本机</strong>：错题与进度存在这台浏览器；换设备用首页的「导出 / 导入」带走。</li>
         <li><strong>判分口径</strong>：选择、判断、数值、匹配、填空自动判；填空忽略空格与标点，有多个要点时填对一项即可；原卷答案缺失的题只展示、不判分。</li>

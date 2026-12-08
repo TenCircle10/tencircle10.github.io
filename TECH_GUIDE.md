@@ -1195,20 +1195,25 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   |---|---|---|---|
   | 明暗主题 | 设置行圆钮 | 工具栏圆钮 | `theme-toggle-script.html` 读 `localStorage.theme` |
   | 计时开关 | 设置行 checkbox | 工具栏 ⏱ 按钮 | `setTimerOn()`，开关即开新一轮 |
-  | 自动跳题 | 设置行 checkbox | 底栏「⇥ 自动下一题」 | `setAutoNext()`，关闭时清定时器 |
-  | 收藏 | — | 卡片右上角 + 底栏 | `refreshDock()` + `markButton()` 互相同步 |
+  | 自动跳题 | 设置行 checkbox | 工具栏「⇥ 自动下一题」 | `setAutoNext()`，关闭时清定时器 |
+  | 收藏 | — | 卡片右上角（仅此一处） | `markButton()` 自更新，底栏不重复 |
   | 筛选 | 首页五个入口各自 `clearFilters()` | 筛选条 chips | `syncChips()` 由 state 推导高亮 |
   | 翻题 | — | 底栏 + 键盘 ←/→/Enter | 按钮只在底栏渲染一次 |
+
+  **按钮摆放规矩**：底栏宽度有限，只留给最高频的翻题；低频开关（自动跳题设
+  一次全程生效）移到工具栏，已有入口的功能（收藏在题卡顶部）不在底栏再放一份。
+  窄屏翻题按钮必须 `white-space: nowrap`，否则文字会被挤成竖排把整栏撑高。
 
   离开刷题视图（`setView` 非 practice）会清掉待触发的自动跳题定时器，
   不会在别的题上突然翻页。筛选与组卷互斥：点筛选即 `state.paper = null`。
 
-- 刷题布局：`.quiz-toolbar` 吸顶（模式 / 答题卡 / 主题 / 计时随时可达）；
-  `#quiz-dock` 是 `position: fixed` 的底部操作栏，含上一题 / 进度 / 收藏 /
-  下一题与键盘提示，PC 不必向下翻就能换题。翻题按钮只在这一处渲染
-  （卡片内不再重复），`showResult()` 与 `revealAnswer()` 只追加答案与解析。
-  常驻栏显示时给 `.quiz-practice` 加 86px 下内边距，并把返回顶部按钮上移，
+- 刷题布局：`.quiz-toolbar` 吸顶（模式 / 答题卡 / 主题 / 计时 / 自动跳题随时可达）；
+  `#quiz-dock` 是 `position: fixed` 的底部操作栏，只含上一题 / 题号 / 下一题与
+  键盘提示，PC 不必向下翻就能换题。翻题按钮只在这一处渲染（卡片内不再重复），
+  `showResult()` 与 `revealAnswer()` 只追加答案与解析。
+  常驻栏显示时给 `.quiz-practice` 加 64px 下内边距，并把返回顶部按钮上移，
   避免挡住最后一题；非刷题视图通过 `body.quiz-dock-visible` 关闭。
+  上下两栏内边距都压到 6px，窄屏隐藏与底栏题号重复的进度行。
 - 自动跳题：首页开关「答对自动下一题」，默认关；只在 `correct === true` 后等
   900ms 跳，答错 / 自评 / 看答案都不跳。偏好存 `<前缀>AutoNext`，导航或切视图
   时清掉待触发的定时器，不会在别的题上突然翻页。

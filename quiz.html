@@ -278,6 +278,10 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
       <button type="button" class="quiz-timer-toggle" id="quiz-timer-toggle-btn"
               aria-label="开启 / 关闭计时" aria-pressed="false" title="点击开启计时">⏱</button>
       <span class="quiz-timer" id="quiz-timer" hidden aria-label="本次用时">00:00</span>
+      <!-- 自动跳题一次设置全程生效，属低频操作，放工具栏；底栏只留高频翻题 -->
+      <button type="button" class="quiz-mark quiz-dock-auto" id="quiz-dock-auto"
+              aria-label="答对自动下一题" aria-pressed="false"
+              title="答对自动下一题：已关（点击开启）">⇥ 自动下一题</button>
       <button type="button" class="quiz-btn quiz-submit" id="quiz-submit">交卷</button>
       <div class="quiz-progress" id="quiz-progress" aria-live="polite"></div>
     </div>
@@ -309,7 +313,7 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
   <!-- 刷题区 -->
   <div class="quiz-practice" id="quiz-practice" hidden></div>
 
-  <!-- 底部常驻操作栏：翻题 / 收藏 / 进度 / 键盘提示，PC 不用向下翻 -->
+  <!-- 底栏只留最高频的翻题 + 题号；收藏在题卡顶部已有，自动跳题已上移工具栏 -->
   <div class="quiz-dock" id="quiz-dock" hidden>
     <div class="quiz-dock-inner">
       <button type="button" class="quiz-btn quiz-prev" data-dock-action="prev"
@@ -321,10 +325,6 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
           <kbd>S</kbd> 看答案 · <kbd>Enter</kbd> 下一题
         </span>
       </div>
-      <button type="button" class="quiz-mark quiz-dock-auto" id="quiz-dock-auto"
-              aria-label="答对自动下一题" aria-pressed="false"
-              title="答对自动下一题：已关（点击开启）">⇥ 自动下一题</button>
-      <button type="button" class="quiz-mark" id="quiz-dock-mark" data-dock-action="mark">☆ 收藏</button>
       <button type="button" class="quiz-btn quiz-btn--primary quiz-next" data-dock-action="next"
               aria-label="下一题（→）">下一题 →</button>
     </div>
@@ -408,7 +408,7 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
       <h3 class="quiz-intro-sub">怎么用</h3>
       <ul class="quiz-intro-list">
         <li><strong>五个入口</strong>：直接刷、自定义组卷、错题重刷、收藏重刷、关键词搜索。</li>
-        <li><strong>随手可调</strong>：工具栏 ⏱ 开关计时、底栏「⇥ 自动下一题」开关跳题，不用回首页。</li>
+        <li><strong>随手可调</strong>：工具栏 ⏱ 开关计时、⇥ 自动下一题开关跳题，不用回首页。</li>
         <li><strong>答题卡</strong>：工具栏打开，按题号跳题；做过 / 答错 / 收藏一眼看到。</li>
         <li><strong>数据只在本机</strong>：错题与进度存在这台浏览器；换设备用首页的「导出 / 导入」带走。</li>
         <li><strong>判分口径</strong>：选择、判断、数值、匹配、填空自动判；填空忽略空格与标点，有多个要点时填对一项即可；原卷答案缺失的题只展示、不判分。</li>
