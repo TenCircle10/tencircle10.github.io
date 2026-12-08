@@ -22,7 +22,7 @@ sitemap: false
        选择器（h1~h6、p、.note-main 栏宽）牵着走。扩展名必须是 .html：
        .md 会过一遍 kramdown，页里的空白行和标签可能被重排。
     6. 评论区按 pathname 映射，每个题库一个讨论，和主页留言板互不干扰。
-       题后的「反馈」不再依赖评论区：填了 __EMAIL__ 就直接发邮件，留空则不显示。
+       题后的「反馈」不再依赖评论区：填了 __EMAIL_PRIOR__ 就直接发邮件，留空则不显示。
     7. 样式表引四份：`style.css`（主题）、`publications.css`（暗色覆盖 + Giscus 底色 + `--ease-out`，**少了它明暗开关不生效**）、`notes.css`（`.theme-toggle` 等公共组件）、`quiz.css`。页面栏宽由
        `<main class="quiz-page">`（860px，见 quiz.css）提供，别再写内联宽度。
        题库题干是纯文本，页面不引 MathJax —— 「$5 … $10」不会被当成公式。
@@ -33,8 +33,10 @@ sitemap: false
     9. 介绍层的 __SOURCE__ 换成题目来源，写清原卷名 / 整理者；
        来源不明确的题库写「网络公开资料」，别含糊过去。__CREDIT__ 是协作 /
        致谢句，可改成你自己的，不需要就整行删掉。
-   10. __EMAIL__ 是反馈邮箱：题后「反馈」会带着题号与 ID 打开邮件客户端，
-       页面底部也公开这个地址。留空则不显示「反馈」，但页面底部的地址要手动删掉。
+   10. 反馈邮箱：__EMAIL_PRIOR__（学号邮箱，标注「优先」）用于题后「反馈」，
+       会带着题号与 ID 打开邮件客户端；__EMAIL_BACKUP__（QQ 别名，标注「备用」）
+       只列在页面底部。两者在 HTML 里都用 [at] 代替 @ 防爬，由 app.js 运行时还原。
+       换备用别名只改 __EMAIL_BACKUP__；任一留空则对应不渲染。
    11. 底部常驻栏 #quiz-dock 别删：翻题按钮只在那里渲染一次，键盘提示也靠它常显；
        删掉后 PC 就得向下翻才能点「下一题」。**按钮按使用频率摆：最高频的翻题
        留在底栏，低频开关（自动跳题只需设一次）放工具栏，题卡顶部已有的收藏
@@ -95,7 +97,7 @@ sitemap: false
      data-quiz-base="/__SLUG__/"
      data-quiz-img="__IMG_PREFIX__"
      data-quiz-storage="__STORAGE_PREFIX__"
-     data-quiz-email="__EMAIL__"
+     data-quiz-email="__EMAIL_PRIOR__"
      data-quiz-search-hints="__SEARCH_HINTS__">
 
   <!-- 题库首页：默认落点，不直接进题（用 div，避开主题的 section 元素选择器） -->
@@ -408,9 +410,23 @@ sitemap: false
   <!-- 讨论区标题：Giscus 由 note.html 紧接正文插入，题后「反馈」滚到这里 -->
   <h2 class="quiz-comments-title" id="quiz-comments">讨论与反馈</h2>
   <p class="quiz-comments-tip">
-    答案有误、题干缺字、图片错位，点题目右上角的「反馈」直接发邮件，
-    也可以写信到 <a class="quiz-email" href="mailto:__EMAIL__">__EMAIL__</a>。
+    答案有误、题干缺字、图片错位，点题目右上角的「反馈」直接发邮件；
+    也可以写信到下面两个邮箱（点地址发信，或点「复制」手动粘贴——手机上 mailto 常常没反应）。
   </p>
+  <!-- 邮箱用 [at] 代替 @ 防爬；真实地址由 app.js 在运行时还原并写入 mailto / 复制按钮。
+       __EMAIL_PRIOR__ = 优先邮箱（学号），__EMAIL_BACKUP__ = 备用邮箱（QQ 别名），明天改别名只换后者。 -->
+  <div class="quiz-email-list">
+    <div class="quiz-email-item">
+      <span class="quiz-email-tag quiz-email-tag--primary">优先</span>
+      <a class="quiz-email" data-email="__EMAIL_PRIOR__" href="#">__EMAIL_PRIOR__</a>
+      <button type="button" class="quiz-email-copy" data-email="__EMAIL_PRIOR__">复制</button>
+    </div>
+    <div class="quiz-email-item">
+      <span class="quiz-email-tag">备用</span>
+      <a class="quiz-email" data-email="__EMAIL_BACKUP__" href="#">__EMAIL_BACKUP__</a>
+      <button type="button" class="quiz-email-copy" data-email="__EMAIL_BACKUP__">复制</button>
+    </div>
+  </div>
 
   <!-- 答题卡：当前池子的题号网格，点题号直接跳过去 -->
   <div class="quiz-sheet" id="quiz-sheet" hidden>

@@ -41,8 +41,9 @@
     types: ["single", "judge", "numeric", "match", "short"],
     labels: { single: "选择", judge: "判断", numeric: "数值", match: "匹配", short: "填空" },
     searchLimit: 60,  // 搜索结果最多渲染多少条；命中更多时摘要会注明
-    // 题目「反馈」直接发邮件；页面可用 data-quiz-email 覆盖，留空则不显示
-    email: quizAttr("data-quiz-email", ""),
+    // 题目「反馈」直接发邮件；页面可用 data-quiz-email 覆盖，留空则不显示。
+    // HTML 里邮箱用 [at] 代替 @ 防爬，读取时还原。
+    email: quizAttr("data-quiz-email", "").replace(/\[at\]/g, "@"),
     // 搜索空结果时的示例词：由各题库页面自己给，别在引擎里写死某一科的关键词
     searchHints: quizAttr("data-quiz-search-hints", "")
   };
@@ -1360,6 +1361,50 @@
       "&body=" + encodeURIComponent(body);
     a.title = "答案有误 / 题干缺字 / 图片错位，点这里发邮件告诉我";
     return a;
+  }
+
+  // 底部反馈邮箱：HTML 里用 [at] 代替 @ 防爬，运行时还原成 mailto 链接与可复制文本。
+  // 手机点 mailto 常无反应，所以两个邮箱都额外给「复制」按钮。
+  function bindEmailList() {
+    var items = document.querySelectorAll(".quiz-email-item");
+    for (var i = 0; i < items.length; i++) {
+      (function (item) {
+        var link = item.querySelector(".quiz-email[data-email]");
+        var copy = item.querySelector(".quiz-email-copy[data-email]");
+        var addr = link ? String(link.getAttribute("data-email")).replace(/\[at\]/g, "@") : "";
+        if (!addr) return;
+        if (link) {
+          link.href = "mailto:" + addr;
+          link.title = "发邮件到 " + addr;
+        }
+        if (copy) {
+          copy.addEventListener("click", function () {
+            var done = function () {
+              var old = copy.textContent;
+              copy.textContent = "已复制";
+              setTimeout(function () { copy.textContent = old; }, 1500);
+            };
+            // 现代 API 优先；file:// 或非安全上下文回退到 execCommand
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(addr).then(done, function () { fallbackCopy(addr, done); });
+            } else {
+              fallbackCopy(addr, done);
+            }
+          });
+        }
+      })(items[i]);
+    }
+  }
+
+  function fallbackCopy(text, cb) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); if (cb) cb(); } catch (err) { /* 忽略 */ }
+    document.body.removeChild(ta);
   }
 
   // 单选 / 多选的唯一判定：题型是 single、标了 multiple、且答案不止一个字母。
@@ -3641,6 +3686,7 @@
     bindAutoNext();
     bindProfile();
     bindStats();
+    bindEmailList();
     bindIntro();
     bindSearch();
     bindLightbox();

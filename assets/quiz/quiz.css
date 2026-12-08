@@ -2179,6 +2179,57 @@ html[data-theme="dark"] .quiz-thumb-img {
   word-break: break-all;
 }
 
+/* 反馈邮箱列表：两个邮箱上下排列，窄屏也不换行错乱 */
+.quiz-email-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.quiz-email-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.quiz-email-tag {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background-color: var(--q-soft);
+  color: var(--q-muted);
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+.quiz-email-tag--primary {
+  background-color: var(--q-accent-soft);
+  color: var(--q-accent);
+}
+
+.quiz-email-copy {
+  flex: 0 0 auto;
+  padding: 2px 9px;
+  border: 1px solid var(--q-border);
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--q-muted);
+  font: inherit;
+  font-size: 0.74rem;
+  line-height: 1.6;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiz-email-copy:hover {
+    border-color: var(--q-accent);
+    color: var(--q-accent);
+  }
+}
+
 /* ==========================================================================
    底部常驻操作栏：只留翻题 / 题号 / 键盘提示（低频按钮一律不上底栏）
    目的：PC 不必向下翻就能换题；键盘提示跟着按钮常驻，不必去简介里找。

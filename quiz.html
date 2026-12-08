@@ -45,7 +45,7 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
        少引它，点明暗开关只会换图标、页面底色不动 —— 三页必须都引。 -->
   <link rel="stylesheet" href="/assets/css/publications.css?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="/assets/css/notes.css?v={{ site.time | date: '%s' }}">
-  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261208c">
+  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261209a">
 </head>
 <body>
 
@@ -58,7 +58,7 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
      data-quiz-base="/mechanical-engineering-question-bank/"
      data-quiz-img="/assets/quiz/img/"
      data-quiz-storage="quiz"
-     data-quiz-email="3503289621@qq.com"
+     data-quiz-email="1120261293[at]bit.edu.cn"
      data-quiz-search-hints="左视图、螺纹、根切、公差、轴承">
 
   <!-- 题库首页：默认落点，不直接进题（用 div，避开主题的 section 元素选择器） -->
@@ -375,9 +375,22 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
   <!-- 讨论区标题：Giscus 由 note.html 紧接正文插入，题后「反馈」滚到这里 -->
   <h2 class="quiz-comments-title" id="quiz-comments">讨论与反馈</h2>
   <p class="quiz-comments-tip">
-    答案有误、题干缺字、图片错位，点题目右上角的「反馈」直接发邮件，
-    也可以写信到 <a class="quiz-email" href="mailto:3503289621@qq.com">3503289621@qq.com</a>。
+    答案有误、题干缺字、图片错位，点题目右上角的「反馈」直接发邮件；
+    也可以写信到下面两个邮箱（点地址发信，或点「复制」手动粘贴——手机上 mailto 常常没反应）。
   </p>
+  <!-- 邮箱用 [at] 代替 @ 防爬；真实地址由 app.js 在运行时还原并写入 mailto / 复制按钮 -->
+  <div class="quiz-email-list">
+    <div class="quiz-email-item">
+      <span class="quiz-email-tag quiz-email-tag--primary">优先</span>
+      <a class="quiz-email" data-email="1120261293[at]bit.edu.cn" href="#">1120261293[at]bit.edu.cn</a>
+      <button type="button" class="quiz-email-copy" data-email="1120261293[at]bit.edu.cn">复制</button>
+    </div>
+    <div class="quiz-email-item">
+      <span class="quiz-email-tag">备用</span>
+      <a class="quiz-email" data-email="3503289621[at]qq.com" href="#">3503289621[at]qq.com</a>
+      <button type="button" class="quiz-email-copy" data-email="3503289621[at]qq.com">复制</button>
+    </div>
+  </div>
 
   <!-- 答题卡：当前池子的题号网格，点题号直接跳过去 -->
   <div class="quiz-sheet" id="quiz-sheet" hidden>
