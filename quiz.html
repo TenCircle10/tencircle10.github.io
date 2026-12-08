@@ -2,7 +2,7 @@
 layout: null
 title: "机械工程题库 · 刷题"
 permalink: /mechanical-engineering-question-bank/
-description: "机械工程题库在线刷题：1005 道选择、判断、数值、匹配、简答题，支持自定义组卷、错题重刷与关键词搜索。"
+description: "机械工程题库在线刷题：1005 道选择、判断、数值、匹配、填空题，支持自定义组卷、错题重刷与关键词搜索。"
 ---
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -45,7 +45,7 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
        少引它，点明暗开关只会换图标、页面底色不动 —— 三页必须都引。 -->
   <link rel="stylesheet" href="/assets/css/publications.css?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="/assets/css/notes.css?v={{ site.time | date: '%s' }}">
-  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207r">
+  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261208a">
 </head>
 <body>
 
@@ -58,14 +58,15 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
      data-quiz-base="/mechanical-engineering-question-bank/"
      data-quiz-img="/assets/quiz/img/"
      data-quiz-storage="quiz"
-     data-quiz-email="3503289621@qq.com">
+     data-quiz-email="3503289621@qq.com"
+     data-quiz-search-hints="左视图、螺纹、根切、公差、轴承">
 
   <!-- 题库首页：默认落点，不直接进题（用 div，避开主题的 section 元素选择器） -->
   <div class="quiz-home" id="quiz-home">
     <p class="quiz-home-kicker">机械工程题库</p>
     <h2 class="quiz-home-title no-toc">先选一种方式</h2>
     <p class="quiz-home-desc">
-      <span id="quiz-home-stat">1005 道题</span> · 选择 / 判断 / 数值 / 匹配 / 简答。错题自动记在本机，换设备不同步。
+      <span id="quiz-home-stat">1005 道题</span> · 选择 / 判断 / 数值 / 匹配 / 填空。错题自动记在本机，换设备不同步。
       <span class="quiz-home-tip">首次打开要下载整份题库（图片按需加载），会慢几秒；之后走浏览器缓存。</span>
     </p>
 
@@ -150,9 +151,9 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
           <span class="quiz-paper-max" data-paper-max="match">/ 0</span>
         </label>
         <label class="quiz-paper-row">
-          <span class="quiz-paper-label">简答</span>
+          <span class="quiz-paper-label">填空</span>
           <input type="number" class="quiz-paper-input" data-paper-type="short"
-                 min="0" value="0" inputmode="numeric" aria-label="简答题数">
+                 min="0" value="0" inputmode="numeric" aria-label="填空题数">
           <span class="quiz-paper-max" data-paper-max="short">/ 0</span>
         </label>
       </div>
@@ -393,7 +394,7 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
       <p class="quiz-intro-kicker">机械工程基础 · 题库</p>
       <h2 class="quiz-intro-title" id="quiz-intro-title">关于这个题库</h2>
       <p class="quiz-intro-text">
-        面向《机械工程基础》课程的免费刷题站：1005 道选择、判断、数值、匹配与简答题，
+        面向《机械工程基础》课程的免费刷题站：1005 道选择、判断、数值、匹配与填空题，
         支持按题型组卷、关键词搜索和错题重刷。
       </p>
       <p class="quiz-intro-text">
@@ -410,7 +411,7 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
         <li><strong>随手可调</strong>：工具栏 ⏱ 开关计时、底栏「⇥ 自动下一题」开关跳题，不用回首页。</li>
         <li><strong>答题卡</strong>：工具栏打开，按题号跳题；做过 / 答错 / 收藏一眼看到。</li>
         <li><strong>数据只在本机</strong>：错题与进度存在这台浏览器；换设备用首页的「导出 / 导入」带走。</li>
-        <li><strong>判分口径</strong>：选择、判断、数值、匹配自动判；简答自评；原卷答案缺失的题只展示、不判分。</li>
+        <li><strong>判分口径</strong>：选择、判断、数值、匹配、填空自动判；填空忽略空格与标点，有多个要点时填对一项即可；原卷答案缺失的题只展示、不判分。</li>
       </ul>
       <p class="quiz-intro-note">本介绍只自动出现 <strong>三次</strong>，之后可从首页「项目简介」随时打开。</p>
       <div class="quiz-intro-foot">

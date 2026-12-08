@@ -2666,3 +2666,60 @@ body.quiz-dock-visible .back-to-top {
   border-color: var(--q-bad);
   background-color: var(--q-bad-soft);
 }
+
+/* ==========================================================================
+   手机端题面放大（2026-12-08）
+   860px 栏宽在手机上退化为整宽，但页面 14px + 卡片 16px 两层留白，加上偏小的
+   字号，题面看着只占屏幕中间一小条。这里收紧留白、放大题干和图片；
+   图片限高按屏高给（原来固定 240px，工程图在手机上根本看不清）。
+   ========================================================================== */
+@media screen and (max-width: 768px) {
+  .quiz-page {
+    padding: 14px 8px 40px;
+  }
+
+  .quiz-card {
+    padding: 14px 12px;
+    border-radius: 10px;
+  }
+
+  .quiz-stem {
+    font-size: 1.15rem;
+    line-height: 1.8;
+  }
+
+  .quiz-img {
+    max-height: 62vh;
+  }
+
+  .quiz-option {
+    padding: 11px 12px;
+  }
+
+  .quiz-answer-text {
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+
+  .quiz-input {
+    font-size: 16px;   /* iOS 聚焦不自动放大 */
+  }
+}
+
+@media screen and (max-width: 420px) {
+  .quiz-page {
+    padding: 12px 6px 36px;
+  }
+
+  .quiz-card {
+    padding: 12px 10px;
+  }
+
+  .quiz-stem {
+    font-size: 1.1rem;
+  }
+
+  .quiz-meta {
+    gap: 6px;
+  }
+}

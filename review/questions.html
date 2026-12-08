@@ -2,7 +2,7 @@
 layout: null
 title: "人工智能与计算科学 · 刷题"
 permalink: /artificial-intelligence-review/question-bank/
-description: "人工智能与计算科学在线刷题：选择、判断与简答题，支持自定义组卷、错题重刷与关键词搜索。"
+description: "人工智能与计算科学在线刷题：选择、判断与填空题，支持自定义组卷、错题重刷与关键词搜索。"
 ---
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -45,7 +45,7 @@ description: "人工智能与计算科学在线刷题：选择、判断与简答
        少引它，点明暗开关只会换图标、页面底色不动 —— 三页必须都引。 -->
   <link rel="stylesheet" href="/assets/css/publications.css?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="/assets/css/notes.css?v={{ site.time | date: '%s' }}">
-  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261207r">
+  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261208a">
 </head>
 <body>
 
@@ -58,14 +58,15 @@ description: "人工智能与计算科学在线刷题：选择、判断与简答
      data-quiz-base="/artificial-intelligence-review/question-bank/"
      data-quiz-img="/assets/review/"
      data-quiz-storage="ai_quiz"
-     data-quiz-email="3503289621@qq.com">
+     data-quiz-email="3503289621@qq.com"
+     data-quiz-search-hints="GAN、Transformer、补码、操作系统、强化学习">
 
   <!-- 题库首页：默认落点，不直接进题（用 div，避开主题的 section 元素选择器） -->
   <div class="quiz-home" id="quiz-home">
     <p class="quiz-home-kicker">人工智能与计算科学 · 题库</p>
     <h2 class="quiz-home-title no-toc">先选一种方式</h2>
     <p class="quiz-home-desc">
-      <span id="quiz-home-stat">404 道题</span> · 选择 / 判断 / 简答。题目来自真题回忆、试卷 D 解析、复习课扩充版、复习笔记、MOOC 与乐学平台习题；错题只记在本机。
+      <span id="quiz-home-stat">404 道题</span> · 选择 / 判断 / 填空。题目来自真题回忆、试卷 D 解析、复习课扩充版、复习笔记、MOOC 与乐学平台习题；错题只记在本机。
       <span class="quiz-home-tip">首次打开要下载整份题库（图片按需加载），会慢几秒；之后走浏览器缓存。</span>
     </p>
 
@@ -135,9 +136,9 @@ description: "人工智能与计算科学在线刷题：选择、判断与简答
           <span class="quiz-paper-max" data-paper-max="judge">/ 0</span>
         </label>
         <label class="quiz-paper-row">
-          <span class="quiz-paper-label">简答</span>
+          <span class="quiz-paper-label">填空</span>
           <input type="number" class="quiz-paper-input" data-paper-type="short"
-                 min="0" value="5" inputmode="numeric" aria-label="简答题数">
+                 min="0" value="5" inputmode="numeric" aria-label="填空题数">
           <span class="quiz-paper-max" data-paper-max="short">/ 0</span>
         </label>
       </div>
@@ -326,7 +327,7 @@ description: "人工智能与计算科学在线刷题：选择、判断与简答
       <button type="button" class="quiz-search-clear" id="quiz-search-clear"
               hidden aria-label="清空搜索">×</button>
     </div>
-    <p class="quiz-search-hint" id="quiz-search-hint">试试：左视图、螺纹、根切、公差、轴承</p>
+    <p class="quiz-search-hint" id="quiz-search-hint">试试：GAN、Transformer、补码、操作系统、强化学习</p>
     <div class="quiz-search-results" id="quiz-search-results"></div>
   </div>
 
@@ -376,7 +377,7 @@ description: "人工智能与计算科学在线刷题：选择、判断与简答
       <p class="quiz-intro-kicker">人工智能与计算科学 · 题库</p>
       <h2 class="quiz-intro-title" id="quiz-intro-title">关于这个题库</h2>
       <p class="quiz-intro-text">
-        面向《人工智能与计算科学》课程的免费刷题站：404 道选择、判断与简答题，
+        面向《人工智能与计算科学》课程的免费刷题站：404 道选择、判断与填空题，
         支持按题型组卷、关键词搜索和错题重刷。
       </p>
       <p class="quiz-intro-text">
@@ -394,7 +395,7 @@ description: "人工智能与计算科学在线刷题：选择、判断与简答
         <li><strong>随手可调</strong>：工具栏 ⏱ 开关计时、底栏「⇥ 自动下一题」开关跳题，不用回首页。</li>
         <li><strong>答题卡</strong>：工具栏打开，按题号跳题；做过 / 答错 / 收藏一眼看到。</li>
         <li><strong>数据只在本机</strong>：错题与进度存在这台浏览器；换设备用首页的「导出 / 导入」带走。</li>
-        <li><strong>判分口径</strong>：选择、判断自动判；简答自评；源材料未附答案的题不在题库里，可到阅读页查看。</li>
+        <li><strong>判分口径</strong>：选择、判断、填空自动判；填空忽略空格与标点，有多个要点时填对一项即可；源材料未附答案的题不在题库里，可到阅读页查看。</li>
       </ul>
       <p class="quiz-intro-note">本介绍只自动出现 <strong>三次</strong>，之后可从首页「项目简介」随时打开。</p>
       <div class="quiz-intro-foot">

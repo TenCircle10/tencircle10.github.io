@@ -42,6 +42,10 @@ sitemap: false
        界面由 state 推导。
  12. 练习记录存 `<前缀>Sessions`（最多 30 次），随本机「导出 / 导入」一起带走；
      错题做对不移出（要手动到「错题本」里移），改口径前先读 TECH_GUIDE 4.10。
+ 13. `data-quiz-search-hints` 与 `__SEARCH_HINTS__` 要填**本题库**的关键词：
+     它同时用在搜索框下方的静态提示与「没找到」时的引导，写错科目会误导读者。
+ 14. `short` 类型显示为填空题（输入框 + 提交），不再用「会 / 不会」自评；
+     判分忽略空格与标点，答案里用 `、` / `，` / `//` 列多个要点时填对一项即可。
   =====================================================================
 -->
 
@@ -84,14 +88,15 @@ sitemap: false
      data-quiz-base="/__SLUG__/"
      data-quiz-img="__IMG_PREFIX__"
      data-quiz-storage="__STORAGE_PREFIX__"
-     data-quiz-email="__EMAIL__">
+     data-quiz-email="__EMAIL__"
+     data-quiz-search-hints="__SEARCH_HINTS__">
 
   <!-- 题库首页：默认落点，不直接进题（用 div，避开主题的 section 元素选择器） -->
   <div class="quiz-home" id="quiz-home">
     <p class="quiz-home-kicker">__KICKER__</p>
     <h2 class="quiz-home-title no-toc">先选一种方式</h2>
     <p class="quiz-home-desc">
-      <span id="quiz-home-stat">__COUNT__ 道题</span> · 选择 / 判断 / 数值 / 匹配 / 简答。错题自动记在本机，换设备不同步。
+      <span id="quiz-home-stat">__COUNT__ 道题</span> · 选择 / 判断 / 数值 / 匹配 / 填空。错题自动记在本机，换设备不同步。
     </p>
 
     <div class="quiz-home-actions">
@@ -172,9 +177,9 @@ sitemap: false
           <span class="quiz-paper-max" data-paper-max="match">/ 0</span>
         </label>
         <label class="quiz-paper-row">
-          <span class="quiz-paper-label">简答</span>
+          <span class="quiz-paper-label">填空</span>
           <input type="number" class="quiz-paper-input" data-paper-type="short"
-                 min="0" value="0" inputmode="numeric" aria-label="简答题数">
+                 min="0" value="0" inputmode="numeric" aria-label="填空题数">
           <span class="quiz-paper-max" data-paper-max="short">/ 0</span>
         </label>
       </div>
@@ -415,7 +420,7 @@ sitemap: false
       <p class="quiz-intro-kicker">__KICKER__</p>
       <h2 class="quiz-intro-title" id="quiz-intro-title">关于这个题库</h2>
       <p class="quiz-intro-text">
-        面向课程复习的免费刷题站：__COUNT__ 道选择、判断、数值、匹配与简答题，
+        面向课程复习的免费刷题站：__COUNT__ 道选择、判断、数值、匹配与填空题，
         支持按题型组卷、关键词搜索和错题重刷。
       </p>
       <p class="quiz-intro-text">
@@ -431,7 +436,7 @@ sitemap: false
         <li><strong>随手可调</strong>：工具栏 ⏱ 开关计时、底栏「⇥ 自动下一题」开关跳题，不用回首页。</li>
         <li><strong>答题卡</strong>：工具栏打开，按题号跳题；做过 / 答错 / 收藏一眼看到。</li>
         <li><strong>数据只在本机</strong>：错题与进度存在这台浏览器；换设备用首页的「导出 / 导入」带走。</li>
-        <li><strong>判分口径</strong>：选择、判断、数值、匹配自动判；简答自评；原卷答案缺失的题只展示、不判分。</li>
+        <li><strong>判分口径</strong>：选择、判断、数值、匹配、填空自动判；填空忽略空格与标点，有多个要点时填对一项即可；原卷答案缺失的题只展示、不判分。</li>
       </ul>
       <p class="quiz-intro-note">本介绍只自动出现 <strong>三次</strong>，之后可从首页「项目简介」随时打开。</p>
       <div class="quiz-intro-foot">

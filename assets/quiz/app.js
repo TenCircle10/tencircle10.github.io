@@ -39,10 +39,12 @@
     storageTimerMode: STORAGE_PREFIX + "TimerMode",
     storageTimerLimit: STORAGE_PREFIX + "TimerLimit",
     types: ["single", "judge", "numeric", "match", "short"],
-    labels: { single: "选择", judge: "判断", numeric: "数值", match: "匹配", short: "简答" },
+    labels: { single: "选择", judge: "判断", numeric: "数值", match: "匹配", short: "填空" },
     searchLimit: 60,  // 搜索结果最多渲染多少条；命中更多时摘要会注明
     // 题目「反馈」直接发邮件；页面可用 data-quiz-email 覆盖，留空则不显示
-    email: quizAttr("data-quiz-email", "")
+    email: quizAttr("data-quiz-email", ""),
+    // 搜索空结果时的示例词：由各题库页面自己给，别在引擎里写死某一科的关键词
+    searchHints: quizAttr("data-quiz-search-hints", "")
   };
 
   var DATA = window[CONFIG.dataGlobal];
@@ -145,6 +147,33 @@
     return String(s == null ? "" : s).replace(/\s+/g, "").trim();
   }
 
+  // 填空判分用的归一化：抽取时答案可能带「：a.」这种选项前缀，题干里也常有全角标点。
+  // 统一剥前缀、去空白与标点、全角转半角、大小写归一，再比较。
+  function normalizeFill(s) {
+    return String(s == null ? "" : s)
+      .replace(/^\s*[：:]\s*[a-dA-D]?\s*[.．、]?\s*/, "")
+      .replace(/[\s\u3000]/g, "")
+      .replace(/[，,。．\.、；;：:！!？?（）()\[\]【】"'“”‘’_—\-]/g, "")
+      .replace(/[０-９Ａ-Ｚａ-ｚ]/g, function (c) {
+        return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+      })
+      .toLowerCase();
+  }
+
+  // 填空题判分：答案可能有多种写法（「//」是操作步骤分隔，「、」，「，」列多个要点），
+  // 命中任一种即算对；长答案则允许用户输入其中一个要点（至少 2 字，避免单字误判）。
+  function fillCorrect(user, answer) {
+    var u = normalizeFill(user);
+    if (!u) return false;
+    var parts = String(answer || "").split(/\/\/|\/|；|;|，|,|、/)
+      .map(normalizeFill).filter(Boolean);
+    if (!parts.length) return false;
+    return parts.some(function (p) {
+      return p === u || (p.length >= 2 && u.length >= 2 &&
+        (p.indexOf(u) >= 0 || u.indexOf(p) >= 0));
+    });
+  }
+
   // 「含图」只看题干图与选项图：答案图 / 详解图不算题目本身带图
   function hasImgs(q) {
     if (q.stemImgs && q.stemImgs.length) return true;
@@ -166,11 +195,13 @@
     if (q.type === "judge") return !!norm(q.answer);
     if (q.type === "numeric") return !!norm(q.answer);
     if (q.type === "match") return matchRows(q).length > 0;
-    return false; // short 自评，不计分
+    if (q.type === "short") return !!normalizeFill(q.answer);   // 填空，有答案即可判
+    return false;
   }
 
   function answerText(q) {
-    var t = (q.answer || "").trim();
+    // 抽取时有的答案前面带「：a.」这种选项代号，展示时剥掉，不影响判分
+    var t = (q.answer || "").trim().replace(/^\s*[：:]\s*[a-dA-D]?\s*[.．、]?\s*/, "");
     return t || "（原卷未给出答案）";
   }
 
@@ -1371,7 +1402,7 @@
       fam.title = "这句话在题库里出现了 " + famSize + " 次，注意结合图形与选项区分";
       meta.appendChild(fam);
     }
-    if (!isAutoGradable(q) && q.type !== "short") {
+    if (!isAutoGradable(q)) {
       meta.appendChild(ce("span", "quiz-badge quiz-badge--warn", "不支持自动判分"));
     }
 
@@ -1584,21 +1615,33 @@
   }
 
   function renderShort(card, q) {
-    var actions = ce("div", "quiz-actions");
-    ["会", "不会"].forEach(function (label) {
-      var btn = ce("button", "quiz-btn", label);
-      btn.type = "button";
-      btn.addEventListener("click", function () {
-        if (state.current.done) return;
-        state.current.selected = [label];
-        state.current.correct = null;   // 自评不计入正确率
-        state.current.done = true;
-        noteSessionItem(q, state.current, null, true);
-        showResult(card, q, null, false);
-      });
-      actions.appendChild(btn);
+    // 这批题题干带 ____、答案是短文字，本质是填空题。以前渲染成「会 / 不会」自评，
+    // 等于没做题；现在给真正的输入框，和数值题共用一套样式与提交流程。
+    var row = ce("div", "quiz-input-row");
+    var input = ce("input", "quiz-input");
+    input.type = "text";
+    input.placeholder = "填入空白处的答案";
+    input.autocomplete = "off";
+    input.setAttribute("aria-label", "填空答案");
+    var submit = ce("button", "quiz-btn quiz-btn--primary", "提交");
+    submit.type = "button";
+
+    submit.addEventListener("click", function () {
+      if (state.current.done) return;
+      var val = input.value.trim();
+      if (!val) return;
+      state.current.selected = [val];
+      finishAnswer();
     });
-    card.appendChild(actions);
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") submit.click();
+    });
+
+    row.appendChild(input);
+    row.appendChild(submit);
+    card.appendChild(row);
+    card.appendChild(ce("p", "quiz-multi-tip",
+      "填完点提交；判分时忽略空格与标点，答案有多个要点时填对其中一项即可。"));
   }
 
   /* ---------------------------- 判分 ---------------------------- */
@@ -1638,6 +1681,8 @@
       correct = rows.every(function (r, i) {
         return norm(cur.matchPicks[i]) === norm(r.right);
       });
+    } else if (q.type === "short") {
+      correct = fillCorrect(cur.selected[0], q.answer);
     }
 
     cur.correct = correct;
@@ -1703,6 +1748,15 @@
 
     appendAnswerBlocks(card, q);
     disableCard(card);
+  }
+
+  // 判分 / 看答案后锁住输入控件。收藏与反馈按钮不禁用（原来就是这么设计的）。
+  // 这个函数在 ffb7ff1 重构常驻操作栏时被误删，导致判分一路抛 ReferenceError。
+  function disableCard(card) {
+    var input = card.querySelector(".quiz-input");
+    if (input) input.disabled = true;
+    var selects = card.querySelectorAll(".quiz-select");
+    for (var k = 0; k < selects.length; k++) selects[k].disabled = true;
   }
 
   // 答案 / 详解：判分后与「主动看答案」共用
@@ -2176,8 +2230,13 @@
     var hits = ranked.slice(0, SEARCH_LIMIT);
 
     if (!hits.length) {
-      host.appendChild(ce("div", "quiz-empty",
-        "没有匹配的题目。换个关键词试试，比如「左视图」「螺纹」「根切」。"));
+      var hints = CONFIG.searchHints.split(/[、,，]/).map(function (x) {
+        return x.trim();
+      }).filter(Boolean).slice(0, 3);
+      var tip = hints.length
+        ? "没有匹配的题目。换个关键词试试，比如「" + hints.join("」「") + "」。"
+        : "没有匹配的题目。换个说法，或者用更短的词试试。";
+      host.appendChild(ce("div", "quiz-empty", tip));
       return;
     }
 
