@@ -887,7 +887,10 @@ def write_questions(questions, dry_run):
             # 先按 id 找；id 变了（抽题规则调整）就按题干找，解析不会丢
             text = ai_solutions.get(q["id"]) or sol_by_stem.get(stem_key(q.get("stem")))
             if text:
-                q["solution"] = "【AI 生成解析，仅供复习参考】" + text
+                # 标注不写进解析正文：正文前缀会干扰阅读。用独立布尔标记，
+                # 由前端在详解末尾渲染成胶囊（见 appendAnswerBlocks）。
+                q["solution"] = text
+                q["aiSolution"] = True
                 used[q["id"]] = text
                 filled += 1
     print("AI 解析补入 %d 题（标注「AI 生成解析」）" % filled)
@@ -905,7 +908,7 @@ def write_questions(questions, dry_run):
                        ensure_ascii=False, indent=1))
     dedupe_ids(questions)
     data = {
-        "generated": "2026-12-07",
+        "generated": "2026-12-09",
         "total": len(questions),
         "source": "人工智能与计算科学复习材料（真题回忆版 / 试卷D带解析 / MOOC / 乐学）",
         "questions": questions,

@@ -831,6 +831,16 @@ html[data-quiz-slow-seen] .quiz-home-tip {
   color: var(--q-accent);
 }
 
+/* AI 解析标注：放在详解末尾，胶囊包裹、小字弱化；
+   不与正文抢注意力，但读者能一眼看出这段解析是 AI 生成的。 */
+.quiz-badge--ai {
+  margin-top: 6px;
+  background-color: var(--q-soft);
+  color: var(--q-muted);
+  font-size: 0.72rem;
+  border: 1px dashed var(--q-border);
+}
+
 /* 选项前的标记：单选是圆圈、多选是方框（形状不同，扫一眼就知道要不要多选）。
    单选选中 = 实心圆 + 内白点；多选选中 = 实心方块 + 对勾。全部用 CSS 画，
    不引图标字体、不加背景图。 */
@@ -2059,6 +2069,12 @@ html[data-theme="dark"] .quiz-thumb-img {
   body.quiz-printing .quiz-print-solution {
     margin: 4pt 0 0;
     white-space: pre-wrap;
+  }
+
+  body.quiz-printing .quiz-print-ai-note {
+    margin: 3pt 0 0;
+    color: #777;
+    font-size: 8pt;
   }
 
   body.quiz-printing .quiz-print .quiz-imgs,

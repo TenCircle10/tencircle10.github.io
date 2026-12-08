@@ -267,9 +267,10 @@ def audit_ai(src, repo):
     table([(r[0], r[1], r[4]) for r in rows], [30, 10, 58])
 
     print("\n  二、抽取结果（复用 build_review.py 的抽取逻辑）")
-    total_in = 0
+    raw_in = 0
     all_warns = []
     per_file = []
+    candidates = []
     for name, fn in (("09 复习笔记", build_review.extract_09),
                      ("08 lamper手册", build_review.extract_08),
                      ("07 复习课扩充", build_review.extract_07),
@@ -278,12 +279,30 @@ def audit_ai(src, repo):
                      ("11 乐学题库", build_review.extract_11),
                      ("10 MOOC题库", build_review.extract_10)):
         qs, ws = fn(src)
-        total_in += len(qs)
+        raw_in += len(qs)
         all_warns.extend(ws)
+        candidates.extend(qs)
         per_file.append((name, len(qs), len(ws)))
 
     table(per_file, [18, 8, 8])
-    print("  抽取入库合计 %d 题；站点库 %d 题" % (total_in, len(bank["questions"])))
+    # 与 build_review.main() 同口径：先按 odd_reason 分流怪题，再按题干去重，
+    # 剩下的才是真正入库的题。早期版本这里直接拿候选数对账，494 vs 404 差 90
+    # 正是那批怪题，误报成「数据与脚本不同步」。
+    clean, odd, seen_stem = [], [], {}
+    for q in candidates:
+        reason = build_review.odd_reason(q)
+        if reason:
+            odd.append(q)
+            continue
+        key = re.sub(r"[\s\u3000]+", "", q.get("stem") or "")
+        if key in seen_stem:
+            odd.append(q)
+            continue
+        seen_stem[key] = q["id"]
+        clean.append(q)
+    total_in = len(clean)
+    print("  抽取候选 %d 题；怪题 / 题干重复 %d 条；应入库 %d 题；站点库 %d 题"
+          % (raw_in, len(odd), total_in, len(bank["questions"])))
 
     print("\n  三、跳过原因分类（源材料本身缺答案或格式不确定）")
     hist = collections.Counter(classify(w) for w in all_warns)

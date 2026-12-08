@@ -639,7 +639,7 @@
 
   function buildWrongMarkdown() {
     var list = wrongList();
-    var lines = ["# 机械工程题库 · 错题本", ""];
+    var lines = ["# " + bankName() + " · 错题本", ""];
     lines.push("- 导出时间：" + fmtNow());
     lines.push("- 共 " + list.length + " 题，按错误次数从多到少排");
     lines.push("- 本机代号：" + state.profile.code);
@@ -663,8 +663,10 @@
       lines.push("**答案**：" + answerText(q), "");
       (q.answerImgs || []).forEach(function (n) { lines.push("![](" + imgAbs(n) + ")", ""); });
       if (hasSolution(q)) {
-        if (q.solution && q.solution.trim()) lines.push("**详解**：" + q.solution, "");
+        var solText = solutionText(q);
+        if (solText.trim()) lines.push("**详解**：" + solText, "");
         (q.solutionImgs || []).forEach(function (n) { lines.push("![](" + imgAbs(n) + ")", ""); });
+        if (isAiSolution(q)) lines.push("> AI 生成解析，仅供参考", "");
       }
     });
 
@@ -738,10 +740,14 @@
       item.appendChild(ce("p", "quiz-print-answer", "答案：" + answerText(q)));
       appendImgs(item, q.answerImgs, "quiz-print-img");
       if (hasSolution(q)) {
-        if (q.solution && q.solution.trim()) {
-          item.appendChild(ce("p", "quiz-print-solution", "详解：" + q.solution));
+        var solText = solutionText(q);
+        if (solText.trim()) {
+          item.appendChild(ce("p", "quiz-print-solution", "详解：" + solText));
         }
         appendImgs(item, q.solutionImgs, "quiz-print-img");
+        if (isAiSolution(q)) {
+          item.appendChild(ce("p", "quiz-print-ai-note", "AI 生成解析 · 仅供参考"));
+        }
       }
       wrap.appendChild(item);
     });
@@ -1760,6 +1766,15 @@
   }
 
   // 答案 / 详解：判分后与「主动看答案」共用
+  // 旧数据的 AI 标注写在正文前缀，会干扰阅读；读时剥掉，统一用末尾胶囊呈现。
+  function solutionText(q) {
+    return String(q.solution || "").replace(/^【AI 生成解析，仅供复习参考】\s*/, "");
+  }
+
+  function isAiSolution(q) {
+    return !!q.aiSolution || /^【AI 生成解析，仅供复习参考】/.test(q.solution || "");
+  }
+
   function appendAnswerBlocks(card, q) {
     // 正确答案：只显示内容，不显示 a/b/c 代号
     var ansBlock = ce("div", "quiz-answer-block");
@@ -1771,10 +1786,15 @@
     if (hasSolution(q)) {
       var solBlock = ce("div", "quiz-solution-block");
       solBlock.appendChild(ce("p", "quiz-block-title", "详解"));
-      if (q.solution && q.solution.trim()) {
-        solBlock.appendChild(ce("p", "quiz-answer-text", q.solution));
+      var text = solutionText(q);
+      if (text.trim()) {
+        solBlock.appendChild(ce("p", "quiz-answer-text", text));
       }
       appendImgs(solBlock, q.solutionImgs);
+      // AI 解析标注放最后：胶囊样式、不占正文开头，避免一展开就先看到免责声明
+      if (isAiSolution(q)) {
+        solBlock.appendChild(ce("span", "quiz-badge quiz-badge--ai", "AI 生成解析 · 仅供参考"));
+      }
       card.appendChild(solBlock);
     }
   }
@@ -2042,9 +2062,13 @@
     var trainMark = $("quiz-train-mark");
     if (trainMark) trainMark.textContent = String(marked);
 
-    // 题量从数据算，换题库时首页文案不用手改
+    // 题量从数据算，换题库时首页文案不用手改；顺带报可判分题数，
+    // 免得用户以为 1005 道都能判（少数题原卷没答案，只展示不判分）
     var stat = $("quiz-home-stat");
-    if (stat) stat.textContent = QS.length + " 道题";
+    if (stat) {
+      var gradable = QS.filter(isAutoGradable).length;
+      stat.textContent = QS.length + " 道题（可自动判分 " + gradable + " 道）";
+    }
 
     // 误触退出保护：只有「进行中的练习」才有继续入口；交卷后 session 清空自然消失
     var resume = $("quiz-home-resume");
@@ -2362,10 +2386,14 @@
     appendImgs(ansBody, q.answerImgs);
     if (hasSolution(q)) {
       ansBody.appendChild(ce("p", "quiz-block-title", "详解"));
-      if (q.solution && q.solution.trim()) {
-        ansBody.appendChild(ce("p", "quiz-answer-text", q.solution));
+      var text = solutionText(q);
+      if (text.trim()) {
+        ansBody.appendChild(ce("p", "quiz-answer-text", text));
       }
       appendImgs(ansBody, q.solutionImgs);
+      if (isAiSolution(q)) {
+        ansBody.appendChild(ce("span", "quiz-badge quiz-badge--ai", "AI 生成解析 · 仅供参考"));
+      }
     }
 
     toggle.addEventListener("click", function () {
