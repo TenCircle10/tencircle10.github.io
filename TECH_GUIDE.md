@@ -1141,6 +1141,9 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 - 刷题 / 搜索：`?mode=practice&type=judge&q=<id>`；`?mode=search`。当前题的
   URL 由 `syncUrl()` 维护——没有筛选和组卷时写成 `?id=主键`，有筛选时写成
   `?type=…&q=主键`，这样分享出去的筛选链接重开还能接着同一个池。
+  误触「← 题库首页」回首页时，只要还有进行中的练习（`state.session`），
+  `syncUrl()` 就按 practice 保留参数；首页出现「继续练习 · 第 X / N 题」，
+  点它直接切回原进度，刷新页面也落在同一题池同一位置（交卷后自动消失）。
 - 旧地址 `/quiz/` 由 `quiz-redirect.html` 跳转，跳转带 `location.search`，
   所以 `/quiz/?id=1753760` 一样直达（无 JS 时退到 `noscript` 里的 meta refresh）。
 - 只刷收藏：`?mark=1`，与 `?wrong=1` 同构；`onlyMark` 与 `onlyWrong` 可以叠加，
@@ -1197,7 +1200,7 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   | 计时开关 | 设置行 checkbox | 工具栏 ⏱ 按钮 | `setTimerOn()`，开关即开新一轮 |
   | 自动跳题 | 设置行 checkbox | 工具栏「⇥ 自动下一题」 | `setAutoNext()`，关闭时清定时器 |
   | 收藏 | — | 卡片右上角（仅此一处） | `markButton()` 自更新，底栏不重复 |
-  | 筛选 | 首页五个入口各自 `clearFilters()` | 筛选条 chips | `syncChips()` 由 state 推导高亮 |
+  | 筛选 | 首页五个入口各自 `clearFilters()` | 筛选条 chips（默认收起） | `syncChips()` 由 state 推导高亮，`syncFilters()` 管折叠与摘要 |
   | 翻题 | — | 底栏 + 键盘 ←/→/Enter | 按钮只在底栏渲染一次 |
 
   **按钮摆放规矩**：底栏宽度有限，只留给最高频的翻题；低频开关（自动跳题设
@@ -1214,6 +1217,8 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   常驻栏显示时给 `.quiz-practice` 加 64px 下内边距，并把返回顶部按钮上移，
   避免挡住最后一题；非刷题视图通过 `body.quiz-dock-visible` 关闭。
   上下两栏内边距都压到 6px，窄屏隐藏与底栏题号重复的进度行。
+  筛选条默认收起：只留一行「筛选」开关，两行 chip 放在 `#quiz-filters-body`
+  里按需展开，开关旁显示当前条件摘要（有筛选时描边高亮），尽量把屏幕留给题目。
 - 自动跳题：首页开关「答对自动下一题」，默认关；只在 `correct === true` 后等
   900ms 跳，答错 / 自评 / 看答案都不跳。偏好存 `<前缀>AutoNext`，导航或切视图
   时清掉待触发的定时器，不会在别的题上突然翻页。

@@ -1029,6 +1029,7 @@
     onlySolution: false,
     onlyWrong: false,
     onlyMark: false,
+    filtersOpen: false,  // 筛选条是否展开：默认收起，把屏幕留给题目
     paper: null,         // { counts: {single: 10, ...}, seed: 123 } 或 null
     pool: [],
     pos: 0,
@@ -1877,6 +1878,17 @@
   function bindFilters() {
     var host = $("quiz-filters");
     if (!host) return;
+
+    // 折叠开关与 chip 点在同一容器里，先判开关再判 chip，避免两个监听互相误触
+    var toggle = $("quiz-filters-toggle");
+    if (toggle) {
+      toggle.addEventListener("click", function () {
+        state.filtersOpen = !state.filtersOpen;
+        syncFilters();
+      });
+    }
+    syncFilters();
+
     host.addEventListener("click", function (e) {
       var btn = e.target.closest(".quiz-chip");
       if (!btn) return;
@@ -2034,6 +2046,16 @@
     var stat = $("quiz-home-stat");
     if (stat) stat.textContent = QS.length + " 道题";
 
+    // 误触退出保护：只有「进行中的练习」才有继续入口；交卷后 session 清空自然消失
+    var resume = $("quiz-home-resume");
+    if (resume) {
+      var resumable = !!state.session && state.pool.length > 0 && state.view !== "practice";
+      resume.hidden = !resumable;
+      if (resumable) {
+        resume.textContent = "继续练习 · 第 " + (state.pos + 1) + " / " + state.pool.length + " 题";
+      }
+    }
+
     var toggle = $("quiz-timer-toggle");
     if (toggle) toggle.checked = state.timer.on;
 
@@ -2062,6 +2084,34 @@
       else if (f === "mark") on = state.onlyMark;
       chips[i].classList.toggle("is-active", on);
       chips[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    syncFilters();
+  }
+
+  // 筛选条默认收起；标题旁摘要显示当前条件，收起时也知道正在按什么刷
+  function syncFilters() {
+    var body = $("quiz-filters-body");
+    var toggle = $("quiz-filters-toggle");
+    if (body) body.hidden = !state.filtersOpen;
+    if (toggle) {
+      toggle.classList.toggle("is-open", state.filtersOpen);
+      toggle.setAttribute("aria-expanded", state.filtersOpen ? "true" : "false");
+      var caret = toggle.querySelector(".quiz-filters-caret");
+      if (caret) caret.textContent = state.filtersOpen ? "▾" : "▸";
+    }
+
+    var parts = [];
+    if (state.type) parts.push(TYPE_LABEL[state.type] || state.type);
+    if (state.onlyImg) parts.push("含图");
+    if (state.onlySolution) parts.push("有详解");
+    if (state.onlyWrong) parts.push("错题");
+    if (state.onlyMark) parts.push("收藏");
+    if (state.paper) parts.push("组卷");
+    var summary = $("quiz-filters-summary");
+    if (summary) {
+      summary.textContent = parts.length ? " · " + parts.join("、") : "";
+      var host = $("quiz-filters");
+      if (host) host.classList.toggle("has-filter", parts.length > 0);
     }
   }
 
@@ -2393,6 +2443,16 @@
       if (action === "home") {
         pauseTimer();
         setView("home");
+        return;
+      }
+
+      // 误触退出后回到原进度：state.pool / pos / session 都还在，直接切视图即可
+      if (action === "resume") {
+        if (!state.session || !state.pool.length) {
+          homeNote("没有进行中的练习，先选一种方式开始吧。");
+          return;
+        }
+        setView("practice");
         return;
       }
 
@@ -3462,9 +3522,13 @@
   function syncUrl() {
     // 记录 / 答卷回看 / 清单都不是「题目状态」，不往地址栏写参数
     if (state.view === "records" || state.view === "session" || state.view === "list") return;
+    // 误触退出保护：回到首页但练习还没交卷时，地址栏保留练习参数。
+    // 这样刷新页面 init 会读回同一题池与位置，不会静默丢进度。
+    var effective = state.view;
+    if (state.view === "home" && state.session && state.pool.length) effective = "practice";
     var params = [];
-    if (state.view === "search") params.push("mode=search");
-    if (state.view === "practice") {
+    if (effective === "search") params.push("mode=search");
+    if (effective === "practice") {
       if (state.paper) {
         params.push("paper=" + encodeURIComponent(paperParam(state.paper)));
         params.push("seed=" + state.paper.seed);

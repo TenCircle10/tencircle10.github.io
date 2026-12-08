@@ -201,6 +201,13 @@ html[data-quiz-slow-seen] .quiz-home-tip {
   }
 }
 
+/* 误触退出后的「继续练习」入口：虚线边区别于从头开始的实心主按钮 */
+.quiz-home-btn--resume {
+  border-style: dashed;
+  border-color: var(--q-accent);
+  color: var(--q-accent);
+}
+
 .quiz-home-count {
   margin-left: 2px;
   padding: 1px 7px;
@@ -676,11 +683,55 @@ html[data-quiz-slow-seen] .quiz-home-tip {
 
 /* ---------------------------- 筛选 chips ---------------------------- */
 
+/* 筛选默认收起，只留一行「筛选」开关，把屏幕高度让给题目 */
 .quiz-filters {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.quiz-filters.has-filter {
+  margin-bottom: 14px;
+}
+
+.quiz-filters-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 3px 12px;
+  border: 1px solid var(--q-border);
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--q-muted);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: color 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+}
+
+.quiz-filters.has-filter .quiz-filters-toggle {
+  border-color: var(--q-accent);
+  color: var(--q-accent);
+}
+
+.quiz-filters-caret {
+  display: inline-block;
+  width: 1em;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.quiz-filters-summary {
+  opacity: 0.9;
+}
+
+.quiz-filters-body {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 18px;
-  margin: 14px 0 18px;
 }
 
 .quiz-chip-group {
@@ -1358,7 +1409,7 @@ html[data-theme="dark"] .quiz-thumb-img {
     align-items: flex-start;
   }
 
-  .quiz-filters {
+  .quiz-filters-body {
     gap: 8px 12px;
   }
 

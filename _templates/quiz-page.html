@@ -48,6 +48,11 @@ sitemap: false
      它同时用在搜索框下方的静态提示与「没找到」时的引导，写错科目会误导读者。
  14. `short` 类型显示为填空题（输入框 + 提交），不再用「会 / 不会」自评；
      判分忽略空格与标点，答案里用 `、` / `，` / `//` 列多个要点时填对一项即可。
+ 15. 筛选条默认收起（`#quiz-filters-toggle` 控制 `#quiz-filters-body` 的 hidden），
+     标题旁显示当前条件摘要；别让两行 chip 常驻挤占题目空间。
+ 16. 误触「← 题库首页」要能回来：`#quiz-home-resume` 由 `updateHome()` 按
+     `state.session` 显隐，`data-home-action="resume"` 直接切回 practice；
+     `syncUrl()` 在 home 且有进行中练习时保留练习参数，刷新也不丢进度。
   =====================================================================
 -->
 
@@ -102,6 +107,9 @@ sitemap: false
     </p>
 
     <div class="quiz-home-actions">
+      <!-- 误触「← 题库首页」退出时用来回到刚才那题；没进行中的练习时隐藏 -->
+      <button type="button" class="quiz-home-btn quiz-home-btn--resume" id="quiz-home-resume"
+              data-home-action="resume" hidden>继续练习</button>
       <button type="button" class="quiz-home-btn quiz-home-btn--primary" data-home-action="start">开始刷题</button>
       <button type="button" class="quiz-home-btn" data-home-action="paper">自定义组卷</button>
       <button type="button" class="quiz-home-btn" data-home-action="wrong">
@@ -321,20 +329,27 @@ sitemap: false
     <button type="button" class="quiz-paper-exit" id="quiz-paper-exit">退出组卷</button>
   </div>
 
-  <!-- 刷题：筛选条（组卷时隐藏） -->
+  <!-- 刷题：筛选条（默认收起，给题目让空间；组卷时隐藏） -->
   <div class="quiz-filters" id="quiz-filters" hidden>
-    <div class="quiz-chip-group" role="group" aria-label="题型">
-      <button type="button" class="quiz-chip is-active" data-filter="type" data-value="">全部</button>
-      <button type="button" class="quiz-chip" data-filter="type" data-value="single">选择</button>
-      <button type="button" class="quiz-chip" data-filter="type" data-value="judge">判断</button>
-      <button type="button" class="quiz-chip" data-filter="type" data-value="numeric">数值</button>
-      <button type="button" class="quiz-chip" data-filter="type" data-value="match">匹配</button>
-    </div>
-    <div class="quiz-chip-group" role="group" aria-label="附加筛选">
-      <button type="button" class="quiz-chip" data-filter="img">含图</button>
-      <button type="button" class="quiz-chip" data-filter="solution">有详解</button>
-      <button type="button" class="quiz-chip" data-filter="wrong">只刷错题</button>
-      <button type="button" class="quiz-chip" data-filter="mark">只刷收藏</button>
+    <button type="button" class="quiz-filters-toggle" id="quiz-filters-toggle"
+            aria-expanded="false" aria-controls="quiz-filters-body">
+      <span class="quiz-filters-caret" aria-hidden="true">▸</span>
+      筛选<span class="quiz-filters-summary" id="quiz-filters-summary"></span>
+    </button>
+    <div class="quiz-filters-body" id="quiz-filters-body" hidden>
+      <div class="quiz-chip-group" role="group" aria-label="题型">
+        <button type="button" class="quiz-chip is-active" data-filter="type" data-value="">全部</button>
+        <button type="button" class="quiz-chip" data-filter="type" data-value="single">选择</button>
+        <button type="button" class="quiz-chip" data-filter="type" data-value="judge">判断</button>
+        <button type="button" class="quiz-chip" data-filter="type" data-value="numeric">数值</button>
+        <button type="button" class="quiz-chip" data-filter="type" data-value="match">匹配</button>
+      </div>
+      <div class="quiz-chip-group" role="group" aria-label="附加筛选">
+        <button type="button" class="quiz-chip" data-filter="img">含图</button>
+        <button type="button" class="quiz-chip" data-filter="solution">有详解</button>
+        <button type="button" class="quiz-chip" data-filter="wrong">只刷错题</button>
+        <button type="button" class="quiz-chip" data-filter="mark">只刷收藏</button>
+      </div>
     </div>
   </div>
 

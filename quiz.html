@@ -45,7 +45,7 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
        少引它，点明暗开关只会换图标、页面底色不动 —— 三页必须都引。 -->
   <link rel="stylesheet" href="/assets/css/publications.css?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="/assets/css/notes.css?v={{ site.time | date: '%s' }}">
-  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261208a">
+  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261208b">
 </head>
 <body>
 
@@ -71,6 +71,9 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
     </p>
 
     <div class="quiz-home-actions">
+      <!-- 误触「← 题库首页」退出时用来回到刚才那题；没进行中的练习时隐藏 -->
+      <button type="button" class="quiz-home-btn quiz-home-btn--resume" id="quiz-home-resume"
+              data-home-action="resume" hidden>继续练习</button>
       <button type="button" class="quiz-home-btn quiz-home-btn--primary" data-home-action="start">开始刷题</button>
       <button type="button" class="quiz-home-btn" data-home-action="paper">自定义组卷</button>
       <button type="button" class="quiz-home-btn" data-home-action="wrong">
@@ -293,20 +296,27 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
     <button type="button" class="quiz-paper-exit" id="quiz-paper-exit">退出组卷</button>
   </div>
 
-  <!-- 刷题：筛选条（组卷时隐藏） -->
+  <!-- 刷题：筛选条（默认收起，给题目让空间；组卷时隐藏） -->
   <div class="quiz-filters" id="quiz-filters" hidden>
-    <div class="quiz-chip-group" role="group" aria-label="题型">
-      <button type="button" class="quiz-chip is-active" data-filter="type" data-value="">全部</button>
-      <button type="button" class="quiz-chip" data-filter="type" data-value="single">选择</button>
-      <button type="button" class="quiz-chip" data-filter="type" data-value="judge">判断</button>
-      <button type="button" class="quiz-chip" data-filter="type" data-value="numeric">数值</button>
-      <button type="button" class="quiz-chip" data-filter="type" data-value="match">匹配</button>
-    </div>
-    <div class="quiz-chip-group" role="group" aria-label="附加筛选">
-      <button type="button" class="quiz-chip" data-filter="img">含图</button>
-      <button type="button" class="quiz-chip" data-filter="solution">有详解</button>
-      <button type="button" class="quiz-chip" data-filter="wrong">只刷错题</button>
-      <button type="button" class="quiz-chip" data-filter="mark">只刷收藏</button>
+    <button type="button" class="quiz-filters-toggle" id="quiz-filters-toggle"
+            aria-expanded="false" aria-controls="quiz-filters-body">
+      <span class="quiz-filters-caret" aria-hidden="true">▸</span>
+      筛选<span class="quiz-filters-summary" id="quiz-filters-summary"></span>
+    </button>
+    <div class="quiz-filters-body" id="quiz-filters-body" hidden>
+      <div class="quiz-chip-group" role="group" aria-label="题型">
+        <button type="button" class="quiz-chip is-active" data-filter="type" data-value="">全部</button>
+        <button type="button" class="quiz-chip" data-filter="type" data-value="single">选择</button>
+        <button type="button" class="quiz-chip" data-filter="type" data-value="judge">判断</button>
+        <button type="button" class="quiz-chip" data-filter="type" data-value="numeric">数值</button>
+        <button type="button" class="quiz-chip" data-filter="type" data-value="match">匹配</button>
+      </div>
+      <div class="quiz-chip-group" role="group" aria-label="附加筛选">
+        <button type="button" class="quiz-chip" data-filter="img">含图</button>
+        <button type="button" class="quiz-chip" data-filter="solution">有详解</button>
+        <button type="button" class="quiz-chip" data-filter="wrong">只刷错题</button>
+        <button type="button" class="quiz-chip" data-filter="mark">只刷收藏</button>
+      </div>
     </div>
   </div>
 
