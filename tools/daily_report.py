@@ -52,12 +52,13 @@ def query_day(token, account, day):
     """拉近 24 小时（UTC）的总访客、逐页、国家、来源、设备、性能。"""
     start = day + "T00:00:00Z"
     end = (dt.date.fromisoformat(day) + dt.timedelta(days=1)).isoformat() + "T00:00:00Z"
+    # 注意：GraphQL 查询体必须保持纯 ASCII —— CF 解析器不接受中文全角字符，
+    # 连 # 注释里的中文也会触发 "Unexpected character" 语法错误。
+    # rumPageloadEventsAdaptiveGroups 只暴露 count/dimensions/avg，没有 uniq。
     q = """
     query DayStats($account: String!, $start: Time!, $end: Time!, $host: String!) {
       viewer {
         accounts(filter: { accountTag: $account }) {
-          # rumPageloadEventsAdaptiveGroups 只暴露 count/dimensions/avg，
-          # 没有 uniq 字段（uniq.uniques 只在 httpRequests1h/1dGroups 上有效）。
           visitors: rumPageloadEventsAdaptiveGroups(
             filter: { datetime_geq: $start, datetime_lt: $end, requestHost: $host }
             limit: 1
