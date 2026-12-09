@@ -1,7 +1,6 @@
 {
-  "date": "",
+  "date": "2026-12-08",
   "today_visitors": null,
-  "today_views": null,
-  "generated": "",
-  "note": "占位文件：等待 GitHub Actions 首次运行 tools/daily_report.py 覆盖。today_visitors 为 null 时前台隐藏小字，不显示 0。"
+  "today_views": 0,
+  "generated": "2026-12-09T16:20:58.615014Z"
 }
