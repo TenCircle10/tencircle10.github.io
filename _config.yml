@@ -43,6 +43,13 @@ font: "Serif" # or "Sans Serif"
 # Please remove this if you don't use Google Analytics
 # google_analytics: UA-111540567-4
 
+# Cloudflare Web Analytics：beacon token 只用于上报，公开写进源码无妨（不是密钥）。
+# 后台逐页报表在 CF 面板看；每日 MD 导出见 tools/daily_report.py。
+cf_analytics_token: d10790173daa467db1d27421ab5bb429
+# 前台底部显示「今日访客」小字：读 assets/stats/today.json（由每日报告脚本写入）。
+# 生成脚本没跑 / 取不到 JSON 时自动隐藏，不显示占位数字。
+show_today_visitors: true
+
 # Use this project as a remote theme for GitHub Pages
 # See the guide here: https://docs.github.com/en/pages/setting-up-a-github-pages-site-with-jekyll/adding-a-theme-to-your-github-pages-site-using-jekyll
 remote_theme: yaoyao-liu/minimal-light@2.0
@@ -80,6 +87,7 @@ exclude:
   - sync_notes.py
   - quiz_validate.py
   - source_audit.py
+  - tools/
   - AI题库怪题清单.docx
   - deploy.ps1
   - "发布博客.bat"

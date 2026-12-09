@@ -1,0 +1,7 @@
+{
+  "date": "",
+  "today_visitors": 0,
+  "today_views": 0,
+  "generated": "",
+  "note": "占位文件：待 CF API 凭证配置后由 tools/daily_report.py 自动覆盖。前台在拿到真实数字前隐藏小字。"
+}

@@ -1427,6 +1427,30 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 - 校验：纯文字页 0 图、图文页页数=图数、无缺失图；入口 15 链接与 15 md permalink 一一对应；
   新内容无明文邮箱。本机无 Jekyll，按 2.4 不做渲染验证。
 
+### 4.11.3 访问统计（Cloudflare Web Analytics + 每日 MD 报告）
+- **注入点只有一个 include**：`_includes/site-analytics.html`，在 **6 个页面**
+  的 `{% include back-nav.html %}` 之后引入：`_layouts/note.html`、`_layouts/homepage.html`、
+  `quiz.html`、`review/index.html`、`review/questions.html`、`mechanical-courseware/index.html`。
+  后 4 个是 `layout: null` 独立页、不走布局——**只改布局会漏掉一半**。
+- **CF beacon**：`_config.yml` 的 `cf_analytics_token`（只上报用，公开写源码无妨）。
+  beacon 只负责发数据，**不能读**；逐页报表在 CF 面板看，或用下面的脚本导出。
+- **前台「今日访客」小字**：`show_today_visitors: true` 时显示，读
+  `assets/stats/today.json`（由每日脚本写入），取不到就整块 `hidden`、不留 0 占位。
+  样式写在 include 内联（4 个独立页各有自己的 CSS，没有公共自定义样式表）。
+- **每日报告脚本** `tools/daily_report.py`（已加入 `_config.yml` 的 exclude）：
+  - 凭证从环境变量读：`CF_API_TOKEN`（权限 Account→Analytics→Read）、`CF_ACCOUNT_ID`，
+    不写进源码。
+  - GraphQL 端点 `https://api.cloudflare.com/client/v4/graphql`，dataset
+    `rumPageloadEventsAdaptiveGroups`（按 `requestPath` / 国家 / 来源 / 设备聚合）、
+    `rumPerformanceEventsAdaptiveGroups`（加载性能，单位微秒）。
+    区间是 UTC 左闭右开，默认统计**昨天**。
+  - 产物：`stats/YYYY-MM-DD.md`（总览 / 逐页 PV / 国家 / 来源 / 设备 / 性能）、
+    `stats/index.md`（报告索引，permalink `/stats/`）、`assets/stats/today.json`。
+  - `python tools/daily_report.py --dry-run` 只打印将查询的日期，不请求。
+- **数据留存**：CF 明细 7 天后会被采样，MD 报告是当时的快照，长期逐页数字以仓库为准。
+- **待办**：定时任务（每天自动跑脚本）需凭证到位后再建；`rumPageloadEventsAdaptiveGroups`
+  的维度字段（尤其 `visitors` 的 `uniq.uniques`）需在真实凭证下验证一次，字段名可能随 CF 版本调整。
+
 ---
 
 ### 4.12 题库源覆盖审计（源文件里的题是不是都入库了）

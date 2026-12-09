@@ -1,0 +1,34 @@
+<!-- ============ 站点统计（统一注入点）============
+     两类数据：
+       1) Cloudflare Web Analytics：beacon 只负责上报，后台逐页报表看 CF 面板，
+          或用 tools/daily_report.py 每天导出 MD。token 在 _config.yml 配。
+       2) 前台「今日访客」：读 /assets/stats/today.json（由每日报告脚本写入），
+          取不到就整块隐藏，不显示 0、不留占位 —— 避免误导。
+     所有页面都在 back-nav 后 include 本文件：note.html / homepage.html /
+     quiz.html / review/index.html / review/questions.html /
+     mechanical-courseware/index.html 共 6 处。 -->
+{% if site.cf_analytics_token %}
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon='{"token": "{{ site.cf_analytics_token }}"}'></script>
+{% endif %}
+
+{% if site.show_today_visitors %}
+<p class="site-today-visitors" id="site-today-visitors" hidden
+   title="今日访客数（每天更新）"
+   style="margin:18px auto 6px;text-align:center;font-size:.72rem;line-height:1.4;color:var(--text-muted,#888);opacity:.75;">今日访客 · <span id="site-today-count">—</span></p>
+<script>
+(function () {
+  var box = document.getElementById("site-today-visitors");
+  var num = document.getElementById("site-today-count");
+  if (!box || !num) return;
+  fetch("/assets/stats/today.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d || typeof d.today_visitors !== "number") return;
+      num.textContent = d.today_visitors;
+      box.hidden = false;
+    })
+    .catch(function () { /* 取不到就不显示，不留占位 */ });
+})();
+</script>
+{% endif %}
