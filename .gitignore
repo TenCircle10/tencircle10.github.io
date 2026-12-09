@@ -24,3 +24,8 @@ _icon-src/
 
 # 笔记重构前的原始备份（本地保留，不入库）
 origin_backup/
+
+# 访问统计明文日报与汇总：只在 Actions runner 内临时生成，
+# 加密成 assets/stats/vault.enc 后入库，明文绝不进仓库。
+stats/20??-??-??.md
+assets/stats/history.json

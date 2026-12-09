@@ -228,52 +228,36 @@ def update_history(day, views, uv, page_count):
 
 
 def write_index():
-    """生成 /stats/ 仪表盘：顶部最近 7 天表格，下面全部日报链接。"""
-    rows = []
-    if os.path.exists(HISTORY_FILE):
-        try:
-            with io.open(HISTORY_FILE, encoding="utf-8") as f:
-                rows = json.load(f).get("days", [])
-        except (ValueError, OSError):
-            rows = []
-    days = [r.get("date", "") for r in rows if r.get("date")]
+    """生成 /stats/ 解锁页：内容固定，不含任何统计数字（数字在密文里）。
 
+    页面只放一个密码表单，解密与渲染交给 assets/stats/unlock.js。
+    这里不读 history —— 明文数字绝不落到 stats/index.md。
+    """
     lines = [
         "---",
         "layout: note",
         'title: "站点访问统计"',
         'permalink: "/stats/"',
-        'description: "站点每日访问统计仪表盘：最近 7 天 PV/UV 与逐页明细。"',
+        'description: "站点访问统计（加密）：输入密码后在本机解密显示。"',
         "home_link: false",
         "---",
         "",
         "# 站点访问统计",
         "",
-        "每天自动生成的访问日报，逐页浏览量以本仓库快照长期留存",
-        "（Cloudflare 后台明细 7 天后会被采样）。",
+        "报表以密文保存。输入密码后在**本机浏览器**解密显示——密码不会发送到",
+        "任何服务器，也不会保存在本机（刷新后需重新输入）。",
         "",
-        "## 最近 7 天",
+        '<form id="stats-unlock" style="margin:18px 0;">',
+        '  <input type="password" id="stats-pass" placeholder="访问密码" autocomplete="off"',
+        '         style="padding:6px 10px;border:1px solid var(--border-color,#ccc);border-radius:4px;" />',
+        '  <button type="submit" style="padding:6px 14px;">解锁</button>',
+        '  <span id="stats-msg" style="margin-left:10px;color:var(--text-muted,#888);font-size:.8rem;"></span>',
+        "</form>",
         "",
-        "| 日期 | 浏览量（PV） | 独立访客（UV） | 被访问页面数 |",
-        "|---|---:|---:|---:|",
+        '<div id="stats-view" hidden></div>',
+        "",
+        '<script src="/assets/stats/unlock.js"></script>',
     ]
-    recent = rows[:7]
-    if recent:
-        for r in recent:
-            d = r.get("date", "")
-            pv = r.get("pv", 0)
-            uv = r.get("uv")
-            pages = r.get("pages", 0)
-            uv_text = "—" if uv is None else str(uv)
-            lines.append("| [%s](/stats/%s/) | %s | %s | %s |" % (d, d, pv, uv_text, pages))
-    else:
-        lines.append("| （暂无数据） | — | — | — |")
-
-    lines += ["", "> 点日期看当天逐页 / 国家 / 来源 / 设备明细。", "", "## 全部日报", ""]
-    for d in days:
-        lines.append("- [%s](/stats/%s/)" % (d, d))
-    if not days:
-        lines.append("（暂无报告）")
     io.open(os.path.join(STATS_DIR, "index.md"), "w", encoding="utf-8", newline="\n").write(
         "\n".join(lines) + "\n"
     )

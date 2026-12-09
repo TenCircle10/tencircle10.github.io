@@ -2,23 +2,22 @@
 layout: note
 title: "站点访问统计"
 permalink: "/stats/"
-description: "站点每日访问统计仪表盘：最近 7 天 PV/UV 与逐页明细。"
+description: "站点访问统计（加密）：输入密码后在本机解密显示。"
 home_link: false
 ---
 
 # 站点访问统计
 
-每天自动生成的访问日报，逐页浏览量以本仓库快照长期留存
-（Cloudflare 后台明细 7 天后会被采样）。
+报表以密文保存。输入密码后在**本机浏览器**解密显示——密码不会发送到
+任何服务器，也不会保存在本机（刷新后需重新输入）。
 
-## 最近 7 天
+<form id="stats-unlock" style="margin:18px 0;">
+  <input type="password" id="stats-pass" placeholder="访问密码" autocomplete="off"
+         style="padding:6px 10px;border:1px solid var(--border-color,#ccc);border-radius:4px;" />
+  <button type="submit" style="padding:6px 14px;">解锁</button>
+  <span id="stats-msg" style="margin-left:10px;color:var(--text-muted,#888);font-size:.8rem;"></span>
+</form>
 
-| 日期 | 浏览量（PV） | 独立访客（UV） | 被访问页面数 |
-|---|---:|---:|---:|
-| （暂无数据） | — | — | — |
+<div id="stats-view" hidden></div>
 
-> 点日期看当天逐页 / 国家 / 来源 / 设备明细。
-
-## 全部日报
-
-（暂无报告）
+<script src="/assets/stats/unlock.js"></script>

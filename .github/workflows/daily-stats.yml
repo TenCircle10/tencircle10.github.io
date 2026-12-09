@@ -35,7 +35,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 拉取统计并生成日报
+      - name: 拉取统计并生成明文（仅本次 runner 内，不入库）
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
@@ -48,14 +48,21 @@ jobs:
             python tools/daily_report.py
           fi
 
+      - name: 加密报表为 vault.enc
+        env:
+          PASSWORD: ${{ secrets.PASSWORD }}
+        run: node tools/encrypt_stats.js
+
       - name: 提交统计产物
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add stats/ assets/stats/today.json
+          # 明文 stats/YYYY-MM-DD.md 与 history.json 被 .gitignore 排除，
+          # 只提交密文 vault.enc、解锁页、解密脚本与首页公开今日访客数。
+          git add stats/index.md assets/stats/vault.enc assets/stats/unlock.js assets/stats/today.json
           if git diff --cached --quiet; then
             echo "统计产物无变化，跳过提交。"
           else
-            git commit -m "chore(stats): 自动生成每日访问统计日报"
+            git commit -m "chore(stats): 更新加密访问统计报表"
             git push
           fi
