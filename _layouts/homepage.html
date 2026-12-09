@@ -51,7 +51,16 @@
       <header>
         
         {% if site.avatar %}
-        <a class="image avatar" href="/stats/"><img src="{{ site.avatar }}" alt="avatar" /></a>
+        <!-- 头像点进统计页：热区只留图片本身（含 padding 的圆形），不再用整块 <a>；
+             不加 href 是为了让悬浮变手型、图片外空白也可点的范围一起消失。 -->
+        <a class="image avatar"><img src="{{ site.avatar }}" alt="avatar" id="avatar-stats-link" style="cursor:default;" /></a>
+        <script>
+        (function () {
+          var img = document.getElementById("avatar-stats-link");
+          if (!img) return;
+          img.addEventListener("click", function () { location.href = "/stats/"; });
+        })();
+        </script>
         {% endif %}
 
         <h1>{{ site.title }}</h1>

@@ -1458,9 +1458,15 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     `CF_ACCOUNT_ID`，在 workflow 里以 `env` 注入，源码不存明文。
   - workflow 权限 `contents: write`，跑完把 `stats/` 与 `assets/stats/`
     提交回仓库（有变更才 commit）；`concurrency` 防并发写同一批文件。
-- **查看入口（仪表盘）**：头像 `<a class="image avatar" href="/stats/">` 点击进
-  `/stats/`；按 szy 要求**不加 `title` / `aria-label`**，鼠标悬浮不弹提示，
-  但点击仍可进入（头像原本是无 href 的 `<a>`，挂链接即可，无需改 CSS）。
+- **查看入口（仪表盘）**：点主页头像进 `/stats/`。按 szy 要求反复调整后的定稿：
+  - `<a class="image avatar">` **不加 href**（原本就没有），点击行为绑在 `<img>`
+    上（`id="avatar-stats-link"`，click → `location.href="/stats/"`）。
+    原因：头像 CSS 宽度是 `8em`、圆形图片只占中间约 98px，若给 `<a>` 挂 href，
+    右侧多出的空白也成热区（判定范围太大）；且 `<a href>` 悬浮会变手型。
+    改成图片本身可点后，热区只剩圆形图片、悬浮 `cursor:default` 不变。
+  - 不加 `title` / `aria-label`，悬浮不弹任何提示。
+  - 两套 SCSS（`minimal-light.scss` / `minimal-light-no-dark-mode.scss`）的头像
+    尺寸规则未动——视觉完全一致，只换了点击绑定方式。
   - `assets/stats/history.json` 是仪表盘数据源：`update_history()` 按日期 upsert、
     倒序、最多留 90 天。仪表盘只读它、不扫 `stats/*.md`，MD 被删也不丢数字。
   - `write_index()` 生成 `/stats/` 页：顶部「最近 7 天」表格（PV/UV/页面数，日期
