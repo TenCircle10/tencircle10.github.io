@@ -1458,8 +1458,9 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     `CF_ACCOUNT_ID`，在 workflow 里以 `env` 注入，源码不存明文。
   - workflow 权限 `contents: write`，跑完把 `stats/` 与 `assets/stats/`
     提交回仓库（有变更才 commit）；`concurrency` 防并发写同一批文件。
-- **查看入口（仪表盘）**：主页头像 `<a class="image avatar" href="/stats/">` 点进
-  `/stats/`（头像原本是无 href 的 `<a>`，直接挂链接即可，无需改 CSS）。
+- **查看入口（仪表盘）**：头像 `<a class="image avatar" href="/stats/">` 点击进
+  `/stats/`；按 szy 要求**不加 `title` / `aria-label`**，鼠标悬浮不弹提示，
+  但点击仍可进入（头像原本是无 href 的 `<a>`，挂链接即可，无需改 CSS）。
   - `assets/stats/history.json` 是仪表盘数据源：`update_history()` 按日期 upsert、
     倒序、最多留 90 天。仪表盘只读它、不扫 `stats/*.md`，MD 被删也不丢数字。
   - `write_index()` 生成 `/stats/` 页：顶部「最近 7 天」表格（PV/UV/页面数，日期
