@@ -14,64 +14,56 @@ home_link: false
 
 运动
 
-![page 1](/assets/review/mechanical/motion/extracted/image-001.png)
+![page 1](/assets/review/mechanical/motion/extracted/image-001.jpg)
 
 <!-- Page 2 -->
 
-2
 运动
 • 运动
 • 原动机
 • 运动副
 • 运动链
 
-![page 2](/assets/review/mechanical/motion/extracted/image-002.png)
+![page 2](/assets/review/mechanical/motion/extracted/image-002.jpg)
 
 <!-- Page 3 -->
 
-3
-/ 110
 运动
 
-![page 3](/assets/review/mechanical/motion/extracted/image-003.png)
+![page 3](/assets/review/mechanical/motion/extracted/image-003.jpg)
 
 <!-- Page 4 -->
 
-4
 -位移（轨迹）
 -速度
 -加速度
 运动
 
-![page 4](/assets/review/mechanical/motion/extracted/image-004.png)
+![page 4](/assets/review/mechanical/motion/extracted/image-004.jpg)
 
 <!-- Page 5 -->
 
-5
 -位移（轨迹）
 运动
 
-![page 5](/assets/review/mechanical/motion/extracted/image-005.png)
+![page 5](/assets/review/mechanical/motion/extracted/image-005.jpg)
 
 <!-- Page 6 -->
 
-6
 运动
 -位移（轨迹）
 
-![page 6](/assets/review/mechanical/motion/extracted/image-006.png)
+![page 6](/assets/review/mechanical/motion/extracted/image-006.jpg)
 
 <!-- Page 7 -->
 
-7
 运动
 -位移（轨迹）
 
-![page 7](/assets/review/mechanical/motion/extracted/image-007.png)
+![page 7](/assets/review/mechanical/motion/extracted/image-007.jpg)
 
 <!-- Page 8 -->
 
-8
 45°45°
 lAD
 r
@@ -80,30 +72,27 @@ r
 运动
 -位移（轨迹）
 
-![page 8](/assets/review/mechanical/motion/extracted/image-008.png)
+![page 8](/assets/review/mechanical/motion/extracted/image-008.jpg)
 
 <!-- Page 9 -->
 
-9
 运动
 -速度、加速度
 
-![page 9](/assets/review/mechanical/motion/extracted/image-009.png)
+![page 9](/assets/review/mechanical/motion/extracted/image-009.jpg)
 
 <!-- Page 10 -->
 
-10
 已知：输入轴匀速旋转运动
 求：输出轴角度、角速度和
 角加速度的变化规律
 运动
 -位移（轨迹）
 
-![page 10](/assets/review/mechanical/motion/extracted/image-010.png)
+![page 10](/assets/review/mechanical/motion/extracted/image-010.jpg)
 
 <!-- Page 11 -->
 
-11
 3’
 It’s wonderful, stupendous, colossal
 It wakes up all of my loves
@@ -126,11 +115,10 @@ It’s a do nothing machine I am told.
 Lawrence Wahlstrom
 Do nothing machine
 
-![page 11](/assets/review/mechanical/motion/extracted/image-011.png)
+![page 11](/assets/review/mechanical/motion/extracted/image-011.jpg)
 
 <!-- Page 12 -->
 
-12
 原运动
 原动机
 传动机构
@@ -143,11 +131,10 @@ Do nothing machine
 ▲完成机器功能
 运动传递
 
-![page 12](/assets/review/mechanical/motion/extracted/image-012.png)
+![page 12](/assets/review/mechanical/motion/extracted/image-012.jpg)
 
 <!-- Page 13 -->
 
-13
 ▼摩擦传动
 -摩擦轮传动
 -带传动
@@ -178,22 +165,20 @@ Do nothing machine
 • …
 传动
 
-![page 13](/assets/review/mechanical/motion/extracted/image-013.png)
+![page 13](/assets/review/mechanical/motion/extracted/image-013.jpg)
 
 <!-- Page 14 -->
 
-14
 -传动效率：
 输出功率与输入功率之比
 传动能量
 η = Wr
 Wd
 
-![page 14](/assets/review/mechanical/motion/extracted/image-014.png)
+![page 14](/assets/review/mechanical/motion/extracted/image-014.jpg)
 
 <!-- Page 15 -->
 
-15
 -传动比：
 速比，主动件与从动件的速度之比
 𝑖= 𝑣𝑖
@@ -202,11 +187,10 @@ Wd
 𝜔𝑜
 运动速度转换
 
-![page 15](/assets/review/mechanical/motion/extracted/image-015.png)
+![page 15](/assets/review/mechanical/motion/extracted/image-015.jpg)
 
 <!-- Page 16 -->
 
-16
 机器执行部分
 的运动形式
 原动机的
@@ -225,59 +209,51 @@ Wd
 连杆机构
 运动形式转换
 
-![page 16](/assets/review/mechanical/motion/extracted/image-016.png)
+![page 16](/assets/review/mechanical/motion/extracted/image-016.jpg)
 
 <!-- Page 17 -->
 
-17
 6’
 运动传递
 
-![page 17](/assets/review/mechanical/motion/extracted/image-017.png)
+![page 17](/assets/review/mechanical/motion/extracted/image-017.jpg)
 
 <!-- Page 18 -->
 
-18
-/ 110
 原动机
 
-![page 18](/assets/review/mechanical/motion/extracted/image-018.png)
+![page 18](/assets/review/mechanical/motion/extracted/image-018.jpg)
 
 <!-- Page 19 -->
 
-19
 -化石
 能量
 
-![page 19](/assets/review/mechanical/motion/extracted/image-019.png)
+![page 19](/assets/review/mechanical/motion/extracted/image-019.jpg)
 
 <!-- Page 20 -->
 
-20
 -自然
 能量
 
-![page 20](/assets/review/mechanical/motion/extracted/image-020.png)
+![page 20](/assets/review/mechanical/motion/extracted/image-020.jpg)
 
 <!-- Page 21 -->
 
-21
 能量
 -人
 
-![page 21](/assets/review/mechanical/motion/extracted/image-021.png)
+![page 21](/assets/review/mechanical/motion/extracted/image-021.jpg)
 
 <!-- Page 22 -->
 
-22
 能量
 -动物
 
-![page 22](/assets/review/mechanical/motion/extracted/image-022.png)
+![page 22](/assets/review/mechanical/motion/extracted/image-022.jpg)
 
 <!-- Page 23 -->
 
-23
 原动机
 -一次原动机
 使用自然界能源，直接将自然界能源
@@ -288,11 +264,10 @@ Wd
 械能，如电动机、液压马达等。
 -能量
 
-![page 23](/assets/review/mechanical/motion/extracted/image-023.png)
+![page 23](/assets/review/mechanical/motion/extracted/image-023.jpg)
 
 <!-- Page 24 -->
 
-24
 原动机
 -运动形式
 -往复摆动
@@ -317,46 +292,41 @@ Wd
 伺服电动机
 步进电动机
 
-![page 24](/assets/review/mechanical/motion/extracted/image-024.png)
+![page 24](/assets/review/mechanical/motion/extracted/image-024.jpg)
 
 <!-- Page 25 -->
 
-25
 原动机
 Savery，1698
 Newcomen，1705
 Watt，1765
 -蒸汽机
 
-![page 25](/assets/review/mechanical/motion/extracted/image-025.png)
+![page 25](/assets/review/mechanical/motion/extracted/image-025.jpg)
 
 <!-- Page 26 -->
 
-26
 原动机
 Stephenson，1814
 -蒸汽机
 
-![page 26](/assets/review/mechanical/motion/extracted/image-026.png)
+![page 26](/assets/review/mechanical/motion/extracted/image-026.jpg)
 
 <!-- Page 27 -->
 
-27
 汽轮机
 6’
 
-![page 27](/assets/review/mechanical/motion/extracted/image-027.png)
+![page 27](/assets/review/mechanical/motion/extracted/image-027.jpg)
 
 <!-- Page 28 -->
 
-28
 汽轮机
 
-![page 28](/assets/review/mechanical/motion/extracted/image-028.png)
+![page 28](/assets/review/mechanical/motion/extracted/image-028.jpg)
 
 <!-- Page 29 -->
 
-29
 原动机
 Huygens，1670
 Lebon，1801
@@ -366,30 +336,27 @@ Benz，1886
 Diesel，1892
 -内燃机
 
-![page 29](/assets/review/mechanical/motion/extracted/image-029.png)
+![page 29](/assets/review/mechanical/motion/extracted/image-029.jpg)
 
 <!-- Page 30 -->
 
-30
 内燃机
 3’
 Diesel
 
-![page 30](/assets/review/mechanical/motion/extracted/image-030.png)
+![page 30](/assets/review/mechanical/motion/extracted/image-030.jpg)
 
 <!-- Page 31 -->
 
-31
 原动机
 Faraday，1821
 Gramme，1873
 -电机
 
-![page 31](/assets/review/mechanical/motion/extracted/image-031.png)
+![page 31](/assets/review/mechanical/motion/extracted/image-031.jpg)
 
 <!-- Page 32 -->
 
-32
 原动机
 -电机实现电能和机械能相互转换
 -电动机将电能转换成为机械能
@@ -402,85 +369,72 @@ Gramme，1873
 和传递为目的
 -发电机将机械能转换成为电能
 
-![page 32](/assets/review/mechanical/motion/extracted/image-032.png)
+![page 32](/assets/review/mechanical/motion/extracted/image-032.jpg)
 
 <!-- Page 33 -->
 
-33
 原动机
 -控制电机：伺服电机、步进电机
 
-![page 33](/assets/review/mechanical/motion/extracted/image-033.png)
+![page 33](/assets/review/mechanical/motion/extracted/image-033.jpg)
 
 <!-- Page 34 -->
 
-34
 原动机
 -直线电机
 
-![page 34](/assets/review/mechanical/motion/extracted/image-034.png)
+![page 34](/assets/review/mechanical/motion/extracted/image-034.jpg)
 
 <!-- Page 35 -->
 
-35
 原动机
 -气动
 
-![page 35](/assets/review/mechanical/motion/extracted/image-035.png)
+![page 35](/assets/review/mechanical/motion/extracted/image-035.jpg)
 
 <!-- Page 36 -->
 
-36
 原动机
-/ 110
-36
 -气动
 
-![page 36](/assets/review/mechanical/motion/extracted/image-036.png)
+![page 36](/assets/review/mechanical/motion/extracted/image-036.jpg)
 
 <!-- Page 37 -->
 
-37
 原动机
 -液压
 
-![page 37](/assets/review/mechanical/motion/extracted/image-037.png)
+![page 37](/assets/review/mechanical/motion/extracted/image-037.jpg)
 
 <!-- Page 38 -->
 
-38
 原动机
 -液压
 
-![page 38](/assets/review/mechanical/motion/extracted/image-038.png)
+![page 38](/assets/review/mechanical/motion/extracted/image-038.jpg)
 
 <!-- Page 39 -->
 
-39
 原动机
 -电磁
 
-![page 39](/assets/review/mechanical/motion/extracted/image-039.png)
+![page 39](/assets/review/mechanical/motion/extracted/image-039.jpg)
 
 <!-- Page 40 -->
 
-40
 原动机
 -电磁
 
-![page 40](/assets/review/mechanical/motion/extracted/image-040.png)
+![page 40](/assets/review/mechanical/motion/extracted/image-040.jpg)
 
 <!-- Page 41 -->
 
-41
 运动副
-/ 110
 
-![page 41](/assets/review/mechanical/motion/extracted/image-041.png)
+![page 41](/assets/review/mechanical/motion/extracted/image-041.jpg)
 
 <!-- Page 42 -->
 
-42
 4’
 机器
 -机械：完成一定机
@@ -492,30 +446,25 @@ Gramme，1873
 是由若干构件以某
 种形式连接组成的
 
-![page 42](/assets/review/mechanical/motion/extracted/image-042.png)
+![page 42](/assets/review/mechanical/motion/extracted/image-042.jpg)
 
 <!-- Page 43 -->
 
-43
 -最小运动单元
 -由一个零件构成或由多个零件刚性连接而成
 构件
 
-![page 43](/assets/review/mechanical/motion/extracted/image-043.png)
+![page 43](/assets/review/mechanical/motion/extracted/image-043.jpg)
 
 <!-- Page 44 -->
 
-44
-/ 110
-44
 -最小制造单元
 零件
 
-![page 44](/assets/review/mechanical/motion/extracted/image-044.png)
+![page 44](/assets/review/mechanical/motion/extracted/image-044.jpg)
 
 <!-- Page 45 -->
 
-45
 -运动副：两个构件直接接触组成的仍能产生某些相对运动
 的联接
 -运动副元素：两构件上参与接触而构成运动副的部分
@@ -525,11 +474,10 @@ Gramme，1873
 滑块内孔面
 运动副
 
-![page 45](/assets/review/mechanical/motion/extracted/image-045.png)
+![page 45](/assets/review/mechanical/motion/extracted/image-045.jpg)
 
 <!-- Page 46 -->
 
-46
 转动副
 移动副
 齿轮副
@@ -540,27 +488,24 @@ Gramme，1873
 螺旋副
 运动副
 
-![page 46](/assets/review/mechanical/motion/extracted/image-046.png)
+![page 46](/assets/review/mechanical/motion/extracted/image-046.jpg)
 
 <!-- Page 47 -->
 
-47
 -低副面接触，应力低
 运动副
 
-![page 47](/assets/review/mechanical/motion/extracted/image-047.png)
+![page 47](/assets/review/mechanical/motion/extracted/image-047.jpg)
 
 <!-- Page 48 -->
 
-48
 -高副点、线接触，应力高
 运动副
 
-![page 48](/assets/review/mechanical/motion/extracted/image-048.png)
+![page 48](/assets/review/mechanical/motion/extracted/image-048.jpg)
 
 <!-- Page 49 -->
 
-49
 低副
 高副
 高副
@@ -603,30 +548,27 @@ Gramme，1873
 移动副Ⅴ级副
 运动副
 
-![page 49](/assets/review/mechanical/motion/extracted/image-049.png)
+![page 49](/assets/review/mechanical/motion/extracted/image-049.jpg)
 
 <!-- Page 50 -->
 
-50
 在表示构件时，仅关心构件的长度尺寸，不关注构件的材料、截
 面形状及截面尺寸、强度等
 构件的表达
 
-![page 50](/assets/review/mechanical/motion/extracted/image-050.png)
+![page 50](/assets/review/mechanical/motion/extracted/image-050.jpg)
 
 <!-- Page 51 -->
 
-51
 杆、轴构件
 固定构件
 同一构件
 构件的表达
 
-![page 51](/assets/review/mechanical/motion/extracted/image-051.png)
+![page 51](/assets/review/mechanical/motion/extracted/image-051.jpg)
 
 <!-- Page 52 -->
 
-52
 1
 2
 2
@@ -636,11 +578,10 @@ Gramme，1873
 • 转动副
 运动副的表达
 
-![page 52](/assets/review/mechanical/motion/extracted/image-052.png)
+![page 52](/assets/review/mechanical/motion/extracted/image-052.jpg)
 
 <!-- Page 53 -->
 
-53
 1
 2
 1
@@ -664,46 +605,41 @@ Gramme，1873
 1
 运动副的表达
 
-![page 53](/assets/review/mechanical/motion/extracted/image-053.png)
+![page 53](/assets/review/mechanical/motion/extracted/image-053.jpg)
 
 <!-- Page 54 -->
 
-54
 三副构件
 两副构件
 运动副的表达
 
-![page 54](/assets/review/mechanical/motion/extracted/image-054.png)
+![page 54](/assets/review/mechanical/motion/extracted/image-054.jpg)
 
 <!-- Page 55 -->
 
-55
 运动副的表达
 
-![page 55](/assets/review/mechanical/motion/extracted/image-055.png)
+![page 55](/assets/review/mechanical/motion/extracted/image-055.jpg)
 
 <!-- Page 56 -->
 
-56
 运动链
 运动链
 
-![page 56](/assets/review/mechanical/motion/extracted/image-056.png)
+![page 56](/assets/review/mechanical/motion/extracted/image-056.jpg)
 
 <!-- Page 57 -->
 
-57
 若干个构件通过运动副连接起来所组成的可动构件系统
 桁架结构
 运动链
 = 1个构件
 运动链
 
-![page 57](/assets/review/mechanical/motion/extracted/image-057.png)
+![page 57](/assets/review/mechanical/motion/extracted/image-057.jpg)
 
 <!-- Page 58 -->
 
-58
 闭式运动链
 (闭链)
 开式运动链
@@ -727,41 +663,35 @@ Gramme，1873
 空间关系
 运动链
 
-![page 58](/assets/review/mechanical/motion/extracted/image-058.png)
+![page 58](/assets/review/mechanical/motion/extracted/image-058.jpg)
 
 <!-- Page 59 -->
 
-59
 运动链
 
-![page 59](/assets/review/mechanical/motion/extracted/image-059.png)
+![page 59](/assets/review/mechanical/motion/extracted/image-059.jpg)
 
 <!-- Page 60 -->
 
-60
 运动链
 
-![page 60](/assets/review/mechanical/motion/extracted/image-060.png)
+![page 60](/assets/review/mechanical/motion/extracted/image-060.jpg)
 
 <!-- Page 61 -->
 
-61
 机构
-/ 110
 
-![page 61](/assets/review/mechanical/motion/extracted/image-061.png)
+![page 61](/assets/review/mechanical/motion/extracted/image-061.jpg)
 
 <!-- Page 62 -->
 
-62
 4’
 Watch
 
-![page 62](/assets/review/mechanical/motion/extracted/image-062.png)
+![page 62](/assets/review/mechanical/motion/extracted/image-062.jpg)
 
 <!-- Page 63 -->
 
-63
 -带有机架的运动链
 若干
 1个或几个
@@ -769,20 +699,18 @@ Watch
 机构＝机架＋原动件＋从动件
 机构
 
-![page 63](/assets/review/mechanical/motion/extracted/image-063.png)
+![page 63](/assets/review/mechanical/motion/extracted/image-063.jpg)
 
 <!-- Page 64 -->
 
-64
 -执行机械运动的装置
 -具有确定运动的运动链。
 机构
 
-![page 64](/assets/review/mechanical/motion/extracted/image-064.png)
+![page 64](/assets/review/mechanical/motion/extracted/image-064.jpg)
 
 <!-- Page 65 -->
 
-65
 -具有确定运动的运动链
 -高副机构：
 -低副机构
@@ -790,11 +718,10 @@ Watch
 至少含有一个高副
 机构
 
-![page 65](/assets/review/mechanical/motion/extracted/image-065.png)
+![page 65](/assets/review/mechanical/motion/extracted/image-065.jpg)
 
 <!-- Page 66 -->
 
-66
 -空间机构
 -平面机构
 各构件的运动平面互相平行
@@ -803,11 +730,10 @@ Watch
 机构
 -具有确定运动的运动链
 
-![page 66](/assets/review/mechanical/motion/extracted/image-066.png)
+![page 66](/assets/review/mechanical/motion/extracted/image-066.jpg)
 
 <!-- Page 67 -->
 
-67
 -闭链机构
 -开链机构
 由开链得到的机构
@@ -815,29 +741,26 @@ Watch
 -具有确定运动的运动链
 机构
 
-![page 67](/assets/review/mechanical/motion/extracted/image-067.png)
+![page 67](/assets/review/mechanical/motion/extracted/image-067.jpg)
 
 <!-- Page 68 -->
 
-68
 -机构运动简图
 用以说明机构中各构件之间的相对运动关系的图形
 由简单符号和线条分别表示运动副和构件，并按照比例尺绘制
 机构表达
 
-![page 68](/assets/review/mechanical/motion/extracted/image-068.png)
+![page 68](/assets/review/mechanical/motion/extracted/image-068.jpg)
 
 <!-- Page 69 -->
 
-69
 -用以说明机构中各构件之间的相对运动关系的图形
 机构运动简图
 
-![page 69](/assets/review/mechanical/motion/extracted/image-069.png)
+![page 69](/assets/review/mechanical/motion/extracted/image-069.jpg)
 
 <!-- Page 70 -->
 
-70
 1
 2
 3
@@ -854,11 +777,10 @@ G
 -用以说明机构中各构件之间的相对运动关系的图形
 机构运动简图
 
-![page 70](/assets/review/mechanical/motion/extracted/image-070.png)
+![page 70](/assets/review/mechanical/motion/extracted/image-070.jpg)
 
 <!-- Page 71 -->
 
-71
 机构运动简图
 2
 1
@@ -869,19 +791,16 @@ G
 2
 4
 
-![page 71](/assets/review/mechanical/motion/extracted/image-071.png)
+![page 71](/assets/review/mechanical/motion/extracted/image-071.jpg)
 
 <!-- Page 72 -->
 
-72
 自由度
-/ 110
 
-![page 72](/assets/review/mechanical/motion/extracted/image-072.png)
+![page 72](/assets/review/mechanical/motion/extracted/image-072.jpg)
 
 <!-- Page 73 -->
 
-73
 -构件自由度F
 y
 x
@@ -911,11 +830,10 @@ sy
 • 在平面内作自由运动的两构件间具有3 个独立的相对运动
 • 在三维空间作自由运动的两构件间具有6 个独立的相对运动
 
-![page 73](/assets/review/mechanical/motion/extracted/image-073.png)
+![page 73](/assets/review/mechanical/motion/extracted/image-073.jpg)
 
 <!-- Page 74 -->
 
-74
 -运动副对构件间相对运动的限制作用
 -对构件施加的约束数R 等于其自由度减少数
 z
@@ -926,11 +844,10 @@ O
 sz
 约束
 
-![page 74](/assets/review/mechanical/motion/extracted/image-074.png)
+![page 74](/assets/review/mechanical/motion/extracted/image-074.jpg)
 
 <!-- Page 75 -->
 
-75
 机构自由度( F ) — 机构具有确定运动时，所必须给定的独立
 运动参数的数目
 -机构自由度是机构的固有属性；
@@ -947,11 +864,10 @@ B
 F = 1
 机构自由度
 
-![page 75](/assets/review/mechanical/motion/extracted/image-075.png)
+![page 75](/assets/review/mechanical/motion/extracted/image-075.jpg)
 
 <!-- Page 76 -->
 
-76
 -由运动副连接的两构件间独立的相对运动自由度
 ＝自由构件的自由度数－约束数
 F ＝3－R
@@ -976,11 +892,10 @@ R=1,  F=2
 -1 个平面高副提供1 个约束
 平面机构的自由度
 
-![page 76](/assets/review/mechanical/motion/extracted/image-076.png)
+![page 76](/assets/review/mechanical/motion/extracted/image-076.jpg)
 
 <!-- Page 77 -->
 
-77
 -平面机构自由度计算公式
 4 个自由构件
 4 个转动副
@@ -998,11 +913,10 @@ F机构
 F = 3n - 2PL - PH
 平面机构的自由度
 
-![page 77](/assets/review/mechanical/motion/extracted/image-077.png)
+![page 77](/assets/review/mechanical/motion/extracted/image-077.jpg)
 
 <!-- Page 78 -->
 
-78
 S3
 1
 2
@@ -1015,11 +929,10 @@ F = 3n －2PL－PH
 式中：n 为活动构件个数; PL 为低副个数; PH为高副个数
 F = 3n - 2PL - PH
 
-![page 78](/assets/review/mechanical/motion/extracted/image-078.png)
+![page 78](/assets/review/mechanical/motion/extracted/image-078.jpg)
 
 <!-- Page 79 -->
 
-79
 n = 4
 PL = 5
 PH = 0
@@ -1042,11 +955,10 @@ E
 式中：n 为活动构件个数; PL 为低副个数; PH为高副个数
 F = 3n - 2PL - PH
 
-![page 79](/assets/review/mechanical/motion/extracted/image-079.png)
+![page 79](/assets/review/mechanical/motion/extracted/image-079.jpg)
 
 <!-- Page 80 -->
 
-80
 O
 2
 3
@@ -1062,11 +974,10 @@ F = 3n – 2PL – PH
 式中：n 为活动构件个数; PL 为低副个数; PH为高副个数
 F = 3n - 2PL - PH
 
-![page 80](/assets/review/mechanical/motion/extracted/image-080.png)
+![page 80](/assets/review/mechanical/motion/extracted/image-080.jpg)
 
 <!-- Page 81 -->
 
-81
 冗余约束：对机
 构的运动不起限
 制作用的约束
@@ -1086,39 +997,35 @@ m 个构件构成复合铰链
 F = 3n - 2PL - PH
 平面机构的自由度
 
-![page 81](/assets/review/mechanical/motion/extracted/image-081.png)
+![page 81](/assets/review/mechanical/motion/extracted/image-081.jpg)
 
 <!-- Page 82 -->
 
-82
 F = 6n - 5P5 - 4P4 - 3P3 - 2P2 - P1
 空间机构的自由度
 
-![page 82](/assets/review/mechanical/motion/extracted/image-082.png)
+![page 82](/assets/review/mechanical/motion/extracted/image-082.jpg)
 
 <!-- Page 83 -->
 
-83
 -机构具有确定运动的条件：
 机构自由度＝原动件数
 机构具有确定运动的条件
 
-![page 83](/assets/review/mechanical/motion/extracted/image-083.png)
+![page 83](/assets/review/mechanical/motion/extracted/image-083.jpg)
 
 <!-- Page 84 -->
 
-84
 -原动件是独立运动的构件，一个原动件只提供一个独立
 运动
 原动件作移动
 原动件作转动
 机构具有确定运动的条件
 
-![page 84](/assets/review/mechanical/motion/extracted/image-084.png)
+![page 84](/assets/review/mechanical/motion/extracted/image-084.jpg)
 
 <!-- Page 85 -->
 
-85
 -若Ｆ>０，而原动件数> F，则构件间不能运动或产生破坏
 机构具有确定运动的条件
 A
@@ -1130,53 +1037,46 @@ D
 3
 4
 
-![page 85](/assets/review/mechanical/motion/extracted/image-085.png)
+![page 85](/assets/review/mechanical/motion/extracted/image-085.jpg)
 
 <!-- Page 86 -->
 
-86
 -若Ｆ>０，而原动件数< 机构自由度数，机构运动不确定
 机构具有确定运动的条件
 
-![page 86](/assets/review/mechanical/motion/extracted/image-086.png)
+![page 86](/assets/review/mechanical/motion/extracted/image-086.jpg)
 
 <!-- Page 87 -->
 
-87
 -若机构自由度Ｆ≤０，则机构不能动
 机构具有确定运动的条件
 
-![page 87](/assets/review/mechanical/motion/extracted/image-087.png)
+![page 87](/assets/review/mechanical/motion/extracted/image-087.jpg)
 
 <!-- Page 88 -->
 
-88
 机构具有确定运动的条件
 
-![page 88](/assets/review/mechanical/motion/extracted/image-088.png)
+![page 88](/assets/review/mechanical/motion/extracted/image-088.jpg)
 
 <!-- Page 89 -->
 
-89
 机械手
 
-![page 89](/assets/review/mechanical/motion/extracted/image-089.png)
+![page 89](/assets/review/mechanical/motion/extracted/image-089.jpg)
 
 <!-- Page 90 -->
 
-90
 压力角
-/ 110
 A
 B
 C
 D
 
-![page 90](/assets/review/mechanical/motion/extracted/image-090.png)
+![page 90](/assets/review/mechanical/motion/extracted/image-090.jpg)
 
 <!-- Page 91 -->
 
-91
 -压力角：从动件驱动力F 与力作用点绝对速度之间所夹锐角α
 -传动角：压力角的余角γ
 -机构的传动角越大，传力性能越好，反之机构的传力性能就差，
@@ -1208,11 +1108,10 @@ Pt
 ,
 压力角
 
-![page 91](/assets/review/mechanical/motion/extracted/image-091.png)
+![page 91](/assets/review/mechanical/motion/extracted/image-091.jpg)
 
 <!-- Page 92 -->
 
-92
 -max
 -min
 a
@@ -1240,11 +1139,10 @@ P -
 ,
 压力角
 
-![page 92](/assets/review/mechanical/motion/extracted/image-092.png)
+![page 92](/assets/review/mechanical/motion/extracted/image-092.jpg)
 
 <!-- Page 93 -->
 
-93
 -
 -
 v
@@ -1255,11 +1153,10 @@ P -
 --900
 压力角
 
-![page 93](/assets/review/mechanical/motion/extracted/image-093.png)
+![page 93](/assets/review/mechanical/motion/extracted/image-093.jpg)
 
 <!-- Page 94 -->
 
-94
 -机构运动时出现传动角γ = 0〫
 的位置
 -死点位置时从动件卡死或运动不确定
@@ -1283,11 +1180,10 @@ P
 v
 -=00
 
-![page 94](/assets/review/mechanical/motion/extracted/image-094.png)
+![page 94](/assets/review/mechanical/motion/extracted/image-094.jpg)
 
 <!-- Page 95 -->
 
-95
 机构死点
 -机构运动时出现传动角γ = 0〫
 的位置
@@ -1302,29 +1198,26 @@ C2
 B2
 -=00
 
-![page 95](/assets/review/mechanical/motion/extracted/image-095.png)
+![page 95](/assets/review/mechanical/motion/extracted/image-095.jpg)
 
 <!-- Page 96 -->
 
-96
 机构死点
 A
 B
 C
 D
 
-![page 96](/assets/review/mechanical/motion/extracted/image-096.png)
+![page 96](/assets/review/mechanical/motion/extracted/image-096.jpg)
 
 <!-- Page 97 -->
 
-97
 机构死点
 
-![page 97](/assets/review/mechanical/motion/extracted/image-097.png)
+![page 97](/assets/review/mechanical/motion/extracted/image-097.jpg)
 
 <!-- Page 98 -->
 
-98
 机构死点
 G
 G’
@@ -1333,22 +1226,20 @@ F
 E’
 F’
 
-![page 98](/assets/review/mechanical/motion/extracted/image-098.png)
+![page 98](/assets/review/mechanical/motion/extracted/image-098.jpg)
 
 <!-- Page 99 -->
 
-99
 机构死点
 
-![page 99](/assets/review/mechanical/motion/extracted/image-099.png)
+![page 99](/assets/review/mechanical/motion/extracted/image-099.jpg)
 
 <!-- Page 100 -->
 
-100
 机构死点
 
-![page 100](/assets/review/mechanical/motion/extracted/image-100.png)
+![page 100](/assets/review/mechanical/motion/extracted/image-100.jpg)
 
 <!-- Page 101 -->
 
-![page 101](/assets/review/mechanical/motion/extracted/image-101.png)
+![page 101](/assets/review/mechanical/motion/extracted/image-101.jpg)

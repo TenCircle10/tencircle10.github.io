@@ -14,46 +14,38 @@ home_link: false
 
 机构
 
-![page 1](/assets/review/mechanical/mechanisms/extracted/image-001.png)
+![page 1](/assets/review/mechanical/mechanisms/extracted/image-001.jpg)
 
 <!-- Page 2 -->
 
 运动
-/98
-2
 -连杆机构
 -凸轮机构
 -棘轮机构
 -间歇机构
 -其它机构
 
-![page 2](/assets/review/mechanical/mechanisms/extracted/image-002.png)
+![page 2](/assets/review/mechanical/mechanisms/extracted/image-002.jpg)
 
 <!-- Page 3 -->
 
 -连杆机构
-/98
-3
 
-![page 3](/assets/review/mechanical/mechanisms/extracted/image-003.png)
+![page 3](/assets/review/mechanical/mechanisms/extracted/image-003.jpg)
 
 <!-- Page 4 -->
 
 连杆机构
-/98
-4
 -由低副（转动、移动）连接组成的平面机
 构。
 -主动件的运动和动力通过连杆传递给后续各
 从动件。
 
-![page 4](/assets/review/mechanical/mechanisms/extracted/image-004.png)
+![page 4](/assets/review/mechanical/mechanisms/extracted/image-004.jpg)
 
 <!-- Page 5 -->
 
 连杆机构
-/98
-5
 1
 2
 3
@@ -79,13 +71,11 @@ D
 -摆杆：做往复摆动的连架杆
 -连杆：不与机架相连的构件
 
-![page 5](/assets/review/mechanical/mechanisms/extracted/image-005.png)
+![page 5](/assets/review/mechanical/mechanisms/extracted/image-005.jpg)
 
 <!-- Page 6 -->
 
 连杆机构
-/98
-6
 AD 为机架
 BC 为机架
 AB 为机架
@@ -104,22 +94,18 @@ D
 双摇杆机构
 -铰链四杆机构
 
-![page 6](/assets/review/mechanical/mechanisms/extracted/image-006.png)
+![page 6](/assets/review/mechanical/mechanisms/extracted/image-006.jpg)
 
 <!-- Page 7 -->
 
 连杆机构
-/98
-7
 -曲柄摇杆机构
 
-![page 7](/assets/review/mechanical/mechanisms/extracted/image-007.png)
+![page 7](/assets/review/mechanical/mechanisms/extracted/image-007.jpg)
 
 <!-- Page 8 -->
 
 连杆机构
-/98
-8
 -曲柄摇杆机构
 A
 B
@@ -130,243 +116,193 @@ C
 4
 3
 
-![page 8](/assets/review/mechanical/mechanisms/extracted/image-008.png)
+![page 8](/assets/review/mechanical/mechanisms/extracted/image-008.jpg)
 
 <!-- Page 9 -->
 
 连杆机构
-/98
-9
 -曲柄摇杆机构
 
-![page 9](/assets/review/mechanical/mechanisms/extracted/image-009.png)
+![page 9](/assets/review/mechanical/mechanisms/extracted/image-009.jpg)
 
 <!-- Page 10 -->
 
 连杆机构
-/98
-10
 -双曲柄机构
 
-![page 10](/assets/review/mechanical/mechanisms/extracted/image-010.png)
+![page 10](/assets/review/mechanical/mechanisms/extracted/image-010.jpg)
 
 <!-- Page 11 -->
 
 连杆机构
-/98
-11
 -双曲柄机构
 
-![page 11](/assets/review/mechanical/mechanisms/extracted/image-011.png)
+![page 11](/assets/review/mechanical/mechanisms/extracted/image-011.jpg)
 
 <!-- Page 12 -->
 
 连杆机构
-/98
-12
 -双曲柄机构
 
-![page 12](/assets/review/mechanical/mechanisms/extracted/image-012.png)
+![page 12](/assets/review/mechanical/mechanisms/extracted/image-012.jpg)
 
 <!-- Page 13 -->
 
 连杆机构
-/98
-13
 -双曲柄机构
 
-![page 13](/assets/review/mechanical/mechanisms/extracted/image-013.png)
+![page 13](/assets/review/mechanical/mechanisms/extracted/image-013.jpg)
 
 <!-- Page 14 -->
 
 连杆机构
-/98
-14
 -双摇杆机构
 
-![page 14](/assets/review/mechanical/mechanisms/extracted/image-014.png)
+![page 14](/assets/review/mechanical/mechanisms/extracted/image-014.jpg)
 
 <!-- Page 15 -->
 
 连杆机构
-/98
-15
 -双摇杆机构
 
-![page 15](/assets/review/mechanical/mechanisms/extracted/image-015.png)
+![page 15](/assets/review/mechanical/mechanisms/extracted/image-015.jpg)
 
 <!-- Page 16 -->
 
 连杆机构
-/98
-16
 -双摇杆机构
 
-![page 16](/assets/review/mechanical/mechanisms/extracted/image-016.png)
+![page 16](/assets/review/mechanical/mechanisms/extracted/image-016.jpg)
 
 <!-- Page 17 -->
 
 连杆机构
-/98
-17
 -双摇杆机构
 
-![page 17](/assets/review/mechanical/mechanisms/extracted/image-017.png)
+![page 17](/assets/review/mechanical/mechanisms/extracted/image-017.jpg)
 
 <!-- Page 18 -->
 
 连杆机构
-/98
-18
 -曲柄滑块机构
 
-![page 18](/assets/review/mechanical/mechanisms/extracted/image-018.png)
+![page 18](/assets/review/mechanical/mechanisms/extracted/image-018.jpg)
 
 <!-- Page 19 -->
 
 连杆机构
-/98
-19
 -曲柄滑块机构
 1’
 对心
 偏置
 
-![page 19](/assets/review/mechanical/mechanisms/extracted/image-019.png)
+![page 19](/assets/review/mechanical/mechanisms/extracted/image-019.jpg)
 
 <!-- Page 20 -->
 
 连杆机构
-/98
-20
 -曲柄滑块机构
 
-![page 20](/assets/review/mechanical/mechanisms/extracted/image-020.png)
+![page 20](/assets/review/mechanical/mechanisms/extracted/image-020.jpg)
 
 <!-- Page 21 -->
 
 连杆机构
-/98
-21
 -曲柄滑块机构
 
-![page 21](/assets/review/mechanical/mechanisms/extracted/image-021.png)
+![page 21](/assets/review/mechanical/mechanisms/extracted/image-021.jpg)
 
 <!-- Page 22 -->
 
 连杆机构
-/98
-22
 -曲柄滑块机构
 
-![page 22](/assets/review/mechanical/mechanisms/extracted/image-022.png)
+![page 22](/assets/review/mechanical/mechanisms/extracted/image-022.jpg)
 
 <!-- Page 23 -->
 
 连杆机构
-/98
-23
 -曲柄滑块机构
 1’
 
-![page 23](/assets/review/mechanical/mechanisms/extracted/image-023.png)
+![page 23](/assets/review/mechanical/mechanisms/extracted/image-023.jpg)
 
 <!-- Page 24 -->
 
 连杆机构
-/98
-24
 -导杆机构
 转动导杆机构
 摆动导杆机构
 
-![page 24](/assets/review/mechanical/mechanisms/extracted/image-024.png)
+![page 24](/assets/review/mechanical/mechanisms/extracted/image-024.jpg)
 
 <!-- Page 25 -->
 
 连杆机构
-/98
-25
 -曲柄摇块机构
 
-![page 25](/assets/review/mechanical/mechanisms/extracted/image-025.png)
+![page 25](/assets/review/mechanical/mechanisms/extracted/image-025.jpg)
 
 <!-- Page 26 -->
 
 连杆机构
-/98
-26
 -移动导杆机构
 
-![page 26](/assets/review/mechanical/mechanisms/extracted/image-026.png)
+![page 26](/assets/review/mechanical/mechanisms/extracted/image-026.jpg)
 
 <!-- Page 27 -->
 
 连杆机构
-/98
-27
 -双滑块机构
 
-![page 27](/assets/review/mechanical/mechanisms/extracted/image-027.png)
+![page 27](/assets/review/mechanical/mechanisms/extracted/image-027.jpg)
 
 <!-- Page 28 -->
 
 连杆机构
-/98
-28
 -双转块机构
 
-![page 28](/assets/review/mechanical/mechanisms/extracted/image-028.png)
+![page 28](/assets/review/mechanical/mechanisms/extracted/image-028.jpg)
 
 <!-- Page 29 -->
 
 连杆机构
-/98
-29
 -正弦机构
 s = l∙sinφ
 
-![page 29](/assets/review/mechanical/mechanisms/extracted/image-029.png)
+![page 29](/assets/review/mechanical/mechanisms/extracted/image-029.jpg)
 
 <!-- Page 30 -->
 
 连杆机构
-/98
-30
 -正切机构
 s = a∙tanφ
 
-![page 30](/assets/review/mechanical/mechanisms/extracted/image-030.png)
+![page 30](/assets/review/mechanical/mechanisms/extracted/image-030.jpg)
 
 <!-- Page 31 -->
 
 连杆机构
-/98
-31
 -改变构件的形状或运动尺寸
 曲柄摇块机构
 摆动导杆机构
 杆块变异
 
-![page 31](/assets/review/mechanical/mechanisms/extracted/image-031.png)
+![page 31](/assets/review/mechanical/mechanisms/extracted/image-031.jpg)
 
 <!-- Page 32 -->
 
 连杆机构
-/98
-32
 -改变构件的形状或运动尺寸
 转动导杆机构
 摆动导杆机构
 改变尺寸
 
-![page 32](/assets/review/mechanical/mechanisms/extracted/image-032.png)
+![page 32](/assets/review/mechanical/mechanisms/extracted/image-032.jpg)
 
 <!-- Page 33 -->
 
 连杆机构
-/98
-33
 -选不同的构件做机架
 曲柄摇块机构
 3
@@ -412,45 +348,37 @@ C
 机
 架
 
-![page 33](/assets/review/mechanical/mechanisms/extracted/image-033.png)
+![page 33](/assets/review/mechanical/mechanisms/extracted/image-033.jpg)
 
 <!-- Page 34 -->
 
 连杆机构
-/98
-34
 -选不同的构件做机架
 正弦机构
 双转块机构
 双滑块机构
 
-![page 34](/assets/review/mechanical/mechanisms/extracted/image-034.png)
+![page 34](/assets/review/mechanical/mechanisms/extracted/image-034.jpg)
 
 <!-- Page 35 -->
 
 连杆机构
-/98
-35
 -改变运动副的尺寸，可提高承载能力等
 曲柄滑块机构
 偏心盘机构
 
-![page 35](/assets/review/mechanical/mechanisms/extracted/image-035.png)
+![page 35](/assets/review/mechanical/mechanisms/extracted/image-035.jpg)
 
 <!-- Page 36 -->
 
 连杆机构
-/98
-36
 -曲柄滑块机构
 
-![page 36](/assets/review/mechanical/mechanisms/extracted/image-036.png)
+![page 36](/assets/review/mechanical/mechanisms/extracted/image-036.jpg)
 
 <!-- Page 37 -->
 
 连杆机构
-/98
-37
 改变构件的形状
 选不同的构件做机架
 改变运动副的尺寸
@@ -465,13 +393,11 @@ C
 曲柄滑块机构
 平面四杆机构的演化与变异
 
-![page 37](/assets/review/mechanical/mechanisms/extracted/image-037.png)
+![page 37](/assets/review/mechanical/mechanisms/extracted/image-037.jpg)
 
 <!-- Page 38 -->
 
 连杆机构
-/98
-38
 全转动副
 四杆机构
 一移动副
@@ -565,13 +491,11 @@ C
 构
 平面四杆机构的类型
 
-![page 38](/assets/review/mechanical/mechanisms/extracted/image-038.png)
+![page 38](/assets/review/mechanical/mechanisms/extracted/image-038.jpg)
 
 <!-- Page 39 -->
 
 连杆机构
-/98
-39
 优
 点
 低
@@ -611,13 +535,11 @@ C
 运动轨
 迹丰富
 
-![page 39](/assets/review/mechanical/mechanisms/extracted/image-039.png)
+![page 39](/assets/review/mechanical/mechanisms/extracted/image-039.jpg)
 
 <!-- Page 40 -->
 
 连杆机构
-/98
-40
 缺
 点
 低
@@ -648,125 +570,95 @@ C
 轨
 迹
 
-![page 40](/assets/review/mechanical/mechanisms/extracted/image-040.png)
+![page 40](/assets/review/mechanical/mechanisms/extracted/image-040.jpg)
 
 <!-- Page 41 -->
 
 连杆机构
-/98
-41
 
-![page 41](/assets/review/mechanical/mechanisms/extracted/image-041.png)
+![page 41](/assets/review/mechanical/mechanisms/extracted/image-041.jpg)
 
 <!-- Page 42 -->
 
 连杆机构
-/98
-42
 
-![page 42](/assets/review/mechanical/mechanisms/extracted/image-042.png)
+![page 42](/assets/review/mechanical/mechanisms/extracted/image-042.jpg)
 
 <!-- Page 43 -->
 
 连杆机构
-/98
-43
 
-![page 43](/assets/review/mechanical/mechanisms/extracted/image-043.png)
+![page 43](/assets/review/mechanical/mechanisms/extracted/image-043.jpg)
 
 <!-- Page 44 -->
 
 连杆机构
-/98
-44
 
-![page 44](/assets/review/mechanical/mechanisms/extracted/image-044.png)
+![page 44](/assets/review/mechanical/mechanisms/extracted/image-044.jpg)
 
 <!-- Page 45 -->
 
 连杆机构
-/98
-45
 
-![page 45](/assets/review/mechanical/mechanisms/extracted/image-045.png)
+![page 45](/assets/review/mechanical/mechanisms/extracted/image-045.jpg)
 
 <!-- Page 46 -->
 
 连杆机构
-/98
-46
 
-![page 46](/assets/review/mechanical/mechanisms/extracted/image-046.png)
+![page 46](/assets/review/mechanical/mechanisms/extracted/image-046.jpg)
 
 <!-- Page 47 -->
 
 连杆机构
-/98
-47
 
-![page 47](/assets/review/mechanical/mechanisms/extracted/image-047.png)
+![page 47](/assets/review/mechanical/mechanisms/extracted/image-047.jpg)
 
 <!-- Page 48 -->
 
 连杆机构
-/98
-48
 
-![page 48](/assets/review/mechanical/mechanisms/extracted/image-048.png)
+![page 48](/assets/review/mechanical/mechanisms/extracted/image-048.jpg)
 
 <!-- Page 49 -->
 
 连杆机构
-/98
-49
 
-![page 49](/assets/review/mechanical/mechanisms/extracted/image-049.png)
+![page 49](/assets/review/mechanical/mechanisms/extracted/image-049.jpg)
 
 <!-- Page 50 -->
 
 连杆机构
-/98
-50
 
-![page 50](/assets/review/mechanical/mechanisms/extracted/image-050.png)
+![page 50](/assets/review/mechanical/mechanisms/extracted/image-050.jpg)
 
 <!-- Page 51 -->
 
 连杆机构
-/98
-51
 
-![page 51](/assets/review/mechanical/mechanisms/extracted/image-051.png)
+![page 51](/assets/review/mechanical/mechanisms/extracted/image-051.jpg)
 
 <!-- Page 52 -->
 
 -凸轮机构
-/98
-52
 
-![page 52](/assets/review/mechanical/mechanisms/extracted/image-052.png)
+![page 52](/assets/review/mechanical/mechanisms/extracted/image-052.jpg)
 
 <!-- Page 53 -->
 
 凸轮机构
-/98
-53
 
-![page 53](/assets/review/mechanical/mechanisms/extracted/image-053.png)
+![page 53](/assets/review/mechanical/mechanisms/extracted/image-053.jpg)
 
 <!-- Page 54 -->
 
 凸轮机构
-/98
-54
 
-![page 54](/assets/review/mechanical/mechanisms/extracted/image-054.png)
+![page 54](/assets/review/mechanical/mechanisms/extracted/image-054.jpg)
 
 <!-- Page 55 -->
 
 凸轮机构
-/98
-55
 凸轮：
 从动件：
 机架：
@@ -776,13 +668,11 @@ C
 凸轮
 机构
 
-![page 55](/assets/review/mechanical/mechanisms/extracted/image-055.png)
+![page 55](/assets/review/mechanical/mechanisms/extracted/image-055.jpg)
 
 <!-- Page 56 -->
 
 凸轮机构
-/98
-56
 运动特点：
 将连续回转=> 从动件直线移动或摆动
 优点：
@@ -791,131 +681,105 @@ C
 缺点：
 高副接触=> 易于磨损，安装可调性差，加工精度要求高
 
-![page 56](/assets/review/mechanical/mechanisms/extracted/image-056.png)
+![page 56](/assets/review/mechanical/mechanisms/extracted/image-056.jpg)
 
 <!-- Page 57 -->
 
 凸轮机构
-/98
-57
 -按凸轮的形状分类
 盘形凸轮
 移动凸轮
 圆柱凸轮
 
-![page 57](/assets/review/mechanical/mechanisms/extracted/image-057.png)
+![page 57](/assets/review/mechanical/mechanisms/extracted/image-057.jpg)
 
 <!-- Page 58 -->
 
 凸轮机构
-/98
-58
 -按从动件的运动形式分类
 直动从动件凸轮机构
 摆动从动件凸轮机构
 
-![page 58](/assets/review/mechanical/mechanisms/extracted/image-058.png)
+![page 58](/assets/review/mechanical/mechanisms/extracted/image-058.jpg)
 
 <!-- Page 59 -->
 
 凸轮机构
-/98
-59
 -按从动件的形状分类
 尖底从动件
 滚子从动件
 平底从动件
 曲底从动件
 
-![page 59](/assets/review/mechanical/mechanisms/extracted/image-059.png)
+![page 59](/assets/review/mechanical/mechanisms/extracted/image-059.jpg)
 
 <!-- Page 60 -->
 
 凸轮机构
-/98
-60
 -按维持高副接触的方式分类
 力锁合
 型锁合
 
-![page 60](/assets/review/mechanical/mechanisms/extracted/image-060.png)
+![page 60](/assets/review/mechanical/mechanisms/extracted/image-060.jpg)
 
 <!-- Page 61 -->
 
 凸轮机构
-/98
-61
 -按维持高副接触的方式分类
 •
 力锁合
 
-![page 61](/assets/review/mechanical/mechanisms/extracted/image-061.png)
+![page 61](/assets/review/mechanical/mechanisms/extracted/image-061.jpg)
 
 <!-- Page 62 -->
 
 凸轮机构
-/98
-62
 -按维持高副接触的方式分类
 •
 型锁合
 
-![page 62](/assets/review/mechanical/mechanisms/extracted/image-062.png)
+![page 62](/assets/review/mechanical/mechanisms/extracted/image-062.jpg)
 
 <!-- Page 63 -->
 
 凸轮机构
-/98
-63
 
-![page 63](/assets/review/mechanical/mechanisms/extracted/image-063.png)
+![page 63](/assets/review/mechanical/mechanisms/extracted/image-063.jpg)
 
 <!-- Page 64 -->
 
 凸轮机构
-/98
-64
 
-![page 64](/assets/review/mechanical/mechanisms/extracted/image-064.png)
+![page 64](/assets/review/mechanical/mechanisms/extracted/image-064.jpg)
 
 <!-- Page 65 -->
 
 凸轮机构
-/98
-65
 配气凸轮机构
 
-![page 65](/assets/review/mechanical/mechanisms/extracted/image-065.png)
+![page 65](/assets/review/mechanical/mechanisms/extracted/image-065.jpg)
 
 <!-- Page 66 -->
 
 凸轮机构
-/98
-66
 
-![page 66](/assets/review/mechanical/mechanisms/extracted/image-066.png)
+![page 66](/assets/review/mechanical/mechanisms/extracted/image-066.jpg)
 
 <!-- Page 67 -->
 
 凸轮机构
-/98
-67
 
-![page 67](/assets/review/mechanical/mechanisms/extracted/image-067.png)
+![page 67](/assets/review/mechanical/mechanisms/extracted/image-067.jpg)
 
 <!-- Page 68 -->
 
 -棘轮机构
-/98
-68
 
-![page 68](/assets/review/mechanical/mechanisms/extracted/image-068.png)
+![page 68](/assets/review/mechanical/mechanisms/extracted/image-068.jpg)
 
 <!-- Page 69 -->
 
 棘轮机构
-/98
-69
 主动摆杆
 驱动棘爪
 棘轮
@@ -926,241 +790,183 @@ C
 运
 动
 
-![page 69](/assets/review/mechanical/mechanisms/extracted/image-069.png)
+![page 69](/assets/review/mechanical/mechanisms/extracted/image-069.jpg)
 
 <!-- Page 70 -->
 
 棘轮机构
-/98
-70
 
-![page 70](/assets/review/mechanical/mechanisms/extracted/image-070.png)
+![page 70](/assets/review/mechanical/mechanisms/extracted/image-070.jpg)
 
 <!-- Page 71 -->
 
 棘轮机构
-/98
-71
 
-![page 71](/assets/review/mechanical/mechanisms/extracted/image-071.png)
+![page 71](/assets/review/mechanical/mechanisms/extracted/image-071.jpg)
 
 <!-- Page 72 -->
 
 棘轮机构
-/98
-72
 
-![page 72](/assets/review/mechanical/mechanisms/extracted/image-072.png)
+![page 72](/assets/review/mechanical/mechanisms/extracted/image-072.jpg)
 
 <!-- Page 73 -->
 
 棘轮机构
-/98
-73
 
-![page 73](/assets/review/mechanical/mechanisms/extracted/image-073.png)
+![page 73](/assets/review/mechanical/mechanisms/extracted/image-073.jpg)
 
 <!-- Page 74 -->
 
 棘轮机构
-/98
-74
 
-![page 74](/assets/review/mechanical/mechanisms/extracted/image-074.png)
+![page 74](/assets/review/mechanical/mechanisms/extracted/image-074.jpg)
 
 <!-- Page 75 -->
 
 擒纵机构
-/98
-75
 擒：将主传动的运动锁定(擒住)，此时主传动链是锁定的；
 纵：就是以震荡系统的一部分势能，开启(放开)主传动链运动，同时从主传动链中取回一定的能量
 以维持震荡系统的工作。
 
-![page 75](/assets/review/mechanical/mechanisms/extracted/image-075.png)
+![page 75](/assets/review/mechanical/mechanisms/extracted/image-075.jpg)
 
 <!-- Page 76 -->
 
 -间歇机构
-/98
-76
 
-![page 76](/assets/review/mechanical/mechanisms/extracted/image-076.png)
+![page 76](/assets/review/mechanical/mechanisms/extracted/image-076.jpg)
 
 <!-- Page 77 -->
 
 间歇机构
-/98
-77
 
-![page 77](/assets/review/mechanical/mechanisms/extracted/image-077.png)
+![page 77](/assets/review/mechanical/mechanisms/extracted/image-077.jpg)
 
 <!-- Page 78 -->
 
 间歇机构
-/98
-78
 1’
 
-![page 78](/assets/review/mechanical/mechanisms/extracted/image-078.png)
+![page 78](/assets/review/mechanical/mechanisms/extracted/image-078.jpg)
 
 <!-- Page 79 -->
 
 间歇机构
-/98
-79
 
-![page 79](/assets/review/mechanical/mechanisms/extracted/image-079.png)
+![page 79](/assets/review/mechanical/mechanisms/extracted/image-079.jpg)
 
 <!-- Page 80 -->
 
 间歇机构
-/98
-80
 
-![page 80](/assets/review/mechanical/mechanisms/extracted/image-080.png)
+![page 80](/assets/review/mechanical/mechanisms/extracted/image-080.jpg)
 
 <!-- Page 81 -->
 
 间歇机构
-/98
-81
 
-![page 81](/assets/review/mechanical/mechanisms/extracted/image-081.png)
+![page 81](/assets/review/mechanical/mechanisms/extracted/image-081.jpg)
 
 <!-- Page 82 -->
 
 间歇机构
-/98
-82
 
-![page 82](/assets/review/mechanical/mechanisms/extracted/image-082.png)
+![page 82](/assets/review/mechanical/mechanisms/extracted/image-082.jpg)
 
 <!-- Page 83 -->
 
 间歇机构
-/98
-83
 
-![page 83](/assets/review/mechanical/mechanisms/extracted/image-083.png)
+![page 83](/assets/review/mechanical/mechanisms/extracted/image-083.jpg)
 
 <!-- Page 84 -->
 
 -其它机构
-/98
-84
 
-![page 84](/assets/review/mechanical/mechanisms/extracted/image-084.png)
+![page 84](/assets/review/mechanical/mechanisms/extracted/image-084.jpg)
 
 <!-- Page 85 -->
 
 软爪机构
-/98
-85
 
-![page 85](/assets/review/mechanical/mechanisms/extracted/image-085.png)
+![page 85](/assets/review/mechanical/mechanisms/extracted/image-085.jpg)
 
 <!-- Page 86 -->
 
 病床机构
-/98
-86
 
-![page 86](/assets/review/mechanical/mechanisms/extracted/image-086.png)
+![page 86](/assets/review/mechanical/mechanisms/extracted/image-086.jpg)
 
 <!-- Page 87 -->
 
 夹紧机构
-/98
-87
 
-![page 87](/assets/review/mechanical/mechanisms/extracted/image-087.png)
+![page 87](/assets/review/mechanical/mechanisms/extracted/image-087.jpg)
 
 <!-- Page 88 -->
 
 玻璃升降机构
-/98
-88
 
-![page 88](/assets/review/mechanical/mechanisms/extracted/image-088.png)
+![page 88](/assets/review/mechanical/mechanisms/extracted/image-088.jpg)
 
 <!-- Page 89 -->
 
 往复机构
-/98
-89
 
-![page 89](/assets/review/mechanical/mechanisms/extracted/image-089.png)
+![page 89](/assets/review/mechanical/mechanisms/extracted/image-089.jpg)
 
 <!-- Page 90 -->
 
 缝纫机构
-/98
-90
 
-![page 90](/assets/review/mechanical/mechanisms/extracted/image-090.png)
+![page 90](/assets/review/mechanical/mechanisms/extracted/image-090.jpg)
 
 <!-- Page 91 -->
 
 光圈机构
-/98
-91
 
-![page 91](/assets/review/mechanical/mechanisms/extracted/image-091.png)
+![page 91](/assets/review/mechanical/mechanisms/extracted/image-091.jpg)
 
 <!-- Page 92 -->
 
 联动机构
-/98
-92
 2’
 
-![page 92](/assets/review/mechanical/mechanisms/extracted/image-092.png)
+![page 92](/assets/review/mechanical/mechanisms/extracted/image-092.jpg)
 
 <!-- Page 93 -->
 
 联动机构
-/98
-93
 
-![page 93](/assets/review/mechanical/mechanisms/extracted/image-093.png)
+![page 93](/assets/review/mechanical/mechanisms/extracted/image-093.jpg)
 
 <!-- Page 94 -->
 
 上料机构
-/98
-94
 
-![page 94](/assets/review/mechanical/mechanisms/extracted/image-094.png)
+![page 94](/assets/review/mechanical/mechanisms/extracted/image-094.jpg)
 
 <!-- Page 95 -->
 
 转向机构
-/98
-95
 
-![page 95](/assets/review/mechanical/mechanisms/extracted/image-095.png)
+![page 95](/assets/review/mechanical/mechanisms/extracted/image-095.jpg)
 
 <!-- Page 96 -->
 
 百叶窗
-/98
-96
 3’
 
-![page 96](/assets/review/mechanical/mechanisms/extracted/image-096.png)
+![page 96](/assets/review/mechanical/mechanisms/extracted/image-096.jpg)
 
 <!-- Page 97 -->
 
 船梯
-/98
-97
 
-![page 97](/assets/review/mechanical/mechanisms/extracted/image-097.png)
+![page 97](/assets/review/mechanical/mechanisms/extracted/image-097.jpg)
 
 <!-- Page 98 -->
 
-/98
-98
 
-![page 98](/assets/review/mechanical/mechanisms/extracted/image-098.png)
+![page 98](/assets/review/mechanical/mechanisms/extracted/image-098.jpg)

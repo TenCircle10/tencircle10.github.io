@@ -14,90 +14,72 @@ home_link: false
 
 传动
 
-![page 1](/assets/review/mechanical/transmission/extracted/image-001.png)
+![page 1](/assets/review/mechanical/transmission/extracted/image-001.jpg)
 
 <!-- Page 2 -->
 
-2
 传动
 • 带缆传动
 • 链传动
 • 齿轮传动
 
-![page 2](/assets/review/mechanical/transmission/extracted/image-002.png)
+![page 2](/assets/review/mechanical/transmission/extracted/image-002.jpg)
 
 <!-- Page 3 -->
 
-3
 带缆传动
-/ 77
-3
 
-![page 3](/assets/review/mechanical/transmission/extracted/image-003.png)
+![page 3](/assets/review/mechanical/transmission/extracted/image-003.jpg)
 
 <!-- Page 4 -->
 
-4
-/ 774
 缆绳传动
 
-![page 4](/assets/review/mechanical/transmission/extracted/image-004.png)
+![page 4](/assets/review/mechanical/transmission/extracted/image-004.jpg)
 
 <!-- Page 5 -->
 
-5
-/ 775
 旋转运动
 缆绳传动
 平移运动
 
-![page 5](/assets/review/mechanical/transmission/extracted/image-005.png)
+![page 5](/assets/review/mechanical/transmission/extracted/image-005.jpg)
 
 <!-- Page 6 -->
 
-6
-/ 776
 缆绳传动
 旋转运动
 平移运动
 
-![page 6](/assets/review/mechanical/transmission/extracted/image-006.png)
+![page 6](/assets/review/mechanical/transmission/extracted/image-006.jpg)
 
 <!-- Page 7 -->
 
-7
-/ 777
 缆绳传动
 平移运动
 平移运动
 
-![page 7](/assets/review/mechanical/transmission/extracted/image-007.png)
+![page 7](/assets/review/mechanical/transmission/extracted/image-007.jpg)
 
 <!-- Page 8 -->
 
-8
-/ 778
 缆绳传动
 旋转运动
 旋转运动
 
-![page 8](/assets/review/mechanical/transmission/extracted/image-008.png)
+![page 8](/assets/review/mechanical/transmission/extracted/image-008.jpg)
 
 <!-- Page 9 -->
 
-9
-/ 779
 2’
 带传动
 旋转运动
 旋转运动
 
-![page 9](/assets/review/mechanical/transmission/extracted/image-009.png)
+![page 9](/assets/review/mechanical/transmission/extracted/image-009.jpg)
 
 <!-- Page 10 -->
 
-10
-/ 7710
 -带具有弹性，能起缓冲、吸
 振的作用，传动平稳，噪音
 小
@@ -108,12 +90,10 @@ home_link: false
 传动比≤7 的工况
 带传动
 
-![page 10](/assets/review/mechanical/transmission/extracted/image-010.png)
+![page 10](/assets/review/mechanical/transmission/extracted/image-010.jpg)
 
 <!-- Page 11 -->
 
-11
-/ 7711
 -过载时带沿着带轮工作面打滑，起
 到安全保护作用
 -结构简单，制造成本低，拆装方便
@@ -122,12 +102,10 @@ home_link: false
 寿命较短
 带传动
 
-![page 11](/assets/review/mechanical/transmission/extracted/image-011.png)
+![page 11](/assets/review/mechanical/transmission/extracted/image-011.jpg)
 
 <!-- Page 12 -->
 
-12
-/ 7712
 -同步带传动兼有带传动和啮合传动
 的优点，既可保证传动比准确，也
 可保证较高的传动效率（98％以上）
@@ -141,12 +119,10 @@ home_link: false
 密机械中
 带传动
 
-![page 12](/assets/review/mechanical/transmission/extracted/image-012.png)
+![page 12](/assets/review/mechanical/transmission/extracted/image-012.jpg)
 
 <!-- Page 13 -->
 
-13
-/ 7713
 𝑖=
 𝑛1
 𝑛2 ≈
@@ -154,44 +130,38 @@ home_link: false
 𝐷1
 带传动
 
-![page 13](/assets/review/mechanical/transmission/extracted/image-013.png)
+![page 13](/assets/review/mechanical/transmission/extracted/image-013.jpg)
 
 <!-- Page 14 -->
 
-14
-/ 7714
 带传动
 
-![page 14](/assets/review/mechanical/transmission/extracted/image-014.png)
+![page 14](/assets/review/mechanical/transmission/extracted/image-014.jpg)
 
 <!-- Page 15 -->
 
 20
-/ 7720
 带传动
 
-![page 15](/assets/review/mechanical/transmission/extracted/image-015.png)
+![page 15](/assets/review/mechanical/transmission/extracted/image-015.jpg)
 
 <!-- Page 16 -->
 
 21
-/ 7721
 带传动
 
-![page 16](/assets/review/mechanical/transmission/extracted/image-016.png)
+![page 16](/assets/review/mechanical/transmission/extracted/image-016.jpg)
 
 <!-- Page 17 -->
 
 22
-/ 7722
 带传动
 
-![page 17](/assets/review/mechanical/transmission/extracted/image-017.png)
+![page 17](/assets/review/mechanical/transmission/extracted/image-017.jpg)
 
 <!-- Page 18 -->
 
 23
-/ 7723
 -失效形式
 ●打滑
 ●疲劳破损
@@ -200,65 +170,58 @@ home_link: false
 够的疲劳寿命
 带传动
 
-![page 18](/assets/review/mechanical/transmission/extracted/image-018.png)
+![page 18](/assets/review/mechanical/transmission/extracted/image-018.jpg)
 
 <!-- Page 19 -->
 
 24
-/ 7724
 CVT
 
-![page 19](/assets/review/mechanical/transmission/extracted/image-019.png)
+![page 19](/assets/review/mechanical/transmission/extracted/image-019.jpg)
 
 <!-- Page 20 -->
 
 25
-/ 7725
 5’
 CVT
 
-![page 20](/assets/review/mechanical/transmission/extracted/image-020.png)
+![page 20](/assets/review/mechanical/transmission/extracted/image-020.jpg)
 
 <!-- Page 21 -->
 
 26
-/ 7726
 摩擦轮传动
 
-![page 21](/assets/review/mechanical/transmission/extracted/image-021.png)
+![page 21](/assets/review/mechanical/transmission/extracted/image-021.jpg)
 
 <!-- Page 22 -->
 
 27
-/ 7727
 摩擦轮传动
 
-![page 22](/assets/review/mechanical/transmission/extracted/image-022.png)
+![page 22](/assets/review/mechanical/transmission/extracted/image-022.jpg)
 
 <!-- Page 23 -->
 
 28
 链传动
-/ 77
 28
 
-![page 23](/assets/review/mechanical/transmission/extracted/image-023.png)
+![page 23](/assets/review/mechanical/transmission/extracted/image-023.jpg)
 
 <!-- Page 24 -->
 
 29
-/ 7729
 -由主动轮、从动轮和绕在链轮上的链条组成
 -靠链条与链轮之间的啮合来传递两平行轴之间的运动和动力
 -啮合强迫传动
 链传动
 
-![page 24](/assets/review/mechanical/transmission/extracted/image-024.png)
+![page 24](/assets/review/mechanical/transmission/extracted/image-024.jpg)
 
 <!-- Page 25 -->
 
 30
-/ 7730
 -能保证准确的平均传动比
 -作用在轴上的压力较小
 -能在高温、油污等恶劣环境工作
@@ -272,50 +235,45 @@ CVT
 𝑧1
 链传动
 
-![page 25](/assets/review/mechanical/transmission/extracted/image-025.png)
+![page 25](/assets/review/mechanical/transmission/extracted/image-025.jpg)
 
 <!-- Page 26 -->
 
 31
-/ 7731
 链的类型
 起重链
 输送链
 传动链
 链传动
 
-![page 26](/assets/review/mechanical/transmission/extracted/image-026.png)
+![page 26](/assets/review/mechanical/transmission/extracted/image-026.jpg)
 
 <!-- Page 27 -->
 
 42
 齿轮传动
-/ 77
 42
 
-![page 27](/assets/review/mechanical/transmission/extracted/image-027.png)
+![page 27](/assets/review/mechanical/transmission/extracted/image-027.jpg)
 
 <!-- Page 28 -->
 
 43
-/ 7743
 6’
 齿轮传动
 
-![page 28](/assets/review/mechanical/transmission/extracted/image-028.png)
+![page 28](/assets/review/mechanical/transmission/extracted/image-028.jpg)
 
 <!-- Page 29 -->
 
 44
-/ 7744
 齿轮传动
 
-![page 29](/assets/review/mechanical/transmission/extracted/image-029.png)
+![page 29](/assets/review/mechanical/transmission/extracted/image-029.jpg)
 
 <!-- Page 30 -->
 
 45
-/ 7745
 -保证瞬时传动比恒定不变；
 -速度适用范围大（v=0∼300m/s）；
 -功率适用范围大
@@ -327,12 +285,11 @@ CVT
 -不宜大中心距传动。
 齿轮传动
 
-![page 30](/assets/review/mechanical/transmission/extracted/image-030.png)
+![page 30](/assets/review/mechanical/transmission/extracted/image-030.jpg)
 
 <!-- Page 31 -->
 
 46
-/ 7746
 齿
 轮
 传
@@ -359,12 +316,11 @@ CVT
 蜗轮蜗杆
 齿轮传动
 
-![page 31](/assets/review/mechanical/transmission/extracted/image-031.png)
+![page 31](/assets/review/mechanical/transmission/extracted/image-031.jpg)
 
 <!-- Page 32 -->
 
 47
-/ 7747
 -圆柱齿轮
 外啮合传动
 转向相反
@@ -379,39 +335,35 @@ CVT
 外齿轮
 齿轮传动
 
-![page 32](/assets/review/mechanical/transmission/extracted/image-032.png)
+![page 32](/assets/review/mechanical/transmission/extracted/image-032.jpg)
 
 <!-- Page 33 -->
 
 48
-/ 7748
 齿轮传动
 -圆锥齿轮
 
-![page 33](/assets/review/mechanical/transmission/extracted/image-033.png)
+![page 33](/assets/review/mechanical/transmission/extracted/image-033.jpg)
 
 <!-- Page 34 -->
 
 49
-/ 7749
 齿轮传动
 -螺旋齿轮
 
-![page 34](/assets/review/mechanical/transmission/extracted/image-034.png)
+![page 34](/assets/review/mechanical/transmission/extracted/image-034.jpg)
 
 <!-- Page 35 -->
 
 50
-/ 7750
 齿轮传动
 -蜗杆传动
 
-![page 35](/assets/review/mechanical/transmission/extracted/image-035.png)
+![page 35](/assets/review/mechanical/transmission/extracted/image-035.jpg)
 
 <!-- Page 36 -->
 
 51
-/ 7751
 -方形
 -圆弧
 -摆线
@@ -419,41 +371,37 @@ CVT
 齿轮参数
 -齿廓形状
 
-![page 36](/assets/review/mechanical/transmission/extracted/image-036.png)
+![page 36](/assets/review/mechanical/transmission/extracted/image-036.jpg)
 
 <!-- Page 37 -->
 
 52
-/ 7752
 齿轮参数
 -渐开线
 
-![page 37](/assets/review/mechanical/transmission/extracted/image-037.png)
+![page 37](/assets/review/mechanical/transmission/extracted/image-037.jpg)
 
 <!-- Page 38 -->
 
 53
-/ 7753
 -渐开线齿廓保证定传动比
 -渐开线齿廓保证定压力角
 -渐开线齿廓保证可分性
 齿轮参数
 -渐开线
 
-![page 38](/assets/review/mechanical/transmission/extracted/image-038.png)
+![page 38](/assets/review/mechanical/transmission/extracted/image-038.jpg)
 
 <!-- Page 39 -->
 
 54
-/ 7754
 齿轮参数
 
-![page 39](/assets/review/mechanical/transmission/extracted/image-039.png)
+![page 39](/assets/review/mechanical/transmission/extracted/image-039.jpg)
 
 <!-- Page 40 -->
 
 55
-/ 7755
 -模数的单位是：mm
 -国标规定了模数标准
 -模数愈大，齿轮各部分的
@@ -469,12 +417,11 @@ m=1   z=16
 齿轮参数
 -模数m
 
-![page 40](/assets/review/mechanical/transmission/extracted/image-040.png)
+![page 40](/assets/review/mechanical/transmission/extracted/image-040.jpg)
 
 <!-- Page 41 -->
 
 56
-/ 7756
 N2
 P
 N1
@@ -528,161 +475,144 @@ b
 a = r1 + r2
 齿轮参数
 
-![page 41](/assets/review/mechanical/transmission/extracted/image-041.png)
+![page 41](/assets/review/mechanical/transmission/extracted/image-041.jpg)
 
 <!-- Page 42 -->
 
 57
-/ 7757
 -精密齿轮传动准确性
 -高速齿轮传动平稳性
 -重载齿轮承载均匀性
 齿轮性能
 
-![page 42](/assets/review/mechanical/transmission/extracted/image-042.png)
+![page 42](/assets/review/mechanical/transmission/extracted/image-042.jpg)
 
 <!-- Page 43 -->
 
 58
-/ 7758
 -精密齿轮传动准确性
 -高速齿轮传动平稳性
 -重载齿轮承载均匀性
 齿轮性能
 
-![page 43](/assets/review/mechanical/transmission/extracted/image-043.png)
+![page 43](/assets/review/mechanical/transmission/extracted/image-043.jpg)
 
 <!-- Page 44 -->
 
 59
-/ 7759
 -精密齿轮传动准确性
 -高速齿轮传动平稳性
 -重载齿轮承载均匀性
 齿轮性能
 
-![page 44](/assets/review/mechanical/transmission/extracted/image-044.png)
+![page 44](/assets/review/mechanical/transmission/extracted/image-044.jpg)
 
 <!-- Page 45 -->
 
 61
-/ 7761
 -闭式传动
 -开式传动
 齿轮传动
 
-![page 45](/assets/review/mechanical/transmission/extracted/image-045.png)
+![page 45](/assets/review/mechanical/transmission/extracted/image-045.jpg)
 
 <!-- Page 46 -->
 
 62
-/ 7762
 齿轮传动
 -齿轮传动需要良好的润滑
 
-![page 46](/assets/review/mechanical/transmission/extracted/image-046.png)
+![page 46](/assets/review/mechanical/transmission/extracted/image-046.jpg)
 
 <!-- Page 47 -->
 
 64
-/ 7764
 轮辐式结构
 实心式齿轮
 齿轮轴
 腹板式结构
 齿轮结构
 
-![page 47](/assets/review/mechanical/transmission/extracted/image-047.png)
+![page 47](/assets/review/mechanical/transmission/extracted/image-047.jpg)
 
 <!-- Page 48 -->
 
 65
-/ 7765
 -定轴轮系
 轮系
 
-![page 48](/assets/review/mechanical/transmission/extracted/image-048.png)
+![page 48](/assets/review/mechanical/transmission/extracted/image-048.jpg)
 
 <!-- Page 49 -->
 
 66
-/ 7766
 -定轴轮系
 轮系
 
-![page 49](/assets/review/mechanical/transmission/extracted/image-049.png)
+![page 49](/assets/review/mechanical/transmission/extracted/image-049.jpg)
 
 <!-- Page 50 -->
 
 67
-/ 7767
 -周转轮系
 轮系
 
-![page 50](/assets/review/mechanical/transmission/extracted/image-050.png)
+![page 50](/assets/review/mechanical/transmission/extracted/image-050.jpg)
 
 <!-- Page 51 -->
 
 68
-/ 7768
 -周转轮系
 轮系
 
-![page 51](/assets/review/mechanical/transmission/extracted/image-051.png)
+![page 51](/assets/review/mechanical/transmission/extracted/image-051.jpg)
 
 <!-- Page 52 -->
 
 69
-/ 7769
 -周转轮系
 轮系
 
-![page 52](/assets/review/mechanical/transmission/extracted/image-052.png)
+![page 52](/assets/review/mechanical/transmission/extracted/image-052.jpg)
 
 <!-- Page 53 -->
 
 70
-/ 7770
 5’
 轮系
 
-![page 53](/assets/review/mechanical/transmission/extracted/image-053.png)
+![page 53](/assets/review/mechanical/transmission/extracted/image-053.jpg)
 
 <!-- Page 54 -->
 
 73
-/ 7773
 齿轮传动
 
-![page 54](/assets/review/mechanical/transmission/extracted/image-054.png)
+![page 54](/assets/review/mechanical/transmission/extracted/image-054.jpg)
 
 <!-- Page 55 -->
 
 74
-/ 7774
 齿轮传动
 
-![page 55](/assets/review/mechanical/transmission/extracted/image-055.png)
+![page 55](/assets/review/mechanical/transmission/extracted/image-055.jpg)
 
 <!-- Page 56 -->
 
 75
-/ 77
 齿轮传动
 
-![page 56](/assets/review/mechanical/transmission/extracted/image-056.png)
+![page 56](/assets/review/mechanical/transmission/extracted/image-056.jpg)
 
 <!-- Page 57 -->
 
 76
-/ 7776
 齿轮制造
 
-![page 57](/assets/review/mechanical/transmission/extracted/image-057.png)
+![page 57](/assets/review/mechanical/transmission/extracted/image-057.jpg)
 
 <!-- Page 58 -->
 
-/ 77
 77
 
-![page 58](/assets/review/mechanical/transmission/extracted/image-058.png)
+![page 58](/assets/review/mechanical/transmission/extracted/image-058.jpg)

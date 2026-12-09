@@ -14,11 +14,10 @@ home_link: false
 
 轴系
 
-![page 1](/assets/review/mechanical/shafts/extracted/image-001.png)
+![page 1](/assets/review/mechanical/shafts/extracted/image-001.jpg)
 
 <!-- Page 2 -->
 
-2
 轴系
 • 轴
 • 键
@@ -28,19 +27,16 @@ home_link: false
 • 离合器
 • 制动器
 
-![page 2](/assets/review/mechanical/shafts/extracted/image-002.png)
+![page 2](/assets/review/mechanical/shafts/extracted/image-002.jpg)
 
 <!-- Page 3 -->
 
-3
 轴
-/ 77
 
-![page 3](/assets/review/mechanical/shafts/extracted/image-003.png)
+![page 3](/assets/review/mechanical/shafts/extracted/image-003.jpg)
 
 <!-- Page 4 -->
 
-4
 -支承做回转运动的零件（如凸轮、齿轮、带轮及联轴器等），并保证其具有确定的工作位置
 -传递运动和动力
 -直轴
@@ -48,53 +44,47 @@ home_link: false
 -挠性轴
 轴
 
-![page 4](/assets/review/mechanical/shafts/extracted/image-004.png)
+![page 4](/assets/review/mechanical/shafts/extracted/image-004.jpg)
 
 <!-- Page 5 -->
 
-5
 -心轴只承受弯矩的轴
 -转动心轴
 -固定心轴
 轴
 
-![page 5](/assets/review/mechanical/shafts/extracted/image-005.png)
+![page 5](/assets/review/mechanical/shafts/extracted/image-005.jpg)
 
 <!-- Page 6 -->
 
-6
 -传动轴只承受转矩的轴
 轴
 
-![page 6](/assets/review/mechanical/shafts/extracted/image-006.png)
+![page 6](/assets/review/mechanical/shafts/extracted/image-006.jpg)
 
 <!-- Page 7 -->
 
-7
 -转轴既承受弯矩又承受转矩的轴
 轴
 
-![page 7](/assets/review/mechanical/shafts/extracted/image-007.png)
+![page 7](/assets/review/mechanical/shafts/extracted/image-007.jpg)
 
 <!-- Page 8 -->
 
-8
 -轴上零件的轴向定位与固定
 轴的结构
 
-![page 8](/assets/review/mechanical/shafts/extracted/image-008.png)
+![page 8](/assets/review/mechanical/shafts/extracted/image-008.jpg)
 
 <!-- Page 9 -->
 
-9
 -轴上零件的轴向定位与固定
 轴的结构
 
-![page 9](/assets/review/mechanical/shafts/extracted/image-009.png)
+![page 9](/assets/review/mechanical/shafts/extracted/image-009.jpg)
 
 <!-- Page 10 -->
 
-10
 -
 过盈连接
 -键连接
@@ -105,7 +95,7 @@ home_link: false
 -轴上零件的周向定位与固定
 轴的结构
 
-![page 10](/assets/review/mechanical/shafts/extracted/image-010.png)
+![page 10](/assets/review/mechanical/shafts/extracted/image-010.jpg)
 
 <!-- Page 11 -->
 
@@ -113,15 +103,14 @@ home_link: false
 -轴承的布置
 轴的结构
 
-![page 11](/assets/review/mechanical/shafts/extracted/image-011.png)
+![page 11](/assets/review/mechanical/shafts/extracted/image-011.jpg)
 
 <!-- Page 12 -->
 
 15
 键
-/ 90
 
-![page 12](/assets/review/mechanical/shafts/extracted/image-012.png)
+![page 12](/assets/review/mechanical/shafts/extracted/image-012.jpg)
 
 <!-- Page 13 -->
 
@@ -132,7 +121,7 @@ home_link: false
 以传递扭矩
 键
 
-![page 13](/assets/review/mechanical/shafts/extracted/image-013.png)
+![page 13](/assets/review/mechanical/shafts/extracted/image-013.jpg)
 
 <!-- Page 14 -->
 
@@ -141,21 +130,21 @@ home_link: false
 还能实现轴上零件的轴向固定或轴向移动导向
 平键
 
-![page 14](/assets/review/mechanical/shafts/extracted/image-014.png)
+![page 14](/assets/review/mechanical/shafts/extracted/image-014.jpg)
 
 <!-- Page 15 -->
 
 18
 平键
 
-![page 15](/assets/review/mechanical/shafts/extracted/image-015.png)
+![page 15](/assets/review/mechanical/shafts/extracted/image-015.jpg)
 
 <!-- Page 16 -->
 
 19
 半圆键
 
-![page 16](/assets/review/mechanical/shafts/extracted/image-016.png)
+![page 16](/assets/review/mechanical/shafts/extracted/image-016.jpg)
 
 <!-- Page 17 -->
 
@@ -165,7 +154,7 @@ home_link: false
 -常用于汽车、拖拉机和机床中需换挡的轴毂连接中
 花键
 
-![page 17](/assets/review/mechanical/shafts/extracted/image-017.png)
+![page 17](/assets/review/mechanical/shafts/extracted/image-017.jpg)
 
 <!-- Page 18 -->
 
@@ -174,7 +163,7 @@ home_link: false
 和转矩的可拆连接
 型面连接
 
-![page 18](/assets/review/mechanical/shafts/extracted/image-018.png)
+![page 18](/assets/review/mechanical/shafts/extracted/image-018.jpg)
 
 <!-- Page 19 -->
 
@@ -183,15 +172,14 @@ home_link: false
 同时胀紧轴与毂而构成的一种静连接
 胀紧连接
 
-![page 19](/assets/review/mechanical/shafts/extracted/image-019.png)
+![page 19](/assets/review/mechanical/shafts/extracted/image-019.jpg)
 
 <!-- Page 20 -->
 
 25
 销
-/ 90
 
-![page 20](/assets/review/mechanical/shafts/extracted/image-020.png)
+![page 20](/assets/review/mechanical/shafts/extracted/image-020.jpg)
 
 <!-- Page 21 -->
 
@@ -204,22 +192,21 @@ home_link: false
 -圆锥销
 销
 
-![page 21](/assets/review/mechanical/shafts/extracted/image-021.png)
+![page 21](/assets/review/mechanical/shafts/extracted/image-021.jpg)
 
 <!-- Page 22 -->
 
 33
 榫卯连接
 
-![page 22](/assets/review/mechanical/shafts/extracted/image-022.png)
+![page 22](/assets/review/mechanical/shafts/extracted/image-022.jpg)
 
 <!-- Page 23 -->
 
 34
 轴承
-/ 90
 
-![page 23](/assets/review/mechanical/shafts/extracted/image-023.png)
+![page 23](/assets/review/mechanical/shafts/extracted/image-023.jpg)
 
 <!-- Page 24 -->
 
@@ -231,7 +218,7 @@ home_link: false
 -并承受载荷
 轴承
 
-![page 24](/assets/review/mechanical/shafts/extracted/image-024.png)
+![page 24](/assets/review/mechanical/shafts/extracted/image-024.jpg)
 
 <!-- Page 25 -->
 
@@ -254,7 +241,7 @@ home_link: false
 运转，将乘客安全地送往世界各地。
 轴承
 
-![page 25](/assets/review/mechanical/shafts/extracted/image-025.png)
+![page 25](/assets/review/mechanical/shafts/extracted/image-025.jpg)
 
 <!-- Page 26 -->
 
@@ -279,7 +266,7 @@ home_link: false
 球”、“滚子”等滚动体的精度。
 轴承
 
-![page 26](/assets/review/mechanical/shafts/extracted/image-026.png)
+![page 26](/assets/review/mechanical/shafts/extracted/image-026.jpg)
 
 <!-- Page 27 -->
 
@@ -288,7 +275,7 @@ home_link: false
 -滑动轴承
 轴承
 
-![page 27](/assets/review/mechanical/shafts/extracted/image-027.png)
+![page 27](/assets/review/mechanical/shafts/extracted/image-027.jpg)
 
 <!-- Page 28 -->
 
@@ -298,7 +285,7 @@ home_link: false
 -滚子轴承
 轴承
 
-![page 28](/assets/review/mechanical/shafts/extracted/image-028.png)
+![page 28](/assets/review/mechanical/shafts/extracted/image-028.jpg)
 
 <!-- Page 29 -->
 
@@ -306,7 +293,7 @@ home_link: false
 轴承
 -滚动轴承
 
-![page 29](/assets/review/mechanical/shafts/extracted/image-029.png)
+![page 29](/assets/review/mechanical/shafts/extracted/image-029.jpg)
 
 <!-- Page 30 -->
 
@@ -319,7 +306,7 @@ home_link: false
 轴承
 -滚动轴承
 
-![page 30](/assets/review/mechanical/shafts/extracted/image-030.png)
+![page 30](/assets/review/mechanical/shafts/extracted/image-030.jpg)
 
 <!-- Page 31 -->
 
@@ -327,7 +314,7 @@ home_link: false
 轴承
 -滚动轴承
 
-![page 31](/assets/review/mechanical/shafts/extracted/image-031.png)
+![page 31](/assets/review/mechanical/shafts/extracted/image-031.jpg)
 
 <!-- Page 32 -->
 
@@ -339,7 +326,7 @@ home_link: false
 -角接触轴承
 轴承
 
-![page 32](/assets/review/mechanical/shafts/extracted/image-032.png)
+![page 32](/assets/review/mechanical/shafts/extracted/image-032.jpg)
 
 <!-- Page 33 -->
 
@@ -347,7 +334,7 @@ home_link: false
 轴承
 -直线轴承
 
-![page 33](/assets/review/mechanical/shafts/extracted/image-033.png)
+![page 33](/assets/review/mechanical/shafts/extracted/image-033.jpg)
 
 <!-- Page 34 -->
 
@@ -355,7 +342,7 @@ home_link: false
 轴承
 -滚动轴承
 
-![page 34](/assets/review/mechanical/shafts/extracted/image-034.png)
+![page 34](/assets/review/mechanical/shafts/extracted/image-034.jpg)
 
 <!-- Page 35 -->
 
@@ -363,7 +350,7 @@ home_link: false
 轴承
 -滚动轴承的定位
 
-![page 35](/assets/review/mechanical/shafts/extracted/image-035.png)
+![page 35](/assets/review/mechanical/shafts/extracted/image-035.jpg)
 
 <!-- Page 36 -->
 
@@ -371,7 +358,7 @@ home_link: false
 轴承
 -滚动轴承的润滑
 
-![page 36](/assets/review/mechanical/shafts/extracted/image-036.png)
+![page 36](/assets/review/mechanical/shafts/extracted/image-036.jpg)
 
 <!-- Page 37 -->
 
@@ -379,7 +366,7 @@ home_link: false
 轴承
 -滚动轴承的选用
 
-![page 37](/assets/review/mechanical/shafts/extracted/image-037.png)
+![page 37](/assets/review/mechanical/shafts/extracted/image-037.jpg)
 
 <!-- Page 38 -->
 
@@ -394,7 +381,7 @@ home_link: false
 轴承
 -滚动轴承的失效
 
-![page 38](/assets/review/mechanical/shafts/extracted/image-038.png)
+![page 38](/assets/review/mechanical/shafts/extracted/image-038.jpg)
 
 <!-- Page 39 -->
 
@@ -404,7 +391,7 @@ home_link: false
 轴承
 -滚动轴承的安装
 
-![page 39](/assets/review/mechanical/shafts/extracted/image-039.png)
+![page 39](/assets/review/mechanical/shafts/extracted/image-039.jpg)
 
 <!-- Page 40 -->
 
@@ -412,7 +399,7 @@ home_link: false
 轴承
 -滚动轴承的安装
 
-![page 40](/assets/review/mechanical/shafts/extracted/image-040.png)
+![page 40](/assets/review/mechanical/shafts/extracted/image-040.jpg)
 
 <!-- Page 41 -->
 
@@ -420,7 +407,7 @@ home_link: false
 轴承
 -滚动轴承的制造
 
-![page 41](/assets/review/mechanical/shafts/extracted/image-041.png)
+![page 41](/assets/review/mechanical/shafts/extracted/image-041.jpg)
 
 <!-- Page 42 -->
 
@@ -428,7 +415,7 @@ home_link: false
 轴承
 -滚动轴承的制造
 
-![page 42](/assets/review/mechanical/shafts/extracted/image-042.png)
+![page 42](/assets/review/mechanical/shafts/extracted/image-042.jpg)
 
 <!-- Page 43 -->
 
@@ -439,7 +426,7 @@ home_link: false
 轴承
 -滑动轴承
 
-![page 43](/assets/review/mechanical/shafts/extracted/image-043.png)
+![page 43](/assets/review/mechanical/shafts/extracted/image-043.jpg)
 
 <!-- Page 44 -->
 
@@ -447,15 +434,14 @@ home_link: false
 轴承
 -轴承产业
 
-![page 44](/assets/review/mechanical/shafts/extracted/image-044.png)
+![page 44](/assets/review/mechanical/shafts/extracted/image-044.jpg)
 
 <!-- Page 45 -->
 
 59
 联轴器
-/ 90
 
-![page 45](/assets/review/mechanical/shafts/extracted/image-045.png)
+![page 45](/assets/review/mechanical/shafts/extracted/image-045.jpg)
 
 <!-- Page 46 -->
 
@@ -476,7 +462,7 @@ y
 综合位移x、y、-
 联轴器
 
-![page 46](/assets/review/mechanical/shafts/extracted/image-046.png)
+![page 46](/assets/review/mechanical/shafts/extracted/image-046.jpg)
 
 <!-- Page 47 -->
 
@@ -484,7 +470,7 @@ y
 2’
 联轴器
 
-![page 47](/assets/review/mechanical/shafts/extracted/image-047.png)
+![page 47](/assets/review/mechanical/shafts/extracted/image-047.jpg)
 
 <!-- Page 48 -->
 
@@ -516,7 +502,7 @@ y
 星形弹性联轴器
 联轴器
 
-![page 48](/assets/review/mechanical/shafts/extracted/image-048.png)
+![page 48](/assets/review/mechanical/shafts/extracted/image-048.jpg)
 
 <!-- Page 49 -->
 
@@ -527,7 +513,7 @@ y
 -夹壳联轴器
 联轴器
 
-![page 49](/assets/review/mechanical/shafts/extracted/image-049.png)
+![page 49](/assets/review/mechanical/shafts/extracted/image-049.jpg)
 
 <!-- Page 50 -->
 
@@ -537,7 +523,7 @@ y
 联轴器
 -挠性联轴器
 
-![page 50](/assets/review/mechanical/shafts/extracted/image-050.png)
+![page 50](/assets/review/mechanical/shafts/extracted/image-050.jpg)
 
 <!-- Page 51 -->
 
@@ -556,7 +542,7 @@ A
 联轴器
 -挠性联轴器
 
-![page 51](/assets/review/mechanical/shafts/extracted/image-051.png)
+![page 51](/assets/review/mechanical/shafts/extracted/image-051.jpg)
 
 <!-- Page 52 -->
 
@@ -566,7 +552,7 @@ A
 联轴器
 -挠性联轴器
 
-![page 52](/assets/review/mechanical/shafts/extracted/image-052.png)
+![page 52](/assets/review/mechanical/shafts/extracted/image-052.jpg)
 
 <!-- Page 53 -->
 
@@ -575,7 +561,7 @@ A
 联轴器
 -挠性联轴器
 
-![page 53](/assets/review/mechanical/shafts/extracted/image-053.png)
+![page 53](/assets/review/mechanical/shafts/extracted/image-053.jpg)
 
 <!-- Page 54 -->
 
@@ -584,7 +570,7 @@ A
 -万向联轴器
 -挠性联轴器
 
-![page 54](/assets/review/mechanical/shafts/extracted/image-054.png)
+![page 54](/assets/review/mechanical/shafts/extracted/image-054.jpg)
 
 <!-- Page 55 -->
 
@@ -597,7 +583,7 @@ A
 -弹性联轴器
 -挠性联轴器
 
-![page 55](/assets/review/mechanical/shafts/extracted/image-055.png)
+![page 55](/assets/review/mechanical/shafts/extracted/image-055.jpg)
 
 <!-- Page 56 -->
 
@@ -605,15 +591,14 @@ A
 -弹性联轴器
 联轴器
 
-![page 56](/assets/review/mechanical/shafts/extracted/image-056.png)
+![page 56](/assets/review/mechanical/shafts/extracted/image-056.jpg)
 
 <!-- Page 57 -->
 
 71
 离合器
-/ 90
 
-![page 57](/assets/review/mechanical/shafts/extracted/image-057.png)
+![page 57](/assets/review/mechanical/shafts/extracted/image-057.jpg)
 
 <!-- Page 58 -->
 
@@ -622,7 +607,7 @@ A
 -可用来操纵机器传动的断续，以便进行变速或换向
 离合器
 
-![page 58](/assets/review/mechanical/shafts/extracted/image-058.png)
+![page 58](/assets/review/mechanical/shafts/extracted/image-058.jpg)
 
 <!-- Page 59 -->
 
@@ -630,7 +615,7 @@ A
 -牙嵌式离合器
 离合器
 
-![page 59](/assets/review/mechanical/shafts/extracted/image-059.png)
+![page 59](/assets/review/mechanical/shafts/extracted/image-059.jpg)
 
 <!-- Page 60 -->
 
@@ -638,7 +623,7 @@ A
 离合器
 -摩擦离合器
 
-![page 60](/assets/review/mechanical/shafts/extracted/image-060.png)
+![page 60](/assets/review/mechanical/shafts/extracted/image-060.jpg)
 
 <!-- Page 61 -->
 
@@ -646,7 +631,7 @@ A
 离合器
 -摩擦离合器
 
-![page 61](/assets/review/mechanical/shafts/extracted/image-061.png)
+![page 61](/assets/review/mechanical/shafts/extracted/image-061.jpg)
 
 <!-- Page 62 -->
 
@@ -661,7 +646,7 @@ A
 离合器
 -安全离合器-滚珠安全离合器
 
-![page 62](/assets/review/mechanical/shafts/extracted/image-062.png)
+![page 62](/assets/review/mechanical/shafts/extracted/image-062.jpg)
 
 <!-- Page 63 -->
 
@@ -669,7 +654,7 @@ A
 离合器
 -离心离合器
 
-![page 63](/assets/review/mechanical/shafts/extracted/image-063.png)
+![page 63](/assets/review/mechanical/shafts/extracted/image-063.jpg)
 
 <!-- Page 64 -->
 
@@ -677,7 +662,7 @@ A
 离合器
 -齿式离合器
 
-![page 64](/assets/review/mechanical/shafts/extracted/image-064.png)
+![page 64](/assets/review/mechanical/shafts/extracted/image-064.jpg)
 
 <!-- Page 65 -->
 
@@ -685,7 +670,7 @@ A
 离合器
 -超越离合器
 
-![page 65](/assets/review/mechanical/shafts/extracted/image-065.png)
+![page 65](/assets/review/mechanical/shafts/extracted/image-065.jpg)
 
 <!-- Page 66 -->
 
@@ -693,16 +678,15 @@ A
 4’
 离合器
 
-![page 66](/assets/review/mechanical/shafts/extracted/image-066.png)
+![page 66](/assets/review/mechanical/shafts/extracted/image-066.jpg)
 
 <!-- Page 67 -->
 
 82
 制动器
-/ 90
 1’
 
-![page 67](/assets/review/mechanical/shafts/extracted/image-067.png)
+![page 67](/assets/review/mechanical/shafts/extracted/image-067.jpg)
 
 <!-- Page 68 -->
 
@@ -710,14 +694,14 @@ A
 5’
 制动器
 
-![page 68](/assets/review/mechanical/shafts/extracted/image-068.png)
+![page 68](/assets/review/mechanical/shafts/extracted/image-068.jpg)
 
 <!-- Page 69 -->
 
 84
 制动器
 
-![page 69](/assets/review/mechanical/shafts/extracted/image-069.png)
+![page 69](/assets/review/mechanical/shafts/extracted/image-069.jpg)
 
 <!-- Page 70 -->
 
@@ -725,7 +709,7 @@ A
 制动器
 -外抱块式制动器
 
-![page 70](/assets/review/mechanical/shafts/extracted/image-070.png)
+![page 70](/assets/review/mechanical/shafts/extracted/image-070.jpg)
 
 <!-- Page 71 -->
 
@@ -733,7 +717,7 @@ A
 制动器
 -带式制动器
 
-![page 71](/assets/review/mechanical/shafts/extracted/image-071.png)
+![page 71](/assets/review/mechanical/shafts/extracted/image-071.jpg)
 
 <!-- Page 72 -->
 
@@ -741,7 +725,7 @@ A
 制动器
 -内张蹄式（鼓式）制动器
 
-![page 72](/assets/review/mechanical/shafts/extracted/image-072.png)
+![page 72](/assets/review/mechanical/shafts/extracted/image-072.jpg)
 
 <!-- Page 73 -->
 
@@ -749,7 +733,7 @@ A
 制动器
 -盘式制动器
 
-![page 73](/assets/review/mechanical/shafts/extracted/image-073.png)
+![page 73](/assets/review/mechanical/shafts/extracted/image-073.jpg)
 
 <!-- Page 74 -->
 
@@ -757,10 +741,10 @@ A
 制动器
 -ABS
 
-![page 74](/assets/review/mechanical/shafts/extracted/image-074.png)
+![page 74](/assets/review/mechanical/shafts/extracted/image-074.jpg)
 
 <!-- Page 75 -->
 
 90
 
-![page 75](/assets/review/mechanical/shafts/extracted/image-075.png)
+![page 75](/assets/review/mechanical/shafts/extracted/image-075.jpg)

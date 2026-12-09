@@ -15,18 +15,16 @@ home_link: false
 机械工程基础I
 绪论
 
-![page 1](/assets/review/mechanical/introduction/extracted/image-001.png)
+![page 1](/assets/review/mechanical/introduction/extracted/image-001.jpg)
 
 <!-- Page 2 -->
 
-2
 机械
 
-![page 2](/assets/review/mechanical/introduction/extracted/image-002.png)
+![page 2](/assets/review/mechanical/introduction/extracted/image-002.jpg)
 
 <!-- Page 3 -->
 
-3
 在古汉语中原指某种、某类特定的装置，后来又泛指
 一般的机械。
 《尚书·太甲》有“若虞机张，往省括于度，则释”。
@@ -41,11 +39,10 @@ home_link: false
 “机”之本义指运动
 机械
 
-![page 3](/assets/review/mechanical/introduction/extracted/image-003.png)
+![page 3](/assets/review/mechanical/introduction/extracted/image-003.jpg)
 
 <!-- Page 4 -->
 
-4
 机械
 在古代中国指器械、器物等实物。
 《庄子·天地》载“有械于此，一日浸百畦，用力甚寡
@@ -56,11 +53,10 @@ home_link: false
 于陈”，在此“械”指刑具。
 “械”之本义指约束
 
-![page 4](/assets/review/mechanical/introduction/extracted/image-004.png)
+![page 4](/assets/review/mechanical/introduction/extracted/image-004.jpg)
 
 <!-- Page 5 -->
 
-5
 机械工程
 -机械工程是一门利用物理定律为机械系统作分析、设
 计、制造及维修的工程学科
@@ -70,11 +66,10 @@ home_link: false
 的应用学科。
 -机械工程是工学本科、研究生教育的一级学科
 
-![page 5](/assets/review/mechanical/introduction/extracted/image-005.png)
+![page 5](/assets/review/mechanical/introduction/extracted/image-005.jpg)
 
 <!-- Page 6 -->
 
-6
 机械工程
 -培养目标
 掌握必备的自然科学基础理论和专业知识，具备良好的学习能力、实践能力、
@@ -90,11 +85,10 @@ home_link: false
 2020年2月，在教育部发布的《普通高等学校本科专业目录（2020年版）》
 中，机械工程专业隶属于工学、机械类（0802），专业代码：080201 。
 
-![page 6](/assets/review/mechanical/introduction/extracted/image-006.png)
+![page 6](/assets/review/mechanical/introduction/extracted/image-006.jpg)
 
 <!-- Page 7 -->
 
-7
 机械工程
 理论课程
 -通识类课程
@@ -113,11 +107,10 @@ home_link: false
 机械工程专业核心知识领域包括：机械设计原理与方法、机械制造工程原理与技
 术、控制理论与技术、工程测试及信息处理、计算机应用技术、管理科学基础等。
 
-![page 7](/assets/review/mechanical/introduction/extracted/image-007.png)
+![page 7](/assets/review/mechanical/introduction/extracted/image-007.jpg)
 
 <!-- Page 8 -->
 
-8
 机械工程
 实践教学
 -工程训练
@@ -139,11 +132,10 @@ home_link: false
 培养学生综合运用所学知识分析和解决复杂工程问题的能力，提高专业素质，培
 养创新能力。
 
-![page 8](/assets/review/mechanical/introduction/extracted/image-008.png)
+![page 8](/assets/review/mechanical/introduction/extracted/image-008.jpg)
 
 <!-- Page 9 -->
 
-9
 机械工程
 业务能力
 （1）具有数学、自然科学和机械工程科学知识的应用能力。
@@ -157,33 +149,29 @@ home_link: false
 意识。
 （8）具有终身学习的意识和适应发展的能力。
 
-![page 9](/assets/review/mechanical/introduction/extracted/image-009.png)
+![page 9](/assets/review/mechanical/introduction/extracted/image-009.jpg)
 
 <!-- Page 10 -->
 
-10
 • 推荐教材书名搜索关键词：
 机械工程基础概论
 • 任意类似的本科教材均可
 
-![page 10](/assets/review/mechanical/introduction/extracted/image-010.png)
+![page 10](/assets/review/mechanical/introduction/extracted/image-010.jpg)
 
 <!-- Page 11 -->
 
-11
 
-![page 11](/assets/review/mechanical/introduction/extracted/image-011.png)
+![page 11](/assets/review/mechanical/introduction/extracted/image-011.jpg)
 
 <!-- Page 12 -->
 
-12
 -乐学上有每周学习和练习视频
 
-![page 12](/assets/review/mechanical/introduction/extracted/image-012.png)
+![page 12](/assets/review/mechanical/introduction/extracted/image-012.jpg)
 
 <!-- Page 13 -->
 
-13
 课程总成绩（100分）=
 { 考试50分：线下绘图+乐学机考
 平时50分：作业+测验+实验}
@@ -191,11 +179,10 @@ home_link: false
 { < 50 | 没有完成线上作业}
 成绩…
 
-![page 13](/assets/review/mechanical/introduction/extracted/image-013.png)
+![page 13](/assets/review/mechanical/introduction/extracted/image-013.jpg)
 
 <!-- Page 14 -->
 
-14
 -Email:
 wang.wzhong@163.com
 -电话: 13801271138
@@ -203,22 +190,20 @@ wang.wzhong@163.com
 -网络课堂: 乐学平台
 -周测验、练习、结课考试、实验报告提交等
 
-![page 14](/assets/review/mechanical/introduction/extracted/image-014.png)
+![page 14](/assets/review/mechanical/introduction/extracted/image-014.jpg)
 
 <!-- Page 15 -->
 
-15
 《智能机电系统应用工程实践》
 1. 画出机构简图；
 2. 描述所用传动原理和传动零件；
 3. 实践心得
 实践环节
 
-![page 15](/assets/review/mechanical/introduction/extracted/image-015.png)
+![page 15](/assets/review/mechanical/introduction/extracted/image-015.jpg)
 
 <!-- Page 16 -->
 
-16
 -好学
 远比学好更重要
 好奇、好问、好读、好思、好言
@@ -228,29 +213,24 @@ wang.wzhong@163.com
 -但别沉湎于网络
 那只是虚拟的它，而不是现实中的你
 
-![page 16](/assets/review/mechanical/introduction/extracted/image-016.png)
+![page 16](/assets/review/mechanical/introduction/extracted/image-016.jpg)
 
 <!-- Page 17 -->
 
-17
 学习如何学习
 -学习前人发现和解决问题的方法
 -培养自己发现和解决问题的能力
 
-![page 17](/assets/review/mechanical/introduction/extracted/image-017.png)
+![page 17](/assets/review/mechanical/introduction/extracted/image-017.jpg)
 
 <!-- Page 18 -->
 
-18
 STEM
-/ 136
-18
 
-![page 18](/assets/review/mechanical/introduction/extracted/image-018.png)
+![page 18](/assets/review/mechanical/introduction/extracted/image-018.jpg)
 
 <!-- Page 19 -->
 
-19
 -科学是原理
 自然世界的客观规律，是全人类普世的知识；
 -数学是工具
@@ -261,13 +241,10 @@ STEM
 满足人类欲望的物质形式产品；
 STEM
 
-![page 19](/assets/review/mechanical/introduction/extracted/image-019.png)
+![page 19](/assets/review/mechanical/introduction/extracted/image-019.jpg)
 
 <!-- Page 20 -->
 
-20
-/ 136
-20
 -理性客观：从事科学研究不以“神”、“鬼”、“仙
 佛”、“上帝”为前提（一些科学家仍会信仰宗教，
 "科学"本身是理性思维的结果。），一切以客观事实
@@ -295,40 +272,30 @@ STEM
 必须真诚
 科学
 
-![page 20](/assets/review/mechanical/introduction/extracted/image-020.png)
+![page 20](/assets/review/mechanical/introduction/extracted/image-020.jpg)
 
 <!-- Page 21 -->
 
-21
-/ 136
-21
 如图所示直角三角形ABC，斜边AC长为10mm，高BD为6mm，
 求其面积。
 数学
 
-![page 21](/assets/review/mechanical/introduction/extracted/image-021.png)
+![page 21](/assets/review/mechanical/introduction/extracted/image-021.jpg)
 
 <!-- Page 22 -->
 
-22
-/ 136
-22
 数学
 
-![page 22](/assets/review/mechanical/introduction/extracted/image-022.png)
+![page 22](/assets/review/mechanical/introduction/extracted/image-022.jpg)
 
 <!-- Page 23 -->
 
-23
 技术
 
-![page 23](/assets/review/mechanical/introduction/extracted/image-023.png)
+![page 23](/assets/review/mechanical/introduction/extracted/image-023.jpg)
 
 <!-- Page 24 -->
 
-24
-/ 136
-24
 生产实践经验
 科学原理
 总结的方法与技能
@@ -337,109 +304,93 @@ STEM
 不得无理
 技术
 
-![page 24](/assets/review/mechanical/introduction/extracted/image-024.png)
+![page 24](/assets/review/mechanical/introduction/extracted/image-024.jpg)
 
 <!-- Page 25 -->
 
-25
 工程
 
-![page 25](/assets/review/mechanical/introduction/extracted/image-025.png)
+![page 25](/assets/review/mechanical/introduction/extracted/image-025.jpg)
 
 <!-- Page 26 -->
 
-26
 满足人类欲望
 物质
 产品
 人类生活水平的标志
 工程
 
-![page 26](/assets/review/mechanical/introduction/extracted/image-026.png)
+![page 26](/assets/review/mechanical/introduction/extracted/image-026.jpg)
 
 <!-- Page 27 -->
 
-27
 技术进步
 
-![page 27](/assets/review/mechanical/introduction/extracted/image-027.png)
+![page 27](/assets/review/mechanical/introduction/extracted/image-027.jpg)
 
 <!-- Page 28 -->
 
-28
-/ 136
-28
 2’
 技术进步
 
-![page 28](/assets/review/mechanical/introduction/extracted/image-028.png)
+![page 28](/assets/review/mechanical/introduction/extracted/image-028.jpg)
 
 <!-- Page 29 -->
 
-29
 技术进步…
 
-![page 29](/assets/review/mechanical/introduction/extracted/image-029.png)
+![page 29](/assets/review/mechanical/introduction/extracted/image-029.jpg)
 
 <!-- Page 30 -->
 
-30
 技术进步
 
-![page 30](/assets/review/mechanical/introduction/extracted/image-030.png)
+![page 30](/assets/review/mechanical/introduction/extracted/image-030.jpg)
 
 <!-- Page 31 -->
 
-31
 技术进步
 
-![page 31](/assets/review/mechanical/introduction/extracted/image-031.png)
+![page 31](/assets/review/mechanical/introduction/extracted/image-031.jpg)
 
 <!-- Page 32 -->
 
-32
 技术进步
 
-![page 32](/assets/review/mechanical/introduction/extracted/image-032.png)
+![page 32](/assets/review/mechanical/introduction/extracted/image-032.jpg)
 
 <!-- Page 33 -->
 
-33
 工程不仅仅是技术应用…
 
-![page 33](/assets/review/mechanical/introduction/extracted/image-033.png)
+![page 33](/assets/review/mechanical/introduction/extracted/image-033.jpg)
 
 <!-- Page 34 -->
 
-34
 工程不仅仅是技术应用…
 
-![page 34](/assets/review/mechanical/introduction/extracted/image-034.png)
+![page 34](/assets/review/mechanical/introduction/extracted/image-034.jpg)
 
 <!-- Page 35 -->
 
-35
 工程不仅仅是技术应用…
 
-![page 35](/assets/review/mechanical/introduction/extracted/image-035.png)
+![page 35](/assets/review/mechanical/introduction/extracted/image-035.jpg)
 
 <!-- Page 36 -->
 
-36
 工程不仅仅是技术应用…
 
-![page 36](/assets/review/mechanical/introduction/extracted/image-036.png)
+![page 36](/assets/review/mechanical/introduction/extracted/image-036.jpg)
 
 <!-- Page 37 -->
 
-37
 工程不仅仅是技术应用…
 
-![page 37](/assets/review/mechanical/introduction/extracted/image-037.png)
+![page 37](/assets/review/mechanical/introduction/extracted/image-037.jpg)
 
 <!-- Page 38 -->
 
-38
 -技术参数
 -离散
 0                                                                     100 kg
@@ -453,11 +404,10 @@ STEM
 密的过密的不合理现象
 -用“绝对差”反映差别，疏密不同
 
-![page 38](/assets/review/mechanical/introduction/extracted/image-038.png)
+![page 38](/assets/review/mechanical/introduction/extracted/image-038.jpg)
 
 <!-- Page 39 -->
 
-39
 -技术参数
 -系列
 你可知道表面粗糙度参数为什么是0.8、1.6、3.2、6.3、12.5？
@@ -466,11 +416,10 @@ STEM
 你可知道放大镜的放大倍率为什么是1.6、2.5、4、6.3、10？
 优先数…
 
-![page 39](/assets/review/mechanical/introduction/extracted/image-039.png)
+![page 39](/assets/review/mechanical/introduction/extracted/image-039.jpg)
 
 <!-- Page 40 -->
 
-40
 -技术参数
 -传播
 如动力机械的功率和转速数值确定后：
@@ -491,11 +440,10 @@ STEM
 尺寸
 优先数…
 
-![page 40](/assets/review/mechanical/introduction/extracted/image-040.png)
+![page 40](/assets/review/mechanical/introduction/extracted/image-040.jpg)
 
 <!-- Page 41 -->
 
-41
 优先数和优先数系
 -19世纪末，法国的雷诺（Renord）
 对气球上使用的绳索规格进行简
@@ -503,11 +451,10 @@ STEM
 5项值增大10倍（十进几何级
 数）；
 
-![page 41](/assets/review/mechanical/introduction/extracted/image-041.png)
+![page 41](/assets/review/mechanical/introduction/extracted/image-041.jpg)
 
 <!-- Page 42 -->
 
-42
 𝑞10 =
 10 10 ≈1.25
 -由公比分别为10的5、10、20、40、80次方根，且项值中含
@@ -564,11 +511,10 @@ R5
 80 10 ≈1.03
 优先数系…
 
-![page 42](/assets/review/mechanical/introduction/extracted/image-042.png)
+![page 42](/assets/review/mechanical/introduction/extracted/image-042.jpg)
 
 <!-- Page 43 -->
 
-43
 -优先数系是国际上统一的数值分
 级制度，GB 321、ISO3、ISO17、
 ISO497;
@@ -577,11 +523,10 @@ ISO497;
 采用优先数系可以防止数值传播
 的紊乱。
 
-![page 43](/assets/review/mechanical/introduction/extracted/image-043.png)
+![page 43](/assets/review/mechanical/introduction/extracted/image-043.jpg)
 
 <!-- Page 44 -->
 
-44
 优先数系…
 基本系列
 补充系列
@@ -590,11 +535,10 @@ R𝑟/𝑝: 𝑞𝑟/𝑝=
 𝑝
 派生系列
 
-![page 44](/assets/review/mechanical/introduction/extracted/image-044.png)
+![page 44](/assets/review/mechanical/introduction/extracted/image-044.jpg)
 
 <!-- Page 45 -->
 
-45
 优先数系…
 -经济合理的数值分级制度
 等比数列是一种相对误差不变的数列，不会造成分级疏密不均的不
@@ -609,28 +553,25 @@ R𝑟/𝑝: 𝑞𝑟/𝑝=
 验工作中测点的间隔以及无量纲的比例系数等。
 -简单、易记，计算方便
 
-![page 45](/assets/review/mechanical/introduction/extracted/image-045.png)
+![page 45](/assets/review/mechanical/introduction/extracted/image-045.jpg)
 
 <!-- Page 46 -->
 
-46
 标准化
 
-![page 46](/assets/review/mechanical/introduction/extracted/image-046.png)
+![page 46](/assets/review/mechanical/introduction/extracted/image-046.jpg)
 
 <!-- Page 47 -->
 
-47
 -是在经济、技术、科学管理等社会实践中，对复杂事物和
 概念，通过发布和实施标准，达到统一，以获得最佳秩序
 和社会效益的全过程
 标准化…
 
-![page 47](/assets/review/mechanical/introduction/extracted/image-047.png)
+![page 47](/assets/review/mechanical/introduction/extracted/image-047.jpg)
 
 <!-- Page 48 -->
 
-48
 •
 简化
 •
@@ -643,33 +584,29 @@ R𝑟/𝑝: 𝑞𝑟/𝑝=
 组合化
 标准化…
 
-![page 48](/assets/review/mechanical/introduction/extracted/image-048.png)
+![page 48](/assets/review/mechanical/introduction/extracted/image-048.jpg)
 
 <!-- Page 49 -->
 
-49
 -是对重复性事物和概念所作的统一规定
 标准…
 
-![page 49](/assets/review/mechanical/introduction/extracted/image-049.png)
+![page 49](/assets/review/mechanical/introduction/extracted/image-049.jpg)
 
 <!-- Page 50 -->
 
-50
 国际标准…
 
-![page 50](/assets/review/mechanical/introduction/extracted/image-050.png)
+![page 50](/assets/review/mechanical/introduction/extracted/image-050.jpg)
 
 <!-- Page 51 -->
 
-51
 国家标准…
 
-![page 51](/assets/review/mechanical/introduction/extracted/image-051.png)
+![page 51](/assets/review/mechanical/introduction/extracted/image-051.jpg)
 
 <!-- Page 52 -->
 
-52
 企业标准
 地方标准
 行业标准
@@ -698,11 +635,10 @@ Q/xxx
 企业标准
 标准…
 
-![page 52](/assets/review/mechanical/introduction/extracted/image-052.png)
+![page 52](/assets/review/mechanical/introduction/extracted/image-052.jpg)
 
 <!-- Page 53 -->
 
-53
 代号
 含义
 GB
@@ -716,36 +652,32 @@ GJB
 www.sac.gov.cn
 中国标准…
 
-![page 53](/assets/review/mechanical/introduction/extracted/image-053.png)
+![page 53](/assets/review/mechanical/introduction/extracted/image-053.jpg)
 
 <!-- Page 54 -->
 
-54
 互换性…
 
-![page 54](/assets/review/mechanical/introduction/extracted/image-054.png)
+![page 54](/assets/review/mechanical/introduction/extracted/image-054.jpg)
 
 <!-- Page 55 -->
 
-55
 互换性…
 
-![page 55](/assets/review/mechanical/introduction/extracted/image-055.png)
+![page 55](/assets/review/mechanical/introduction/extracted/image-055.jpg)
 
 <!-- Page 56 -->
 
-56
 同一规格的零部件
 – 安装前不需要挑选
 – 安装中不需要修配
 – 安装后满足使用性能要求
 互换性…
 
-![page 56](/assets/review/mechanical/introduction/extracted/image-056.png)
+![page 56](/assets/review/mechanical/introduction/extracted/image-056.jpg)
 
 <!-- Page 57 -->
 
-57
 产品
 完全相同？不可能
 限定适宜的变动范围（公差）
@@ -753,11 +685,10 @@ www.sac.gov.cn
 互换性
 互换性…
 
-![page 57](/assets/review/mechanical/introduction/extracted/image-057.png)
+![page 57](/assets/review/mechanical/introduction/extracted/image-057.jpg)
 
 <!-- Page 58 -->
 
-58
 延长使用寿命，提高维护方便性
 加工
 专业化
@@ -773,21 +704,19 @@ www.sac.gov.cn
 -设计
 互换性…
 
-![page 58](/assets/review/mechanical/introduction/extracted/image-058.png)
+![page 58](/assets/review/mechanical/introduction/extracted/image-058.jpg)
 
 <!-- Page 59 -->
 
-59
 -必须互换吗？
 -不完全互换可以吗？
 -为什么不能互换？
 -互换性的代价？
 互换性…
 
-![page 59](/assets/review/mechanical/introduction/extracted/image-059.png)
+![page 59](/assets/review/mechanical/introduction/extracted/image-059.jpg)
 
 <!-- Page 60 -->
 
-60
 
-![page 60](/assets/review/mechanical/introduction/extracted/image-060.png)
+![page 60](/assets/review/mechanical/introduction/extracted/image-060.jpg)
