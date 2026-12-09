@@ -56,10 +56,12 @@ def query_day(token, account, day):
     query DayStats($account: String!, $start: Time!, $end: Time!, $host: String!) {
       viewer {
         accounts(filter: { accountTag: $account }) {
+          # rumPageloadEventsAdaptiveGroups 只暴露 count/dimensions/avg，
+          # 没有 uniq 字段（uniq.uniques 只在 httpRequests1h/1dGroups 上有效）。
           visitors: rumPageloadEventsAdaptiveGroups(
             filter: { datetime_geq: $start, datetime_lt: $end, requestHost: $host }
             limit: 1
-          ) { count uniq { uniques } }
+          ) { count }
 
           pages: rumPageloadEventsAdaptiveGroups(
             filter: { datetime_geq: $start, datetime_lt: $end, requestHost: $host }
@@ -144,6 +146,9 @@ def build_md(day, a):
         "| 页面浏览量（PV） | %d |" % views,
         "| 独立访客（UV） | %s |" % (uv if uv is not None else "—"),
         "| 被统计的页面数 | %d |" % len(pages_sorted),
+        "",
+        "> UV 说明：`rumPageloadEventsAdaptiveGroups` 数据集不提供 `uniq` 聚合，",
+        "> 该口径下无法取独立访客数，故显示「—」；PV 与逐页数据不受影响。",
         "",
         "## 逐页访问（按浏览量降序）",
         "",
@@ -292,7 +297,8 @@ def main():
     uv = uniq_count(visitors)
     today = {
         "date": day,
-        "today_visitors": uv if uv is not None else 0,
+        # 取不到 UV 时写 null（不是 0），前台只认数字，会整块隐藏，避免显示假的「今日访客 0」。
+        "today_visitors": uv,
         "today_views": views,
         "generated": dt.datetime.utcnow().isoformat() + "Z",
     }

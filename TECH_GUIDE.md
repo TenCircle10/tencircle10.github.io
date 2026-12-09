@@ -1491,8 +1491,11 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     保证首次构建有页面框架、前台小字不显示 0（均不入库，仅本地/首次 runner）。
 - **数据留存**：CF 明细 7 天后会被采样，加密报表是当时的快照，长期逐页数字
   以 `vault.enc` 解密后的内容为准。
-- **待验证**：首次真实凭证运行后确认 `uniq { uniques }`（UV）取值正常；
-  脚本已做容错——取不到时 UV 显示 `—`、前台 `today_visitors` 记 0，不影响其他指标。
+- **UV 口径（已确认，2026-12-09）**：`rumPageloadEventsAdaptiveGroups` 数据集
+  **不暴露 `uniq` 字段**（`uniq.uniques` 只在 `httpRequests1h/1dGroups` 等数据集上有效），
+  查询里写 `uniq` 会让整个 GraphQL 请求报 `unknown field "uniq"`、工作流直接失败。
+  故脚本只查 `count`，UV 固定显示 `—`、`today.json` 的 `today_visitors` 写 `null`
+  （前台只认数字，取不到就整块隐藏，不显示假的「今日访客 0」）。PV 与逐页数据不受影响。
 
 ---
 
