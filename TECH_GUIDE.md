@@ -1491,11 +1491,17 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     保证首次构建有页面框架、前台小字不显示 0（均不入库，仅本地/首次 runner）。
 - **数据留存**：CF 明细 7 天后会被采样，加密报表是当时的快照，长期逐页数字
   以 `vault.enc` 解密后的内容为准。
-- **UV 口径（已确认，2026-12-09）**：`rumPageloadEventsAdaptiveGroups` 数据集
-  **不暴露 `uniq` 字段**（`uniq.uniques` 只在 `httpRequests1h/1dGroups` 等数据集上有效），
-  查询里写 `uniq` 会让整个 GraphQL 请求报 `unknown field "uniq"`、工作流直接失败。
-  故脚本只查 `count`，UV 固定显示 `—`、`today.json` 的 `today_visitors` 写 `null`
-  （前台只认数字，取不到就整块隐藏，不显示假的「今日访客 0」）。PV 与逐页数据不受影响。
+- **GraphQL 查询的三条硬约束（2026-12-10 踩坑定稿）**：
+  1. **查询体必须纯 ASCII**：CF 解析器连 `#` 注释里的中文全角字符都会报
+     `Syntax Error ... Unexpected character "\uFFFF"`。中文注释只能写在 Python 层。
+  2. **不能用 `uniq`**：`rumPageloadEventsAdaptiveGroups` 只暴露 `count/dimensions/avg`，
+     `uniq.uniques` 只在 `httpRequests1h/1dGroups` 有效，写 `uniq` 报 `unknown field`。
+     故 UV 固定显示 `—`、`today.json` 的 `today_visitors` 写 `null`（前台只认数字，取不到整块隐藏）。
+  3. **逐维度独立查询**：`_query_rows()` 每个维度单独发请求，时间过滤先试
+     `datetime_geq/datetime_lt`，失败自动回退 `date_in`；单维度报错只告警跳过，
+     不拖垮整份报表（perf 的 quantiles 等可选字段尤其需要隔离）。
+     全部维度都失败才抛异常。字段名以 Cloudflare 官方 Web Analytics 文档为准：
+     `requestPath / countryName / refererHost / deviceType`。
 
 ---
 

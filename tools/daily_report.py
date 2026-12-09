@@ -48,57 +48,71 @@ def graphql(token, query, variables):
     return payload.get("data") or {}
 
 
-def query_day(token, account, day):
-    """拉近 24 小时（UTC）的总访客、逐页、国家、来源、设备、性能。"""
+def _query_rows(token, account, day, alias, dataset, fields, limit):
+    """查单个维度，返回 (rows, ok)。
+
+    时间过滤先用 datetime 区间；若数据集不接受该写法，自动回退 date_in。
+    查询体始终保持纯 ASCII：CF 的 GraphQL 解析器连 # 注释里的中文都会报语法错误。
+    """
     start = day + "T00:00:00Z"
     end = (dt.date.fromisoformat(day) + dt.timedelta(days=1)).isoformat() + "T00:00:00Z"
-    # 注意：GraphQL 查询体必须保持纯 ASCII —— CF 解析器不接受中文全角字符，
-    # 连 # 注释里的中文也会触发 "Unexpected character" 语法错误。
-    # rumPageloadEventsAdaptiveGroups 只暴露 count/dimensions/avg，没有 uniq。
-    q = """
-    query DayStats($account: String!, $start: Time!, $end: Time!, $host: String!) {
-      viewer {
-        accounts(filter: { accountTag: $account }) {
-          visitors: rumPageloadEventsAdaptiveGroups(
-            filter: { datetime_geq: $start, datetime_lt: $end, requestHost: $host }
-            limit: 1
-          ) { count }
-
-          pages: rumPageloadEventsAdaptiveGroups(
-            filter: { datetime_geq: $start, datetime_lt: $end, requestHost: $host }
-            limit: 100 orderBy: [count_DESC]
-          ) { count dimensions { requestPath } }
-
-          countries: rumPageloadEventsAdaptiveGroups(
-            filter: { datetime_geq: $start, datetime_lt: $end, requestHost: $host }
-            limit: 20 orderBy: [count_DESC]
-          ) { count dimensions { countryName } }
-
-          referrers: rumPageloadEventsAdaptiveGroups(
-            filter: { datetime_geq: $start, datetime_lt: $end, requestHost: $host }
-            limit: 20 orderBy: [count_DESC]
-          ) { count dimensions { refererHost } }
-
-          devices: rumPageloadEventsAdaptiveGroups(
-            filter: { datetime_geq: $start, datetime_lt: $end, requestHost: $host }
-            limit: 10 orderBy: [count_DESC]
-          ) { count dimensions { deviceType } }
-
-          perf: rumPerformanceEventsAdaptiveGroups(
-            filter: { datetime_geq: $start, datetime_lt: $end, requestHost: $host }
-            limit: 1
-          ) { count quantiles { pageLoadTimeP50 pageLoadTimeP75 pageLoadTimeP90 } }
+    variants = [
+        ("$start: Time!, $end: Time!",
+         "datetime_geq: $start, datetime_lt: $end, requestHost: $host",
+         {"start": start, "end": end}),
+        ("$days: [String!]!",
+         "date_in: $days, requestHost: $host",
+         {"days": [day]}),
+    ]
+    last_err = None
+    for decl, filt, extra in variants:
+        q = """
+        query DayStats($account: String!, $host: String!, %s) {
+          viewer {
+            accounts(filter: { accountTag: $account }) {
+              rows: %s(
+                filter: { %s }
+                limit: %d orderBy: [count_DESC]
+              ) { %s }
+            }
+          }
         }
-      }
-    }
-    """
-    data = graphql(token, q, {
-        "account": account, "start": start, "end": end, "host": SITE_HOST,
-    })
-    accts = (data.get("viewer") or {}).get("accounts") or []
-    if not accts:
-        raise RuntimeError("GraphQL 未返回 account 数据，检查 CF_ACCOUNT_ID 是否正确")
-    return accts[0]
+        """ % (decl, dataset, filt, limit, fields)
+        variables = {"account": account, "host": SITE_HOST}
+        variables.update(extra)
+        try:
+            data = graphql(token, q, variables)
+            accts = (data.get("viewer") or {}).get("accounts") or []
+            if not accts:
+                raise RuntimeError("graphql 未返回 account 数据")
+            return accts[0].get("rows") or [], True
+        except Exception as exc:
+            last_err = exc
+    # 单个维度失败只告警，不中断主流程 —— 避免一个可选字段拖垮整份报表。
+    print("警告：维度 %s 查询失败，已跳过（%s）" % (alias, last_err), file=sys.stderr)
+    return [], False
+
+
+def query_day(token, account, day):
+    """逐维度独立查询：任一维度字段出错只跳过该维度，主报表照常生成。"""
+    specs = [
+        ("visitors",  "rumPageloadEventsAdaptiveGroups", "count", 1),
+        ("pages",     "rumPageloadEventsAdaptiveGroups", "count dimensions { requestPath }", 100),
+        ("countries", "rumPageloadEventsAdaptiveGroups", "count dimensions { countryName }", 20),
+        ("referrers", "rumPageloadEventsAdaptiveGroups", "count dimensions { refererHost }", 20),
+        ("devices",   "rumPageloadEventsAdaptiveGroups", "count dimensions { deviceType }", 10),
+        ("perf",      "rumPerformanceEventsAdaptiveGroups",
+                      "count quantiles { pageLoadTimeP50 pageLoadTimeP75 pageLoadTimeP90 }", 1),
+    ]
+    result = {}
+    ok = 0
+    for alias, dataset, fields, limit in specs:
+        rows, good = _query_rows(token, account, day, alias, dataset, fields, limit)
+        result[alias] = rows
+        ok += 1 if good else 0
+    if ok == 0:
+        raise RuntimeError("全部维度查询失败，请检查 CF_API_TOKEN / CF_ACCOUNT_ID / 主机配置")
+    return result
 
 
 def uniq_count(rows):
