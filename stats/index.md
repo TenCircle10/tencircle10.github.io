@@ -13,4 +13,4 @@ home_link: false
 
 ## 日报列表
 
-（暂无报告 · 待 Cloudflare API 凭证配置后开始生成）
+（暂无报告 · 每日 UTC 03:00 由 GitHub Actions 自动生成）

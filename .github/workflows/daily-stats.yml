@@ -1,0 +1,61 @@
+name: 每日访问统计
+
+# 每天 UTC 03:00（北京时间 11:00）统计「前一天」的访问数据：
+#   - Cloudflare Web Analytics 数据有延迟，隔天跑避免拉到未完成聚合的当天数据。
+#   - 统计脚本内部按 UTC 左闭右开区间取前一天，所以 cron 用 UTC 时间即可。
+# 也支持在 Actions 页面手动触发（workflow_dispatch），便于补跑某一天。
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '要统计的日期（YYYY-MM-DD，留空默认昨天）'
+        required: false
+        type: string
+
+# 提交生成的 stats/ 与 today.json 回仓库需要写权限。
+permissions:
+  contents: write
+
+# 同一时间只跑一个，避免并发写同一批文件。
+concurrency:
+  group: daily-stats
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 拉取统计并生成日报
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          REPORT_DATE: ${{ inputs.date }}
+        run: |
+          # 手动触发时若填了日期就统计指定日，否则走脚本默认的「昨天」。
+          if [ -n "$REPORT_DATE" ]; then
+            python tools/daily_report.py --date "$REPORT_DATE"
+          else
+            python tools/daily_report.py
+          fi
+
+      - name: 提交统计产物
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stats/ assets/stats/today.json
+          if git diff --cached --quiet; then
+            echo "统计产物无变化，跳过提交。"
+          else
+            git commit -m "chore(stats): 自动生成每日访问统计日报"
+            git push
+          fi

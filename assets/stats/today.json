@@ -1,7 +1,7 @@
 {
   "date": "",
-  "today_visitors": 0,
-  "today_views": 0,
+  "today_visitors": null,
+  "today_views": null,
   "generated": "",
-  "note": "占位文件：待 CF API 凭证配置后由 tools/daily_report.py 自动覆盖。前台在拿到真实数字前隐藏小字。"
+  "note": "占位文件：等待 GitHub Actions 首次运行 tools/daily_report.py 覆盖。today_visitors 为 null 时前台隐藏小字，不显示 0。"
 }

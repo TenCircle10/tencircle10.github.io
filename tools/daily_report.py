@@ -71,12 +71,12 @@ def query_day(token, account, day):
           referrers: rumPageloadEventsAdaptiveGroups(
             filter: { datetime_geq: $start, datetime_lt: $end, requestHost: $host }
             limit: 20 orderBy: [count_DESC]
-          ) { count dimensions { referrerHost } }
+          ) { count dimensions { refererHost } }
 
           devices: rumPageloadEventsAdaptiveGroups(
             filter: { datetime_geq: $start, datetime_lt: $end, requestHost: $host }
             limit: 10 orderBy: [count_DESC]
-          ) { count dimensions { clientDeviceType } }
+          ) { count dimensions { deviceType } }
 
           perf: rumPerformanceEventsAdaptiveGroups(
             filter: { datetime_geq: $start, datetime_lt: $end, requestHost: $host }
@@ -121,6 +121,14 @@ def build_md(day, a):
     pages_sorted = sorted(pages, key=lambda r: r.get("count", 0), reverse=True)
 
     lines = [
+        "---",
+        "layout: note",
+        'title: "站点访问日报 · %s"' % day,
+        'permalink: "/stats/%s/"' % day,
+        'description: "站点 %s 的访问日报，逐页浏览量与访客数快照。"' % day,
+        "home_link: false",
+        "---",
+        "",
         "# 站点访问日报 · " + day,
         "",
         "> 数据源：Cloudflare Web Analytics（`rumPageloadEventsAdaptiveGroups`），",
@@ -153,11 +161,11 @@ def build_md(day, a):
         "",
         "## 来源站点",
         "",
-        dim_table(a.get("referrers") or [], "referrerHost", "来源"),
+        dim_table(a.get("referrers") or [], "refererHost", "来源"),
         "",
         "## 设备类型",
         "",
-        dim_table(a.get("devices") or [], "clientDeviceType", "设备"),
+        dim_table(a.get("devices") or [], "deviceType", "设备"),
         "",
         "## 加载性能",
         "",

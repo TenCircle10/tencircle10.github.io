@@ -1446,10 +1446,21 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     区间是 UTC 左闭右开，默认统计**昨天**。
   - 产物：`stats/YYYY-MM-DD.md`（总览 / 逐页 PV / 国家 / 来源 / 设备 / 性能）、
     `stats/index.md`（报告索引，permalink `/stats/`）、`assets/stats/today.json`。
+  - **日报带 front matter**（`layout: note` / `permalink: /stats/YYYY-MM-DD/` /
+    `home_link: false`）：否则 Jekyll 不渲染，`stats/index.md` 里的链接会 404。
+  - **维度字段名按 CF schema**：`refererHost`（单 r，不是 referrer）、`deviceType`、
+    `requestPath`、`countryName`、`requestHost`。写错 GraphQL 直接报错，
+    曾误用过 `referrerHost` / `clientDeviceType`。
   - `python tools/daily_report.py --dry-run` 只打印将查询的日期，不请求。
+- **定时任务**：`.github/workflows/daily-stats.yml`，每天 UTC 03:00（北京 11:00）
+  统计前一天；也支持 Actions 页面手动触发、填 `date` 补跑某天。
+  - 凭证走仓库 **Repository secrets**：`CF_API_TOKEN`（Account→Analytics→Read）、
+    `CF_ACCOUNT_ID`，在 workflow 里以 `env` 注入，源码不存明文。
+  - workflow 权限 `contents: write`，跑完把 `stats/` 与 `assets/stats/today.json`
+    提交回仓库（有变更才 commit）；`concurrency` 防并发写同一批文件。
 - **数据留存**：CF 明细 7 天后会被采样，MD 报告是当时的快照，长期逐页数字以仓库为准。
-- **待办**：定时任务（每天自动跑脚本）需凭证到位后再建；`rumPageloadEventsAdaptiveGroups`
-  的维度字段（尤其 `visitors` 的 `uniq.uniques`）需在真实凭证下验证一次，字段名可能随 CF 版本调整。
+- **待验证**：首次真实凭证运行后确认 `uniq { uniques }`（UV）取值正常；
+  脚本已做容错——取不到时 UV 显示 `—`、前台 `today_visitors` 记 0，不影响其他指标。
 
 ---
 
