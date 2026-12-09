@@ -45,7 +45,8 @@
 title: TenCircle10 的主页
 position: Student
 affiliation: Beijing Institute of Technology(BIT)
-email: 3503289621@qq.com
+email_user: zhengyuanshi   # 邮箱拆两段，@ 由 JS 拼接，源码无明文
+email_domain: bit.edu.cn
 canonical: https://tencircle10.github.io/
 
 enable_footnote: true
@@ -1328,8 +1329,13 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   `data-quiz-base="/artificial-intelligence-review/question-bank/"`、
   `data-quiz-img="/assets/review/"`。storage 前缀必须和机械题库不同，否则错题与统计会串。
   引擎、样式仍是 `/assets/quiz/app.js` 与 `quiz.css`，不复制第二份。
-- **反馈**：两个题库页都在 `data-quiz-email` 配了 3503289621@qq.com，题后「反馈」
-  直接发邮件，页脚公开同一地址；题库页的介绍层不放回主页链接。
+- **反馈**：两个题库页都用 `data-quiz-email-user` / `data-quiz-email-domain` 两段配
+  优先邮箱（学号），题后「反馈」发这里；页脚另列优先 + 备用两个邮箱，各自带「复制」
+  按钮（手机 mailto 常无反应）。**邮箱不做明文**：HTML 里只有用户名与域名，`@` 由
+  `app.js` 的 `buildEmail()` 用 `\u0040` 拼接后写入 `textContent` 与 `mailto`，
+  `href` 也是运行时赋值，源码里搜不到完整地址与 mailto 链接。主页邮箱同理，
+  由 `homepage.html` 读 `_config.yml` 的 `email_user` / `email_domain` 拼接。
+  题库页的介绍层不放回主页链接。
 - **页眉/页脚/水印去重**：PDF 转 md 会把每页的免责句、水印一起带进来（02 号材料
   同一句「注：该回忆版…」重复 8 次，06 号全是 `BITFJH` 水印变体）。`build_review.py`
   的 `drop_page_boilerplate()` 按**种类**各留一次：只认「注：」开头的句子与纯大写

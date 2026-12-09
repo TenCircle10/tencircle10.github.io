@@ -2,7 +2,10 @@
 title: TenCircle10 的主页
 position: Student
 affiliation: Beijing Institute of Technology(BIT)
-email: 3503289621@qq.com
+# 邮箱拆成用户名 / 域名两段，避免明文出现在源码里被爬虫抓走；
+# 主页由 homepage.html 用 JS 拼接（@ 用 \u0040），题库页由 app.js 拼接。
+email_user: zhengyuanshi
+email_domain: bit.edu.cn
 
 # Search Engine Optimization (SEO)
 # The following information is used to improve the website traffic from search engines, e.g., Google.

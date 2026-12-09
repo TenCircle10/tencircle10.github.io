@@ -64,8 +64,21 @@
         <a href="{{ site.affiliation_link }}" rel="noopener"><autocolor>{{ site.affiliation }}</autocolor></a>
         <br>
         {% endif %}
-        {% if site.email %}
-        <email>{{ site.email }}</email>
+        <!-- 邮箱拆成两段存在 _config.yml，@ 用 JS 转义拼接，源码里搜不到完整地址 -->
+        {% if site.email_user and site.email_domain %}
+        <email id="home-email"></email>
+        <script>
+        (function () {
+          var u = '{{ site.email_user }}', d = '{{ site.email_domain }}';
+          var addr = u + '\u0040' + d;
+          var el = document.getElementById('home-email');
+          if (!el) return;
+          el.textContent = addr;
+          el.style.cursor = 'pointer';
+          el.title = '点击发邮件 · 长按可复制地址';
+          el.onclick = function () { location.href = 'mailto:' + addr; };
+        })();
+        </script>
         {% endif %}
 
         <br>

@@ -21,6 +21,10 @@
   function quizAttr(name, fallback) {
     return (appRoot && appRoot.getAttribute(name)) || fallback;
   }
+  // 邮箱由用户名 + 域名拼接，@ 走转义，源码里不出现完整地址（防爬）
+  function buildEmail(user, domain) {
+    return user && domain ? user + "\u0040" + domain : "";
+  }
   var STORAGE_PREFIX = quizAttr("data-quiz-storage", "quiz");
 
   var CONFIG = {
@@ -41,9 +45,9 @@
     types: ["single", "judge", "numeric", "match", "short"],
     labels: { single: "选择", judge: "判断", numeric: "数值", match: "匹配", short: "填空" },
     searchLimit: 60,  // 搜索结果最多渲染多少条；命中更多时摘要会注明
-    // 题目「反馈」直接发邮件；页面可用 data-quiz-email 覆盖，留空则不显示。
-    // HTML 里邮箱用 [at] 代替 @ 防爬，读取时还原。
-    email: quizAttr("data-quiz-email", "").replace(/\[at\]/g, "@"),
+    // 题目「反馈」直接发邮件。邮箱拆成用户名 / 域名两段写在 HTML，
+    // @ 用 \u0040 拼接，源码里搜不到完整地址；留空则不显示。
+    email: buildEmail(quizAttr("data-quiz-email-user", ""), quizAttr("data-quiz-email-domain", "")),
     // 搜索空结果时的示例词：由各题库页面自己给，别在引擎里写死某一科的关键词
     searchHints: quizAttr("data-quiz-search-hints", "")
   };
@@ -1363,17 +1367,19 @@
     return a;
   }
 
-  // 底部反馈邮箱：HTML 里用 [at] 代替 @ 防爬，运行时还原成 mailto 链接与可复制文本。
+  // 底部反馈邮箱：HTML 里只有用户名 / 域名两段，运行时拼 @ 与 mailto，源码搜不到地址。
   // 手机点 mailto 常无反应，所以两个邮箱都额外给「复制」按钮。
   function bindEmailList() {
     var items = document.querySelectorAll(".quiz-email-item");
     for (var i = 0; i < items.length; i++) {
       (function (item) {
-        var link = item.querySelector(".quiz-email[data-email]");
-        var copy = item.querySelector(".quiz-email-copy[data-email]");
-        var addr = link ? String(link.getAttribute("data-email")).replace(/\[at\]/g, "@") : "";
+        var link = item.querySelector(".quiz-email[data-user]");
+        var copy = item.querySelector(".quiz-email-copy[data-user]");
+        var addr = buildEmail(link && link.getAttribute("data-user"),
+                              link && link.getAttribute("data-domain"));
         if (!addr) return;
         if (link) {
+          link.textContent = addr;
           link.href = "mailto:" + addr;
           link.title = "发邮件到 " + addr;
         }
