@@ -1373,6 +1373,29 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 - 题量文案在 `review/index.html`、`review/questions.html` 里是手写的，改题库数据后要同步改。
   题目数据校验：`python quiz_validate.py --data assets/review/questions.js --no-img`。
 
+### 4.11.1 机械工程基础「课程课件」
+| 地址 | 内容 | 文件 |
+|---|---|---|
+| `/mechanical-courseware/` | 入口页：10 份课件分 3 组卡片 + 关键词筛选，独立 html | `mechanical-courseware/index.html`、`assets/review/review.css`（复用 AI 复习页样式） |
+| `/mechanical-courseware/<slug>/` | 10 份阅读页，Jekyll 原生渲染 Markdown | `mechanical-courseware/*.md`（一次性转换，非脚本每次生成） |
+
+- **源课件**：`D:\szy\TemporarySend\课件\课件\` 的 10 份 PDF（6 份原生 PDF + 4 份由 PPTX
+  用 PowerPoint COM `SaveAs(..., 32)` 转成带回写文本层的 PDF，也放回原文件夹）。
+  PPTX 转出的是**可选中文本的 PDF**，不是图片扫描件 —— 这样 md 里既保留整页图、
+  正文文字也能复制。
+- **转换口径**：`convert_mech_courseware.py`（临时脚本，不入库）用 PyMuPDF 逐页
+  `get_pixmap(Matrix(1.5,1.5))` 存 PNG（1096 页约 218 MB），`get_text()` 提正文，
+  按 AI 阅读页同格式写 `<!-- Page N -->` + 文本 + `![page N](/assets/review/mechanical/<slug>/extracted/image-NNN.png)`。
+  PNG 分辨率取 1.5x：工程制图线条要清晰，1.0x 会糊，2.0x 体积翻倍收益有限。
+- **front matter**：`layout: note`、`home_link: false`、`courseware_group`（仅元数据，
+  note 布局不读），permalink 是英译连字符。图片在 `assets/review/mechanical/<slug>/extracted/`。
+- **入口页**除了卡片与筛选，还复用 AI 页的 `review-practice` 刷题卡指向机械题库，
+  并 include 同一套 `giscus.html` / `theme-toggle-script.html` / `back-nav.html`。
+  全部用 `<div class="review-*">` 避开主题元素选择器骨架（同 4.11 的坑）。
+- **校验**：`python <临时脚本>` 逐份比对页数=图片数=无缺失图、入口 10 链接与 10 份 md
+  permalink 一一对应。本机无 Jekyll，按 2.4 约定不做渲染验证。
+- 首页 `index.md` 的「工具 / Tools」里加了课件入口那一行。
+
 ---
 
 ### 4.12 题库源覆盖审计（源文件里的题是不是都入库了）

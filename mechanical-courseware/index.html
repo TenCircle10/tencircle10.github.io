@@ -1,0 +1,260 @@
+---
+layout: null
+title: "机械工程基础 · 课程课件"
+permalink: /mechanical-courseware/
+description: "机械工程基础课程课件图文版：10 份、约 1100 页，覆盖绪论、制图、投影、视图、工程图、运动、机构、传动与轴系，整页图配可复制文本。"
+---
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ page.title }} | TenCircle10</title>
+
+  <!-- 主题初始化必须最早执行，与笔记页 / 两个题库页 / AI 复习页共用同一份 -->
+  {% include theme-head.html %}
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ page.description }}">
+  <link rel="icon" media="(prefers-color-scheme:dark)" href="/assets/img/favicon-dark.png" type="image/png" />
+  <link rel="icon" media="(prefers-color-scheme:light)" href="/assets/img/favicon.png" type="image/png" />
+  <script src="/assets/js/favicon-switcher.js" type="application/javascript"></script>
+
+  {% if site.font == "Sans Serif" %}
+  <link rel="stylesheet" href="/assets/css/font_sans_serif.css">
+  {% else %}
+  <link rel="stylesheet" href="/assets/css/font.css">
+  {% endif %}
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/publications.css?v={{ site.time | date: '%s' }}">
+  <link rel="stylesheet" href="/assets/css/notes.css?v={{ site.time | date: '%s' }}">
+  <!-- 复用 AI 复习页样式，类名一律 review-*，不新增 CSS -->
+  <link rel="stylesheet" href="/assets/review/review.css?v=20261207e">
+</head>
+<body>
+
+<!-- 与 AI 复习页一致：独立文档（layout: null），全部用 <div class="review-*">，
+     避开主题 header/section/footer 的元素选择器骨架。 -->
+<main class="review-page">
+<div class="review-app" id="review-app">
+
+  <div class="review-hero">
+    <p class="review-kicker">机械工程基础</p>
+    <h2 class="review-title no-toc">课程课件</h2>
+    <p class="review-desc">
+      10 份课程课件，约 1100 页，按原页转成图文版：每页保留整页原图，文字可选中复制。
+      覆盖绪论、工程制图、投影与视图、常用机构与轴系。课件来自本校课程教学材料，
+      请与教材和课堂讲授核对。
+    </p>
+    <p class="review-source">
+      配套在线题库：
+      <a href="/mechanical-engineering-question-bank/">机械工程题库 · 刷题 / 组卷 / 搜索 →</a>
+    </p>
+  </div>
+
+  <a class="review-practice" href="/mechanical-engineering-question-bank/">
+    <span class="review-practice-tag">在线刷题</span>
+    <strong class="review-practice-title">1005 道题 · 选择 / 判断 / 数值 / 匹配 / 填空</strong>
+    <span class="review-practice-desc">
+      组卷、搜索、错题重刷、答题卡、学习统计。错题只存在本机，换设备可用导出 / 导入带走。
+      <span class="review-practice-tip">首次进入要把题库下载到本地，会慢几秒；之后走浏览器缓存。</span>
+    </span>
+    <span class="review-practice-go">进入题库 →</span>
+  </a>
+
+  <div class="review-tools">
+    <label class="review-search">
+      <input type="search" id="review-filter" placeholder="筛选课件：制图 / 投影 / 机构 / 传动…"
+             autocomplete="off" spellcheck="false" aria-label="筛选课件">
+    </label>
+    <span class="review-count" id="review-count">10 份课件</span>
+  </div>
+
+  <!-- 概述 -->
+  <div class="review-group" data-group="概述">
+    <h3 class="review-group-title">概述</h3>
+    <div class="review-grid">
+
+      <a class="review-card" href="/mechanical-courseware/introduction/"
+         data-text="绪论 机械 概念 发展 课程 概览">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">60 页</span>
+        </span>
+        <strong class="review-card-title">00 · 绪论</strong>
+        <span class="review-card-note">机械的概念、发展历程与课程概览。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- 制图基础 -->
+  <div class="review-group" data-group="制图基础">
+    <h3 class="review-group-title">工程制图基础</h3>
+    <div class="review-grid">
+
+      <a class="review-card" href="/mechanical-courseware/drafting/"
+         data-text="制图 工程语言 图纸 文字 图线 尺寸 比例">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">139 页</span>
+        </span>
+        <strong class="review-card-title">02 · 制图</strong>
+        <span class="review-card-note">工程语言、制图方法、图纸规范与文字、图线、尺寸、比例。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/mechanical-courseware/projection/"
+         data-text="投影 投影法 点 直线 平面 体 结构">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">130 页</span>
+        </span>
+        <strong class="review-card-title">03 · 投影</strong>
+        <span class="review-card-note">投影法与点、直线、平面、体的投影，含结构概述。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/mechanical-courseware/solids/"
+         data-text="几何体 组合体 截交线 相贯线 读图">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">139 页</span>
+        </span>
+        <strong class="review-card-title">04 · 几何体</strong>
+        <span class="review-card-note">组合体、截交线与相贯线、读图方法。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/mechanical-courseware/views/"
+         data-text="视图 三视图 三面投影 主视图 俯视图 左视图">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">142 页</span>
+        </span>
+        <strong class="review-card-title">05 · 视图</strong>
+        <span class="review-card-note">三面投影体系与三视图、可见轮廓线与尺寸表达。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/mechanical-courseware/engineering-drawing/"
+         data-text="工程图 规定画法 零件图 装配图 工艺结构 公差">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">154 页</span>
+        </span>
+        <strong class="review-card-title">06 · 工程图</strong>
+        <span class="review-card-note">规定画法、零件图、装配图、工艺结构与公差。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- 机械原理 -->
+  <div class="review-group" data-group="机械原理">
+    <h3 class="review-group-title">机械原理与零件</h3>
+    <div class="review-grid">
+
+      <a class="review-card" href="/mechanical-courseware/motion/"
+         data-text="运动 运动副 机构运动简图 自由度">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">101 页</span>
+        </span>
+        <strong class="review-card-title">07 · 运动</strong>
+        <span class="review-card-note">运动副、机构运动简图与自由度。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/mechanical-courseware/mechanisms/"
+         data-text="机构 连杆 凸轮 齿轮 平面机构">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">98 页</span>
+        </span>
+        <strong class="review-card-title">08 · 机构</strong>
+        <span class="review-card-note">平面连杆机构、凸轮机构、齿轮机构等常用机构。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/mechanical-courseware/transmission/"
+         data-text="传动 带传动 链传动 齿轮传动">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">58 页</span>
+        </span>
+        <strong class="review-card-title">09 · 传动</strong>
+        <span class="review-card-note">带传动、链传动、齿轮传动等机械传动方式。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/mechanical-courseware/shafts/"
+         data-text="轴系 轴 轴承 键联接 结构设计">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">75 页</span>
+        </span>
+        <strong class="review-card-title">10 · 轴系</strong>
+        <span class="review-card-note">轴、轴承、键联接与轴系结构设计。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+    </div>
+  </div>
+
+  <p class="review-empty" id="review-empty" hidden>没有匹配的课件，换个关键词试试。</p>
+
+  <div class="review-foot">
+    <p>课件按原页转换成图文版，正文文字可选中复制；内容以课堂讲授与教材为准。</p>
+    <p>明暗跟随站点设置，在这里也能直接切：<button type="button" class="theme-toggle theme-toggle--mini" data-theme-toggle
+              aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
+        <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.1"></circle>
+          <path d="M12 2.7v2.1M12 19.2v2.1M2.7 12h2.1M19.2 12h2.1M5.45 5.45l1.5 1.5M17.05 17.05l1.5 1.5M18.55 5.45l-1.5 1.5M6.95 17.05l-1.5 1.5"></path>
+        </svg>
+        <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.3 14.7A8.5 8.5 0 0 1 9.3 3.7a8.5 8.5 0 1 0 11 11z"></path>
+        </svg>
+      </button></p>
+  </div>
+
+</div>
+
+{% include giscus.html mapping="pathname" %}
+</main>
+
+<script>
+  (function () {
+    var input = document.getElementById("review-filter");
+    var count = document.getElementById("review-count");
+    var empty = document.getElementById("review-empty");
+    if (!input) return;
+    var cards = [].slice.call(document.querySelectorAll(".review-card"));
+    var groups = [].slice.call(document.querySelectorAll(".review-group"));
+    function apply() {
+      var q = input.value.trim().toLowerCase();
+      var shown = 0;
+      cards.forEach(function (card) {
+        var text = ((card.getAttribute("data-text") || "") + " " +
+                    (card.textContent || "")).toLowerCase();
+        var ok = !q || text.indexOf(q) >= 0;
+        card.hidden = !ok;
+        if (ok) shown++;
+      });
+      groups.forEach(function (g) {
+        var any = [].slice.call(g.querySelectorAll(".review-card"))
+          .some(function (c) { return !c.hidden; });
+        g.hidden = !any;
+      });
+      if (count) count.textContent = "显示 " + shown + " / " + cards.length + " 份";
+      if (empty) empty.hidden = shown !== 0;
+    }
+    input.addEventListener("input", apply);
+    apply();
+  })();
+</script>
+
+{% include theme-toggle-script.html %}
+{% include back-nav.html %}
+</body>
