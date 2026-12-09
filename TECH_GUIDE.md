@@ -1456,8 +1456,16 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   统计前一天；也支持 Actions 页面手动触发、填 `date` 补跑某天。
   - 凭证走仓库 **Repository secrets**：`CF_API_TOKEN`（Account→Analytics→Read）、
     `CF_ACCOUNT_ID`，在 workflow 里以 `env` 注入，源码不存明文。
-  - workflow 权限 `contents: write`，跑完把 `stats/` 与 `assets/stats/today.json`
+  - workflow 权限 `contents: write`，跑完把 `stats/` 与 `assets/stats/`
     提交回仓库（有变更才 commit）；`concurrency` 防并发写同一批文件。
+- **查看入口（仪表盘）**：主页头像 `<a class="image avatar" href="/stats/">` 点进
+  `/stats/`（头像原本是无 href 的 `<a>`，直接挂链接即可，无需改 CSS）。
+  - `assets/stats/history.json` 是仪表盘数据源：`update_history()` 按日期 upsert、
+    倒序、最多留 90 天。仪表盘只读它、不扫 `stats/*.md`，MD 被删也不丢数字。
+  - `write_index()` 生成 `/stats/` 页：顶部「最近 7 天」表格（PV/UV/页面数，日期
+    可点进当天日报），下方「全部日报」链接。`history.json` 空时表格显示占位行。
+  - 占位 `history.json` 的 `days: []`、`today.json` 的 `today_visitors: null`，
+    保证首次构建有页面框架、前台小字不显示 0。
 - **数据留存**：CF 明细 7 天后会被采样，MD 报告是当时的快照，长期逐页数字以仓库为准。
 - **待验证**：首次真实凭证运行后确认 `uniq { uniques }`（UV）取值正常；
   脚本已做容错——取不到时 UV 显示 `—`、前台 `today_visitors` 记 0，不影响其他指标。

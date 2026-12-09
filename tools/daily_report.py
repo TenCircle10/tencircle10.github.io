@@ -12,8 +12,9 @@
 
 产物：
   stats/YYYY-MM-DD.md         每日报告（MD，逐页明细 + 各维度 + 性能）
-  stats/index.md              报告索引（倒序列出已生成的报告）
+  stats/index.md              仪表盘（最近 7 天表格 + 全部日报链接）
   assets/stats/today.json     前台「今日访客」小字读这个文件
+  assets/stats/history.json   累积汇总（按日期 upsert，仪表盘数据源，留 90 天）
 """
 import argparse
 import datetime as dt
@@ -28,6 +29,8 @@ SITE_HOST = "tencircle10.github.io"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATS_DIR = os.path.join(ROOT, "stats")
 ASSET_DIR = os.path.join(ROOT, "assets", "stats")
+HISTORY_FILE = os.path.join(ASSET_DIR, "history.json")
+HISTORY_KEEP = 90   # history.json 最多留 90 天，够看趋势又不让文件无限涨
 
 
 def graphql(token, query, variables):
@@ -198,18 +201,49 @@ def build_md(day, a):
     return "\n".join(lines) + "\n"
 
 
+def update_history(day, views, uv, page_count):
+    """把当天汇总写进 history.json（按日期 upsert，倒序，最多留 HISTORY_KEEP 天）。
+
+    history.json 是仪表盘的数据源：仪表盘只读它、不扫 stats/*.md，
+    这样即使某天的 MD 被手动删掉，历史数字也还在。
+    """
+    rows = []
+    if os.path.exists(HISTORY_FILE):
+        try:
+            with io.open(HISTORY_FILE, encoding="utf-8") as f:
+                rows = json.load(f).get("days", [])
+        except (ValueError, OSError):
+            rows = []   # 文件坏了就当空表重建，不让一次写入失败卡住整套流程
+    entry = {"date": day, "pv": views, "uv": uv, "pages": page_count}
+    rows = [r for r in rows if r.get("date") != day] + [entry]
+    rows.sort(key=lambda r: r.get("date", ""), reverse=True)
+    payload = {
+        "updated": dt.datetime.utcnow().isoformat() + "Z",
+        "days": rows[:HISTORY_KEEP],
+    }
+    io.open(HISTORY_FILE, "w", encoding="utf-8", newline="\n").write(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    )
+    return payload["days"]
+
+
 def write_index():
-    days = []
-    for fn in os.listdir(STATS_DIR):
-        if fn.endswith(".md") and fn != "index.md" and len(fn) == 15:
-            days.append(fn[:-3])
-    days.sort(reverse=True)
+    """生成 /stats/ 仪表盘：顶部最近 7 天表格，下面全部日报链接。"""
+    rows = []
+    if os.path.exists(HISTORY_FILE):
+        try:
+            with io.open(HISTORY_FILE, encoding="utf-8") as f:
+                rows = json.load(f).get("days", [])
+        except (ValueError, OSError):
+            rows = []
+    days = [r.get("date", "") for r in rows if r.get("date")]
+
     lines = [
         "---",
         "layout: note",
         'title: "站点访问统计"',
         'permalink: "/stats/"',
-        'description: "站点每日访问统计报告，逐页浏览量与访客数备份快照。"',
+        'description: "站点每日访问统计仪表盘：最近 7 天 PV/UV 与逐页明细。"',
         "home_link: false",
         "---",
         "",
@@ -218,9 +252,24 @@ def write_index():
         "每天自动生成的访问日报，逐页浏览量以本仓库快照长期留存",
         "（Cloudflare 后台明细 7 天后会被采样）。",
         "",
-        "## 日报列表",
+        "## 最近 7 天",
         "",
+        "| 日期 | 浏览量（PV） | 独立访客（UV） | 被访问页面数 |",
+        "|---|---:|---:|---:|",
     ]
+    recent = rows[:7]
+    if recent:
+        for r in recent:
+            d = r.get("date", "")
+            pv = r.get("pv", 0)
+            uv = r.get("uv")
+            pages = r.get("pages", 0)
+            uv_text = "—" if uv is None else str(uv)
+            lines.append("| [%s](/stats/%s/) | %s | %s | %s |" % (d, d, pv, uv_text, pages))
+    else:
+        lines.append("| （暂无数据） | — | — | — |")
+
+    lines += ["", "> 点日期看当天逐页 / 国家 / 来源 / 设备明细。", "", "## 全部日报", ""]
     for d in days:
         lines.append("- [%s](/stats/%s/)" % (d, d))
     if not days:
@@ -266,9 +315,11 @@ def main():
     io.open(os.path.join(ASSET_DIR, "today.json"), "w", encoding="utf-8", newline="\n").write(
         json.dumps(today, ensure_ascii=False, indent=2) + "\n"
     )
+    page_count = len(a.get("pages") or [])
+    update_history(day, views, uv, page_count)
     write_index()
-    print("已生成 stats/%s.md、stats/index.md、assets/stats/today.json" % day)
-    print("  PV=%d UV=%s 页面数=%d" % (views, uv, len(a.get("pages") or [])))
+    print("已生成 stats/%s.md、stats/index.md、assets/stats/today.json、assets/stats/history.json" % day)
+    print("  PV=%d UV=%s 页面数=%d" % (views, uv, page_count))
 
 
 if __name__ == "__main__":
