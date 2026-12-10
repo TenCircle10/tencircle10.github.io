@@ -1404,8 +1404,8 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 ### 4.11.1 机械工程基础「课程课件」
 | 地址 | 内容 | 文件 |
 |---|---|---|
-| `/mechanical-courseware/` | 入口页：10 份课件分 3 组卡片 + 关键词筛选，独立 html | `mechanical-courseware/index.html`、`assets/review/review.css`（复用 AI 复习页样式） |
-| `/mechanical-courseware/<slug>/` | 10 份阅读页，Jekyll 原生渲染 Markdown | `mechanical-courseware/*.md`（一次性转换，非脚本每次生成） |
+| `/mechanical-courseware/` | 入口页：11 份课件分 4 组卡片 + 关键词筛选，独立 html | `mechanical-courseware/index.html`、`assets/review/review.css`（复用 AI 复习页样式） |
+| `/mechanical-courseware/<slug>/` | 11 份阅读页，Jekyll 原生渲染 Markdown | `mechanical-courseware/*.md`（一次性转换，非脚本每次生成） |
 
 - **源课件**：`D:\szy\TemporarySend\课件\课件\` 的 10 份 PDF（6 份原生 PDF + 4 份由 PPTX
   用 PowerPoint COM `SaveAs(..., 32)` 转成带回写文本层的 PDF，也放回原文件夹）。
@@ -1417,6 +1417,11 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   PNG 分辨率取 1.5x：工程制图线条要清晰，1.0x 会糊，2.0x 体积翻倍收益有限。
 - **front matter**：`layout: note`、`home_link: false`、`courseware_group`（仅元数据，
   note 布局不读），permalink 是英译连字符。图片在 `assets/review/mechanical/<slug>/extracted/`。
+- **追加 bitshare 课件**：`D:\szy\TemporarySend\机械工程基础课程重要知识点梳理-ZJL.pdf`
+  （162 页，PowerPoint 导出、带文本层）转成 `mechanical-courseware/key-points.md`，
+  slug `key-points`，入口卡片单列「复习梳理」组。来源标注写 **bitshare**：
+  front matter 的 `source_note`、正文首行「来源标注」、入口卡 `review-badge`
+  三处都写明；转换口径同机械（1.5x JPEG-90），162 张图约 17MB。
 - **入口页**除了卡片与筛选，还复用 AI 页的 `review-practice` 刷题卡指向机械题库，
   并 include 同一套 `giscus.html` / `theme-toggle-script.html` / `back-nav.html`。
   全部用 `<div class="review-*">` 避开主题元素选择器骨架（同 4.11 的坑）。
