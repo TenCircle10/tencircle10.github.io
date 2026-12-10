@@ -128,7 +128,7 @@
         (last ? 2 : 1) + '"><title>' + esc(d.date) + " · PV " + esc(d.pv) + "</title></circle>";
     }).join("");
 
-    var step = Math.ceil(n / 7);
+    var step = Math.ceil(n / 6);
     var labels = days.map(function (d, i) {
       if (i % step !== 0 && i !== n - 1) return "";
       return '<text class="stats-svg-axis" x="' + x(i) + '" y="' + (H - 8) +
@@ -149,7 +149,7 @@
   function barSvg(rows, limit) {
     rows = (rows || []).slice(0, limit || 8);
     if (!rows.length) return '<p class="stats-empty">暂无明细数据</p>';
-    var W = 720, rowH = 30, PT = 4, labelW = 170, valueW = 56;
+    var W = 720, rowH = 34, PT = 6, labelW = 210, valueW = 64;
     var barW = W - labelW - valueW - 16;
     var H = rows.length * rowH + PT * 2;
     var max = 0;
@@ -161,15 +161,15 @@
       var y = PT + i * rowH;
       var w = Math.max(2, int(r.count) / max * barW);
       var label = String(r.label || "");
-      var short = label.length > 18 ? label.slice(0, 17) + "…" : label;
-      out += '<text class="stats-svg-label" x="0" y="' + (y + 17) + '"><title>' +
+      var short = label.length > 14 ? label.slice(0, 13) + "…" : label;
+      out += '<text class="stats-svg-label" x="0" y="' + (y + 21) + '"><title>' +
         esc(label) + "</title>" + esc(short) + "</text>" +
-        '<rect class="stats-bar-track" x="' + labelW + '" y="' + (y + 5) +
-        '" width="' + barW + '" height="16" rx="5"></rect>' +
-        '<rect x="' + labelW + '" y="' + (y + 5) + '" width="' + w +
-        '" height="16" rx="5" style="fill:' + SERIES[i % SERIES.length] + '"><title>' +
+        '<rect class="stats-bar-track" x="' + labelW + '" y="' + (y + 8) +
+        '" width="' + barW + '" height="18" rx="5"></rect>' +
+        '<rect x="' + labelW + '" y="' + (y + 8) + '" width="' + w +
+        '" height="18" rx="5" style="fill:' + SERIES[i % SERIES.length] + '"><title>' +
         esc(label) + " · " + esc(r.count) + "</title></rect>" +
-        '<text class="stats-svg-value" x="' + (W - 2) + '" y="' + (y + 17) +
+        '<text class="stats-svg-value" x="' + (W - 2) + '" y="' + (y + 21) +
         '" text-anchor="end">' + esc(r.count) + "</text>";
     });
     return out + "</svg>";
@@ -236,7 +236,7 @@
         '</td><td class="num">' + dash(d.uv) + '</td><td class="num">' +
         esc(d.pages) + "</td></tr>";
     });
-    return h + "</tbody></table>";
+    return '<div class="stats-table-wrap">' + h + "</tbody></table></div>";
   }
 
   function reports(days) {

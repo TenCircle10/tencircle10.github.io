@@ -80,8 +80,14 @@ html[data-theme="light"] {
 }
 
 .stats-shell {
-  max-width: 900px;
+  max-width: 860px;           /* 与 .note-main 正文宽度对齐，避免外层留出假空白 */
   margin: 0 auto;
+}
+
+/* 所有面板统一按边框盒计算宽度，内边距不会再撑破网格列 */
+.stats-shell,
+.stats-shell * {
+  box-sizing: border-box;
 }
 
 .stats-sr-only {
@@ -102,7 +108,7 @@ html[data-theme="light"] {
   border: 1px solid var(--stats-border);
   border-radius: 16px;
   box-shadow: var(--stats-shadow);
-  padding: 30px 24px 22px;
+  padding: 26px 22px 20px;
   text-align: center;
 }
 
@@ -201,9 +207,9 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
 /* ---------- 元数据卡片 ---------- */
 .stats-meta-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
-  gap: 12px;
-  margin: 16px 0;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 18px 0;
 }
 
 .stats-meta-item {
@@ -260,9 +266,9 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
 /* ---------- 概览数字 ---------- */
 .stats-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 12px;
-  margin: 18px 0 6px;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 14px;
+  margin: 20px 0 8px;
 }
 
 .stats-kpi {
@@ -302,24 +308,25 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
   border: 1px solid var(--stats-border);
   border-radius: 14px;
   box-shadow: var(--stats-shadow);
-  padding: 17px 20px;
-  margin: 16px 0;
+  padding: 18px 22px 22px;
+  margin: 18px 0;
 }
 
 .stats-panel__head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 10px 16px;
+  margin-bottom: 18px;
 }
 
 .stats-panel__title {
   margin: 0 !important;
   color: var(--stats-text) !important;
-  font-size: .98rem !important;
+  font-size: 1rem !important;
   font-weight: 650 !important;
+  line-height: 1.45 !important;
 }
 
 .stats-panel__sub {
@@ -329,14 +336,11 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
   margin-left: 8px;
 }
 
+/* 图表统一单列：两列时 SVG 被压到半宽，轴文字和条形标签会挤在一起。 */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 720px) {
-  .stats-grid { grid-template-columns: 1fr; }
+  grid-template-columns: 1fr;
+  gap: 18px;
 }
 
 .stats-seg {
@@ -369,13 +373,13 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
   display: block;
   width: 100%;
   height: auto;
-  overflow: visible;
+  overflow: hidden;
 }
 
 .stats-svg-grid { stroke: var(--stats-grid-line); stroke-width: 1; }
-.stats-svg-axis { fill: var(--stats-muted); font-size: 10px; }
-.stats-svg-label { fill: var(--stats-text); font-size: 11px; }
-.stats-svg-value { fill: var(--stats-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.stats-svg-axis { fill: var(--stats-muted); font-size: 11px; }
+.stats-svg-label { fill: var(--stats-text); font-size: 12px; }
+.stats-svg-value { fill: var(--stats-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .stats-bar-track { fill: var(--stats-card-2); }
 
 .stats-empty {
@@ -454,10 +458,15 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
 }
 
 /* ---------- 表格 ---------- */
+.stats-table-wrap {
+  overflow-x: auto;
+}
+
 .stats-table {
   width: 100%;
   border-collapse: collapse;
   font-size: .82rem;
+  white-space: nowrap;
 }
 
 .stats-table th,
@@ -534,7 +543,7 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
 }
 
 .stats-footer {
-  margin: 22px 0 8px;
+  margin: 26px 0 8px;
   color: var(--stats-muted);
   font-size: .74rem;
   text-align: center;
