@@ -31,7 +31,7 @@ const META = {
   source: "Cloudflare Web Analytics",
   host: "tencircle10.github.io",
   interval: "UTC 自然日 00:00–24:00，按页面加载事件统计",
-  schedule: "每天北京时间 11:00（UTC 03:00）统计前一天；\n也支持在 Actions 页面手动补跑某天",
+  schedule: "每天北京时间 11:00 主触发、11:17 错峰补漏，统计前一天；\n也支持在 Actions 页面手动补跑某天",
   retention: "CF 原始明细约 7 天后被采样；本地密文保留最近 90 天汇总与日报",
   uv: "该数据集不提供 uniq 聚合，独立访客数显示为「—」"
 };

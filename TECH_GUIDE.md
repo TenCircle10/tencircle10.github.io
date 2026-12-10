@@ -1478,8 +1478,12 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     `requestPath`、`countryName`、`requestHost`。写错 GraphQL 直接报错，
     曾误用过 `referrerHost` / `clientDeviceType`。
   - `python tools/daily_report.py --dry-run` 只打印将查询的日期，不请求。
-- **定时任务**：`.github/workflows/daily-stats.yml`，每天 UTC 03:00（北京 11:00）
-  统计前一天；也支持 Actions 页面手动触发、填 `date` 补跑某天。
+- **定时任务**：`.github/workflows/daily-stats.yml`，每天北京时间 11:00（主）
+  与 11:17（错峰补漏）各触发一次，统计前一天 GitHub UTC 自然日。
+  GitHub 官方建议 schedule 别卡整点：2026-12-10 首次 11:00 的 `schedule`
+  事件被整个丢弃（当天 3 次都是手动 `workflow_dispatch`），故加错峰触发。
+  两次触发靠 `today.json` 的 `date` 守卫去重：先跑成功的写入，后一次跳过；
+  手动指定 `date` 补跑永远不跳过。
   - 凭证走仓库 **Repository secrets**：`CF_API_TOKEN`（Account→Analytics→Read）、
     `CF_ACCOUNT_ID`，在 workflow 里以 `env` 注入，源码不存明文。
   - workflow 权限 `contents: write`，跑完只提交 `stats/index.md`、
