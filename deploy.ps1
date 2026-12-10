@@ -25,17 +25,39 @@ if ([string]::IsNullOrWhiteSpace($gitStatus)) {
     git commit -m $commitMsg 2>&1 | Write-Host
 }
 
-# 3. 推送：不管本次有没有新改动都推一次，
-#    这样之前因网络失败积压在本地、还没推上去的 commit 也能补推上去
-Write-Host "☁️ 正在推送到线上..." -ForegroundColor Cyan
-$pendingCommits = @(git log --oneline origin/main..HEAD 2>$null)
-if ($pendingCommits.Count -gt 0) {
-    Write-Host ("  检测到本地还有 {0} 个 commit 未推送，正在一并推送..." -f $pendingCommits.Count) -ForegroundColor Yellow
+# 3. 同步远端再推送：不管本次有没有新改动都推一次，
+#    这样之前因网络失败积压在本地、还没推上去的 commit 也能补推上去。
+Write-Host "☁️ 正在同步到线上..." -ForegroundColor Cyan
+
+# 命令行临时指定 http.version=HTTP/1.1，绕开部分代理对 HTTP/2 的兼容问题，不改全局配置。
+$gitHttp = @('-c', 'http.version=HTTP/1.1')
+
+# 3a. 先 fetch + rebase：GitHub Actions 每天会自动生成统计提交，
+#     本地不先接上远端就会被 non-fast-forward 拒绝，这种情况重试再多次也没用。
+$pending = @(git log --oneline origin/main..HEAD 2>$null)
+if ($pending.Count -gt 0) {
+    Write-Host ("  本地有 {0} 个 commit 待推送。" -f $pending.Count) -ForegroundColor Gray
+}
+git @gitHttp fetch origin
+if ($LASTEXITCODE -eq 0) {
+    $behind = [int](git rev-list --count HEAD..origin/main 2>$null)
+    if ($behind -gt 0) {
+        Write-Host ("  远端多出 {0} 个提交（通常是 Actions 统计），先变基到本地 commit 之上..." -f $behind) -ForegroundColor Yellow
+        git @gitHttp rebase origin/main
+        if ($LASTEXITCODE -ne 0) {
+            # 变基冲突不能停在半途，回滚让工作区回到干净状态，交给人来处理
+            git rebase --abort
+            Write-Host "  ❌ 变基冲突，已自动回滚。请手动执行 git rebase origin/main 解决后重跑发布。" -ForegroundColor Red
+            exit 1
+        }
+        Write-Host "  ✓ 变基完成。" -ForegroundColor Green
+    }
+} else {
+    Write-Host "  ⚠️ fetch 失败，仍尝试直接推送（下面会自动重试）。" -ForegroundColor Yellow
 }
 
-# 本机代理常返回 502 / schannel 握手失败，属临时故障，故加自动重试（退避封顶 20 秒）。
-# 命令行临时指定 http.version=HTTP/1.1 绕开部分代理对 HTTP/2 的兼容问题，不改全局配置。
-# 这里不用 "2>&1 | Write-Host"：管道会让 $LASTEXITCODE 的读取不稳，直接输出更可靠。
+# 3b. 推送：本机代理偶发 502 / schannel 握手失败，属临时故障，自动重试（退避封顶 20 秒）。
+#     不用 "2>&1 | Write-Host"：管道会让 $LASTEXITCODE 的读取不稳，直接输出更可靠。
 $pushArgs = @('-c', 'http.version=HTTP/1.1', 'push', 'origin', 'main')
 $maxAttempts = 6
 $pushed = $false
@@ -45,6 +67,15 @@ for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
     if ($LASTEXITCODE -eq 0) {
         $pushed = $true
         break
+    }
+    # 若重试期间远端又被 Actions 更新，就地再变基一次后继续
+    if ($LASTEXITCODE -ne 0) {
+        git @gitHttp fetch origin 2>$null
+        $behind = [int](git rev-list --count HEAD..origin/main 2>$null)
+        if ($behind -gt 0) {
+            git @gitHttp rebase origin/main 2>$null
+            if ($LASTEXITCODE -ne 0) { git rebase --abort }
+        }
     }
     if ($attempt -lt $maxAttempts) {
         $wait = [Math]::Min(5 * $attempt, 20)
@@ -57,7 +88,8 @@ if ($pushed) {
     Write-Host "🎉 发布成功！请稍等 1 分钟去网页查看。" -ForegroundColor Green
     exit 0
 } else {
-    Write-Host "⚠️ 连续 $maxAttempts 次推送均失败，大概率是代理或网络问题。" -ForegroundColor Red
-    Write-Host "   请检查代理，或切换手机热点后手动执行： git push origin main" -ForegroundColor Red
+    Write-Host "⚠️ 连续 $maxAttempts 次推送均失败。" -ForegroundColor Red
+    Write-Host "   若是网络/代理问题：检查代理，或切换手机热点后重试。" -ForegroundColor Red
+    Write-Host "   若是 rejected (fetch first)：手动执行 git rebase origin/main 后重跑发布。" -ForegroundColor Red
     exit 1
 }
