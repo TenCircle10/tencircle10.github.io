@@ -354,6 +354,56 @@ $U$ 覆盖 $a$，故 $a \in E$；又 $b$ 是上界。记 $\xi = \sup E$。
 
 **注**：聚点就是某个互异点列的极限，它本身不一定属于 $E$。
 
+### 3.9 完备性的七个等价定理
+
+<details class="callout theorem" id="seven-equivalences" data-callout="theorem" open>
+<summary class="callout-title">完备性的七个等价定理</summary>
+<div class="callout-content" markdown="block">
+
+下列七条彼此等价，任取一条作公理，其余六条都能推出：
+
+1. **确界原理**：非空有上界的数集必有上确界（对下确界同理）。
+2. **单调有界定理**：单调且有界的数列必收敛。
+3. **闭区间套定理**：$[a_{n+1}, b_{n+1}] \subset [a_n, b_n]$ 且 $b_n - a_n \to 0$，则有唯一的公共点。
+4. **有限覆盖定理**：闭区间的任一开覆盖都有有限子覆盖。
+5. **聚点定理**：有界无限数集必有聚点。
+6. **Bolzano–Weierstrass 定理**：有界数列必有收敛子列。
+7. **Cauchy 收敛准则**：数列收敛 $\iff$ 它是基本列（$\forall \varepsilon \gt{} 0$，$\exists N$，当 $m, n \gt{} N$ 时 $\mid{}x_m - x_n\mid{} \lt{} \varepsilon$）。
+
+</div>
+</details>
+
+证明围成一个圈，箭头上的每一步都在正文里有对应的证明：
+
+确界原理 $\Rightarrow$ 单调有界 $\Rightarrow$ 闭区间套 $\Rightarrow$ 有限覆盖 $\Rightarrow$ 聚点定理 $\Rightarrow$ B–W $\Rightarrow$ Cauchy $\Rightarrow$ 确界原理
+
+| 箭头 | 证明位置 |
+|---|---|
+| 确界原理 $\Rightarrow$ 单调有界 | [[#^monotone-bounded\|§4.7]] |
+| 单调有界 $\Rightarrow$ 闭区间套 | [[#^nested-intervals\|§3.3]] |
+| 闭区间套 $\Rightarrow$ 有限覆盖 | [[#^heine-borel\|§3.7]] 证法一 |
+| 有限覆盖 $\Rightarrow$ 聚点定理 | 下面 |
+| 聚点定理 $\Rightarrow$ B–W | 下面 |
+| B–W $\Rightarrow$ Cauchy | [[#^cauchy-criterion\|§4.12]] 充分性 |
+| Cauchy $\Rightarrow$ 确界原理 | 下面 |
+
+§3.8 证的是 B–W $\Rightarrow$ 聚点，方向相反；要让圈闭合，需要的是从有限覆盖出发的那一段。
+
+**有限覆盖 $\Rightarrow$ 聚点定理**：设 $E \subset [a, b]$ 无限且没有聚点。则对每个 $x \in [a, b]$，存在开邻域 $I_x \ni x$，其中至多含 $E$ 的一个点（$x$ 不是聚点，故 $I_x$ 内除 $x$ 外没有 $E$ 的点，至多再算上 $x$ 本身）。$\lbrace{}I_x\rbrace{}&#95;{x \in [a, b]}$ 是 $[a, b]$ 的开覆盖，由有限覆盖定理取出有限个 $I_{x_1}, \dots, I_{x_m}$ 覆盖 $[a, b]$。这有限个邻域合起来至多含 $E$ 的 $m$ 个点，故 $E$ 有限，与 $E$ 无限矛盾。
+
+**聚点定理 $\Rightarrow$ B–W**：设 $\lbrace{}x_n\rbrace{}$ 有界，则其值域 $E = \lbrace{}x_n\rbrace{}$ 也有界。若 $E$ 无限，由聚点定理，$E$ 有聚点 $\xi$；对每个 $k$，$\xi$ 的 $\dfrac{1}{k}$ 邻域含 $E$ 中无穷多个点，故可取下标 $n_k$ 严格递增且 $\mid{}x_{n_k} - \xi\mid{} \lt{} \dfrac{1}{k}$，得 $x_{n_k} \to \xi$。若 $E$ 有限，则某个值在 $\lbrace{}x_n\rbrace{}$ 中出现无穷多次，取这些项构成常子列，同样收敛。
+
+**Cauchy $\Rightarrow$ 确界原理**：设 $E$ 非空、有上界 $b$，取 $a \in E$。令 $a_0 = a$、$b_0 = b$，对 $n \ge 0$ 取中点 $m = \dfrac{a_n + b_n}{2}$：
+
+- 若 $m$ 是 $E$ 的上界，令 $a_{n+1} = a_n$、$b_{n+1} = m$；
+- 否则存在 $x \in E$ 使 $x \gt{} m$，令 $a_{n+1} = x$、$b_{n+1} = b_n$。
+
+按取法，$a_n \in E$、$b_n$ 是 $E$ 的上界，且 $b_{n+1} - a_{n+1} \le \dfrac{b_n - a_n}{2}$，故 $b_n - a_n \le \dfrac{b - a}{2^{n}} \to 0$。又 $a_n$ 单调增、$b_n$ 单调减且 $a_n \le b_n$，当 $k \gt{} n$ 时 $a_n \le a_k \le b_k \le b_n$，故 $\mid{}a_k - a_n\mid{} \le b_n - a_n \to 0$，即 $\lbrace{}a_n\rbrace{}$ 是基本列，由 Cauchy 准则收敛，记极限为 $c$；同法 $b_n \to c$。
+
+$c$ 是上界：若 $x \in E$ 且 $x \gt{} c$，取 $n$ 使 $b_n \lt{} x$，与 $b_n$ 是上界矛盾。$c$ 是最小上界：任一上界 $M$ 都满足 $M \ge a_n$，令 $n \to \infty$ 得 $M \ge c$。故 $c = \sup E$。
+
+圈闭合后，从七条中任一条出发沿圈走一圈即可推出其余六条，这就是"等价"的含义。
+
 ---
 
 ## 4 数列极限
@@ -2525,7 +2575,329 @@ $$\int\left(af(x) + bg(x)\right)dx = a\int f(x)\,dx + b\int g(x)\,dx.$$
 
 ---
 
-## 19 碎碎念
+## 19 定积分
+
+### 19.1 黎曼和与可积定义
+
+<details class="callout definition" data-callout="definition" open>
+<summary class="callout-title">黎曼和</summary>
+<div class="callout-content" markdown="block">
+
+设 $f(x)$ 在 $[a,b]$ 上有定义。分割 $T$：$x_0=a\lt{}x_1\lt{}\cdots\lt{}x_{n-1}\lt{}x_n=b$，把 $[a,b]$ 分成 $n$ 个小区间 $[x_{i-1},x_i]$，令 $\Delta x_i=x_i-x_{i-1}$，在 $[x_{i-1},x_i]$ 上任取一点 $\xi_i$，则
+
+$$\sum_{i=1}^{n}f(\xi_i)\Delta x_i$$
+
+即为黎曼和。黎曼和不一定有极限。
+
+</div>
+</details>
+
+<details class="callout definition" id="riemann-integrable" data-callout="definition" open>
+<summary class="callout-title">黎曼可积</summary>
+<div class="callout-content" markdown="block">
+
+记 $\lambda=\max\lbrace{}\Delta x_1,\Delta x_2,\cdots,\Delta x_n\rbrace{}$。若对 $\forall\varepsilon\gt{}0$，$\exists\delta\gt{}0$，使 $\lambda\lt{}\delta$ 时
+
+$$\left|\sum_{i=1}^{n}f(\xi_i)\Delta x_i-I\right|\lt{}\varepsilon,$$
+
+则称 $f(x)$ 在 $[a,b]$ 上黎曼可积，记 $I=\displaystyle\int_a^b f(x)\,dx$。
+
+</div>
+</details>
+
+<details class="callout keypoint" id="riemann-sum-dependence" data-callout="keypoint" open>
+<summary class="callout-title">黎曼和的依赖</summary>
+<div class="callout-content" markdown="block">
+
+$\displaystyle\sum_{i=1}^{n}f(\xi_i)\Delta x_i$ 取决于 $f$、$[a,b]$、$T$、$\xi_i$；但极限只取决于 $f$、$[a,b]$。积分值与积分变量的符号无关（哑变量）：$\displaystyle\int_a^b f(x)\,dx=\int_a^b f(t)\,dt$。
+
+</div>
+</details>
+
+### 19.2 可积的必要条件
+
+<details class="callout theorem" id="integrable-necessity" data-callout="theorem" open>
+<summary class="callout-title">可积的必要条件</summary>
+<div class="callout-content" markdown="block">
+
+若 $f(x)$ 在 $[a,b]$ 可积，则 $f(x)$ 有界。
+
+</div>
+</details>
+
+**证明**：取等分分割 $T_n$，$\Delta x=\dfrac{b-a}{n}$。取 $\varepsilon=1$，则 $\exists\delta\gt{}0$，当 $n\gt{}\dfrac{b-a}{\delta}$ 时对任意取点 $\lbrace{}\xi_i\rbrace{}$ 都有 $\left\vert\sum f(\xi_i)\Delta x-I\right\vert\lt{}1$，故 $\left\vert\sum f(\xi_i)\Delta x\right\vert\leqslant\mid{}I\mid{}+1$。
+
+固定一组取点 $\lbrace{}\xi_i\rbrace{}$，对给定的 $i$ 令 $C=\sum\limits_{j\neq i}f(\xi_j)\Delta x$（与第 $i$ 个取点无关）。把 $\xi_i$ 换成 $[x_{i-1},x_i]$ 内任意一点 $\eta$，仍有
+
+$$|f(\eta)|\Delta x\leqslant|I|+1+|C|,\qquad\text{即}\qquad |f(\eta)|\leqslant\frac{|I|+1+|C|}{\Delta x},\quad\ \frac{1}{\Delta x}=\frac{n}{b-a}.$$
+
+右端与 $\eta$ 无关，故 $f$ 在 $[x_{i-1},x_i]$ 有界；对 $i=1,\dots,n$ 逐一成立，故 $f$ 在 $[a,b]$ 有界。
+
+### 19.3 可积的充分条件
+
+<details class="callout theorem" id="integrable-sufficient" data-callout="theorem" open>
+<summary class="callout-title">可积的充分条件</summary>
+<div class="callout-content" markdown="block">
+
+$f(x)$ 在 $[a,b]$ 上：连续 $\Rightarrow$ 可积；单调 $\Rightarrow$ 可积；有界且间断点有限 $\Rightarrow$ 可积。
+
+</div>
+</details>
+
+<details class="callout keypoint" data-callout="keypoint" open>
+<summary class="callout-title">分析性质的链</summary>
+<div class="callout-content" markdown="block">
+
+在闭区间 $[a,b]$ 上：可导 $\Rightarrow$ 连续 $\Rightarrow$ 黎曼可积 $\Rightarrow$ 有界。前两环见 [可导与连续](#derivative-continuity-warning)、[闭区间连续必有界](#boundedness-theorem)；去掉"闭区间"则后两环不成立（$(0,1)$ 上 $f(x)=1/x$ 连续但不可积、无界）。
+
+</div>
+</details>
+
+<details class="callout definition" id="function-classes" data-callout="definition" open>
+<summary class="callout-title">函数类</summary>
+<div class="callout-content" markdown="block">
+
+$C^{1}[a,b]=\lbrace{}[a,b]\text{ 上可导}\rbrace{}$，$C[a,b]=\lbrace{}[a,b]\text{ 上连续}\rbrace{}$，$R[a,b]=\lbrace{}[a,b]\text{ 上可积}\rbrace{}$，且
+
+$$C^{1}[a,b]\subsetneq C[a,b]\subsetneq R[a,b],\qquad C^{k}[a,b]=\{[a,b]\text{ 上 }k\text{ 阶可导}\}.$$
+
+</div>
+</details>
+
+### 19.4 有界不一定可积：Dirichlet 函数
+
+<details class="callout example" id="dirichlet-nonintegrable" data-callout="example" open>
+<summary class="callout-title">Dirichlet 函数不可积</summary>
+<div class="callout-content" markdown="block">
+
+$$D(x)=\begin{cases}1,&x\in\mathbb{Q}\\\\ 0,&x\notin\mathbb{Q}\end{cases}\quad\text{在 }[0,1]\text{ 不可积}.$$
+
+</div>
+</details>
+
+**证明**：对 $[0,1]$ 的任一分割，若所有 $\xi_i$ 取有理数，则 $\sum f(\xi_i)\Delta x_i=1$；若全取无理数，则该和为 $0$。由 $\mathbb{Q}$ 与 $\mathbb{R}\setminus\mathbb{Q}$ 在 $\mathbb{R}$ 上稠密，两种取法对任意细的分割都能实现，故黎曼和极限不唯一，与可积矛盾。
+
+<details class="callout example" data-callout="example" open>
+<summary class="callout-title">有原函数但不可积</summary>
+<div class="callout-content" markdown="block">
+
+$F(x)=\begin{cases}x^{2}\sin\dfrac{1}{x^{2}},&x\neq0\\\\ 0,&x=0\end{cases}$（$x\in[-1,1]$），则
+
+$$f(x)=F'(x)=\begin{cases}2x\sin\dfrac{1}{x^{2}}-\dfrac{2}{x}\cos\dfrac{1}{x^{2}},&x\neq0\\\\ 0,&x=0\end{cases}$$
+
+$f$ 在 $x=0$ 附近无界，故在 $[-1,1]$ 不可积。
+
+</div>
+</details>
+
+### 19.5 达布和与振幅判据
+
+<details class="callout definition" id="darboux-sum" data-callout="definition" open>
+<summary class="callout-title">达布大和与达布小和</summary>
+<div class="callout-content" markdown="block">
+
+$M_i=\sup\lbrace{}f(x):x\in[x_{i-1},x_i]\rbrace{}$，$m_i=\inf\lbrace{}f(x):x\in[x_{i-1},x_i]\rbrace{}$，
+
+$$\overline{D}(T)=\sum_{i=1}^{n}M_i\Delta x_i,\qquad \underline{D}(T)=\sum_{i=1}^{n}m_i\Delta x_i,$$
+
+且 $\sum m_i\Delta x_i\leqslant\sum f(\xi_i)\Delta x_i\leqslant\sum M_i\Delta x_i$。分割加细时 $\overline{D}(T)$ 单减、$\underline{D}(T)$ 单增。
+
+</div>
+</details>
+
+对黎曼和取上下确界，正是达布和；可积性可用振幅刻画：
+
+<details class="callout theorem" id="oscillation-criterion" data-callout="theorem" open>
+<summary class="callout-title">可积的振幅判据</summary>
+<div class="callout-content" markdown="block">
+
+$f$ 在 $[a,b]$ 可积 $\iff$ $\lim\limits_{\lambda(T)\to0}\sum\limits_{i=1}^{n}\omega_i\Delta x_i=0$，其中 $\omega_i=M_i-m_i$ 为 $f$ 在 $[x_{i-1},x_i]$ 上的振幅。
+
+</div>
+</details>
+
+**连续 $\Rightarrow$ 可积**：$f$ 在 $[a,b]$ 连续 $\Rightarrow$ 一致连续（闭区间上连续必一致连续）：$\forall\varepsilon\gt{}0$，$\exists\delta\gt{}0$，使 $\mid{}x_1-x_2\mid{}\lt{}\delta$ 时 $\mid{}f(x_1)-f(x_2)\mid{}\lt{}\varepsilon$。取 $\varepsilon_1=\dfrac{\varepsilon}{2(b-a)}$，当 $\lambda(T)\lt{}\delta$ 时每个子区间上 $\omega_i\lt{}\varepsilon_1$，故
+
+$$\lim_{\lambda(T)\to0}\sum_{i=1}^{n}\omega_i\Delta x_i\ \leqslant\ \sum_{i=1}^{n}\varepsilon_1\Delta x_i=\varepsilon_1(b-a)=\frac{\varepsilon}{2}\lt{}\varepsilon.$$
+
+由 $\varepsilon$ 任意，极限为 $0$。
+
+**单调 $\Rightarrow$ 可积**：$f$ 单调增时，第 $i$ 个小区间上的振幅 $\omega_i=f(x_i)-f(x_{i-1})$（端点值之差），于是
+
+$$\sum_{i=1}^{n}\omega_i\Delta x_i\ \leqslant\ \lambda(T)\sum_{i=1}^{n}\omega_i=\lambda(T)\sum_{i=1}^{n}\bigl(f(x_i)-f(x_{i-1})\bigr)=\lambda(T)\bigl(f(b)-f(a)\bigr)\ \longrightarrow\ 0\quad(\lambda(T)\to0).$$
+
+**有界且间断点有限 $\Rightarrow$ 可积**：设 $f$ 的上界为 $M$、下界为 $m$，有 $N$ 个间断点。当分割充分小时，含间断点的子区间上 $\omega_{j_k}\leqslant M-m$（$k=1,\dots,N$），其余子区间上 $f$ 一致连续、$\omega_i\lt{}\varepsilon_1$。于是
+
+$$\sum_{i=1}^{n}\omega_i\Delta x_i=\sum_{\text{连续}}\omega_i\Delta x_i+\sum_{k=1}^{N}\omega_{j_k}\Delta x_{j_k}\lt{}\varepsilon_1(b-a)+N(M-m)\lambda(T)\lt{}\frac{\varepsilon}{2}+\frac{\varepsilon}{2}=\varepsilon,$$
+
+只需取 $\lambda(T)\lt{}\min\left\lbrace{}\delta,\dfrac{\varepsilon}{2N(M-m)}\right\rbrace{}$。
+
+### 19.6 Lebesgue 判据与零测集
+
+<details class="callout theorem" id="lebesgue-criterion" data-callout="theorem" open>
+<summary class="callout-title">Lebesgue 判据</summary>
+<div class="callout-content" markdown="block">
+
+设 $f$ 在 $[a,b]$ 有界，则 $f$ 在 $[a,b]$ 可积 $\iff$ $f$ 的不连续点集为零测集。
+
+</div>
+</details>
+
+"有界"不能删：$f(x)=1/\sqrt{x}$ 在 $(0,1]$ 处处连续（不连续点集为空、零测），但无界，在 $[0,1]$ 不可积。去掉有界前提后的完整形式 $f$ 可积 $\iff f$ 有界且不连续点零测、必要性与充分性的证明，见 [[定积分勒贝格判据#Lebesgue 判据的完整形式|Lebesgue 判据的完整形式]]。
+
+<details class="callout definition" id="null-set" data-callout="definition" open>
+<summary class="callout-title">零测集</summary>
+<div class="callout-content" markdown="block">
+
+$E$ 为零测集，若 $\forall\varepsilon\gt{}0$，存在至多可列个开区间 $\lbrace{}I_n\rbrace{}$ 覆盖 $E$，且 $\sum\limits_{n=1}^{\infty}\ell(I_n)\lt{}\varepsilon$。
+
+</div>
+</details>
+
+可列集一定是零测集；零测集不一定是可列集，反例：Cantor 集。
+
+**可积 $\neq$ 有原函数**：$\operatorname{sgn}x$ 在 $[-1,1]$ 可积（一个跳跃间断点）但无原函数；$f(x)=1/\sqrt{x}=F'(x)$（$F=2\sqrt{x}$）在 $(0,1)$ 有原函数但在 $[0,1]$ 无界、不可积。可积性对改动零测集上的值不敏感，有原函数性对改动一个点的值就失效，故原函数没有零测集型的等价判据。逐条论证见 [[定积分勒贝格判据#原函数为什么没有零测集型判据|达布性障碍与敏感性]]、[[定积分勒贝格判据#变上限积分的等价刻画|变上限积分的等价刻画]]。
+
+### 19.7 Newton–Leibniz 公式与变上限积分
+
+<details class="callout lemma" data-callout="lemma" open>
+<summary class="callout-title">可积函数的原函数一致连续</summary>
+<div class="callout-content" markdown="block">
+
+设 $f$ 在 $[a,b]$ 可积，且在 $(a,b)$ 有原函数 $F$，则 $F$ 在 $(a,b)$ 上一致连续。
+
+</div>
+</details>
+
+**证明**：$f$ 可积故有界，记 $\mid{}f\mid{}\leqslant M$。对 $(a,b)$ 内任意 $x\lt{}y$，由 [Lagrange 中值定理](#lagrange-mvt)存在 $\xi\in(x,y)$ 使 $F(y)-F(x)=f(\xi)(y-x)$，故 $\mid{}F(y)-F(x)\mid{}\leqslant M\mid{}y-x\mid{}$，即 $F$ 在 $(a,b)$ 上 Lipschitz 连续，从而一致连续。端点处原函数未必有定义，故结论只在 $(a,b)$ 内成立。
+
+<details class="callout theorem" id="newton-leibniz" data-callout="theorem" open>
+<summary class="callout-title">Newton–Leibniz 公式</summary>
+<div class="callout-content" markdown="block">
+
+设 $f$ 在 $[a,b]$ 可积，且在 $(a,b)$ 上有原函数 $F$（$F$ 在 $[a,b]$ 连续），则
+
+$$\int_a^b f(x)\,dx=F(b)-F(a)=F(x)\bigg|_{a}^{b}.$$
+
+</div>
+</details>
+
+意义：把求定积分的问题转化为求原函数的问题。[连续函数必有原函数](#antiderivative-existence)，故连续函数的定积分总可用 Newton–Leibniz 公式算；但可积不一定存在原函数，存在原函数的函数也可能不可积。
+
+<details class="callout theorem" id="variable-upper-limit" data-callout="theorem" open>
+<summary class="callout-title">变上限积分</summary>
+<div class="callout-content" markdown="block">
+
+$f$ 在 $[a,b]$ 可积时，$F(x)=\displaystyle\int_a^x f(t)\,dt$ 在 $[a,b]$ 上连续；若 $f$ 在 $x_0$ 连续，则 $F$ 在 $x_0$ 可导且 $F'(x_0)=f(x_0)$。
+
+</div>
+</details>
+
+于是 $f$ 在 $[a,b]$ 连续时，变上限积分 $F(x)=\displaystyle\int_a^x f(t)\,dt$ 就是 $f$ 的一个原函数——[连续函数一定有原函数](#antiderivative-existence)。开区间情形：$f$ 在 $(a,b)$ 连续、给定 $c\in(a,b)$ 时，$F(x)=\displaystyle\int_c^x f(t)\,dt$ 在 $(a,b)$ 内满足 $F'(x)=f(x)$。
+
+变下限积分：$f$ 在 $[a,b]$ 可积时 $F(x)=\displaystyle\int_x^b f(t)\,dt$ 与变上限有相同的分析性质，且
+
+$$\frac{d}{dx}\int_a^x f(u)\,du=f(x),\qquad \frac{d}{dx}\int_x^b f(u)\,du=-f(x),\qquad \int_x^b f(t)\,dt=-\int_b^x f(t)\,dt.$$
+
+求导通式：
+
+$$\frac{d}{dx}\int_{a(x)}^{b(x)}f(t)\,dt=f\bigl(b(x)\bigr)b'(x)-f\bigl(a(x)\bigr)a'(x).$$
+
+特例 $F(x)=\displaystyle\int_a^{u(x)}f(t)\,dt$ 给出 $F'(x)=f(u(x))u'(x)$；$x^2$ 作上限时 $\dfrac{d}{dx}\displaystyle\int_x^{x^2}f(t)\,dt=f(x^2)\cdot2x-f(x)$。注意只有对 $x$ 求导才动手，$\dfrac{d}{dt}\displaystyle\int_a^x f(t)\,dt=0$ 按字面成立。
+
+### 19.8 定积分的性质
+
+<details class="callout theorem" id="integral-properties" data-callout="theorem" open>
+<summary class="callout-title">定积分的基本性质</summary>
+<div class="callout-content" markdown="block">
+
+设 $f,g$ 在 $[a,b]$ 可积：
+
+- 线性：$\displaystyle\int_a^b\bigl(C_1f+C_2g\bigr)dx=C_1\int_a^b f\,dx+C_2\int_a^b g\,dx$；
+- 保号与保序：$f\geqslant0\Rightarrow\displaystyle\int_a^b f\geqslant0$，$f\leqslant g\Rightarrow\displaystyle\int_a^b f\leqslant\int_a^b g$；
+- 绝对值：$\left\vert\displaystyle\int_a^b f\right\vert\leqslant\displaystyle\int_a^b\mid{}f\mid{}$；
+- 估值：$m\leqslant f\leqslant M\Rightarrow m(b-a)\leqslant\displaystyle\int_a^b f\leqslant M(b-a)$。
+
+</div>
+</details>
+
+$f$ 可积则 $f^{2}$ 可积；若 $\mid{}g\mid{}\gt{}c\gt{}0$（$c$ 为正常数），则 $\dfrac{f}{g}$ 可积。若 $\displaystyle\int_a^b f\gt{}0$，则存在 $[\alpha,\beta]$ 使 $\forall x\in[\alpha,\beta]$ 有 $f(x)\gt{}0$。
+
+区间可加性：$f$ 在 $[a,c]$、$[c,b]$ 可积 $\Rightarrow$ 在 $[a,b]$ 可积，且 $\displaystyle\int_a^b f=\int_a^c f+\int_c^b f$；$f$ 在 $[a,b]$ 可积 $\Rightarrow$ 在任意 $[\alpha,\beta]\subseteq[a,b]$ 可积。$f$ 与 $g$ 除有限个点外相等时，$f$ 可积 $\Rightarrow g$ 可积且积分相等。
+
+复合：$f$ 在 $[a,b]$ 连续、$\varphi$ 在 $[\alpha,\beta]$ 连续且 $\varphi([\alpha,\beta])\subseteq[a,b]$ $\Rightarrow f(\varphi(t))$ 在 $[\alpha,\beta]$ 可积；若 $f$ 仅可积则推不出。
+
+<details class="callout theorem" id="cauchy-schwarz-integral" data-callout="theorem" open>
+<summary class="callout-title">Cauchy–Schwarz 不等式</summary>
+<div class="callout-content" markdown="block">
+
+$f(x),g(x)$ 在 $[a,b]$ 可积，则
+
+$$\left(\int_a^b f(x)g(x)\,dx\right)^{2}\leqslant\int_a^b f^{2}(x)\,dx\cdot\int_a^b g^{2}(x)\,dx.$$
+
+</div>
+</details>
+
+### 19.9 积分中值定理
+
+<details class="callout theorem" id="integral-mean-value" data-callout="theorem" open>
+<summary class="callout-title">积分中值定理</summary>
+<div class="callout-content" markdown="block">
+
+若 $f(x)$ 在 $[a,b]$ 连续，则 $\exists\xi\in[a,b]$，使得
+
+$$\int_a^b f(x)\,dx=f(\xi)(b-a).$$
+
+称 $f(\xi)=\dfrac{1}{b-a}\displaystyle\int_a^b f(x)\,dx$ 为积分平均值。
+
+</div>
+</details>
+
+**例**：$\lim\limits_{n\to\infty}\displaystyle\int_n^{n+1}\dfrac{\sin x}{x}\,dx=0$。由积分中值定理，$\displaystyle\int_n^{n+1}\frac{\sin x}{x}\,dx=\frac{\sin\xi_n}{\xi_n}$（$\xi_n\in(n,n+1)$），故 $\left\vert\frac{\sin\xi_n}{\xi_n}\right\vert\leqslant\frac{1}{n}\to0$。
+
+<details class="callout theorem" id="integral-mean-value-first" data-callout="theorem" open>
+<summary class="callout-title">积分第一中值定理</summary>
+<div class="callout-content" markdown="block">
+
+若 $f$ 在 $[a,b]$ 连续、$g$ 在 $[a,b]$ 可积且不变号，则 $\exists\xi\in[a,b]$，使得
+
+$$\int_a^b f(x)g(x)\,dx=f(\xi)\int_a^b g(x)\,dx.$$
+
+</div>
+</details>
+
+**证明**：不妨设 $g\geqslant0$。记 $m=\min f,\ M=\max f$，则 $mg\leqslant fg\leqslant Mg$，故
+
+$$m\int_a^b g\leqslant\int_a^b fg\leqslant M\int_a^b g.$$
+
+若 $\int_a^b g=0$ 则 $\int_a^b fg=0$，结论成立；否则 $m\leqslant\dfrac{\int fg}{\int g}\leqslant M$，由 [介值定理](#intermediate-value)，存在 $\xi$ 使 $f(\xi)=\dfrac{\int fg}{\int g}$。
+
+<details class="callout theorem" id="integral-mean-value-second" data-callout="theorem" open>
+<summary class="callout-title">积分第二中值定理</summary>
+<div class="callout-content" markdown="block">
+
+若 $f$ 在 $[a,b]$ 单调、$g$ 在 $[a,b]$ 可积，则 $\exists\xi\in[a,b]$，使得
+
+$$\int_a^b f(x)g(x)\,dx=f(a)\int_a^\xi g(x)\,dx+f(b)\int_\xi^b g(x)\,dx.$$
+
+</div>
+</details>
+
+特例：$f\geqslant0$ 单减时 $\displaystyle\int_a^b fg=f(a)\int_a^\xi g$；$f\geqslant0$ 单增时 $\displaystyle\int_a^b fg=f(b)\int_\xi^b g$。
+
+**证明**（$f\geqslant0$ 单减）：取分割 $T$，记 $h(x)=\displaystyle\int_a^x g$（连续）、$\mid{}g\mid{}\leqslant M_1$。$\displaystyle\int_a^b fg=\lim_{\lambda(T)\to0}\sum_{i=1}^n f(x_i)\bigl[h(x_i)-h(x_{i-1})\bigr]$，而
+
+$$\left|\int_a^b fg-\sum_{i=1}^n f(x_i)\bigl[h(x_i)-h(x_{i-1})\bigr]\right|\leqslant M_1\sum_{i=1}^n\omega_i(f)\Delta x_i\to0,$$
+
+最后一步用 [可积的振幅判据](#oscillation-criterion)。 Abel 变换把和式写成
+
+$$\sum_{i=1}^n f(x_i)\bigl[h(x_i)-h(x_{i-1})\bigr]=\sum_{i=1}^{n-1}\bigl[f(x_i)-f(x_{i+1})\bigr]h(x_i)+f(x_n)h(x_n),$$
+
+因 $f$ 单减非负、$h(a)=0$，此和介于 $m f(a)$ 与 $M f(a)$ 之间（$m,M$ 为 $h$ 的最值），故 $\int_a^b fg=f(a)h(\xi)=f(a)\displaystyle\int_a^\xi g$（介值定理）。一般情形对 $f-f(b)$ 用此结论即得。
+
+---
+
+## 20 碎碎念
 
 **$\pm\infty$ 不是实数**：它们只是"无界"的记号，不属于 $\mathbb{R}$；写 $\sup E = +\infty$ 时，意思是 $E$ 无上界。
 
