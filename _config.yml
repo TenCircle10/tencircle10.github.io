@@ -90,6 +90,7 @@ exclude:
   - tools/
   - AI题库怪题清单.docx
   - deploy.ps1
+  - view-stats-report.bat
   - "发布博客.bat"
   - .gitignore
   - origin/

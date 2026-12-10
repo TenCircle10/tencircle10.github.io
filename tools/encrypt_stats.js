@@ -25,6 +25,17 @@ const ASSET_DIR = path.join(ROOT, "assets", "stats");
 const VAULT = path.join(ASSET_DIR, "vault.enc");
 const ITERATIONS = 200000;
 
+// 报表元数据：数据源、统计口径、更新频率等「 fundamental 信息」随密文一起打包，
+// 由 unlock.js 在统计页展示。与 assets/stats/unlock.js 里的 META 默认值保持一致。
+const META = {
+  source: "Cloudflare Web Analytics",
+  host: "tencircle10.github.io",
+  interval: "UTC 自然日 00:00–24:00，按页面加载事件统计",
+  schedule: "每天北京时间 11:00（UTC 03:00）统计前一天；\n也支持在 Actions 页面手动补跑某天",
+  retention: "CF 原始明细约 7 天后被采样；本地密文保留最近 90 天汇总与日报",
+  uv: "该数据集不提供 uniq 聚合，独立访客数显示为「—」"
+};
+
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -107,6 +118,7 @@ function main() {
 
   const payload = {
     generated: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+    meta: META,
     days: loadDays(),
   };
   const raw = Buffer.from(JSON.stringify(payload), "utf8");

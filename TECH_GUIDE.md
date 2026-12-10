@@ -1473,7 +1473,7 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     `assets/stats/today.json`（首页公开「今日访客」小字）。
     **前两者是明文、被 .gitignore 排除，绝不入库**；只有 `today.json` 明文入库。
   - 日报不再有 permalink——它只是加密脚本的输入，解锁后在浏览器里渲染。
-    `stats/index.md` 是固定的解锁页，脚本重跑也只会覆盖成同一个空壳。
+    `stats/index.md` 是固定的解锁页空壳，脚本重跑也只会覆盖成 front matter + 一行 include。
   - **维度字段名按 CF schema**：`refererHost`（单 r，不是 referrer）、`deviceType`、
     `requestPath`、`countryName`、`requestHost`。写错 GraphQL 直接报错，
     曾误用过 `referrerHost` / `clientDeviceType`。
@@ -1493,9 +1493,34 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     PBKDF2-HMAC-SHA256 / 20 万轮 / salt 16B 派生密钥 → AES-256-GCM / nonce 12B，
     把 history + 各日日报 MD（转 HTML）打包加密成 `assets/stats/vault.enc`（入库）。
     **密码只有两份**：szy 脑子里 + 仓库 secret，源码/产物都不含。
-  - `/stats/` 页（`stats/index.md` + `assets/stats/unlock.js`）：输入密码后
-    浏览器 Web Crypto 本地解密、渲染「最近 7 天」表格与逐日明细；
-    密码不请求任何接口、不写 localStorage/cookie，刷新需重输。
+  - `/stats/` 页：`stats/index.md` 只有 front matter + `{% include stats-unlock.html %}`
+    一行（由 `write_index()` 生成，**每日脚本只覆盖这个空壳**）；UI 全在
+    `_includes/stats-unlock.html`。front matter 写 `math/toc/giscus: false`，
+    不加载公式引擎、目录与评论区。样式在 `assets/stats/stats.css`（独立文件，
+    亮/暗色都适配，按钮配色跟着 `data-theme` 走）。
+  - **渲染分层**：`assets/stats/render.js` 暴露 `window.StatsReport`，负责 KPI、
+    SVG 图表与元数据；`assets/stats/unlock.js` 只管解密，成功后调 `render(data)`。
+    两文件都在 include 里引入、**render 必须在 unlock 之前**。
+    旧密文没有 `meta` 字段时，render.js 用内置默认值兜底。
+  - **图表**（纯内联 SVG，无第三方库）：访问趋势折线（7/14/30 天切换）、
+    设备构成环形图、流量来源条形图、热门页面 Top 8、国家/地区 Top 8、
+    加载性能 P50/P75/P90 条；下方还有「每日明细」表与「全部日报」折叠。
+    维度明细来自日报 MD 里的维度表格（`parseReport()` 用 DOMParser 读表），
+    **不依赖新密文的结构化字段**，旧 vault.enc 也能画出同样的图。
+  - **元数据卡片**：数据源、主机、统计口径、更新频率、留存策略、UV 说明，
+    解锁前就显示（不含任何数字）；解锁后补上数据区间、覆盖天数、打包时间。
+    这些值由 `tools/encrypt_stats.js` 的 `META` 写进密文，render.js 有同名默认值。
+  - **两条本地出口**（szy 要「双击就能看本地日报」）：
+    1. **网页下载**：解锁后报表顶部「下载本地日报（HTML）」按钮，fetch 内联
+       `stats.css` + 当前 DOM 拼成自包含 HTML 用 Blob 下载。存到本机双击即可
+       离线看，不用密码、不依赖仓库脚本。
+    2. **双击批处理**：仓库根目录 `view-stats-report.bat`，双击后 PowerShell
+       `Read-Host -AsSecureString` 不回显地读密码 → 传给
+       `tools/decrypt_stats.js`（Node 内置 crypto 解密，参数与加密脚本严格对齐）
+       → 生成 `stats-local-report.html` → `start` 用默认浏览器打开。
+       本地报告只是 `render.js` + 内嵌数据 + 相对路径 CSS 的静态页（`local:true`
+       不显示下载按钮）。明文报告在 `.gitignore` 里，`_config.yml` 把 bat 排除出站点。
+  - 密码不请求任何接口、不写 localStorage/cookie，刷新需重输；浏览器解密
     参数与加密脚本严格对齐（tag 拼在密文尾部、iter/salt/nonce 长度一致），
     已用 Node `crypto.webcrypto` 做端到端加解密验证（错误密码被正确拒绝）。
   - **改密码**：改 secret 值即可，但旧密文要等下次 workflow 重新加密才失效；

@@ -1,0 +1,35 @@
+<!-- /stats/ 解锁页 UI。
+     由 stats/index.md 通过 include 引入；每日脚本 write_index() 只重写 index.md 的
+     front matter + 这一行 include，不会覆盖本文件，所以改 UI 不会被自动化回滚。
+     统计数字全部在密文 vault.enc 里，本文件不含任何数字。 -->
+<link rel="stylesheet" href="/assets/stats/stats.css?v=2">
+
+<div class="stats-shell">
+  <section class="stats-hero">
+    <div class="stats-hero__badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+        <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+        <circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none"></circle>
+      </svg>
+    </div>
+    <h2 class="stats-hero__title">站点访问统计</h2>
+    <p class="stats-hero__desc">
+      报表以密文保存在仓库中。输入密码后由浏览器在<b>本机</b>解密显示——
+      密码不会发送到任何服务器，也不会写入本机存储，刷新后需重新输入。
+    </p>
+    <form id="stats-unlock" class="stats-unlock-form">
+      <label class="stats-sr-only" for="stats-pass">访问密码</label>
+      <input type="password" id="stats-pass" placeholder="访问密码" autocomplete="off" />
+      <button type="submit">解锁</button>
+    </form>
+    <p id="stats-msg" class="stats-msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- 数据源 / 口径 / 更新频率等元数据：由 unlock.js 填充，解锁前后都可见 -->
+  <div id="stats-meta" class="stats-meta-grid"></div>
+
+  <div id="stats-view" hidden></div>
+</div>
+
+<script src="/assets/stats/unlock.js"></script>

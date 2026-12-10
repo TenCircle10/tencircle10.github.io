@@ -29,3 +29,6 @@ origin_backup/
 # 加密成 assets/stats/vault.enc 后入库，明文绝不进仓库。
 stats/20??-??-??.md
 assets/stats/history.json
+
+# 本机双击 view-stats-report.bat 解密生成的明文日报：只留在本地，绝不入库
+stats-local-report.html
