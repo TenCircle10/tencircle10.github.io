@@ -212,7 +212,11 @@
   function answerText(q) {
     // 抽取时有的答案前面带「：a.」这种选项代号，展示时剥掉，不影响判分
     var t = (q.answer || "").trim().replace(/^\s*[：:]\s*[a-dA-D]?\s*[.．、]?\s*/, "");
-    return t || "（原卷未给出答案）";
+    if (t) return t;
+    // 原卷里有一批答案只给了图、没有文字：不能说「没给答案」，要说清楚是没文字
+    return (q.answerImgs && q.answerImgs.length)
+      ? "（无文字答案，见下图）"
+      : "（原卷未给出答案）";
   }
 
   function matchRows(q) {
