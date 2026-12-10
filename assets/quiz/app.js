@@ -40,6 +40,7 @@
     storageSlowLoad: STORAGE_PREFIX + "SlowLoadSeen",   // 首屏「首次加载慢」提示已说过
     storageTimer: STORAGE_PREFIX + "TimerOn",
     storageAutoNext: STORAGE_PREFIX + "AutoNext",
+    storageShuffle: STORAGE_PREFIX + "ShuffleOptions",
     storageTimerMode: STORAGE_PREFIX + "TimerMode",
     storageTimerLimit: STORAGE_PREFIX + "TimerLimit",
     types: ["single", "judge", "numeric", "match", "short"],
@@ -989,6 +990,54 @@
     }
   }
 
+  // 选项打乱开关：与自动跳题同款，首页 checkbox 与工具栏按钮都走这里。
+  // 打乱只改「显示顺序」，每个选项的原始 label 始终跟着它自己的内容，
+  // 判分仍用 answerLetters 对比 selected（都是原始 label），答案绝不会错乱。
+  function loadShuffle() {
+    try {
+      return localStorage.getItem(CONFIG.storageShuffle) === "1";
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function saveShuffle(on) {
+    try {
+      localStorage.setItem(CONFIG.storageShuffle, on ? "1" : "0");
+    } catch (err) { /* 隐私模式下忽略 */ }
+  }
+
+  function setShuffle(on) {
+    state.shuffleOptions = !!on;
+    saveShuffle(state.shuffleOptions);
+    var inputs = document.querySelectorAll("[data-shuffle-options]");
+    for (var i = 0; i < inputs.length; i++) {
+      inputs[i].checked = state.shuffleOptions;
+      inputs[i].setAttribute("aria-pressed", state.shuffleOptions ? "true" : "false");
+    }
+    var btn = $("quiz-shuffle-toggle");
+    if (btn) {
+      btn.classList.toggle("is-on", state.shuffleOptions);
+      btn.setAttribute("aria-pressed", state.shuffleOptions ? "true" : "false");
+      btn.title = state.shuffleOptions
+        ? "选项顺序：已打乱（点击关闭）"
+        : "选项顺序：原题顺序（点击打乱）";
+    }
+    // 当前题还没作答就立即重排，已作答则等下一题，避免打断作答中的选择
+    if (state.view === "practice" && state.current && !state.current.done) {
+      renderPractice();
+    }
+  }
+
+  // 生成当前题的选项显示顺序。原始 label 不动，只在开启时洗牌数组顺序。
+  function displayOptionsFor(q) {
+    var opts = (q.options || []).slice();
+    if (state.shuffleOptions && opts.length > 1) {
+      opts = shuffled(opts, Math.random);
+    }
+    return opts;
+  }
+
   var AUTO_NEXT_DELAY = 900;   // 留一点时间让用户看到「回答正确」
 
   function scheduleAutoNext(correct) {
@@ -1061,6 +1110,7 @@
     current: null,       // 当前题的作答状态
     searchIndex: null,
     autoNext: loadAutoNext(),   // 答对后自动进入下一题（可选，默认关）
+    shuffleOptions: loadShuffle(),  // 打乱选项顺序（可选，默认关）
     autoTimer: null,
     timer: {
       on: loadTimerPref(),
@@ -1196,6 +1246,9 @@
 
     var autoNext = $("quiz-auto-next");
     if (autoNext) autoNext.checked = state.autoNext;
+
+    var shuffleOpt = $("quiz-shuffle-options");
+    if (shuffleOpt) shuffleOpt.checked = state.shuffleOptions;
 
     var config = $("quiz-timer-config");
     if (config) config.hidden = !state.timer.on;
@@ -1438,7 +1491,8 @@
       selected: [],
       done: false,
       correct: null,
-      matchPicks: []
+      matchPicks: [],
+      displayOptions: displayOptionsFor(q)   // 显示顺序（可能被打乱），label 仍是原题的
     };
 
     var card = ce("article", "quiz-card");
@@ -1513,7 +1567,11 @@
     var multiple = isMulti(q);
     var list = ce("ul", multiple ? "quiz-options quiz-options--multi" : "quiz-options");
 
-    q.options.forEach(function (opt) {
+    // 打乱只改「遍历顺序」：data-label 仍写原始 label，判分（answerLetters 对比
+    // selected）完全不受影响；显示字母按新位置重编号，保证用户看到规整 A/B/C/D。
+    var options = (state.current && state.current.q === q && state.current.displayOptions) ||
+      q.options;
+    options.forEach(function (opt, idx) {
       var li = ce("li");
       var btn = ce("button", "quiz-option");
       btn.type = "button";
@@ -1524,7 +1582,8 @@
       btn.appendChild(ce("span", multiple
         ? "quiz-option-pick quiz-option-pick--check"
         : "quiz-option-pick quiz-option-pick--radio"));
-      btn.appendChild(ce("span", "quiz-option-label", opt.label + "."));
+      // 显示字母按当前位置重编号；data-label 上面已写原始 label，二者解耦。
+      btn.appendChild(ce("span", "quiz-option-label", String.fromCharCode(65 + idx) + "."));
       var body = ce("span", "quiz-option-text", opt.text || "");
       btn.appendChild(body);
 
@@ -1578,7 +1637,11 @@
 
   function renderJudge(card, q) {
     var list = ce("ul", "quiz-options");
-    [{ label: "对" }, { label: "错" }].forEach(function (opt) {
+    // 判断题没有字母代号，打乱只换「对 / 错」的先后；data-label 仍是原值，
+    // 判分用 norm(label) === norm(q.answer) 匹配原值，不受影响。
+    var judgeOpts = [{ label: "对" }, { label: "错" }];
+    if (state.shuffleOptions) judgeOpts = shuffled(judgeOpts, Math.random);
+    judgeOpts.forEach(function (opt) {
       var li = ce("li");
       var btn = ce("button", "quiz-option");
       btn.type = "button";
@@ -2623,6 +2686,20 @@
       btn.addEventListener("click", function () { setAutoNext(!state.autoNext); });
     }
     setAutoNext(state.autoNext);
+  }
+
+  function bindShuffle() {
+    var inputs = document.querySelectorAll("[data-shuffle-options]");
+    for (var i = 0; i < inputs.length; i++) {
+      inputs[i].addEventListener("change", function () {
+        setShuffle(this.checked);
+      });
+    }
+    var btn = $("quiz-shuffle-toggle");
+    if (btn) {
+      btn.addEventListener("click", function () { setShuffle(!state.shuffleOptions); });
+    }
+    setShuffle(state.shuffleOptions);
   }
 
   function bindTimer() {
@@ -3690,6 +3767,7 @@
     bindPaper();
     bindTimer();
     bindAutoNext();
+    bindShuffle();
     bindProfile();
     bindStats();
     bindEmailList();

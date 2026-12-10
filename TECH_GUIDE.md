@@ -1202,6 +1202,7 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   | 明暗主题 | 设置行圆钮 | 工具栏圆钮 | `theme-toggle-script.html` 读 `localStorage.theme` |
   | 计时开关 | 设置行 checkbox | 工具栏 ⏱ 按钮 | `setTimerOn()`，开关即开新一轮 |
   | 自动跳题 | 设置行 checkbox | 工具栏「⇥ 自动下一题」 | `setAutoNext()`，关闭时清定时器 |
+  | 打乱选项 | 设置行 checkbox | 工具栏「⇄ 打乱选项」 | `setShuffle()`，当前题未作答则立即重排 |
   | 收藏 | — | 卡片右上角（仅此一处） | `markButton()` 自更新，底栏不重复 |
   | 筛选 | 首页五个入口各自 `clearFilters()` | 筛选条 chips（默认收起） | `syncChips()` 由 state 推导高亮，`syncFilters()` 管折叠与摘要 |
   | 翻题 | — | 底栏 + 键盘 ←/→/Enter | 按钮只在底栏渲染一次 |
@@ -1209,6 +1210,16 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   **按钮摆放规矩**：底栏宽度有限，只留给最高频的翻题；低频开关（自动跳题设
   一次全程生效）移到工具栏，已有入口的功能（收藏在题卡顶部）不在底栏再放一份。
   窄屏翻题按钮必须 `white-space: nowrap`，否则文字会被挤成竖排把整栏撑高。
+
+  **打乱选项（2026-12-10 加）**：  可选开关，默认关，状态存 `localStorage`（键见 `CONFIG.storageShuffle`，
+  默认 `quizShuffleOptions`）。打开后题干每次进入都按 `displayOptionsFor()` 洗牌：
+  **只打乱选项的显示顺序，每个选项的原始 `label` 始终跟着它自己的内容**，
+  显示字母按新位置用 `String.fromCharCode(65 + idx)` 重编号。判分（`finishAnswer` 的
+  `answerLetters` 对比 `selected`）与对错标记（`showResult` 读 `data-label`）全部用原始
+  label，**完全不用改**，从结构上杜绝答案张冠李戴（含多选题与判断题「对/错」顺序）。
+  未作答时开/关会立即重排当前题，已作答则等下一题。三页（`quiz.html` /
+  `review/questions.html` / `_templates/quiz-page.html`）必须同步开关，按钮复用
+  `quiz-dock-auto` 样式类，不新增 CSS。
 
   离开刷题视图（`setView` 非 practice）会清掉待触发的自动跳题定时器，
   不会在别的题上突然翻页。筛选与组卷互斥：点筛选即 `state.paper = null`。

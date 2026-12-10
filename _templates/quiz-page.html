@@ -250,6 +250,11 @@ sitemap: false
         <span class="quiz-switch-track" aria-hidden="true"></span>
         <span>答对自动下一题</span>
       </label>
+      <label class="quiz-switch" title="打乱选项显示顺序，防止靠记住位置答题；原始答案不受影响">
+        <input type="checkbox" id="quiz-shuffle-options" data-shuffle-options>
+        <span class="quiz-switch-track" aria-hidden="true"></span>
+        <span>打乱选项顺序</span>
+      </label>
       <button type="button" class="theme-toggle theme-toggle--mini" data-theme-toggle
               aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
         <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true">
@@ -322,6 +327,10 @@ sitemap: false
       <button type="button" class="quiz-mark quiz-dock-auto" id="quiz-dock-auto"
               aria-label="答对自动下一题" aria-pressed="false"
               title="答对自动下一题：已关（点击开启）">⇥ 自动下一题</button>
+      <!-- 打乱选项顺序同属低频设置，与自动跳题并排放工具栏，底栏只留高频翻题 -->
+      <button type="button" class="quiz-mark quiz-dock-auto quiz-dock-shuffle" id="quiz-shuffle-toggle"
+              aria-label="打乱选项顺序" aria-pressed="false"
+              title="选项顺序：原题顺序（点击打乱）">⇄ 打乱选项</button>
       <button type="button" class="quiz-btn quiz-submit" id="quiz-submit">交卷</button>
       <div class="quiz-progress" id="quiz-progress" aria-live="polite"></div>
     </div>
