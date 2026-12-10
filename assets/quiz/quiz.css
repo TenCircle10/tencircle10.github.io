@@ -1261,11 +1261,44 @@ html[data-theme="dark"] .quiz-thumb-img {
 }
 
 .quiz-result {
+  position: relative;
   margin-bottom: 10px;
   border: 1px solid var(--q-border);
   border-radius: var(--q-radius);
   background-color: var(--q-bg);
   overflow: hidden;
+}
+
+/* 搜索结果卡右上角的收藏按钮：与题卡收藏同一套状态，图标常显、不挤正文 */
+.quiz-result-mark {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 1;
+  padding: 2px 7px;
+  border: 1px solid var(--q-border);
+  border-radius: 999px;
+  background-color: var(--q-bg);
+  color: var(--q-muted);
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.quiz-result-mark.is-on {
+  border-color: #d8a228;
+  color: #c8911a;
+}
+
+/* 搜索模式下的模糊 / 精准切换：与工具栏开关同一套胶囊样式 */
+.quiz-precise-toggle {
+  white-space: nowrap;
+}
+
+.quiz-precise-toggle.is-on {
+  border-color: var(--q-accent);
+  color: var(--q-accent);
 }
 
 .quiz-result-head {

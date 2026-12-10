@@ -41,6 +41,7 @@
     storageTimer: STORAGE_PREFIX + "TimerOn",
     storageAutoNext: STORAGE_PREFIX + "AutoNext",
     storageShuffle: STORAGE_PREFIX + "ShuffleOptions",
+    storagePrecise: STORAGE_PREFIX + "PreciseSearch",
     storageTimerMode: STORAGE_PREFIX + "TimerMode",
     storageTimerLimit: STORAGE_PREFIX + "TimerLimit",
     types: ["single", "judge", "numeric", "match", "short"],
@@ -245,6 +246,24 @@
     img.alt = "";
     img.loading = "lazy";
     img.decoding = "async";
+    return img;
+  }
+
+  // 搜索结果缩略图：加载 img/thumb/ 下的小 JPEG（显示框只有 76×58，原图整页 PNG
+  // 单张可达几百 KB，60 条结果并发拉原图是搜索卡顿的主因）。缩略图缺失时回退原图。
+  // 放大查看走展开预览里的完整图，缩略图本身不放大，和原来行为一致。
+  function thumbImgEl(name, cls) {
+    var img = ce("img", cls || "quiz-img");
+    var base = String(name || "");
+    var dot = base.lastIndexOf(".");
+    var small = dot > 0 ? base.slice(0, dot) + ".jpg" : base + ".jpg";
+    img.src = IMG_PREFIX + "thumb/" + small;
+    img.alt = "";
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.addEventListener("error", function () {
+      if (img.src !== IMG_PREFIX + base) img.src = IMG_PREFIX + base;
+    });
     return img;
   }
 
@@ -1029,6 +1048,38 @@
     }
   }
 
+  // 搜索模式切换：精准 = 关键词与某字段严格相等（不多不少）；模糊 = 包含即可。
+  // 只在搜索视图可见，状态存 localStorage，切换后立刻用当前输入重搜。
+  function loadPrecise() {
+    try {
+      return localStorage.getItem(CONFIG.storagePrecise) === "1";
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function savePrecise(on) {
+    try {
+      localStorage.setItem(CONFIG.storagePrecise, on ? "1" : "0");
+    } catch (err) { /* 隐私模式下忽略 */ }
+  }
+
+  function setPrecise(on) {
+    state.preciseSearch = !!on;
+    savePrecise(state.preciseSearch);
+    var btn = $("quiz-precise-toggle");
+    if (btn) {
+      btn.classList.toggle("is-on", state.preciseSearch);
+      btn.setAttribute("aria-pressed", state.preciseSearch ? "true" : "false");
+      btn.textContent = state.preciseSearch ? "精准" : "模糊";
+      btn.title = state.preciseSearch
+        ? "精准搜索：结果与关键词完全一致（点击改模糊）"
+        : "模糊搜索：包含关键词或相似即可（点击改精准）";
+    }
+    var input = $("quiz-search-input");
+    if (input && input.value.trim()) doSearch(input.value);
+  }
+
   // 生成当前题的选项显示顺序。原始 label 不动，只在开启时洗牌数组顺序。
   function displayOptionsFor(q) {
     var opts = (q.options || []).slice();
@@ -1111,6 +1162,7 @@
     searchIndex: null,
     autoNext: loadAutoNext(),   // 答对后自动进入下一题（可选，默认关）
     shuffleOptions: loadShuffle(),  // 打乱选项顺序（可选，默认关）
+    preciseSearch: loadPrecise(),   // 精准搜索：关键词严格等于某字段（默认关=模糊）
     autoTimer: null,
     timer: {
       on: loadTimerPref(),
@@ -1378,26 +1430,36 @@
 
   /* ---------------------------- 收藏与反馈 ---------------------------- */
 
-  function markButton(q) {
-    var on = !!state.marks[q.id];
-    var btn = ce("button", "quiz-mark" + (on ? " is-on" : ""), on ? "★ 已收藏" : "☆ 收藏");
-    btn.type = "button";
+  // 收藏按钮的外观与切换统一走这里。刷题卡用文字（☆ 收藏），搜索结果卡用图标
+  // （☆），靠 data-mark-icon 区分；所有带同一个 data-mark-id 的按钮一起同步，
+  // 于是「搜索里收藏 / 刷题里取消」两处状态永远一致。
+  function markVisual(btn, on) {
+    var icon = btn.getAttribute("data-mark-icon") === "1";
+    var base = icon ? "quiz-result-mark" : "quiz-mark";
+    btn.className = base + (on ? " is-on" : "");
+    btn.textContent = icon ? (on ? "★" : "☆") : (on ? "★ 已收藏" : "☆ 收藏");
     btn.setAttribute("aria-pressed", on ? "true" : "false");
     btn.title = on ? "取消收藏" : "收藏这道题，之后可从首页「收藏重刷」只看收藏";
+  }
 
-    btn.addEventListener("click", function () {
-      if (state.marks[q.id]) delete state.marks[q.id];
-      else state.marks[q.id] = 1;
-      saveMarks(state.marks);
+  function toggleMark(q) {
+    if (state.marks[q.id]) delete state.marks[q.id];
+    else state.marks[q.id] = 1;
+    saveMarks(state.marks);
+    var on = !!state.marks[q.id];
+    var all = document.querySelectorAll('[data-mark-id="' + q.id + '"]');
+    for (var i = 0; i < all.length; i++) markVisual(all[i], on);
+    updateHome();
+  }
 
-      var nowOn = !!state.marks[q.id];
-      btn.className = "quiz-mark" + (nowOn ? " is-on" : "");
-      btn.textContent = nowOn ? "★ 已收藏" : "☆ 收藏";
-      btn.setAttribute("aria-pressed", nowOn ? "true" : "false");
-      btn.title = nowOn ? "取消收藏" : "收藏这道题，之后可从首页「收藏重刷」只看收藏";
-      updateHome();
-    });
-
+  function markButton(q, iconOnly) {
+    var on = !!state.marks[q.id];
+    var btn = ce("button", "quiz-mark");
+    btn.type = "button";
+    if (iconOnly) btn.setAttribute("data-mark-icon", "1");
+    btn.setAttribute("data-mark-id", q.id);
+    markVisual(btn, on);
+    btn.addEventListener("click", function () { toggleMark(q); });
     return btn;
   }
 
@@ -2100,6 +2162,10 @@
     var autoBtn = $("quiz-dock-auto");
     if (autoBtn) autoBtn.hidden = view !== "practice";
 
+    // 模糊 / 精准切换只在搜索页出现，与自动跳题互补
+    var preciseBtn = $("quiz-precise-toggle");
+    if (preciseBtn) preciseBtn.hidden = view !== "search";
+
     // 答题卡只在刷题页有意义，搜索页藏掉入口并关掉可能开着的层
     var sheetBtn = $("quiz-sheet-open");
     if (sheetBtn) sheetBtn.hidden = view !== "practice";
@@ -2367,31 +2433,47 @@
       return;
     }
 
-    var idx = state.searchIndex || {};
-    var grams = bigrams(query);
-    var score = {};
-
-    grams.forEach(function (g) {
-      (idx[g] || []).forEach(function (id) {
-        score[id] = (score[id] || 0) + 1;
-      });
-    });
-
     var nq = norm(query);
-    var ranked = Object.keys(score).map(function (id) {
-      var q = byId[id];
-      var s = score[id];
-      if (norm(q.stem).indexOf(nq) >= 0) s += 8;
-      if (norm(q.answer).indexOf(nq) >= 0) s += 3;
-      if (norm(q.solution).indexOf(nq) >= 0) s += 2;
-      (q.options || []).forEach(function (o) {
-        if (norm(o.text).indexOf(nq) >= 0) s += 2;
+    var ranked;
+
+    if (state.preciseSearch) {
+      // 精准：题干 / 答案 / 详解 / 任一选项，去掉空白后与关键词「完全相等」。
+      // 不建 bigram、不评分，结果按题号排；严格不多不少。
+      ranked = QS.filter(function (q) {
+        if (norm(q.stem) === nq || norm(q.answer) === nq || norm(q.solution) === nq) {
+          return true;
+        }
+        return (q.options || []).some(function (o) { return norm(o.text) === nq; });
+      }).map(function (q) {
+        return { q: q, score: 0 };
+      }).sort(function (a, b) { return a.q.no - b.q.no; });
+    } else {
+      // 模糊：bigram 分词命中打分，且题干 / 答案 / 详解 / 选项「包含」即加权。
+      var idx = state.searchIndex || {};
+      var grams = bigrams(query);
+      var score = {};
+
+      grams.forEach(function (g) {
+        (idx[g] || []).forEach(function (id) {
+          score[id] = (score[id] || 0) + 1;
+        });
       });
-      return { q: q, score: s };
-    }).sort(function (a, b) {
-      // 同分按题号，保证同一关键词的结果顺序稳定可复现
-      return b.score - a.score || a.q.no - b.q.no;
-    });
+
+      ranked = Object.keys(score).map(function (id) {
+        var q = byId[id];
+        var s = score[id];
+        if (norm(q.stem).indexOf(nq) >= 0) s += 8;
+        if (norm(q.answer).indexOf(nq) >= 0) s += 3;
+        if (norm(q.solution).indexOf(nq) >= 0) s += 2;
+        (q.options || []).forEach(function (o) {
+          if (norm(o.text).indexOf(nq) >= 0) s += 2;
+        });
+        return { q: q, score: s };
+      }).sort(function (a, b) {
+        // 同分按题号，保证同一关键词的结果顺序稳定可复现
+        return b.score - a.score || a.q.no - b.q.no;
+      });
+    }
 
     var total = ranked.length;
     var hits = ranked.slice(0, SEARCH_LIMIT);
@@ -2413,11 +2495,11 @@
     host.appendChild(summary);
 
     hits.forEach(function (hit) {
-      host.appendChild(resultCard(hit.q, query));
+      host.appendChild(resultCard(hit.q, query, state.preciseSearch));
     });
   }
 
-  function resultCard(q, query) {
+  function resultCard(q, query, precise) {
     var wrap = ce("div", "quiz-result");
     wrap.setAttribute("data-qid", q.id);
     var head = ce("button", "quiz-result-head");
@@ -2427,7 +2509,7 @@
     var thumb = thumbOf(q);
     if (thumb) {
       var tw = ce("span", "quiz-result-thumb");
-      tw.appendChild(imgEl(thumb, "quiz-thumb-img"));
+      tw.appendChild(thumbImgEl(thumb, "quiz-thumb-img"));
       head.appendChild(tw);
     }
 
@@ -2440,12 +2522,15 @@
       meta.appendChild(ce("span", "quiz-badge quiz-badge--warn", "同题干·选项不同"));
     }
 
-    // 命中位置提示
+    // 命中位置提示：精准模式用「完全相等」，模糊模式用「包含」，与实际口径一致
     var nq = norm(query);
-    if (norm(q.answer).indexOf(nq) >= 0) meta.appendChild(ce("span", "quiz-badge", "命中：答案"));
-    if (norm(q.solution).indexOf(nq) >= 0) meta.appendChild(ce("span", "quiz-badge", "命中：详解"));
+    var hit = function (text) {
+      return precise ? norm(text) === nq : norm(text).indexOf(nq) >= 0;
+    };
+    if (hit(q.answer)) meta.appendChild(ce("span", "quiz-badge", "命中：答案"));
+    if (hit(q.solution)) meta.appendChild(ce("span", "quiz-badge", "命中：详解"));
     (q.options || []).forEach(function (o) {
-      if (norm(o.text).indexOf(nq) >= 0) {
+      if (hit(o.text)) {
         meta.appendChild(ce("span", "quiz-badge", "命中：选项 " + o.label));
       }
     });
@@ -2539,7 +2624,13 @@
       preview.hidden = !preview.hidden;
     });
 
+    // 搜索结果直接收藏：按钮是 wrap 的直接子元素，不嵌在 head 这个 button 里。
+    // 图标按钮，与刷题卡的收藏共用 data-mark-id，状态互相同步。
+    var mark = markButton(q, true);
+    mark.addEventListener("click", function (e) { e.stopPropagation(); });
+
     wrap.appendChild(head);
+    wrap.appendChild(mark);
     wrap.appendChild(preview);
     return wrap;
   }
@@ -2700,6 +2791,14 @@
       btn.addEventListener("click", function () { setShuffle(!state.shuffleOptions); });
     }
     setShuffle(state.shuffleOptions);
+  }
+
+  function bindPrecise() {
+    var btn = $("quiz-precise-toggle");
+    if (btn) {
+      btn.addEventListener("click", function () { setPrecise(!state.preciseSearch); });
+    }
+    setPrecise(state.preciseSearch);
   }
 
   function bindTimer() {
@@ -3768,6 +3867,7 @@
     bindTimer();
     bindAutoNext();
     bindShuffle();
+    bindPrecise();
     bindProfile();
     bindStats();
     bindEmailList();

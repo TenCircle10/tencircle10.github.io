@@ -256,6 +256,11 @@ description: "人工智能与计算科学在线刷题：选择、判断与填空
       </div>
       <button type="button" class="quiz-sheet-open" id="quiz-sheet-open"
               data-sheet-action="open" aria-haspopup="dialog" aria-controls="quiz-sheet">答题卡</button>
+      <!-- 模糊 / 精准切换只在搜索页显示（setView 控制），放在模式切换同一行 -->
+      <button type="button" class="quiz-mark quiz-precise-toggle" id="quiz-precise-toggle"
+              aria-pressed="false" hidden
+              title="模糊搜索：包含关键词或相似即可（点击改精准）"
+              aria-label="切换模糊 / 精准搜索">模糊</button>
     </div>
     <div class="quiz-toolbar-right">
       <button type="button" class="theme-toggle theme-toggle--mini" data-theme-toggle
