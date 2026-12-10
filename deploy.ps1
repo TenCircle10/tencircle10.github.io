@@ -32,10 +32,32 @@ $pendingCommits = @(git log --oneline origin/main..HEAD 2>$null)
 if ($pendingCommits.Count -gt 0) {
     Write-Host ("  检测到本地还有 {0} 个 commit 未推送，正在一并推送..." -f $pendingCommits.Count) -ForegroundColor Yellow
 }
-git push origin main 2>&1 | Write-Host
 
-if ($LASTEXITCODE -eq 0) {
+# 本机代理常返回 502 / schannel 握手失败，属临时故障，故加自动重试（退避封顶 20 秒）。
+# 命令行临时指定 http.version=HTTP/1.1 绕开部分代理对 HTTP/2 的兼容问题，不改全局配置。
+# 这里不用 "2>&1 | Write-Host"：管道会让 $LASTEXITCODE 的读取不稳，直接输出更可靠。
+$pushArgs = @('-c', 'http.version=HTTP/1.1', 'push', 'origin', 'main')
+$maxAttempts = 6
+$pushed = $false
+for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+    Write-Host ("  推送尝试 {0}/{1} ..." -f $attempt, $maxAttempts) -ForegroundColor Gray
+    git @pushArgs
+    if ($LASTEXITCODE -eq 0) {
+        $pushed = $true
+        break
+    }
+    if ($attempt -lt $maxAttempts) {
+        $wait = [Math]::Min(5 * $attempt, 20)
+        Write-Host ("  推送失败（git 退出码 {0}），{1} 秒后重试..." -f $LASTEXITCODE, $wait) -ForegroundColor Yellow
+        Start-Sleep -Seconds $wait
+    }
+}
+
+if ($pushed) {
     Write-Host "🎉 发布成功！请稍等 1 分钟去网页查看。" -ForegroundColor Green
+    exit 0
 } else {
-    Write-Host "⚠️ 推送失败！大概率是网络问题，请开启代理或切换手机热点后，直接执行 'git push origin main' 重试。" -ForegroundColor Red
+    Write-Host "⚠️ 连续 $maxAttempts 次推送均失败，大概率是代理或网络问题。" -ForegroundColor Red
+    Write-Host "   请检查代理，或切换手机热点后手动执行： git push origin main" -ForegroundColor Red
+    exit 1
 }
