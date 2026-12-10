@@ -379,12 +379,12 @@ $U$ 覆盖 $a$，故 $a \in E$；又 $b$ 是上界。记 $\xi = \sup E$。
 
 | 箭头 | 证明位置 |
 |---|---|
-| 确界原理 $\Rightarrow$ 单调有界 | [[#^monotone-bounded\|§4.7]] |
-| 单调有界 $\Rightarrow$ 闭区间套 | [[#^nested-intervals\|§3.3]] |
-| 闭区间套 $\Rightarrow$ 有限覆盖 | [[#^heine-borel\|§3.7]] 证法一 |
+| 确界原理 $\Rightarrow$ 单调有界 | [§4.7](#monotone-bounded) |
+| 单调有界 $\Rightarrow$ 闭区间套 | [§3.3](#nested-intervals) |
+| 闭区间套 $\Rightarrow$ 有限覆盖 | [§3.7](#heine-borel) 证法一 |
 | 有限覆盖 $\Rightarrow$ 聚点定理 | 下面 |
 | 聚点定理 $\Rightarrow$ B–W | 下面 |
-| B–W $\Rightarrow$ Cauchy | [[#^cauchy-criterion\|§4.12]] 充分性 |
+| B–W $\Rightarrow$ Cauchy | [§4.12](#cauchy-criterion) 充分性 |
 | Cauchy $\Rightarrow$ 确界原理 | 下面 |
 
 §3.8 证的是 B–W $\Rightarrow$ 聚点，方向相反；要让圈闭合，需要的是从有限覆盖出发的那一段。
@@ -2743,7 +2743,7 @@ $$\sum_{i=1}^{n}\omega_i\Delta x_i=\sum_{\text{连续}}\omega_i\Delta x_i+\sum_{
 </div>
 </details>
 
-"有界"不能删：$f(x)=1/\sqrt{x}$ 在 $(0,1]$ 处处连续（不连续点集为空、零测），但无界，在 $[0,1]$ 不可积。去掉有界前提后的完整形式 $f$ 可积 $\iff f$ 有界且不连续点零测、必要性与充分性的证明，见 [[定积分勒贝格判据#Lebesgue 判据的完整形式|Lebesgue 判据的完整形式]]。
+"有界"不能删：$f(x)=1/\sqrt{x}$ 在 $(0,1]$ 处处连续（不连续点集为空、零测），但无界，在 $[0,1]$ 不可积。去掉有界前提后的完整形式 $f$ 可积 $\iff f$ 有界且不连续点零测、必要性与充分性的证明，见 [Lebesgue 判据的完整形式](/notes/定积分勒贝格判据/#Lebesgue 判据的完整形式)。
 
 <details class="callout definition" id="null-set" data-callout="definition" open>
 <summary class="callout-title">零测集</summary>
@@ -2756,7 +2756,7 @@ $E$ 为零测集，若 $\forall\varepsilon\gt{}0$，存在至多可列个开区�
 
 可列集一定是零测集；零测集不一定是可列集，反例：Cantor 集。
 
-**可积 $\neq$ 有原函数**：$\operatorname{sgn}x$ 在 $[-1,1]$ 可积（一个跳跃间断点）但无原函数；$f(x)=1/\sqrt{x}=F'(x)$（$F=2\sqrt{x}$）在 $(0,1)$ 有原函数但在 $[0,1]$ 无界、不可积。可积性对改动零测集上的值不敏感，有原函数性对改动一个点的值就失效，故原函数没有零测集型的等价判据。逐条论证见 [[定积分勒贝格判据#原函数为什么没有零测集型判据|达布性障碍与敏感性]]、[[定积分勒贝格判据#变上限积分的等价刻画|变上限积分的等价刻画]]。
+**可积 $\neq$ 有原函数**：$\operatorname{sgn}x$ 在 $[-1,1]$ 可积（一个跳跃间断点）但无原函数；$f(x)=1/\sqrt{x}=F'(x)$（$F=2\sqrt{x}$）在 $(0,1)$ 有原函数但在 $[0,1]$ 无界、不可积。可积性对改动零测集上的值不敏感，有原函数性对改动一个点的值就失效，故原函数没有零测集型的等价判据。逐条论证见 [达布性障碍与敏感性](/notes/定积分勒贝格判据/#原函数为什么没有零测集型判据)、[变上限积分的等价刻画](/notes/定积分勒贝格判据/#变上限积分的等价刻画)。
 
 ### 19.7 Newton–Leibniz 公式与变上限积分
 

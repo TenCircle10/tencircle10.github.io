@@ -514,6 +514,17 @@ _BLOCK_HEADING_RE = re.compile(r"\[\[([^\]\|#]+)#([^\]\|]+)\]\]")
 _CROSS_BLOCK_LINK_RE = re.compile(
     r"\[\[([^\]\|#]+)#\^([A-Za-z0-9-]+)(?:\|([^\]\|]+))?\]\]"
 )
+# 跨页「标题 + 别名」：[[笔记名#标题|别名]]
+#
+# 这个组合之前没有任何正则覆盖：_ALIAS_LINK_RE / _PLAIN_LINK_RE 的笔记名部分
+# 排除了 #，_BLOCK_HEADING_RE 的标题部分又排除了 |，_CROSS_BLOCK_LINK_RE
+# 只管 #^块ID —— 于是 [[定积分勒贝格判据#Lebesgue 判据的完整形式|Lebesgue
+# 判据的完整形式]] 原样漏到页面上，裸 | 被 kramdown 当成表格列分隔符，
+# 把后半截文字劈到另一列（看起来就是「竖线被切断」）。
+# 标题部分允许表格里 Obsidian 强制写的 \|，转换时去掉那个反斜杠。
+_HEADING_ALIAS_LINK_RE = re.compile(
+    r"\[\[([^\]\|#]+)#([^\]\|]+?)\\?\|([^\]]+)\]\]"
+)
 _EMBED_SIZED_RE = re.compile(r"!\[\[([^\]\|]+)\|(\d+)(?:x(\d+))?\]\]")
 _EMBED_ANY_RE = re.compile(r"!\[\[([^\]]+?)\]\]")
 _IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".bmp", ".avif")
@@ -623,6 +634,31 @@ def convert_block_heading_links(
         return "[%s#%s](%s%s/#%s)" % (raw_target, heading, url_prefix, target, heading)
 
     return _BLOCK_HEADING_RE.sub(replace, text)
+
+
+def convert_heading_alias_links(
+    text: str, counts: dict[str, int], slug_map: dict[str, str], url_prefix: str
+) -> str:
+    """[[笔记#标题|别名]] -> [别名](/notes/slug/#标题)。
+
+    锚点口径与 convert_block_heading_links 一致：直接用标题原文；
+    表格里 Obsidian 强制写的 ``\\|`` 在这里被归一成普通 ``|``。
+    """
+
+    def replace(match: re.Match[str]) -> str:
+        raw_target = match.group(1).strip()
+        heading = match.group(2).strip().rstrip("\\")
+        label = match.group(3).strip()
+        target = resolve_note_target(raw_target, slug_map)
+        counts["wikilink"] += 1
+        url = "%s%s/#%s" % (url_prefix, target, heading)
+        # label 里含公式时用原生 <a>：kramdown 对 [文本](url) 的 label 会
+        # 做额外处理，里面的 $...$ 经常渲染不出来。
+        if "$" in label or "ZMATHPH" in label:
+            return '<a href="%s">%s</a>' % (url, label)
+        return "[%s](%s)" % (label, url)
+
+    return _HEADING_ALIAS_LINK_RE.sub(replace, text)
 
 
 def convert_embeds(text: str, counts: dict[str, int]) -> str:
@@ -1220,10 +1256,65 @@ def escape_liquid_delimiters(text: str) -> str:
 # --------------------------------------------------------------------------- #
 # 4. Wikilink 与块 ID（图片 / 笔记嵌入已由 convert_embeds 处理完）
 # --------------------------------------------------------------------------- #
-_BLOCK_LINK_RE = re.compile(r"\[\[#\^([A-Za-z0-9-]+)(?:\|([^\]]+))?\]\]")
+# 表格里 Obsidian 强制要求把双链的 | 写成 \|，否则表格会被劈开；
+# 这里让可选反斜杠被正则吃掉，表格内外的同页块引用走同一条转换。
+_BLOCK_LINK_RE = re.compile(r"\[\[#\^([A-Za-z0-9-]+)(?:\\?\|([^\]]+))?\]\]")
 _ALIAS_LINK_RE = re.compile(r"\[\[([^\]\|#^]+)\|([^\]]+)\]\]")
 _PLAIN_LINK_RE = re.compile(r"\[\[([^\]\|#^]+)\]\]")
 _BLOCK_ID_RE = re.compile(r"^[ \t]*\^([A-Za-z0-9-]{4,})[ \t]*$", re.MULTILINE)
+# 兜底：上面各条专用正则都没吃掉的残留 [[...]]。
+# 只管含 | 或 # 的双链语法，正文里裸写的 [[矩阵]] 之类保持原样。
+_LEFTOVER_WIKILINK_RE = re.compile(r"\[\[([^\[\]\n]+)\]\]")
+
+
+def sanitize_leftover_wikilinks(
+    text: str,
+    counts: dict[str, int],
+    slug_map: dict[str, str],
+    url_prefix: str,
+) -> str:
+    """兜底清掉残留双链，绝不让裸 ``|`` 落到 kramdown 手里。
+
+    kramdown 会把行内裸竖线当表格列分隔符，一句话会从中间被劈成两列
+    （2026-12-10 的「竖线被切断」即此因）。这里按 inner 结构统一分派：
+    同页块/标题、跨页块/标题、普通双链都转成链接；显示文字里的竖线
+    一律换全角，确保即使以后再冒出新的写法组合也不会触发表格解析。
+    """
+
+    def replace(match: re.Match[str]) -> str:
+        inner = match.group(1)
+        if "|" not in inner and "#" not in inner:
+            return match.group(0)
+
+        normalized = inner.replace("\\|", "|")
+        target_raw, _, alias = normalized.partition("|")
+        target_raw = target_raw.strip()
+        label = alias.strip()
+        note, _, anchor = target_raw.partition("#")
+        note = note.strip()
+        anchor = anchor.strip()
+
+        if not note:
+            # 同页：[[#^块ID|文字]] / [[#标题|文字]]
+            url = "#" + (anchor[1:] if anchor.startswith("^") else anchor)
+            label = label or anchor.lstrip("^")
+        else:
+            resolved = resolve_note_target(note, slug_map)
+            if anchor.startswith("^"):
+                url = "%s%s/#%s" % (url_prefix, resolved, anchor[1:])
+            elif anchor:
+                url = "%s%s/#%s" % (url_prefix, resolved, anchor)
+            else:
+                url = "%s%s/" % (url_prefix, resolved)
+            label = label or note
+
+        label = label.replace("|", "｜")
+        counts["fallback"] += 1
+        if "$" in label or "ZMATHPH" in label:
+            return '<a href="%s">%s</a>' % (url, label)
+        return "[%s](%s)" % (label, url)
+
+    return _LEFTOVER_WIKILINK_RE.sub(replace, text)
 
 
 def convert_links(
@@ -1272,6 +1363,8 @@ def convert_links(
     text = _BLOCK_LINK_RE.sub(block_link, text)
     text = _ALIAS_LINK_RE.sub(alias_link, text)
     text = _PLAIN_LINK_RE.sub(plain_link, text)
+    # 兜底：任何漏网组合都在这里收口，裸 | 绝不能活着交给 kramdown
+    text = sanitize_leftover_wikilinks(text, counts, slug_map, url_prefix)
     # 先处理行尾块 ID（"内容 ^abc123"），再处理独占一行的块 ID
     text = _BLOCK_ID_TAIL_RE.sub(block_id_tail, text)
     text = _BLOCK_ID_RE.sub(block_id, text)
@@ -1674,6 +1767,7 @@ def convert_document(
         "block_id": 0,
         "image": 0,
         "extra": 0,
+        "fallback": 0,
     }
     front_matter, body = split_front_matter(text)
     if front_matter is None and text.lstrip().startswith("---"):
@@ -1699,10 +1793,17 @@ def convert_document(
     # 不带别名的 [[笔记名#^块ID]] 会被标题规则当成「笔记名#标题」，
     # 生成指向 #^块ID 的死锚点（真实锚点没有 ^）。
     body = convert_cross_block_links(body, counts, slug_map, url_prefix)
+    body = convert_heading_alias_links(body, counts, slug_map, url_prefix)
     body = convert_block_heading_links(body, counts, slug_map, url_prefix)
     body = convert_tasks(body, counts)
     body = convert_emoji(body, counts)
     body = convert_links(body, counts, slug_map, url_prefix)
+    if counts["fallback"]:
+        print(
+            "  [warn] %s: 兜底改写 %d 个残留双链，建议补专用正则"
+            % (stem, counts["fallback"]),
+            file=sys.stderr,
+        )
     # 第四级：排版清洗（此时公式和代码块还都是占位符，不会被误伤）
     body = fix_heading_space(body)
     body = separate_blocks(body)
@@ -1935,7 +2036,7 @@ def main(argv: list[str] | None = None) -> int:
 
         processed += 1
         print(
-            "[ok] %s -> %s  (slug=%s, permalink=%s, public=%s, callout=%d, math=%d, wikilink=%d, block_link=%d, block_id=%d, image=%d, obsidian=%d, front_matter=%s)"
+            "[ok] %s -> %s  (slug=%s, permalink=%s, public=%s, callout=%d, math=%d, wikilink=%d, block_link=%d, block_id=%d, image=%d, obsidian=%d, fallback=%d, front_matter=%s)"
             % (
                 relative,
                 target.name,
@@ -1949,6 +2050,7 @@ def main(argv: list[str] | None = None) -> int:
                 counts["block_id"],
                 counts["image"],
                 counts["extra"],
+                counts["fallback"],
                 "generated" if added else "kept",
             )
         )
