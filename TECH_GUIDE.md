@@ -1511,16 +1511,18 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   与 9:17（错峰补漏）各触发一次，统计前一天 GitHub UTC 自然日。
   两次触发靠 `today.json` 的 `date` 守卫去重：先跑成功的写入，后一次跳过；
   手动指定 `date` 补跑永远不跳过。
-  - **2026-12-11 查清：定时一直不触发的真正原因是仓库是 fork**
+  - **2026-12-11 查清 + 解决：定时不触发的根因是仓库当时为 fork**
     （`TenCircle10/tencircle10.github.io` fork 自 `yaoyao-liu/minimal-light`）。
     GitHub 官方明确：「When a public repository is forked, scheduled workflows
-    are disabled by default」。GitHub API 查 workflow `state` 仍是 `active`、
-    手动 `workflow_dispatch` 也正常，所以之前误判成「整点被丢弃」；实际
-    2026-12-10 / 12-11 的 `schedule` 事件一次都没产生。
-    **解法是一次性 UI 操作**：打开该 fork 的 Actions 页，点启用提示
-    （「I understand my workflows, go ahead and enable them」）让 schedule 生效；
-    GitHub 没有提供对应的 REST API，代码层面改 cron 无用。
-    cron 错峰保留（GitHub 确实会在整点高峰延迟/丢弃 schedule），但不是本例根因。
+    are disabled by default」。当时 workflow `state=active`、手动
+    `workflow_dispatch` 也正常，所以曾误判成「整点被丢弃」；实际 2026-12-10 / 11
+    的 `schedule` 事件一次都没产生。改 cron 时间、加错峰都无用。
+    **已解决**：2026-12-11 通过 Settings → General → Danger Zone →
+    **Leave fork network** 脱离 fork（GitHub 无对应 REST API，需 UI 操作；
+    API 随后显示 `fork: false`、`parent: null` 即生效）。脱离后改一次 workflow
+    注释触发 GitHub 重新注册定时事件。**整点错峰保留**：GitHub 确实会在整点
+    高峰延迟/丢弃 schedule，9:00 主 + 9:17 补是双保险，与 fork 根因无关。
+    脱离当天的 9:00 尚无法回测，次日看 Actions 里是否出现 `schedule` 事件确认。
   - 凭证走仓库 **Repository secrets**：`CF_API_TOKEN`（Account→Analytics→Read）、
     `CF_ACCOUNT_ID`，在 workflow 里以 `env` 注入，源码不存明文。
   - workflow 权限 `contents: write`，跑完只提交 `stats/index.md`、
