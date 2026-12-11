@@ -1,0 +1,23 @@
+<!-- /stats/view/ 报表显示页。
+     本页不含任何数字，也不做解密：数据由解锁页 /stats/ 通过 postMessage 传入，
+     view.js 收到后调用 render.js 渲染。这样显示页是干净的独立网址，
+     登录态的 DOM 与样式不会干扰图表布局，也绕开了旧 CSS 的缓存。
+     直接访问本页（无 opener / 未传数据）只显示提示，不泄露任何统计数字。 -->
+<link rel="stylesheet" href="/assets/stats/stats.css?v=6">
+
+<div class="stats-shell">
+  <section id="stats-wait" class="stats-wait">
+    <h2 class="stats-wait__title">站点访问报表</h2>
+    <p id="stats-wait-msg" class="stats-wait__desc">正在接收报表数据…</p>
+    <p class="stats-wait__hint">
+      若本页是直接打开或已刷新，数据不会保留——请
+      <a href="/stats/">返回解锁页</a>重新输入密码。
+    </p>
+  </section>
+
+  <div id="stats-meta" class="stats-meta-grid" hidden></div>
+  <div id="stats-view" hidden></div>
+</div>
+
+<script src="/assets/stats/render.js?v=9"></script>
+<script src="/assets/stats/view.js?v=1"></script>

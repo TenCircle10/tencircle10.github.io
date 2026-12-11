@@ -1555,7 +1555,10 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   - 凭证走仓库 **Repository secrets**：`CF_API_TOKEN`（Account→Analytics→Read）、
     `CF_ACCOUNT_ID`，在 workflow 里以 `env` 注入，源码不存明文。
   - workflow 权限 `contents: write`，跑完只提交 `stats/index.md`、
-    `assets/stats/{vault.enc,unlock.js,today.json}`（有变更才 commit）；
+    `assets/stats/{vault.enc,unlock.js,today.json}`（有变更才 commit）。
+    显示页 `stats/view.md`、`assets/stats/view.js`、`_includes/stats-view.html`
+    是静态文件，**不进每日 add 列表**，改它们不会被自动化回滚；
+    `write_index()` 也只重写 `index.md`，同样不碰 `view.md`。
     `concurrency` 防并发写同一批文件。
 - **报表加密（密码保护）**：szy 要求 `/stats/` 只有本人能看，但站点是纯
   `github.io`、DNS 不在自己手里，Cloudflare Access 套不上；Secret 也不能直接当
@@ -1578,15 +1581,37 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     12-11 那次（旧脚本、空历史）覆盖，报表里只剩 10 号。Cloudflare 明细留约 7 天，
     在 Actions 页手动 `workflow_dispatch`、日期填 `2026-12-09` 补跑即可找回，
     新逻辑会按日期合并而非覆盖；也可顺手补跑更早日期。
-  - `/stats/` 页：`stats/index.md` 只有 front matter + `{% include stats-unlock.html %}`
-    一行（由 `write_index()` 生成，**每日脚本只覆盖这个空壳**）；UI 全在
-    `_includes/stats-unlock.html`。front matter 写 `math/toc/giscus: false`，
-    不加载公式引擎、目录与评论区。样式在 `assets/stats/stats.css`（独立文件，
-    亮/暗色都适配，按钮配色跟着 `data-theme` 走）。
+  - **两个网址（2026-12-11 拆分为登录页 + 显示页）**：
+    - `/stats/` = 解锁页：`stats/index.md` 只有 front matter +
+      `{% include stats-unlock.html %}` 一行（由 `write_index()` 生成，
+      **每日脚本只覆盖这个空壳**）；UI 在 `_includes/stats-unlock.html`。
+      只放解锁表单与元数据说明，**不含任何报表 DOM**。
+    - `/stats/view/` = 显示页：`stats/view.md`（静态文件，**不被每日脚本覆盖**）
+      + `{% include stats-view.html %}`。只放等待态提示、`#stats-meta`、
+      `#stats-view`。直接访问或刷新只显示「请回解锁页」，不泄露数字。
+    - 两页 front matter 都写 `math/toc/giscus: false`，不加载公式/目录/评论。
+      样式共用 `assets/stats/stats.css`（独立文件，亮/暗色都适配）。
+  - **postMessage 数据流（登录 → 显示）**：解锁页在 submit **同步阶段**开窗
+    `window.open("/stats/view/", "stats-view")`——必须在用户手势内，晚于异步
+    回调会被弹窗拦截；固定窗口名让重试复用同一标签。解密在异步回调里完成，
+    成功后 `postMessage({type:"stats-data", data}, origin)` 给显示页；显示页
+    `view.js` 校验 `e.origin === location.origin` 且 `e.source === window.opener`
+    后调用 `StatsReport.render(data)`。密码错误时解锁页发 `stats-error`，
+    显示页把提示写进等待态。
+    - **就绪握手防丢消息**：显示页脚本加载完就向 opener 发 `stats-ready`；
+      解锁页记 `viewReady`，解密完记 `pending`，两边都满足才 `sendData()`。
+      任一顺序（先解密 / 先就绪）都能送达。
+    - **安全**：数据只在两个标签页内存里传递，不落 localStorage/cookie，
+      不请求任何接口；刷新显示页即失效，需重新解锁。显示页不含密码与解密逻辑。
   - **渲染分层**：`assets/stats/render.js` 暴露 `window.StatsReport`，负责 KPI、
-    SVG 图表与元数据；`assets/stats/unlock.js` 只管解密，成功后调 `render(data)`。
-    两文件都在 include 里引入、**render 必须在 unlock 之前**。
+    SVG 图表与元数据；`assets/stats/unlock.js` 只管解密与开窗；
+    `assets/stats/view.js` 只管接收数据与渲染调度。
+    三个脚本里 render 必须在各自页面脚本之前引入。
     旧密文没有 `meta` 字段时，render.js 用内置默认值兜底。
+  - **为何拆两页**：原来解锁与显示挤在 `/stats/` 一个网址，用户反馈图表卡片
+    重叠且呈半透明（疑似旧版两列 CSS 缓存 / 登录态 DOM 干扰）。拆成独立网址后
+    显示页是全新 URL、干净 DOM，绕开旧缓存，布局不再受登录态影响。
+    改完未做本地模拟渲染（遵循 szy「上线效果自己看」约定），由用户在线上确认。
   - **图表**（纯内联 SVG，无第三方库）：访问趋势折线（7/14/30 天切换）、
     设备构成环形图、流量来源条形图、热门页面 Top 8、国家/地区 Top 8、
     加载性能 P50/P75/P90 条；下方还有「每日明细」表与「全部日报」折叠。
@@ -1600,8 +1625,9 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     `.86rem`/13px——元数据标签 `.86rem`、值 `.98rem`，KPI 提示 `.82rem`，
     图例/表格 `.92rem`，SVG 轴 13px、标签/数值 14px，页脚 `.86rem`。
     条形图行高、基线、标签截断阈值在 `render.js` 的 `barSvg()` 里配套调整，
-    改字号时两处必须同步，否则文字与条形会错位。`stats.css?v=5`、
-    `render.js?v=8` 递增绕开缓存。导出 HTML 实时 fetch 该 CSS 内联，网页/下载同效。
+    改字号时两处必须同步，否则文字与条形会错位。拆两页后当前版本号：
+    `stats.css?v=6`、`render.js?v=9`、`unlock.js?v=4`、`view.js?v=1`，
+    递增绕开缓存。导出 HTML 实时 fetch 该 CSS 内联，网页/下载同效。
   - **元数据卡片**：数据源、主机、统计口径、更新频率、留存策略、UV 说明，
     解锁前就显示（不含任何数字）；解锁后补上数据区间、覆盖天数、打包时间。
     这些值由 `tools/encrypt_stats.js` 的 `META` 写进密文，render.js 有同名默认值。
@@ -1622,7 +1648,8 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     想立刻生效就在 Actions 页面手动触发一次。无需改代码。
   - 待首次配置 secret `PASSWORD`：未配时 workflow 的加密步骤会报错跳过，
     `/stats/` 尚无密文可解；配好并跑一次即可。
-- **查看入口**：点主页头像进 `/stats/`。按 szy 要求反复调整后的定稿：
+- **查看入口**：点主页头像进 `/stats/`（解锁页），输入密码后自动在新标签页
+  打开 `/stats/view/`（显示页）。按 szy 要求反复调整后的定稿：
   - `<a class="image avatar">` **不加 href**（原本就没有），点击行为绑在 `<img>`
     上（`id="avatar-stats-link"`，click → `location.href="/stats/"`）。
     原因：头像 CSS 宽度是 `8em`、圆形图片只占中间约 98px，若给 `<a>` 挂 href，

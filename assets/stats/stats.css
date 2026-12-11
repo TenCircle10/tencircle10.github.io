@@ -549,6 +549,35 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
   text-align: center;
 }
 
+/* ---------- 显示页等待态 ---------- */
+.stats-wait {
+  background: var(--stats-card);
+  border: 1px solid var(--stats-border);
+  border-radius: 16px;
+  box-shadow: var(--stats-shadow);
+  padding: 30px 24px;
+  margin: 18px 0;
+}
+.stats-wait__title {
+  margin: 0 0 10px !important;
+  color: var(--stats-text) !important;
+  font-size: 1.35rem !important;
+  font-weight: 650 !important;
+}
+.stats-wait__desc {
+  margin: 0 0 12px !important;
+  color: var(--stats-text);
+  font-size: .98rem;
+  line-height: 1.7;
+}
+.stats-wait__hint {
+  margin: 0 !important;
+  color: var(--stats-muted);
+  font-size: .9rem;
+  line-height: 1.7;
+}
+.stats-wait__hint a { color: var(--stats-accent); }
+
 @media (prefers-reduced-motion: reduce) {
   .stats-shell * { transition: none !important; animation: none !important; }
 }

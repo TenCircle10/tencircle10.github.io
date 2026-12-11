@@ -1,8 +1,9 @@
 <!-- /stats/ 解锁页 UI。
-     由 stats/index.md 通过 include 引入；每日脚本 write_index() 只重写 index.md 的
-     front matter + 这一行 include，不会覆盖本文件，所以改 UI 不会被自动化回滚。
-     统计数字全部在密文 vault.enc 里，本文件不含任何数字。 -->
-<link rel="stylesheet" href="/assets/stats/stats.css?v=5">
+     本页只负责输入密码并解密，成功后打开 /stats/view/ 显示页，用 postMessage
+     把明文交给它渲染。显示页是独立网址，布局与登录态彻底分离。
+     stats/index.md 由每日脚本 write_index() 重写 front matter + 这一行 include，
+     不会覆盖本文件，改 UI 不会被自动化回滚。本文件不含任何数字。 -->
+<link rel="stylesheet" href="/assets/stats/stats.css?v=6">
 
 <div class="stats-shell">
   <section class="stats-hero">
@@ -15,24 +16,22 @@
     </div>
     <h2 class="stats-hero__title">站点访问统计</h2>
     <p class="stats-hero__desc">
-      报表以密文保存在仓库中。输入密码后由浏览器在<b>本机</b>解密显示——
-      密码不会发送到任何服务器，也不会写入本机存储，刷新后需重新输入。
+      报表以密文保存在仓库中。输入密码后由浏览器在<b>本机</b>解密，
+      随后在新标签页打开报表——密码不会发送到任何服务器，也不写入本机存储，
+      数据只在两个标签页之间临时传递，刷新显示页需重新解锁。
     </p>
     <form id="stats-unlock" class="stats-unlock-form">
       <label class="stats-sr-only" for="stats-pass">访问密码</label>
       <input type="password" id="stats-pass" placeholder="访问密码" autocomplete="off" />
-      <button type="submit">解锁</button>
+      <button type="submit">解锁并打开报表</button>
     </form>
     <p id="stats-msg" class="stats-msg" role="status" aria-live="polite"></p>
   </section>
 
-  <!-- 数据源 / 口径 / 更新频率等元数据：由 unlock.js 填充，解锁前后都可见 -->
+  <!-- 数据源 / 口径 / 更新频率等元数据：由 unlock.js 填充，不含任何统计数字 -->
   <div id="stats-meta" class="stats-meta-grid"></div>
-
-  <div id="stats-view" hidden></div>
 </div>
 
-<!-- render.js 必须先于 unlock.js：解密成功后由它渲染图表与元数据。
-     少加载它时，即使密码正确也会走到 catch 里误报「密码错误，或报表文件损坏」。 -->
-<script src="/assets/stats/render.js?v=8"></script>
-<script src="/assets/stats/unlock.js?v=3"></script>
+<!-- render.js 提供元数据渲染；unlock.js 负责解密与开窗。render 须先于 unlock。 -->
+<script src="/assets/stats/render.js?v=9"></script>
+<script src="/assets/stats/unlock.js?v=4"></script>
