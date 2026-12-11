@@ -1496,7 +1496,10 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   - GraphQL 端点 `https://api.cloudflare.com/client/v4/graphql`，dataset
     `rumPageloadEventsAdaptiveGroups`（按 `requestPath` / 国家 / 来源 / 设备聚合）、
     `rumPerformanceEventsAdaptiveGroups`（加载性能，单位微秒）。
-    区间是 UTC 左闭右开，默认统计**昨天**。
+    **统计口径是北京时间自然日（UTC+8）**：日报里的日期是北京日期，
+    查询区间换算成 UTC 为「前一天 16:00 → 当天 16:00」左闭右开，
+    默认统计**北京昨天**（脚本 `beijing_yesterday()` + `utc_window()`）。
+    这样北京 00:00 一过即可取到完整的前一天，比 UTC 自然日口径早 8 小时出报表。
   - runner 内临时产物：`stats/YYYY-MM-DD.md`（总览 / 逐页 PV / 国家 / 来源 /
     设备 / 性能）、`assets/stats/history.json`（按日期 upsert、倒序、留 90 天）、
     `assets/stats/today.json`（首页公开「今日访客」小字）。
@@ -1507,10 +1510,11 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     `requestPath`、`countryName`、`requestHost`。写错 GraphQL 直接报错，
     曾误用过 `referrerHost` / `clientDeviceType`。
   - `python tools/daily_report.py --dry-run` 只打印将查询的日期，不请求。
-- **定时任务**：`.github/workflows/daily-stats.yml`，每天北京时间 9:00（主）
-  与 9:17（错峰补漏）各触发一次，统计前一天 GitHub UTC 自然日。
-  两次触发靠 `today.json` 的 `date` 守卫去重：先跑成功的写入，后一次跳过；
-  手动指定 `date` 补跑永远不跳过。
+- **定时任务**：`.github/workflows/daily-stats.yml`，每天北京时间 01:00（主）
+  与 01:17（错峰补漏）各触发一次（cron 为 UTC 17:00 / 17:17），统计**北京时间
+  前一天**。两次触发靠 `today.json` 的 `date` 守卫去重（守卫目标日期用 Python
+  按北京时区算，不用 `date -u`）：先跑成功的写入，后一次跳过；手动指定 `date`
+  补跑永远不跳过。
   - **2026-12-11 查清 + 解决：定时不触发的根因是仓库当时为 fork**
     （`TenCircle10/tencircle10.github.io` fork 自 `yaoyao-liu/minimal-light`）。
     GitHub 官方明确：「When a public repository is forked, scheduled workflows
@@ -1521,8 +1525,11 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     **Leave fork network** 脱离 fork（GitHub 无对应 REST API，需 UI 操作；
     API 随后显示 `fork: false`、`parent: null` 即生效）。脱离后改一次 workflow
     注释触发 GitHub 重新注册定时事件。**整点错峰保留**：GitHub 确实会在整点
-    高峰延迟/丢弃 schedule，9:00 主 + 9:17 补是双保险，与 fork 根因无关。
-    脱离当天的 9:00 尚无法回测，次日看 Actions 里是否出现 `schedule` 事件确认。
+    高峰延迟/丢弃 schedule，01:00 主 + 01:17 补是双保险，与 fork 根因无关。
+  - **2026-12-11 口径前移**：原按 UTC 自然日、北京 09:00 跑，数据要隔 1 天才全；
+    改按北京时间自然日、北京 01:00 跑。原因是用户希望「越早越好」，而北京 00:00
+    一过就有一整天完整数据（UTC 16:00 已覆盖）。注意：只提前 cron 不改口径会导致
+    UTC「昨天」= 北京「前天」，看到的是两天前数据——必须口径与 cron 一起改。
   - 凭证走仓库 **Repository secrets**：`CF_API_TOKEN`（Account→Analytics→Read）、
     `CF_ACCOUNT_ID`，在 workflow 里以 `env` 注入，源码不存明文。
   - workflow 权限 `contents: write`，跑完只提交 `stats/index.md`、

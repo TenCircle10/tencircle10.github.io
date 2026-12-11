@@ -1,19 +1,19 @@
 name: 每日访问统计
 
-# 每天统计「前一天」的访问数据：
-#   - Cloudflare Web Analytics 数据有延迟，隔天跑避免拉到未完成聚合的当天数据。
-#   - 统计脚本内部按 UTC 左闭右开区间取前一天，所以 cron 用 UTC 时间即可。
-# 9:00 主触发 + 9:17 错峰补漏：GitHub 官方建议别把 schedule 卡在整点，
+# 每天统计「北京时间前一天」的访问数据：
+#   - Cloudflare Web Analytics 数据有延迟，隔天跑避免拉到未完成聚合的数据。
+#   - 统计脚本按北京自然日取数，换算成 UTC 为「前一天 16:00 → 当天 16:00」，
+#     故 cron 用 UTC 17:00（= 北京次日 01:00）。
+# 北京 01:00 主触发 + 01:17 错峰补漏：GitHub 官方建议别把 schedule 卡在整点，
 # 高峰期可能延迟/丢弃 schedule 事件，故留错峰备份。两次触发由下面的
 # today.json 守卫去重：先跑成功的那次写入，后一次直接跳过，不会重复提交。
 # 也支持在 Actions 页面手动触发（workflow_dispatch），便于补跑某一天。
 # 历史：2026-12-10/11 定时从未触发，真正原因是仓库当时为 fork
-# （fork 仓库的 schedule 默认禁用，与整点无关）。2026-12-11 已脱离 fork 网络，
-# 此行改动让 GitHub 重新注册定时事件，触发时间仍为北京 9:00 / 9:17。
+# （fork 仓库的 schedule 默认禁用，与整点无关）。2026-12-11 已脱离 fork 网络。
 on:
   schedule:
-    - cron: '0 1 * * *'
-    - cron: '17 1 * * *'
+    - cron: '0 17 * * *'
+    - cron: '17 17 * * *'
   workflow_dispatch:
     inputs:
       date:
@@ -42,8 +42,8 @@ jobs:
         with:
           python-version: '3.11'
 
-      # 9:00 与 9:17 两次定时可能都触发；先跑成功的那次会把目标日期写进
-      # today.json，后一次读到相同日期就直接跳过，避免重复打包/重复提交。
+      # 北京 01:00 与 01:17 两次定时可能都触发；先跑成功的那次会把目标日期
+      # 写进 today.json，后一次读到相同日期就直接跳过，避免重复打包/重复提交。
       # 手动补跑指定日期永远不跳过。
       - name: 检查当日报表是否已生成
         id: guard
@@ -53,7 +53,7 @@ jobs:
             echo "skip=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          target=$(date -u -d yesterday +%F)
+          target=$(python -c 'import datetime as d; print((d.datetime.now(d.timezone(d.timedelta(hours=8))).date()-d.timedelta(days=1)).isoformat())')
           done_date=$(python -c 'import json;print(json.load(open("assets/stats/today.json")).get("date",""))' 2>/dev/null || true)
           echo "目标日期=$target 已生成日期=${done_date:-无}"
           if [ "$done_date" = "$target" ]; then

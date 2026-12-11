@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 """每天从 Cloudflare Web Analytics 拉数据，生成逐页统计 MD 报告 + 前台今日访客 JSON。
 
+统计口径：**北京时间自然日**（UTC+8，中国无夏令时）。日报里的 `day` 是
+北京日期，查询区间换算成 UTC 为「前一天 16:00 → 当天 16:00」；这样北京
+00:00 刚过就能取到完整的前一天，且比 UTC 自然日口径早 8 小时出报表。
+
 用法：
   CF_API_TOKEN=xxx CF_ACCOUNT_ID=yyy python tools/daily_report.py
   CF_API_TOKEN=xxx CF_ACCOUNT_ID=yyy python tools/daily_report.py --date 2026-12-08
@@ -32,6 +36,27 @@ ASSET_DIR = os.path.join(ROOT, "assets", "stats")
 HISTORY_FILE = os.path.join(ASSET_DIR, "history.json")
 HISTORY_KEEP = 90   # history.json 最多留 90 天，够看趋势又不让文件无限涨
 
+# 北京时间固定 UTC+8，中国不实行夏令时，用固定偏移即可，避免依赖 tzdata。
+CN_TZ = dt.timezone(dt.timedelta(hours=8), "Asia/Shanghai")
+
+
+def beijing_yesterday():
+    """北京时区的「昨天」日期字符串 YYYY-MM-DD（报表与查询都以此为口径）。"""
+    return (dt.datetime.now(CN_TZ).date() - dt.timedelta(days=1)).isoformat()
+
+
+def utc_window(day):
+    """把北京自然日 day 换成 CF 查询用的 UTC 左闭右开区间。
+
+    北京 day 00:00 = UTC (day-1) 16:00；北京次日 00:00 = UTC day 16:00。
+    """
+    d = dt.date.fromisoformat(day)
+    # 用北京时区的 00:00 构造，转 UTC 后自然落在前一天 16:00
+    start = dt.datetime.combine(d, dt.time(0, 0), tzinfo=CN_TZ)
+    end = dt.datetime.combine(d + dt.timedelta(days=1), dt.time(0, 0), tzinfo=CN_TZ)
+    fmt = lambda x: x.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return fmt(start), fmt(end)
+
 
 def graphql(token, query, variables):
     body = json.dumps({"query": query, "variables": variables}).encode("utf-8")
@@ -51,18 +76,20 @@ def graphql(token, query, variables):
 def _query_rows(token, account, day, alias, dataset, fields, limit):
     """查单个维度，返回 (rows, ok)。
 
-    时间过滤先用 datetime 区间；若数据集不接受该写法，自动回退 date_in。
+    时间过滤先用 datetime 区间（北京日换算成 UTC 的精确 24 小时）；
+    若数据集不接受该写法，回退 date_in，粒度只能到 UTC 日，故传覆盖的两个 UTC 日。
     查询体始终保持纯 ASCII：CF 的 GraphQL 解析器连 # 注释里的中文都会报语法错误。
     """
-    start = day + "T00:00:00Z"
-    end = (dt.date.fromisoformat(day) + dt.timedelta(days=1)).isoformat() + "T00:00:00Z"
+    start, end = utc_window(day)
+    d = dt.date.fromisoformat(day)
+    utc_days = [(d - dt.timedelta(days=1)).isoformat(), d.isoformat()]
     variants = [
         ("$start: Time!, $end: Time!",
          "datetime_geq: $start, datetime_lt: $end, requestHost: $host",
          {"start": start, "end": end}),
         ("$days: [String!]!",
          "date_in: $days, requestHost: $host",
-         {"days": [day]}),
+         {"days": utc_days}),
     ]
     last_err = None
     for decl, filt, extra in variants:
@@ -152,7 +179,9 @@ def build_md(day, a):
         "# 站点访问日报 · " + day,
         "",
         "> 数据源：Cloudflare Web Analytics（`rumPageloadEventsAdaptiveGroups`），",
-        "> 统计区间：%s 00:00 – 24:00 UTC。主机：`%s`。" % (day, SITE_HOST),
+        "> 统计区间：北京时间 %s 00:00 – 次日 00:00（UTC %s 16:00 – %s 16:00）。"
+        % (day, (dt.date.fromisoformat(day) - dt.timedelta(days=1)).isoformat(), day),
+        "> 主机：`%s`。" % SITE_HOST,
         "",
         "## 总览",
         "",
@@ -280,9 +309,10 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="不发请求，只打印日期")
     args = ap.parse_args()
 
-    day = args.date or (dt.date.today() - dt.timedelta(days=1)).isoformat()
+    day = args.date or beijing_yesterday()
     if args.dry_run:
-        print("将查询 %s（UTC），主机 %s" % (day, SITE_HOST))
+        start, end = utc_window(day)
+        print("将查询北京 %s（UTC %s → %s），主机 %s" % (day, start, end, SITE_HOST))
         return
 
     token = os.environ.get("CF_API_TOKEN", "")
