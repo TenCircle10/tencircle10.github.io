@@ -220,10 +220,13 @@
     }).join("") + "</div>";
   }
 
+  /* 面板一律用 <div> 而非 <section>：主题 _sass 里有元素选择器
+     `section { width:650px; float:right; ... }`（>960px 生效），
+     用 <section> 会被命中，桌面端面板全部右浮动互相重叠。 */
   function panel(title, sub, body) {
-    return '<section class="stats-panel"><div class="stats-panel__head"><h3 class="stats-panel__title">' +
+    return '<div class="stats-panel"><div class="stats-panel__head"><h3 class="stats-panel__title">' +
       esc(title) + (sub ? '<span class="stats-panel__sub">' + esc(sub) + "</span>" : "") +
-      "</h3></div>" + body + "</section>";
+      "</h3></div>" + body + "</div>";
   }
 
   function dayTable(days) {
@@ -326,14 +329,14 @@
     h += "</div>";
 
     /* 趋势：按钮切换 7 / 14 / 30 天 */
-    h += '<section class="stats-panel"><div class="stats-panel__head">' +
+    h += '<div class="stats-panel"><div class="stats-panel__head">' +
       '<h3 class="stats-panel__title">访问趋势<span class="stats-panel__sub">页面浏览量（PV）</span></h3>' +
       '<div class="stats-seg" id="stats-trend-seg">' +
       '<button type="button" data-days="7">7 天</button>' +
       '<button type="button" data-days="14">14 天</button>' +
       '<button type="button" data-days="30">30 天</button>' +
       "</div></div>" +
-      '<div id="stats-trend-chart" class="stats-chart"></div></section>';
+      '<div id="stats-trend-chart" class="stats-chart"></div></div>';
 
     h += '<div class="stats-grid">';
     h += panel("设备构成", latest ? "截至 " + latest.date : "", donutBlock(dim.devices));
@@ -347,9 +350,9 @@
 
     h += panel("加载性能", latest ? "截至 " + latest.date : "", perfBlock(dim.perf));
     h += panel("每日明细", "最近 14 天", dayTable(days));
-    h += '<section class="stats-panel"><div class="stats-panel__head">' +
+    h += '<div class="stats-panel"><div class="stats-panel__head">' +
       '<h3 class="stats-panel__title">全部日报<span class="stats-panel__sub">点击展开逐页明细</span></h3>' +
-      "</div>" + reports(days) + "</section>";
+      "</div>" + reports(days) + "</div>";
 
     h += '<p class="stats-footer">数据源 Cloudflare Web Analytics · 报表打包于 ' +
       fmtTime(data.generated) + " · 密码不落盘，刷新需重新输入</p>";

@@ -84,6 +84,17 @@ html[data-theme="light"] {
   margin: 0 auto;
 }
 
+/* 关键：主题 minimal-light 对 <section> 有全局规则
+   `section { width:650px; float:right; padding-top:4em; ... }`（>960px 生效）。
+   本页所有面板与等待卡片都是 <section>，若不抵消就会全部右浮动、钉成 650px
+   宽而互相重叠。这里在 .stats-shell 作用域内显式归位。
+   只覆盖 float/width：padding / border / margin 由 .stats-panel 等类自身简写负责，
+   且那些类的特异性已高于裸 section，无需在此重复。 */
+.stats-shell section {
+  float: none;
+  width: auto;
+}
+
 /* 所有面板统一按边框盒计算宽度，内边距不会再撑破网格列 */
 .stats-shell,
 .stats-shell * {

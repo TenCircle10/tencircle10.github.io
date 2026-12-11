@@ -1626,8 +1626,17 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     图例/表格 `.92rem`，SVG 轴 13px、标签/数值 14px，页脚 `.86rem`。
     条形图行高、基线、标签截断阈值在 `render.js` 的 `barSvg()` 里配套调整，
     改字号时两处必须同步，否则文字与条形会错位。拆两页后当前版本号：
-    `stats.css?v=6`、`render.js?v=9`、`unlock.js?v=4`、`view.js?v=1`，
+    `stats.css?v=7`、`render.js?v=10`、`unlock.js?v=4`、`view.js?v=1`，
     递增绕开缓存。导出 HTML 实时 fetch 该 CSS 内联，网页/下载同效。
+  - **面板标签禁用 `<section>`（2026-12-11 二次修复）**：拆两页后显示页仍重叠，
+    根因是主题 `_sass/minimal-light.scss` 的元素选择器
+    `section { width:650px; float:right; padding-top:4em; ... }`（桌面 >960px 生效），
+    报表面板用 `<section class="stats-panel">` 被命中，全部右浮动互相遮挡。
+    解锁页早期无 `<section>` 面板故排查不出来。修复：
+    `render.js` 的 `panel()` 与趋势/全部日报面板、两个 include 的卡片一律改用
+    `<div>`（`stats.css` 里 `.stats-shell section{float:none;width:auto}` 作兜底）。
+    **教训：本主题下写新块级容器优先用 `<div>`/`<main>`/`<nav>`，
+    `<section>`/`<header>` 会被侧边栏布局的元素选择器命中**（见本文档开头约定）。
   - **元数据卡片**：数据源、主机、统计口径、更新频率、留存策略、UV 说明，
     解锁前就显示（不含任何数字）；解锁后补上数据区间、覆盖天数、打包时间。
     这些值由 `tools/encrypt_stats.js` 的 `META` 写进密文，render.js 有同名默认值。
