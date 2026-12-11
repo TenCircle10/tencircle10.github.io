@@ -146,7 +146,7 @@ html[data-theme="light"] .stats-hero__badge {
   max-width: 560px;
   margin: 0 auto !important;
   color: var(--stats-muted);
-  font-size: .86rem;
+  font-size: .95rem;
   line-height: 1.75;
 }
 
@@ -160,24 +160,24 @@ html[data-theme="light"] .stats-hero__badge {
 .stats-unlock-form input {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 9px 12px;
+  padding: 10px 13px;
   border: 1px solid var(--stats-border);
   border-radius: 9px;
   background: var(--stats-card-2);
   color: var(--stats-text);
   font: inherit;
-  font-size: .9rem;
+  font-size: 1rem;
 }
 
 .stats-unlock-form button {
   flex: 0 0 auto;
-  padding: 9px 20px;
+  padding: 10px 22px;
   border: 1px solid transparent;
   border-radius: 9px;
   background: var(--stats-accent);
   color: #ffffff;
   font: inherit;
-  font-size: .9rem;
+  font-size: 1rem;
   cursor: pointer;
 }
 
@@ -201,7 +201,7 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
   min-height: 1.2em;
   margin: 10px 0 0 !important;
   color: var(--stats-muted);
-  font-size: .78rem;
+  font-size: .88rem;
 }
 
 /* ---------- 元数据卡片 ---------- */
@@ -216,22 +216,22 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
   background: var(--stats-card);
   border: 1px solid var(--stats-border);
   border-radius: 12px;
-  padding: 13px 15px;
+  padding: 14px 16px;
 }
 
 .stats-meta-label {
   display: block;
   color: var(--stats-muted);
-  font-size: .72rem;
+  font-size: .86rem;
   letter-spacing: .03em;
 }
 
 .stats-meta-value {
   display: block;
-  margin-top: 5px;
+  margin-top: 6px;
   color: var(--stats-text);
-  font-size: .84rem;
-  line-height: 1.55;
+  font-size: .98rem;
+  line-height: 1.6;
   font-variant-numeric: tabular-nums;
 }
 
@@ -245,13 +245,13 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
 }
 
 .stats-export {
-  padding: 8px 16px;
+  padding: 9px 17px;
   border: 1px solid var(--stats-accent);
   border-radius: 9px;
   background: var(--stats-accent-soft);
   color: var(--stats-accent);
   font: inherit;
-  font-size: .82rem;
+  font-size: .92rem;
   cursor: pointer;
 }
 
@@ -260,7 +260,7 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
 
 .stats-actions__hint {
   color: var(--stats-muted);
-  font-size: .74rem;
+  font-size: .86rem;
 }
 
 /* ---------- 概览数字 ---------- */
@@ -290,16 +290,16 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
 
 .stats-kpi__label {
   display: block;
-  margin-top: 5px;
+  margin-top: 6px;
   color: var(--stats-text);
-  font-size: .8rem;
+  font-size: .94rem;
 }
 
 .stats-kpi__hint {
   display: block;
-  margin-top: 2px;
+  margin-top: 3px;
   color: var(--stats-muted);
-  font-size: .7rem;
+  font-size: .82rem;
 }
 
 /* ---------- 图表面板 ---------- */
@@ -324,14 +324,14 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
 .stats-panel__title {
   margin: 0 !important;
   color: var(--stats-text) !important;
-  font-size: 1rem !important;
+  font-size: 1.12rem !important;
   font-weight: 650 !important;
   line-height: 1.45 !important;
 }
 
 .stats-panel__sub {
   color: var(--stats-muted);
-  font-size: .74rem;
+  font-size: .88rem;
   font-weight: 400;
   margin-left: 8px;
 }
@@ -351,13 +351,13 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
 }
 
 .stats-seg button {
-  padding: 4px 11px;
+  padding: 5px 12px;
   border: 0;
   border-right: 1px solid var(--stats-border);
   background: transparent;
   color: var(--stats-muted);
   font: inherit;
-  font-size: .74rem;
+  font-size: .88rem;
   cursor: pointer;
 }
 
@@ -377,15 +377,15 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
 }
 
 .stats-svg-grid { stroke: var(--stats-grid-line); stroke-width: 1; }
-.stats-svg-axis { fill: var(--stats-muted); font-size: 11px; }
-.stats-svg-label { fill: var(--stats-text); font-size: 12px; }
-.stats-svg-value { fill: var(--stats-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.stats-svg-axis { fill: var(--stats-muted); font-size: 13px; }
+.stats-svg-label { fill: var(--stats-text); font-size: 14px; }
+.stats-svg-value { fill: var(--stats-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .stats-bar-track { fill: var(--stats-card-2); }
 
 .stats-empty {
   margin: 6px 0 !important;
   color: var(--stats-muted);
-  font-size: .82rem;
+  font-size: .94rem;
 }
 
 /* ---------- 环形图 + 图例 ---------- */
@@ -405,13 +405,13 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
   font-variant-numeric: tabular-nums;
 }
 
-.stats-donut-cap { fill: var(--stats-muted); font-size: 10px; }
+.stats-donut-cap { fill: var(--stats-muted); font-size: 12px; }
 
 .stats-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 7px 14px;
-  font-size: .78rem;
+  font-size: .92rem;
 }
 
 .stats-legend-item {
@@ -438,7 +438,7 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
   align-items: center;
   gap: 10px;
   margin: 9px 0;
-  font-size: .8rem;
+  font-size: .92rem;
 }
 
 .stats-perf-row > span { color: var(--stats-text); }
@@ -465,7 +465,7 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
 .stats-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: .82rem;
+  font-size: .93rem;
   white-space: nowrap;
 }
 
@@ -503,7 +503,7 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
   padding: 10px 13px;
   cursor: pointer;
   color: var(--stats-text);
-  font-size: .83rem;
+  font-size: .95rem;
 }
 
 .stats-report summary span:last-child {
@@ -513,14 +513,14 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
 
 .stats-report__body {
   padding: 0 13px 12px;
-  font-size: .82rem;
+  font-size: .93rem;
   overflow-x: auto;
 }
 
 .stats-report__body h2,
 .stats-report__body h3 {
   color: var(--stats-text) !important;
-  font-size: .92rem !important;
+  font-size: 1.02rem !important;
 }
 
 .stats-report__body table {
@@ -545,7 +545,7 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
 .stats-footer {
   margin: 26px 0 8px;
   color: var(--stats-muted);
-  font-size: .74rem;
+  font-size: .86rem;
   text-align: center;
 }
 

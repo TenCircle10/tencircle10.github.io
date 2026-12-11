@@ -114,7 +114,7 @@
       var gy = PT + ih * (1 - f);
       grid += '<line class="stats-svg-grid" x1="' + PL + '" y1="' + gy + '" x2="' +
         (W - PR) + '" y2="' + gy + '"></line>' +
-        '<text class="stats-svg-axis" x="' + (PL - 8) + '" y="' + (gy + 3) +
+        '<text class="stats-svg-axis" x="' + (PL - 8) + '" y="' + (gy + 4) +
         '" text-anchor="end">' + Math.round(max * f) + "</text>";
     });
 
@@ -149,7 +149,7 @@
   function barSvg(rows, limit) {
     rows = (rows || []).slice(0, limit || 8);
     if (!rows.length) return '<p class="stats-empty">暂无明细数据</p>';
-    var W = 720, rowH = 34, PT = 6, labelW = 210, valueW = 64;
+    var W = 720, rowH = 38, PT = 6, labelW = 200, valueW = 64;
     var barW = W - labelW - valueW - 16;
     var H = rows.length * rowH + PT * 2;
     var max = 0;
@@ -161,15 +161,15 @@
       var y = PT + i * rowH;
       var w = Math.max(2, int(r.count) / max * barW);
       var label = String(r.label || "");
-      var short = label.length > 14 ? label.slice(0, 13) + "…" : label;
-      out += '<text class="stats-svg-label" x="0" y="' + (y + 21) + '"><title>' +
+      var short = label.length > 12 ? label.slice(0, 11) + "…" : label;
+      out += '<text class="stats-svg-label" x="0" y="' + (y + 24) + '"><title>' +
         esc(label) + "</title>" + esc(short) + "</text>" +
-        '<rect class="stats-bar-track" x="' + labelW + '" y="' + (y + 8) +
-        '" width="' + barW + '" height="18" rx="5"></rect>' +
-        '<rect x="' + labelW + '" y="' + (y + 8) + '" width="' + w +
-        '" height="18" rx="5" style="fill:' + SERIES[i % SERIES.length] + '"><title>' +
+        '<rect class="stats-bar-track" x="' + labelW + '" y="' + (y + 9) +
+        '" width="' + barW + '" height="20" rx="5"></rect>' +
+        '<rect x="' + labelW + '" y="' + (y + 9) + '" width="' + w +
+        '" height="20" rx="5" style="fill:' + SERIES[i % SERIES.length] + '"><title>' +
         esc(label) + " · " + esc(r.count) + "</title></rect>" +
-        '<text class="stats-svg-value" x="' + (W - 2) + '" y="' + (y + 21) +
+        '<text class="stats-svg-value" x="' + (W - 2) + '" y="' + (y + 24) +
         '" text-anchor="end">' + esc(r.count) + "</text>";
     });
     return out + "</svg>";

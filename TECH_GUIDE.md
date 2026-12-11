@@ -1573,6 +1573,11 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     同日期以本次为准（手动补跑旧日期也能正常合并）；旧日报的 `report_html`
     已在密文里，无需重读 `stats/*.md`。解密失败（首次/改密码/文件坏）退化为空表
     并打 warn，不让一次失败卡住整套流程。
+    **注意**：该修复 2026-12-11 晚才推送，GitHub 定时自 detach 后尚未触发过，
+    所以修复代码一次都没在 Actions 里跑过；此前 12-10 打包的 9 号数据已被
+    12-11 那次（旧脚本、空历史）覆盖，报表里只剩 10 号。Cloudflare 明细留约 7 天，
+    在 Actions 页手动 `workflow_dispatch`、日期填 `2026-12-09` 补跑即可找回，
+    新逻辑会按日期合并而非覆盖；也可顺手补跑更早日期。
   - `/stats/` 页：`stats/index.md` 只有 front matter + `{% include stats-unlock.html %}`
     一行（由 `write_index()` 生成，**每日脚本只覆盖这个空壳**）；UI 全在
     `_includes/stats-unlock.html`。front matter 写 `math/toc/giscus: false`，
@@ -1588,9 +1593,15 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     维度明细来自日报 MD 里的维度表格（`parseReport()` 用 DOMParser 读表），
     **不依赖新密文的结构化字段**，旧 vault.enc 也能画出同样的图。
   - **图表排版**：所有图表面板单列排布（两列会把 720 宽的 SVG 压到半宽，
-    轴文字与标签挤成一团）；条形图标签区 210px、最多 14 字截断，行高 34px，
-    文字 12px；趋势图 X 轴最多 6 个标签；每日明细表套 `stats-table-wrap`
+    轴文字与标签挤成一团）；条形图标签区 200px、最多 12 字截断，行高 38px，
+    文字 14px；趋势图 X 轴最多 6 个标签；每日明细表套 `stats-table-wrap`
     横向滚动。改 SVG 尺寸时同步改 `stats.css` 里的 `stats-svg-*` 字号。
+  - **字号（2026-12-11 上调）**：`stats.css` 里最小字号从 `.7rem`/11px 提到
+    `.86rem`/13px——元数据标签 `.86rem`、值 `.98rem`，KPI 提示 `.82rem`，
+    图例/表格 `.92rem`，SVG 轴 13px、标签/数值 14px，页脚 `.86rem`。
+    条形图行高、基线、标签截断阈值在 `render.js` 的 `barSvg()` 里配套调整，
+    改字号时两处必须同步，否则文字与条形会错位。`stats.css?v=5`、
+    `render.js?v=8` 递增绕开缓存。导出 HTML 实时 fetch 该 CSS 内联，网页/下载同效。
   - **元数据卡片**：数据源、主机、统计口径、更新频率、留存策略、UV 说明，
     解锁前就显示（不含任何数字）；解锁后补上数据区间、覆盖天数、打包时间。
     这些值由 `tools/encrypt_stats.js` 的 `META` 写进密文，render.js 有同名默认值。
