@@ -1506,10 +1506,18 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   - `python tools/daily_report.py --dry-run` 只打印将查询的日期，不请求。
 - **定时任务**：`.github/workflows/daily-stats.yml`，每天北京时间 9:00（主）
   与 9:17（错峰补漏）各触发一次，统计前一天 GitHub UTC 自然日。
-  GitHub 官方建议 schedule 别卡整点：2026-12-10 首次 11:00 的 `schedule`
-  事件被整个丢弃（当天 3 次都是手动 `workflow_dispatch`），故加错峰触发。
   两次触发靠 `today.json` 的 `date` 守卫去重：先跑成功的写入，后一次跳过；
   手动指定 `date` 补跑永远不跳过。
+  - **2026-12-11 查清：定时一直不触发的真正原因是仓库是 fork**
+    （`TenCircle10/tencircle10.github.io` fork 自 `yaoyao-liu/minimal-light`）。
+    GitHub 官方明确：「When a public repository is forked, scheduled workflows
+    are disabled by default」。GitHub API 查 workflow `state` 仍是 `active`、
+    手动 `workflow_dispatch` 也正常，所以之前误判成「整点被丢弃」；实际
+    2026-12-10 / 12-11 的 `schedule` 事件一次都没产生。
+    **解法是一次性 UI 操作**：打开该 fork 的 Actions 页，点启用提示
+    （「I understand my workflows, go ahead and enable them」）让 schedule 生效；
+    GitHub 没有提供对应的 REST API，代码层面改 cron 无用。
+    cron 错峰保留（GitHub 确实会在整点高峰延迟/丢弃 schedule），但不是本例根因。
   - 凭证走仓库 **Repository secrets**：`CF_API_TOKEN`（Account→Analytics→Read）、
     `CF_ACCOUNT_ID`，在 workflow 里以 `env` 注入，源码不存明文。
   - workflow 权限 `contents: write`，跑完只提交 `stats/index.md`、
@@ -1523,6 +1531,14 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     PBKDF2-HMAC-SHA256 / 20 万轮 / salt 16B 派生密钥 → AES-256-GCM / nonce 12B，
     把 history + 各日日报 MD（转 HTML）打包加密成 `assets/stats/vault.enc`（入库）。
     **密码只有两份**：szy 脑子里 + 仓库 secret，源码/产物都不含。
+  - **历史跨 runner 累积（2026-12-11 修）**：明文 `history.json` 不入库，Actions
+    每次都是全新 checkout，所以原来每天打包出来都只有一天（「只有昨天、没有前天」）。
+    现在 `encrypt_stats.js` 打包前先用同一密码解密仓库里**上一版 `vault.enc`**
+    （AES-GCM 的 tag 在密文尾部，参数与浏览器端严格对称），把旧 `days` 与本次
+    runner 新生成的 `fresh` 按日期 `Map` upsert、倒序留 90 天，再重新加密。
+    同日期以本次为准（手动补跑旧日期也能正常合并）；旧日报的 `report_html`
+    已在密文里，无需重读 `stats/*.md`。解密失败（首次/改密码/文件坏）退化为空表
+    并打 warn，不让一次失败卡住整套流程。
   - `/stats/` 页：`stats/index.md` 只有 front matter + `{% include stats-unlock.html %}`
     一行（由 `write_index()` 生成，**每日脚本只覆盖这个空壳**）；UI 全在
     `_includes/stats-unlock.html`。front matter 写 `math/toc/giscus: false`，

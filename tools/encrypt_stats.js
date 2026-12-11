@@ -7,6 +7,10 @@
  * 明文 stats/YYYY-MM-DD.md、assets/stats/history.json 不入库（见 .gitignore），
  * assets/stats/today.json 是首页「今日访客」公开小字，仍保留明文。
  *
+ * 历史不能靠 history.json 跨 runner 累积：Actions 每次都是全新 checkout，
+ * 那个文件根本不存在。唯一跟着仓库走的是上一版 vault.enc，所以打包前先
+ * 解密旧密文、与本次新日志按日期合并，再重新加密（90 天滚动）。
+ *
  * 用 Node 内置 crypto（无第三方依赖），与浏览器 Web Crypto 严格对齐：
  *   PBKDF2-HMAC-SHA256 / 200000 轮 / salt 16B → AES-256-GCM / nonce 12B。
  *
@@ -85,24 +89,67 @@ function mdToHtml(md) {
   return out.join("");
 }
 
-function loadDays() {
-  let days = [];
+const HISTORY_KEEP = 90;   // 与 tools/daily_report.py 的 HISTORY_KEEP 保持一致
+
+// 上一版密文是跨 Actions runner 唯一的历史载体：history.json 明文不入库，
+// 每次 runner 都是全新 checkout，只有 vault.enc 会随仓库一起被拉下来。
+// 解密失败（首次运行 / 改过密码 / 文件损坏）就当空表，不让一次失败卡住流程。
+function decryptPrevious(pwd) {
+  if (!fs.existsSync(VAULT)) return [];
+  try {
+    const v = JSON.parse(fs.readFileSync(VAULT, "utf8"));
+    if (v.v !== 1 || !v.ct || !v.salt || !v.nonce) return [];
+    const key = crypto.pbkdf2Sync(
+      Buffer.from(pwd, "utf8"), Buffer.from(v.salt, "base64"),
+      Number(v.iter) || ITERATIONS, 32, "sha256"
+    );
+    const all = Buffer.from(v.ct, "base64");
+    const body = all.subarray(0, all.length - 16);
+    const tag = all.subarray(all.length - 16);   // tag 拼在密文尾部，与浏览器端一致
+    const decipher = crypto.createDecipheriv(
+      "aes-256-gcm", key, Buffer.from(v.nonce, "base64")
+    );
+    decipher.setAuthTag(tag);
+    const raw = Buffer.concat([decipher.update(body), decipher.final()]);
+    const old = JSON.parse(raw.toString("utf8"));
+    return Array.isArray(old.days) ? old.days : [];
+  } catch (e) {
+    console.warn("读取上一版密文失败，本次从空历史开始：" + e.message);
+    return [];
+  }
+}
+
+function loadDays(pwd) {
+  // 本次 runner 新生成的明文日报（stats/ 与 history.json 都只在本机 / runner 内）
+  let fresh = [];
   const hp = path.join(ASSET_DIR, "history.json");
   if (fs.existsSync(hp)) {
     try {
-      days = JSON.parse(fs.readFileSync(hp, "utf8")).days || [];
+      fresh = JSON.parse(fs.readFileSync(hp, "utf8")).days || [];
     } catch (e) {
-      days = [];   // 文件坏了就当空表，不让一次失败卡住整套流程
+      fresh = [];   // 文件坏了就当空表
     }
   }
-  for (const d of days) {
+  for (const d of fresh) {
     d.report_html = "";
     const mp = path.join(STATS_DIR, (d.date || "") + ".md");
     if (fs.existsSync(mp)) {
       d.report_html = mdToHtml(fs.readFileSync(mp, "utf8"));
     }
   }
-  return days;
+
+  // 历史从上一版密文取；同日期用本次数据覆盖（手动补跑某天也走这条路）。
+  // 旧日报的 report_html 已在密文里，不需要再读 stats/*.md。
+  const byDate = new Map();
+  for (const d of decryptPrevious(pwd)) {
+    if (d && d.date) byDate.set(d.date, d);
+  }
+  for (const d of fresh) {
+    if (d && d.date) byDate.set(d.date, d);
+  }
+  return Array.from(byDate.values())
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+    .slice(0, HISTORY_KEEP);
 }
 
 function main() {
@@ -119,7 +166,7 @@ function main() {
   const payload = {
     generated: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
     meta: META,
-    days: loadDays(),
+    days: loadDays(pwd),
   };
   const raw = Buffer.from(JSON.stringify(payload), "utf8");
 
