@@ -371,6 +371,28 @@ python sync_notes.py --no-clean                # 跳过清理（调试用，正�
 
 > `obsidian-callouts.css` 现在也带 `?v=` 时间戳了（`note.html` 和 `homepage.html` 两处）。
 
+#### 样式表全库审计约定（2026-12-11）
+
+对 `assets/css/*.css`、`_sass/*.scss`、`assets/{quiz,review,stats}/*.css` 做过一次全库扫描，
+以下"疑似问题"经核实都是**刻意设计，不要改动**：
+
+- **重复选择器 / 重复 `@media` 块**：绝大多数是不同断点（768/600/560px）或亮暗色块里
+  的合理覆盖；`notes.css` 两个 `prefers-reduced-motion` 块是刻意分层——末尾那个要压过
+  后面的抽屉规则，同特异性下后写的才生效，合并会破坏降级。
+- **`html { scroll-behavior: auto }` 重复**：同上，两处 reduce 块各管一段，别去重。
+- **`transition: left/top/width`**：主题切换开关（`.theme-switch__circle-container` 等）
+  和返回顶部按钮 hover 展开（50→140px，`.back-to-top:hover`）依赖这些布局属性过渡，
+  虽然触发布局，但都是低频交互且效果需要，换成 transform 会破坏视觉，保留。
+- **`--global-*` 系列变量**（`--global-bg-color`、`--global-theme-color` 等）：minimal-light
+  主题的公开 token 契约，`html_source_file/` 模板快照里也有一份。个别变量全库零引用，
+  但属于模板兼容性保留，不要在清理时删掉。
+- **`*-no-dark-mode.css` 与 `*.css` 看似重复加载**：`note.html` / `homepage.html` 里有
+  `{% if site.auto_dark_mode %}` 条件，两套只会加载其中一套，不是重复。
+
+2026-12-11 实际清理的只有：`_sass/minimal-light.scss` 与
+`_sass/minimal-light-no-dark-mode.scss` 里被注释掉的 `.social-icons a:after` 死代码
+（模板遗留的下划线 hover 效果，早已不生效），纯注释删除，不影响编译。
+
 ### 4.5 Obsidian Callout 渲染
 
 **数据来源**：`TenCircle10/.obsidian/plugins/callout-studio/data.json`（`PaperBell` 库已弃用，不再同步）
