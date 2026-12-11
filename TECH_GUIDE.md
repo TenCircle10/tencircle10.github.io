@@ -97,6 +97,9 @@ gem "webrick", "~> 1.8"
    .\deploy.ps1
    ```
    或者**双击 `发布博客.bat`**（它是纯 ASCII 启动壳，内部调用 `deploy.ps1`）
+   > 这两个脚本连同 `view-stats-report.bat`、`tools/decrypt_stats.js` 都是
+   > **纯本地工具，不入库**（`.gitignore` 已排除）——只在 szy 本机保留，
+   > clone 仓库不会拿到。换机器需要重新放一份，仓库仅存站点内容。
 4. 脚本自动完成：
    - 运行 `python sync_notes.py`，把 `origin/{public,hidden}/` 的笔记转换到 `notes/`
      （**生成前会先清掉上一轮的旧产物**，所以换仓 / 改名 / 删源文件都不会在 `notes/` 里留残余）
@@ -1564,12 +1567,12 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     1. **网页下载**：解锁后报表顶部「下载本地日报（HTML）」按钮，fetch 内联
        `stats.css` + 当前 DOM 拼成自包含 HTML 用 Blob 下载。存到本机双击即可
        离线看，不用密码、不依赖仓库脚本。
-    2. **双击批处理**：仓库根目录 `view-stats-report.bat`，双击后 PowerShell
-       `Read-Host -AsSecureString` 不回显地读密码 → 传给
-       `tools/decrypt_stats.js`（Node 内置 crypto 解密，参数与加密脚本严格对齐）
-       → 生成 `stats-local-report.html` → `start` 用默认浏览器打开。
+    2. **双击批处理**：仓库根目录 `view-stats-report.bat`（**纯本地，不入库**），
+       双击后 PowerShell `Read-Host -AsSecureString` 不回显地读密码 → 传给
+       `tools/decrypt_stats.js`（同样纯本地，Node 内置 crypto 解密，参数与加密脚本
+       严格对齐）→ 生成 `stats-local-report.html` → `start` 用默认浏览器打开。
        本地报告只是 `render.js` + 内嵌数据 + 相对路径 CSS 的静态页（`local:true`
-       不显示下载按钮）。明文报告在 `.gitignore` 里，`_config.yml` 把 bat 排除出站点。
+       不显示下载按钮）。明文报告与这两个脚本都在 `.gitignore` 里。
   - 密码不请求任何接口、不写 localStorage/cookie，刷新需重输；浏览器解密
     参数与加密脚本严格对齐（tag 拼在密文尾部、iter/salt/nonce 长度一致），
     已用 Node `crypto.webcrypto` 做端到端加解密验证（错误密码被正确拒绝）。
@@ -1812,9 +1815,15 @@ Personal-Website/
 │   ├── public/              #   → public: true  → 出现在主页列表
 │   └── hidden/              #   → public: false → 不出现在主页，URL 仍可访问
 ├── sync_notes.py            # 转换脚本
-├── deploy.ps1               # 一键发布（PowerShell，UTF-8 BOM）
-├── 发布博客.bat             # 双击发布（纯 ASCII 启动壳，调用 deploy.ps1）
 ├── TECH_GUIDE.md            # 本文档（exclude，不发布）
+│
+│  ── 以下为纯本地工具，不入库（只在 szy 本机保留）──
+│  deploy.ps1               # 一键发布（PowerShell，UTF-8 BOM）
+│  发布博客.bat             # 双击发布（纯 ASCII 启动壳，调用 deploy.ps1）
+│  view-stats-report.bat    # 双击解密看本地日报
+│  tools/decrypt_stats.js   # 上面 bat 调用的解密脚本
+│  .workbuddy/              # AI 工作记录
+│
 ├── quiz.html                # 机械题库（独立 html，layout: null，不套布局）
 ├── review/                  # AI 复习与题库：index.md（入口）+ questions.html（刷题）+ 11 个阅读页
 ├── _layouts/                # homepage.html / note.html（两套整页布局；题库页不用布局）

@@ -32,3 +32,14 @@ assets/stats/history.json
 
 # 本机双击 view-stats-report.bat 解密生成的明文日报：只留在本地，绝不入库
 stats-local-report.html
+
+# 纯本机使用的发布/查报表脚本与工作记录：只留在本地，不上传。
+# 发布博客.bat 调 deploy.ps1 完成构建+提交+推送；view-stats-report.bat 调
+# tools/decrypt_stats.js 解密看日报。三者都只在本机双击运行，无需进仓库。
+发布博客.bat
+deploy.ps1
+view-stats-report.bat
+tools/decrypt_stats.js
+
+# WorkBuddy 的项目工作记录与配置：本地数据，不入库
+.workbuddy/
