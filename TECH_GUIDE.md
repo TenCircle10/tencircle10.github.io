@@ -1532,11 +1532,13 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     `requestPath`、`countryName`、`requestHost`。写错 GraphQL 直接报错，
     曾误用过 `referrerHost` / `clientDeviceType`。
   - `python tools/daily_report.py --dry-run` 只打印将查询的日期，不请求。
-- **定时任务**：`.github/workflows/daily-stats.yml`，每天北京时间 01:00（主）
-  与 01:17（错峰补漏）各触发一次（cron 为 UTC 17:00 / 17:17），统计**北京时间
-  前一天**。两次触发靠 `today.json` 的 `date` 守卫去重（守卫目标日期用 Python
-  按北京时区算，不用 `date -u`）：先跑成功的写入，后一次跳过；手动指定 `date`
-  补跑永远不跳过。
+- **定时任务**：`.github/workflows/daily-stats.yml`，统计**北京时间前一天**。
+  2026-12-12 起改为全天 **48 个触发点**（每小时 2 个不规则错峰分钟，近似
+  「随机时间」；cron 用 UTC，注释写对应北京时间），以提高 GitHub 派发
+  `schedule` 事件的命中率。所有点靠 `today.json` 的 `date` 守卫去重（目标日期
+  用 Python 按北京时区算，不用 `date -u`）：先跑成功的写入目标日期，当天其余
+  全部跳过，不会重复打包/提交；手动指定 `date` 补跑永远不跳过。
+  `concurrency` 保证同一时刻只跑一个 job，避免并发 push 冲突。
   - **2026-12-11 查清 + 解决：定时不触发的根因是仓库当时为 fork**
     （`TenCircle10/tencircle10.github.io` fork 自 `yaoyao-liu/minimal-light`）。
     GitHub 官方明确：「When a public repository is forked, scheduled workflows
@@ -1546,8 +1548,15 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     **已解决**：2026-12-11 通过 Settings → General → Danger Zone →
     **Leave fork network** 脱离 fork（GitHub 无对应 REST API，需 UI 操作；
     API 随后显示 `fork: false`、`parent: null` 即生效）。脱离后改一次 workflow
-    注释触发 GitHub 重新注册定时事件。**整点错峰保留**：GitHub 确实会在整点
-    高峰延迟/丢弃 schedule，01:00 主 + 01:17 补是双保险，与 fork 根因无关。
+    注释触发 GitHub 重新注册定时事件。
+  - **2026-12-12 定时仍不派发 -> 全天高频点位**：detach 后 API 显示
+    `fork:false`、workflow `state:active`、Actions 页无启用横幅，但 12-12 凌晨
+    仍是 0 个 `schedule` run（全部 `workflow_dispatch`），确认 detached 后
+    schedule 依旧没恢复。按 szy 要求「每个小时两次、随机时间、直到生成为止」，
+    改为 48 点/天。`workflow_dispatch` 手动触发本身正常（拉取/加密/提交均成功），
+    说明问题只在 GitHub 是否派发 schedule，脚本链路无故障。手动补跑要**一次一个**、
+    等前一个跑完再触发，否则两个 run 会并发 `git push` 冲突（表现为「提交统计产物」
+    步骤 failure，但数据已拉到）。
   - **2026-12-11 口径前移**：原按 UTC 自然日、北京 09:00 跑，数据要隔 1 天才全；
     改按北京时间自然日、北京 01:00 跑。原因是用户希望「越早越好」，而北京 00:00
     一过就有一整天完整数据（UTC 16:00 已覆盖）。注意：只提前 cron 不改口径会导致
