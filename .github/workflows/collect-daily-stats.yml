@@ -1,5 +1,11 @@
 name: 每日访问统计
 
+# 2026-12-12 重要修复：本文件由 daily-stats.yml 改名而来。
+# 根因：detach fork 后原 workflow（ID 447104266）在 GitHub 内部处于
+# 僵尸态——API 显示 active、dispatch 可用，但调度器从未注册 cron，
+# 历史 214 条 run 中 event=schedule 为 0，连 disable/enable 端点都 404。
+# 换文件名会让 GitHub 分配全新 workflow ID 并重新注册调度，是社区验证过的解法。
+#
 # 每天统计「北京时间前一天」的访问数据：
 #   - Cloudflare Web Analytics 数据有延迟，隔天跑避免拉到未完成聚合的数据。
 #   - 统计脚本按北京自然日取数，换算成 UTC 为「前一天 16:00 → 当天 16:00」，

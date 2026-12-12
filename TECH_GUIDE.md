@@ -1532,7 +1532,8 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     `requestPath`、`countryName`、`requestHost`。写错 GraphQL 直接报错，
     曾误用过 `referrerHost` / `clientDeviceType`。
   - `python tools/daily_report.py --dry-run` 只打印将查询的日期，不请求。
-- **定时任务**：`.github/workflows/daily-stats.yml`，统计**北京时间前一天**。
+- **定时任务**：`.github/workflows/collect-daily-stats.yml`（2026-12-12 由
+  `daily-stats.yml` 改名而来，见下文「schedule 僵尸态」），统计**北京时间前一天**。
   2026-12-12 起改为全天 **48 个触发点**（每小时 2 个不规则错峰分钟，近似
   「随机时间」；cron 用 UTC，注释写对应北京时间），以提高 GitHub 派发
   `schedule` 事件的命中率。所有点靠 `today.json` 的 `date` 守卫去重（目标日期
@@ -1557,6 +1558,18 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     说明问题只在 GitHub 是否派发 schedule，脚本链路无故障。手动补跑要**一次一个**、
     等前一个跑完再触发，否则两个 run 会并发 `git push` 冲突（表现为「提交统计产物」
     步骤 failure，但数据已拉到）。
+  - **2026-12-12 schedule 僵尸态（真正根因）-> 改 workflow 文件名**：查全量 run，
+    历史 214 条里 `event=schedule` 总数恒为 0（API `?event=schedule&per_page=1`
+    的 `total_count`），不是延迟/整点丢弃，是从未注册 cron。佐证：workflow
+    （ID `447104266`）经 API 查 `state:active`、`workflow_dispatch` 触发返回 204
+    正常，但 `POST .../workflows/447104266/{disable,enable}` 均返回 **404**——
+    API 看得见、调度器找不到，典型 detach fork 后的僵尸注册。改 cron 时间、
+    加多点位都无用（调度器根本没在读这个文件）。**解法：重命名 workflow 文件**
+    （`daily-stats.yml` → `collect-daily-stats.yml`，用 `git mv`），GitHub 会分配
+    全新 workflow ID 并重新注册 schedule；新 ID 可从 Actions 页 URL 或
+    `GET /actions/workflows` 确认。改完要观察下一个 cron 点是否出现 `schedule` run
+    （`?event=schedule` 从 0 变成 ≥1 即修复成功）。若新 workflow 仍不派发，则是
+    账号/仓库级调度被 GitHub 停用，需提 Support 或改用外部 cron。
   - **2026-12-11 口径前移**：原按 UTC 自然日、北京 09:00 跑，数据要隔 1 天才全；
     改按北京时间自然日、北京 01:00 跑。原因是用户希望「越早越好」，而北京 00:00
     一过就有一整天完整数据（UTC 16:00 已覆盖）。注意：只提前 cron 不改口径会导致
