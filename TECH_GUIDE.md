@@ -1570,8 +1570,16 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     `collect-daily-stats.yml`，用 `git mv`），GitHub 会分配全新 workflow ID 并
     重新注册 schedule。验证：旧 ID 变 `state:deleted`，新 ID 在
     `GET /actions/workflows` 中为 `active` 且指向新路径；再通过
-    `?event=schedule` 从 0 变 ≥1 确认真正派发。若新 workflow 仍不派发，则是
-    账号/仓库级调度被 GitHub 停用，需提 Support 或改用外部 cron。
+    `?event=schedule` 从 0 变 ≥1 确认真正派发。
+  - **2026-12-12 决定性诊断：仓库级 schedule 被停用（改名无效）**：改名并等
+    13:28、13:55 两个点后 `?event=schedule` 仍恒为 0。遂加临时探针 workflow
+    （`schedule-probe.yml`，`*/5 * * * *`，只 echo 一行、不读写文件、不 push），
+    两个 5 分钟点后其 run 总数仍为 0——**任何 workflow、任何 cron 都不派发**，
+    证实是仓库/账号级 schedule 被 GitHub 停用，与单个 workflow 无关。探针
+    按约定用完即删（提交 `2234e66` 加、`91ef4de` 删）。**结论：GitHub Actions
+    的 schedule 在本仓库不可用，别再改 cron/改名**。日报只能靠手动 dispatch
+    或改外部触发源（本机 Windows 任务计划 / cron-job.org 定时调 API /
+    GitHub Support），待用户拍板。
   - **2026-12-11 口径前移**：原按 UTC 自然日、北京 09:00 跑，数据要隔 1 天才全；
     改按北京时间自然日、北京 01:00 跑。原因是用户希望「越早越好」，而北京 00:00
     一过就有一整天完整数据（UTC 16:00 已覆盖）。注意：只提前 cron 不改口径会导致
