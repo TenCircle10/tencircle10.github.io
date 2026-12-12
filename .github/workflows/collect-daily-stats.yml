@@ -1,9 +1,9 @@
 name: 每日访问统计
 
 # 2026-12-12 重要修复：本文件由 daily-stats.yml 改名而来。
-# 根因：detach fork 后原 workflow（ID 447104266）在 GitHub 内部处于
-# 僵尸态——API 显示 active、dispatch 可用，但调度器从未注册 cron，
-# 历史 214 条 run 中 event=schedule 为 0，连 disable/enable 端点都 404。
+# 根因：仓库曾为 fork（GitHub 对 fork 默认禁用 schedule），detach 后同名
+# workflow（ID 447104266）的调度注册未重建——全库 214 条 run 中
+# event=schedule 恒为 0，改 cron 时间/加高频点位都无效（调度器没在读它）。
 # 换文件名会让 GitHub 分配全新 workflow ID 并重新注册调度，是社区验证过的解法。
 #
 # 每天统计「北京时间前一天」的访问数据：

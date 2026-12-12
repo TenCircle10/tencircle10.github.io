@@ -1558,17 +1558,19 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     说明问题只在 GitHub 是否派发 schedule，脚本链路无故障。手动补跑要**一次一个**、
     等前一个跑完再触发，否则两个 run 会并发 `git push` 冲突（表现为「提交统计产物」
     步骤 failure，但数据已拉到）。
-  - **2026-12-12 schedule 僵尸态（真正根因）-> 改 workflow 文件名**：查全量 run，
+  - **2026-12-12 schedule 从未派发（真正根因）-> 改 workflow 文件名**：查全量 run，
     历史 214 条里 `event=schedule` 总数恒为 0（API `?event=schedule&per_page=1`
-    的 `total_count`），不是延迟/整点丢弃，是从未注册 cron。佐证：workflow
-    （ID `447104266`）经 API 查 `state:active`、`workflow_dispatch` 触发返回 204
-    正常，但 `POST .../workflows/447104266/{disable,enable}` 均返回 **404**——
-    API 看得见、调度器找不到，典型 detach fork 后的僵尸注册。改 cron 时间、
-    加多点位都无用（调度器根本没在读这个文件）。**解法：重命名 workflow 文件**
-    （`daily-stats.yml` → `collect-daily-stats.yml`，用 `git mv`），GitHub 会分配
-    全新 workflow ID 并重新注册 schedule；新 ID 可从 Actions 页 URL 或
-    `GET /actions/workflows` 确认。改完要观察下一个 cron 点是否出现 `schedule` run
-    （`?event=schedule` 从 0 变成 ≥1 即修复成功）。若新 workflow 仍不派发，则是
+    的 `total_count`），不是延迟/整点丢弃，是从未注册 cron。仓库曾为 fork，
+    GitHub 对 fork 默认禁用 schedule；detach 后同名 workflow（ID `447104266`）
+    的调度注册未随之重建——API 显示 `state:active`、`workflow_dispatch` 触发
+    返回 204 正常，但调度器始终没注册 cron。故改 cron 时间、加多点位都无用
+    （调度器根本没在读这个文件）。注意：`POST .../workflows/{id}/{disable,enable}`
+    返回 404 不是判据——对所有 workflow（含正常的 pages）都 404，是本机 token 的
+    普遍现象。**解法：重命名 workflow 文件**（`daily-stats.yml` →
+    `collect-daily-stats.yml`，用 `git mv`），GitHub 会分配全新 workflow ID 并
+    重新注册 schedule。验证：旧 ID 变 `state:deleted`，新 ID 在
+    `GET /actions/workflows` 中为 `active` 且指向新路径；再通过
+    `?event=schedule` 从 0 变 ≥1 确认真正派发。若新 workflow 仍不派发，则是
     账号/仓库级调度被 GitHub 停用，需提 Support 或改用外部 cron。
   - **2026-12-11 口径前移**：原按 UTC 自然日、北京 09:00 跑，数据要隔 1 天才全；
     改按北京时间自然日、北京 01:00 跑。原因是用户希望「越早越好」，而北京 00:00
