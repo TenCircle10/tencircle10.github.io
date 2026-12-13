@@ -244,12 +244,30 @@
     return out;
   }
 
+  // 图片渲染前挂动画占位（CSS 骨架），load 后摘掉；缓存命中则立即摘掉。
+  // onError 可选：返回 true 表示已换 src（如缩略图回退原图），继续等下一张加载。
+  // 所有题目图片统一走这里，避免每张图各自处理加载态。
+  function watchImgLoad(img, onError) {
+    img.classList.add("quiz-img-loading");
+    function done() { img.classList.remove("quiz-img-loading"); }
+    function bind() {
+      if (img.complete && img.naturalWidth > 0) { done(); return; }
+      img.addEventListener("load", done, { once: true });
+      img.addEventListener("error", function () {
+        if (onError && onError()) { bind(); return; }  // 换了 src，重新等加载
+        done();
+      }, { once: true });
+    }
+    bind();
+  }
+
   function imgEl(name, cls) {
     var img = ce("img", cls || "quiz-img");
     img.src = IMG_PREFIX + name;
     img.alt = "";
     img.loading = "lazy";
     img.decoding = "async";
+    watchImgLoad(img);
     return img;
   }
 
@@ -271,8 +289,10 @@
     img.alt = "";
     img.loading = "lazy";
     img.decoding = "async";
-    img.addEventListener("error", function () {
-      if (img.src !== src.full) img.src = src.full;
+    // 缩略图失败就回退原图；占位保持到回退图加载完（watchImgLoad 会重新监听）
+    watchImgLoad(img, function () {
+      if (img.src !== src.full) { img.src = src.full; return true; }
+      return false;
     });
     return img;
   }
@@ -1093,6 +1113,11 @@
   // 生成当前题的选项显示顺序。原始 label 不动，只在开启时洗牌数组顺序。
   function displayOptionsFor(q) {
     var opts = (q.options || []).slice();
+    // 从搜索点进来的那道题按原题顺序展示，不受全局打乱开关影响；只生效一次
+    if (state.keepOriginalOnce) {
+      state.keepOriginalOnce = false;
+      return opts;
+    }
     if (state.shuffleOptions && opts.length > 1) {
       opts = shuffled(opts, Math.random);
     }
@@ -1172,6 +1197,7 @@
     searchIndex: null,
     autoNext: loadAutoNext(),   // 答对后自动进入下一题（可选，默认关）
     shuffleOptions: loadShuffle(),  // 打乱选项顺序（可选，默认关）
+    keepOriginalOnce: false,   // 从搜索「去刷这道题」进入时首题保持原序，用一次即清
     preciseSearch: loadPrecise(),   // 精准搜索：关键词严格等于某字段（默认关=模糊）
     autoTimer: null,
     timer: {
@@ -2661,6 +2687,8 @@
       if (buildPoolById(q.id)) {
         state.stats = { answered: 0, correct: 0 };
         resetTimer();
+        // 搜索进来的题默认不打乱选项（搜索结果里看到的就是原序，点进来保持一致）
+        state.keepOriginalOnce = true;
         setMode("practice");
         window.scrollTo({ top: 0, behavior: window.siteScrollBehavior ? window.siteScrollBehavior() : "smooth" });
       }

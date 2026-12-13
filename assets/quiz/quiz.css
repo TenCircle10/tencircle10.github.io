@@ -923,6 +923,37 @@ html[data-quiz-slow-seen] .quiz-home-tip {
   cursor: zoom-in;
 }
 
+/* 图片渲染前的动画占位：骨架微光从左到右扫过，load 后由 app.js 摘掉
+   .quiz-img-loading。题干大图加载前没有固有高度，给最小高度让骨架可见；
+   缩略图框本身有固定尺寸，覆盖成 100% 铺满即可。 */
+@keyframes q-img-skeleton {
+  from { background-position: 150% 0; }
+  to   { background-position: -150% 0; }
+}
+.quiz-img.quiz-img-loading,
+.quiz-option-imgs img.quiz-img-loading {
+  background-color: var(--q-soft);
+  background-image: linear-gradient(100deg,
+    var(--q-soft) 30%, var(--q-border) 50%, var(--q-soft) 70%);
+  background-size: 220% 100%;
+  animation: q-img-skeleton 1.35s ease-in-out infinite;
+  min-height: 64px;
+  min-width: 96px;
+}
+.quiz-result-thumb .quiz-thumb-img.quiz-img-loading,
+.quiz-meta-thumb .quiz-thumb-img.quiz-img-loading {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .quiz-img.quiz-img-loading,
+  .quiz-option-imgs img.quiz-img-loading {
+    animation: none;
+  }
+}
+
 /* 暗色不反色：工程线稿靠黑白关系读图，反色会让细线发灰、彩色批注
    变成互补色；保留白底「纸」，只轻微压亮度，减少刺眼。 */
 @media (prefers-color-scheme: dark) {
