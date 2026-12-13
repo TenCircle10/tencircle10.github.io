@@ -6,7 +6,7 @@
     source: "Cloudflare Web Analytics",
     host: "tencircle10.github.io",
     interval: "北京时间自然日 00:00–次日 00:00（UTC+8），按页面加载事件统计",
-    schedule: "每天北京时间 01:00 主触发、01:17 错峰补漏，统计北京时间前一天；\n也支持在 Actions 页面手动补跑某天",
+    schedule: "每天北京时间 01:23 / 02:47 / 09:37 / 17:41 四个点尝试，统计前一天；\n已生成当天则自动跳过，也支持在 Actions 页面手动补跑某天",
     retention: "CF 原始明细约 7 天后被采样；本地密文保留最近 90 天汇总与日报",
     uv: "该数据集不提供 uniq 聚合，独立访客数显示为「—」"
   };
@@ -93,6 +93,83 @@
       }
     }
     return out;
+  }
+
+  /* ---------- 周期聚合：按周 / 月 / 年 / 全部汇总 ---------- */
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  /* 只取日期字符串的年月日部分，用 UTC getter，避免本地时区把日期挪一天。 */
+  function isoWeekKey(s) {
+    var d = new Date(String(s).slice(0, 10) + "T00:00:00Z");
+    if (isNaN(d.getTime())) return String(s).slice(0, 10);
+    var t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+    var day = t.getUTCDay() || 7;                    // 周一=1 … 周日=7
+    t.setUTCDate(t.getUTCDate() + 4 - day);          // 移到本周四，ISO 周归属稳定
+    var yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    var week = Math.ceil((((t - yearStart) / 86400000) + 1) / 7);
+    return t.getUTCFullYear() + "-W" + pad2(week);
+  }
+
+  function periodKey(s, gran) {
+    var d = String(s).slice(0, 10);
+    if (gran === "year") return d.slice(0, 4) + " 年";
+    if (gran === "month") return d.slice(0, 7);
+    if (gran === "week") return isoWeekKey(d);
+    return "全部";
+  }
+
+  var AGG_DIMS = ["pages", "referrers", "countries", "devices"];
+
+  /* 把每日数据按周期分组：PV/页面数直接求和，维度明细按 label 累加。
+     性能(perf)是毫秒数、不可相加，故不纳入聚合。 */
+  function aggregateBy(days, gran) {
+    var groups = {};
+    days.forEach(function (d) {
+      var key = periodKey(d.date, gran);
+      var g = groups[key];
+      if (!g) {
+        g = groups[key] = { key: key, n: 0, pv: 0, pages: 0,
+          dims: { pages: {}, referrers: {}, countries: {}, devices: {} }, withReport: 0 };
+      }
+      g.n++;
+      g.pv += int(d.pv);
+      g.pages += int(d.pages);
+      var dim = parseReport(d.report_html);
+      var has = false;
+      AGG_DIMS.forEach(function (k) {
+        (dim[k] || []).forEach(function (r) {
+          g.dims[k][r.label] = (g.dims[k][r.label] || 0) + int(r.count);
+          if (int(r.count)) has = true;
+        });
+      });
+      if (has) g.withReport++;
+    });
+    var list = Object.keys(groups).sort().map(function (k) {
+      var g = groups[k];
+      g.rows = {};
+      AGG_DIMS.forEach(function (k2) {
+        g.rows[k2] = Object.keys(g.dims[k2]).map(function (l) {
+          return { label: l, count: g.dims[k2][l] };
+        }).sort(function (a, b) { return b.count - a.count; });
+      });
+      g.avg = g.n ? Math.round(g.pv / g.n) : 0;
+      return g;
+    });
+    return list;
+  }
+
+  function aggregateTable(groups) {
+    if (!groups.length) return '<p class="stats-empty">暂无数据</p>';
+    var h = '<div class="stats-table-wrap"><table class="stats-table"><thead><tr>' +
+      "<th>周期</th><th class=\"num\">天数</th><th class=\"num\">浏览量</th>" +
+      '<th class="num">日均</th><th class="num">页面数</th></tr></thead><tbody>';
+    groups.forEach(function (g) {
+      h += "<tr><td>" + esc(g.key) + '</td><td class="num">' + g.n +
+        '</td><td class="num">' + g.pv + '</td><td class="num">' + g.avg +
+        '</td><td class="num">' + g.pages + "</td></tr>";
+    });
+    return h + "</tbody></table></div>";
   }
 
   /* ---------- SVG 图表 ---------- */
@@ -349,6 +426,19 @@
     h += "</div>";
 
     h += panel("加载性能", latest ? "截至 " + latest.date : "", perfBlock(dim.perf));
+
+    /* 周期聚合：周 / 月 / 年 / 全部，PV 求和 + 维度明细累加 */
+    if (days.length) {
+      h += '<div class="stats-panel"><div class="stats-panel__head">' +
+        '<h3 class="stats-panel__title">周期聚合<span class="stats-panel__sub">按周 / 月 / 年 / 全部汇总</span></h3>' +
+        '<div class="stats-seg" id="stats-agg-seg">' +
+        '<button type="button" data-gran="week">按周</button>' +
+        '<button type="button" data-gran="month">按月</button>' +
+        '<button type="button" data-gran="year">按年</button>' +
+        '<button type="button" data-gran="all">全部</button>' +
+        "</div></div><div id=\"stats-agg-body\"></div></div>";
+    }
+
     h += panel("每日明细", "最近 14 天", dayTable(days));
     h += '<div class="stats-panel"><div class="stats-panel__head">' +
       '<h3 class="stats-panel__title">全部日报<span class="stats-panel__sub">点击展开逐页明细</span></h3>' +
@@ -370,10 +460,63 @@
       }
     }
     drawTrend(14);
+
+    /* 周期聚合切换：先画选中周期的 PV 柱图 + 汇总表，再列该周期合并后的维度明细 */
+    function drawAgg(gran) {
+      var box = document.getElementById("stats-agg-body");
+      if (!box) return;
+      var groups = aggregateBy(days, gran);
+      if (!groups.length) { box.innerHTML = '<p class="stats-empty">暂无数据</p>'; return; }
+
+      /* 柱图行数等于周期数，最多取最近 12 个，避免图太长 */
+      var chartRows = groups.slice(-12).map(function (g) {
+        return { label: g.key, count: g.pv };
+      });
+      var h = barSvg(chartRows, 12) + aggregateTable(groups);
+
+      /* 维度明细：把选中周期里所有日报的明细合并；周期跨度大时才列，
+         「按周」且只有一天时与页面顶部重复，仍展示以保持一致。 */
+      var merged = { pages: [], referrers: [], countries: [], devices: [] };
+      AGG_DIMS.forEach(function (k) {
+        var m = {};
+        groups.forEach(function (g) {
+          (g.rows[k] || []).forEach(function (r) { m[r.label] = (m[r.label] || 0) + r.count; });
+        });
+        merged[k] = Object.keys(m).map(function (l) {
+          return { label: l, count: m[l] };
+        }).sort(function (a, b) { return b.count - a.count; });
+      });
+      var withReport = groups.reduce(function (s, g) { return s + g.withReport; }, 0);
+      var sub = withReport ? "合并 " + withReport + " 天日报明细" : "该周期日报无维度明细";
+      h += '<div class="stats-grid">';
+      h += panel("设备构成 · " + granName(gran), sub, donutBlock(merged.devices));
+      h += panel("流量来源 · " + granName(gran), sub, barSvg(merged.referrers, 8));
+      h += "</div><div class=\"stats-grid\">";
+      h += panel("热门页面 · " + granName(gran), sub, barSvg(merged.pages, 8));
+      h += panel("国家 / 地区 · " + granName(gran), sub, barSvg(merged.countries, 8));
+      h += "</div>";
+      box.innerHTML = h;
+
+      var seg = document.getElementById("stats-agg-seg");
+      if (seg) {
+        var bs = seg.querySelectorAll("button");
+        for (var i = 0; i < bs.length; i++) {
+          bs[i].classList.toggle("is-active", bs[i].getAttribute("data-gran") === gran);
+        }
+      }
+    }
+    function granName(gran) {
+      return { week: "周", month: "月", year: "年", all: "全部" }[gran] || gran;
+    }
+    if (days.length) drawAgg("month");
+
     view.addEventListener("click", function (e) {
-      var b = e.target && e.target.closest ? e.target.closest("button[data-days]") : null;
+      var t = e.target && e.target.closest ? e.target : null;
+      var a = t && t.closest("button[data-gran]") ? t.closest("button[data-gran]") : null;
+      if (a) { drawAgg(a.getAttribute("data-gran")); return; }
+      var b = t && t.closest("button[data-days]") ? t.closest("button[data-days]") : null;
       if (b) { drawTrend(int(b.getAttribute("data-days")) || 14); return; }
-      var x = e.target && e.target.closest ? e.target.closest("#stats-export") : null;
+      var x = t && t.closest("#stats-export") ? t.closest("#stats-export") : null;
       if (x) exportHtml(data, days);
     });
 

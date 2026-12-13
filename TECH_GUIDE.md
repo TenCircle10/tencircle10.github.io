@@ -1533,13 +1533,14 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     曾误用过 `referrerHost` / `clientDeviceType`。
   - `python tools/daily_report.py --dry-run` 只打印将查询的日期，不请求。
 - **定时任务**：`.github/workflows/collect-daily-stats.yml`（2026-12-12 由
-  `daily-stats.yml` 改名而来，见下文「schedule 僵尸态」），统计**北京时间前一天**。
-  2026-12-12 起改为全天 **48 个触发点**（每小时 2 个不规则错峰分钟，近似
-  「随机时间」；cron 用 UTC，注释写对应北京时间），以提高 GitHub 派发
-  `schedule` 事件的命中率。所有点靠 `today.json` 的 `date` 守卫去重（目标日期
-  用 Python 按北京时区算，不用 `date -u`）：先跑成功的写入目标日期，当天其余
-  全部跳过，不会重复打包/提交；手动指定 `date` 补跑永远不跳过。
-  `concurrency` 保证同一时刻只跑一个 job，避免并发 push 冲突。
+  `daily-stats.yml` 改名而来，见下文根因），统计**北京时间前一天**。
+  2026-12-13 起定为 **4 个触发点**：北京 01:23（主）/ 02:47（凌晨备份）/
+  09:37 / 17:41（cron 用 UTC，注释写对应北京时间）。此前因担心 GitHub 不派发
+  曾铺 48 点/天， schedule 恢复后证实没必要——14 次触发守卫生效、只有 1 次
+  真正写库。所有点靠 `today.json` 的 `date` 守卫去重（目标日期用 Python 按
+  北京时区算，不用 `date -u`）：先跑成功的写入目标日期，当天其余全部跳过，
+  不会重复打包/提交；某次失败由下一个点自动重试。手动指定 `date` 补跑永远
+  不跳过。`concurrency` 保证同一时刻只跑一个 job，避免并发 push 冲突。
   - **2026-12-11 查清 + 解决：定时不触发的根因是仓库当时为 fork**
     （`TenCircle10/tencircle10.github.io` fork 自 `yaoyao-liu/minimal-light`）。
     GitHub 官方明确：「When a public repository is forked, scheduled workflows
@@ -1571,15 +1572,19 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     重新注册 schedule。验证：旧 ID 变 `state:deleted`，新 ID 在
     `GET /actions/workflows` 中为 `active` 且指向新路径；再通过
     `?event=schedule` 从 0 变 ≥1 确认真正派发。
-  - **2026-12-12 决定性诊断：仓库级 schedule 被停用（改名无效）**：改名并等
-    13:28、13:55 两个点后 `?event=schedule` 仍恒为 0。遂加临时探针 workflow
-    （`schedule-probe.yml`，`*/5 * * * *`，只 echo 一行、不读写文件、不 push），
-    两个 5 分钟点后其 run 总数仍为 0——**任何 workflow、任何 cron 都不派发**，
-    证实是仓库/账号级 schedule 被 GitHub 停用，与单个 workflow 无关。探针
-    按约定用完即删（提交 `2234e66` 加、`91ef4de` 删）。**结论：GitHub Actions
-    的 schedule 在本仓库不可用，别再改 cron/改名**。日报只能靠手动 dispatch
-    或改外部触发源（本机 Windows 任务计划 / cron-job.org 定时调 API /
-    GitHub Support），待用户拍板。
+  - **2026-12-12 探针诊断（结论已被推翻，留作记录）**：改名后当时等 13:28、
+    13:55 两点 `?event=schedule` 仍为 0，遂加临时探针 workflow
+    （`schedule-probe.yml`，`*/5 * * * *`，只 echo 一行），两个 5 分钟点后
+    run 仍为 0，一度误判为「仓库级 schedule 被 GitHub 停用、改名无效」。
+    探针按约定用完即删（提交 `2234e66` 加、`91ef4de` 删）。
+  - **2026-12-13 真相：改名有效，只是调度注册延迟约 15 小时**：改名发生于
+    12-12 13:20（北京），首个 `schedule` run 出现在 12-13 04:53（北京），
+    相隔约 15 小时——GitHub 给新 workflow 注册 cron 有较长延迟，探针（只等
+    了几分钟）和当时短时观察都太早，才误判为停用。截至核查 `event=schedule`
+    已累计 14 条、全部成功，改名修复确认生效。**教训：workflow 改名/新建后
+    别用分钟级探针下结论，至少等十几小时再看 `?event=schedule`。**
+    随后按 szy 要求把 48 点/天降为 4 点/天（凌晨主+备份、白天两点），
+    因守卫生效后高频纯属浪费。
   - **2026-12-11 口径前移**：原按 UTC 自然日、北京 09:00 跑，数据要隔 1 天才全；
     改按北京时间自然日、北京 01:00 跑。原因是用户希望「越早越好」，而北京 00:00
     一过就有一整天完整数据（UTC 16:00 已覆盖）。注意：只提前 cron 不改口径会导致
@@ -1657,9 +1662,17 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     `.86rem`/13px——元数据标签 `.86rem`、值 `.98rem`，KPI 提示 `.82rem`，
     图例/表格 `.92rem`，SVG 轴 13px、标签/数值 14px，页脚 `.86rem`。
     条形图行高、基线、标签截断阈值在 `render.js` 的 `barSvg()` 里配套调整，
-    改字号时两处必须同步，否则文字与条形会错位。拆两页后当前版本号：
-    `stats.css?v=7`、`render.js?v=10`、`unlock.js?v=4`、`view.js?v=1`，
+    改字号时两处必须同步，否则文字与条形会错位。当前版本号：
+    `stats.css?v=7`、`render.js?v=11`、`unlock.js?v=4`、`view.js?v=1`，
     递增绕开缓存。导出 HTML 实时 fetch 该 CSS 内联，网页/下载同效。
+  - **周期聚合（2026-12-13 新增）**：显示页「周期聚合」面板支持
+    按周 / 月 / 年 / 全部切换（按钮 `data-gran`，默认按月），核心是
+    `render.js` 的 `aggregateBy(days, gran)`：PV 与页面数按周期求和、日均取
+    `round(PV/天数)`；ISO 周用周四归属法（`isoWeekKey()`，纯 UTC 计算不受本地
+    时区影响）；维度明细把周期内各日 `parseReport()` 的结果按 label 累加
+    （性能 perf 是毫秒数、不可相加，不纳入聚合）。聚合面板复用 `barSvg()` /
+    `donutBlock()` / `panel()`，全部 `<div>`；切换只重绘 `#stats-agg-body`，
+    不改报表 DOM 结构。导出 HTML 会带上当前选中的聚合视图。
   - **面板标签禁用 `<section>`（2026-12-11 二次修复）**：拆两页后显示页仍重叠，
     根因是主题 `_sass/minimal-light.scss` 的元素选择器
     `section { width:650px; float:right; padding-top:4em; ... }`（桌面 >960px 生效），
