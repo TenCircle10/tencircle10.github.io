@@ -45,7 +45,7 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
        少引它，点明暗开关只会换图标、页面底色不动 —— 三页必须都引。 -->
   <link rel="stylesheet" href="/assets/css/publications.css?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="/assets/css/notes.css?v={{ site.time | date: '%s' }}">
-  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261214a">
+  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261214b">
 </head>
 <body>
 
@@ -325,6 +325,11 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
         <button type="button" class="quiz-chip" data-filter="type" data-value="numeric">数值</button>
         <button type="button" class="quiz-chip" data-filter="type" data-value="match">匹配</button>
       </div>
+      <div class="quiz-chip-group" role="group" aria-label="科目" data-filter-row="subject" hidden>
+        <button type="button" class="quiz-chip is-active" data-filter="subject" data-value="">全部</button>
+        <button type="button" class="quiz-chip" data-filter="subject" data-value="ai">人工智能</button>
+        <button type="button" class="quiz-chip" data-filter="subject" data-value="cs">计算机基础</button>
+      </div>
       <div class="quiz-chip-group" role="group" aria-label="附加筛选">
         <button type="button" class="quiz-chip" data-filter="img">含图</button>
         <button type="button" class="quiz-chip" data-filter="solution">有详解</button>
@@ -478,7 +483,7 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
 </main>
 
 <script src="/assets/quiz/questions.js"></script>
-<script src="/assets/quiz/app.js?v=4"></script>
+<script src="/assets/quiz/app.js?v=5"></script>
 <!-- 主题切换事件绑定：多入口（首页设置行 / 工具栏），脚本必须照常加载 -->
 {% include theme-toggle-script.html %}
 {% include back-nav.html %}

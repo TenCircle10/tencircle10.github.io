@@ -831,6 +831,16 @@ html[data-quiz-slow-seen] .quiz-home-tip {
   color: var(--q-accent);
 }
 
+/* 科目徽章：人工智能 vs 计算机基础，两色区分，扫一眼就知道题属哪一类 */
+.quiz-badge--subject-ai {
+  background-color: var(--q-accent-soft);
+  color: var(--q-accent);
+}
+.quiz-badge--cs {
+  background-color: var(--q-ok-soft);
+  color: var(--q-ok);
+}
+
 /* AI 解析标注：放在详解末尾，胶囊包裹、小字弱化；
    不与正文抢注意力，但读者能一眼看出这段解析是 AI 生成的。 */
 .quiz-badge--ai {

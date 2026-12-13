@@ -362,6 +362,11 @@ sitemap: false
         <button type="button" class="quiz-chip" data-filter="type" data-value="numeric">数值</button>
         <button type="button" class="quiz-chip" data-filter="type" data-value="match">匹配</button>
       </div>
+      <div class="quiz-chip-group" role="group" aria-label="科目" data-filter-row="subject" hidden>
+        <button type="button" class="quiz-chip is-active" data-filter="subject" data-value="">全部</button>
+        <button type="button" class="quiz-chip" data-filter="subject" data-value="ai">人工智能</button>
+        <button type="button" class="quiz-chip" data-filter="subject" data-value="cs">计算机基础</button>
+      </div>
       <div class="quiz-chip-group" role="group" aria-label="附加筛选">
         <button type="button" class="quiz-chip" data-filter="img">含图</button>
         <button type="button" class="quiz-chip" data-filter="solution">有详解</button>
@@ -516,7 +521,7 @@ sitemap: false
 <!-- 数据文件：换题库时改这里的 src，或指向自己的 questions.js -->
 <script src="__DATA_SRC__"></script>
 <!-- 共享引擎；同一份可服务多个题库 -->
-<script src="/assets/quiz/app.js?v=4"></script>
+<script src="/assets/quiz/app.js?v=5"></script>
 <!-- 主题切换事件绑定：首页设置行与工具栏的 [data-theme-toggle] 都靠它 -->
 {% include theme-toggle-script.html %}
 {% include back-nav.html %}

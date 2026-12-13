@@ -58,6 +58,8 @@
   if (!DATA || !DATA.questions || !DATA.questions.length) return;
 
   var QS = DATA.questions;
+  // 题库是否带科目分类：只要有一条题有 subject 就启用，机械题库自动关闭
+  var HAS_SUBJECT = QS.some(function (q) { return q.subject === "ai" || q.subject === "cs"; });
   var IMG_PREFIX = CONFIG.imgPrefix;
   var WRONG_KEY = CONFIG.storageWrong;
   var MARKS_KEY = CONFIG.storageMarks;
@@ -68,6 +70,9 @@
   var INTRO_LIMIT = 3;   // 引导自动出现 3 次，之后只从首页「项目简介」手动打开
 
   var TYPE_LABEL = CONFIG.labels;
+  // 题库类别标签：只有数据带 subject 字段的题库（AI 题库）才用得到，
+  // 机械题库无此字段，筛选行会被 bindFilters 自动隐藏。
+  var SUBJECT_LABEL = { ai: "人工智能", cs: "计算机基础" };
 
   /* ---------------------------- 题目索引 ---------------------------- */
 
@@ -188,6 +193,16 @@
       if (q.options[i].imgs && q.options[i].imgs.length) return true;
     }
     return false;
+  }
+
+  // 科目徽章：题库带 subject 字段且值合法时，返回一个胶囊元素（AI/计算机基础分色）；
+  // 机械题库无此字段，返回 null，题卡/搜索卡都不显示，避免无关标签。
+  function subjectBadge(q) {
+    if (!q.subject) return null;
+    var label = SUBJECT_LABEL[q.subject];
+    if (!label) return null;
+    var cls = q.subject === "cs" ? "quiz-badge quiz-badge--cs" : "quiz-badge quiz-badge--subject-ai";
+    return ce("span", cls, label);
   }
 
   function hasSolution(q) {
@@ -1174,6 +1189,7 @@
     view: "home",        // home | practice | search | records | session | list
     mode: "practice",    // 兼容旧逻辑：practice | search
     type: "",
+    subject: "",         // 科目筛选："" 全部 | ai 人工智能 | cs 计算机基础
     onlyImg: false,
     onlySolution: false,
     onlyWrong: false,
@@ -1399,6 +1415,7 @@
     } else {
       state.pool = QS.filter(function (q) {
         if (state.type && q.type !== state.type) return false;
+        if (state.subject && q.subject !== state.subject) return false;
         if (state.onlyImg && !hasImgs(q)) return false;
         if (state.onlySolution && !hasSolution(q)) return false;
         if (state.onlyWrong && !state.wrong[q.id]) return false;
@@ -1429,6 +1446,7 @@
   function buildPoolById(id) {
     state.paper = null;
     state.type = "";
+    state.subject = "";
     state.onlyImg = false;
     state.onlySolution = false;
     state.onlyWrong = false;
@@ -1606,6 +1624,8 @@
     } else {
       meta.appendChild(ce("span", "quiz-badge", TYPE_LABEL[q.type] || q.type));
     }
+    var subjBadge = subjectBadge(q);
+    if (subjBadge) meta.appendChild(subjBadge);
     if (hasImgs(q)) meta.appendChild(ce("span", "quiz-badge", "含图"));
     var famSize = groupSize(q);
     if (famSize > 1) {
@@ -2114,6 +2134,11 @@
     var host = $("quiz-filters");
     if (!host) return;
 
+    // 分类筛选只在「数据带 subject 字段」的题库出现（AI 题库有、机械题库无）。
+    // 这样同一套引擎服务多个题库时，机械题库不会冒出「人工智能/计算机基础」这类无关选项。
+    var subjRow = host.querySelector("[data-filter-row='subject']");
+    if (subjRow) subjRow.hidden = !HAS_SUBJECT;
+
     // 折叠开关与 chip 点在同一容器里，先判开关再判 chip，避免两个监听互相误触
     var toggle = $("quiz-filters-toggle");
     if (toggle) {
@@ -2136,6 +2161,8 @@
 
       if (filter === "type") {
         state.type = state.type === value ? "" : value;
+      } else if (filter === "subject") {
+        state.subject = state.subject === value ? "" : value;
       } else if (filter === "img") {
         state.onlyImg = !state.onlyImg;
       } else if (filter === "solution") {
@@ -2322,6 +2349,7 @@
       var v = chips[i].getAttribute("data-value") || "";
       var on = false;
       if (f === "type") on = state.type === v;
+      else if (f === "subject") on = state.subject === v;
       else if (f === "img") on = state.onlyImg;
       else if (f === "solution") on = state.onlySolution;
       else if (f === "wrong") on = state.onlyWrong;
@@ -2346,6 +2374,7 @@
 
     var parts = [];
     if (state.type) parts.push(TYPE_LABEL[state.type] || state.type);
+    if (state.subject) parts.push(SUBJECT_LABEL[state.subject] || state.subject);
     if (state.onlyImg) parts.push("含图");
     if (state.onlySolution) parts.push("有详解");
     if (state.onlyWrong) parts.push("错题");
@@ -2361,6 +2390,7 @@
 
   function clearFilters() {
     state.type = "";
+    state.subject = "";
     state.onlyImg = false;
     state.onlySolution = false;
     state.onlyWrong = false;
@@ -2590,6 +2620,8 @@
     var meta = ce("span", "quiz-result-meta");
     meta.appendChild(ce("span", null, "第 " + q.no + " 题"));
     meta.appendChild(ce("span", "quiz-badge", TYPE_LABEL[q.type] || q.type));
+    var subjBadge = subjectBadge(q);
+    if (subjBadge) meta.appendChild(subjBadge);
     if (hasImgs(q)) meta.appendChild(ce("span", "quiz-badge", "含图"));
     if (visuallyAmbiguous(q)) {
       meta.appendChild(ce("span", "quiz-badge quiz-badge--warn", "同题干·选项不同"));
@@ -3889,6 +3921,7 @@
         params.push("seed=" + state.paper.seed);
       } else {
         if (state.type) params.push("type=" + encodeURIComponent(state.type));
+        if (state.subject) params.push("subject=" + encodeURIComponent(state.subject));
         if (state.onlyImg) params.push("img=1");
         if (state.onlySolution) params.push("sol=1");
         if (state.onlyWrong) params.push("wrong=1");
@@ -3936,6 +3969,7 @@
     var p = readUrl();
 
     if (p.type) state.type = p.type;
+    if (p.subject === "ai" || p.subject === "cs") state.subject = p.subject;
     if (p.img === "1") state.onlyImg = true;
     if (p.sol === "1") state.onlySolution = true;
     if (p.wrong === "1") state.onlyWrong = true;
