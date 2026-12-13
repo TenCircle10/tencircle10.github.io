@@ -1322,6 +1322,16 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   （下一节的有损压缩结论只针对原图，缩略图是另一条链路，不影响放大看细节）。
 - 搜索结果最多渲染 60 条（`CONFIG.searchLimit`），命中更多时摘要写「显示前 60 条」
   并给出真实命中数；同分按题号排序，同一关键词的结果顺序稳定。
+- **搜索预热（2026-12-13）**：两处卡顿提前消化。① `warmSearchIndex()` 在 `init()`
+  末尾用 `requestIdleCallback`（无则 `setTimeout 200`）闲时预建 bigram 倒排索引，
+  首次点「搜索」不再遍历全库顿一下；`buildSearchIndex()` 自带幂等，`setView` 里
+  那次调用直接返回。② `prewarmResultThumbs()` 在 `doSearch()` 拿到命中后、渲染
+  卡片前，把前 `THUMB_WARM=12` 条结果的缩略图用 `new Image()` 拉进缓存——
+  取图用与 `resultCard` 同一个 `thumbOf(q)`，确保预热的就是卡片真正要显示那张，
+  路径经 `thumbSrc()` 与 `thumbImgEl()` 一致才能命中，消除首屏白块；
+  `warmThumbs` 去重、省流量/2G 跳过。改缩略图路径时两处必须一起改。
+- **引擎版本号**：三个题库页（含模板）的 `app.js` 统一带 `?v=N`，改动引擎后递增
+  三处绕缓存；当前 `app.js?v=2`。
 - **搜索结果卡右上角可直接收藏**（`markButton(q, true)` 图标按钮）：嵌在 `.quiz-result`
   而非 `.quiz-result-head`（后者是 button，不能嵌套按钮）。所有带同一 `data-mark-id`
   的按钮靠 `toggleMark()` 一起同步，搜索页与刷题页收藏状态永远一致。

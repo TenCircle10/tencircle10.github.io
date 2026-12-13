@@ -253,20 +253,26 @@
     return img;
   }
 
+  // 缩略图路径拼装抽出来，渲染与预热共用，保证两处 URL 完全一致（预热命中缓存的前提）
+  function thumbSrc(name) {
+    var base = String(name || "");
+    var dot = base.lastIndexOf(".");
+    var small = dot > 0 ? base.slice(0, dot) + ".jpg" : base + ".jpg";
+    return { thumb: IMG_PREFIX + "thumb/" + small, full: IMG_PREFIX + base };
+  }
+
   // 搜索结果缩略图：加载 img/thumb/ 下的小 JPEG（显示框只有 76×58，原图整页 PNG
   // 单张可达几百 KB，60 条结果并发拉原图是搜索卡顿的主因）。缩略图缺失时回退原图。
   // 放大查看走展开预览里的完整图，缩略图本身不放大，和原来行为一致。
   function thumbImgEl(name, cls) {
     var img = ce("img", cls || "quiz-img");
-    var base = String(name || "");
-    var dot = base.lastIndexOf(".");
-    var small = dot > 0 ? base.slice(0, dot) + ".jpg" : base + ".jpg";
-    img.src = IMG_PREFIX + "thumb/" + small;
+    var src = thumbSrc(name);
+    img.src = src.thumb;
     img.alt = "";
     img.loading = "lazy";
     img.decoding = "async";
     img.addEventListener("error", function () {
-      if (img.src !== IMG_PREFIX + base) img.src = IMG_PREFIX + base;
+      if (img.src !== src.full) img.src = src.full;
     });
     return img;
   }
@@ -2422,6 +2428,39 @@
     state.searchIndex = idx;
   }
 
+  /* -------------------- 搜索预热 --------------------
+     两个卡顿点提前消化：
+     ① 索引：首次点「搜索」时才建 bigram 索引（遍历全部题）会顿一下，
+        这里在页面空闲时先建好；setView 里那次调用因幂等会直接返回。
+     ② 缩略图：结果卡片是 loading="lazy"，插入 DOM 后才发请求、首屏白一块。
+        doSearch 拿到命中后先把前若干张缩略图用 new Image() 拉进缓存，
+        等卡片真正插入时直接命中，不再白。走 thumbSrc 拼同一路径，确保命中。
+     省流量 / 2G 下不做缩略图预热，按需加载更划算；索引是纯本地计算，照常预建。 */
+  function warmSearchIndex() {
+    if (state.searchIndex) return;
+    var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 200); };
+    idle(function () { buildSearchIndex(); });
+  }
+
+  var THUMB_WARM = 12;   // 预热前若干条结果的缩略图（首屏可见范围）
+  var warmThumbs = {};   // 已预热过的缩略图 src
+  function prewarmResultThumbs(hits) {
+    if (!hits || !hits.length) return;
+    var conn = navigator.connection;
+    if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ""))) return;
+    hits.slice(0, THUMB_WARM).forEach(function (hit) {
+      // 用与 resultCard 同一个 thumbOf，确保预热的就是卡片真正要显示的那张
+      var name = thumbOf(hit.q);
+      if (!name) return;
+      var src = thumbSrc(name).thumb;
+      if (warmThumbs[src]) return;
+      warmThumbs[src] = 1;
+      var img = new Image();
+      img.decoding = "async";
+      img.src = src;
+    });
+  }
+
   function doSearch(text) {
     var query = String(text || "").trim();
     var host = $("quiz-search-results");
@@ -2481,6 +2520,9 @@
 
     var total = ranked.length;
     var hits = ranked.slice(0, SEARCH_LIMIT);
+
+    // 边渲染边预热首屏结果涉及的缩略图，让卡片插入时图片已在缓存里
+    prewarmResultThumbs(hits);
 
     if (!hits.length) {
       var hints = CONFIG.searchHints.split(/[、,，]/).map(function (x) {
@@ -3893,6 +3935,10 @@
     updateHome();
     updatePaperTotal();
     updateTimerUi();
+
+    // 闲时预建搜索索引：用户还没点「搜索」就先把分词倒排表备好，
+    // 首次进搜索页不再卡一下（buildSearchIndex 自带幂等，重复调用无副作用）
+    warmSearchIndex();
 
     if (wantTarget && !targetId) {
       setView("home");   // 失效 ID：留在首页，让提示可见
