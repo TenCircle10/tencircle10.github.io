@@ -209,21 +209,18 @@
         esc(p.d.date) + " · PV " + esc(p.v) + "</title></rect>";
     }).join("");
 
-    /* 平滑折线：用相邻点中点做二次贝塞尔控制点，视觉柔和且不过冲 */
-    function smoothPath(p) {
-      if (p.length === 1) return "M " + p[0].x + " " + p[0].y;
+    /* 纯折线：直线段依次连接各点，不做平滑（平滑曲线待数据量足够再启用） */
+    function linePath(p) {
+      if (!p.length) return "";
       var s = "M " + p[0].x + " " + p[0].y;
       for (var i = 1; i < p.length; i++) {
-        var mx = (p[i - 1].x + p[i].x) / 2;
-        s += " Q " + mx + " " + p[i - 1].y + " " + mx + " " + (p[i - 1].y + p[i].y) / 2;
+        s += " L " + p[i].x + " " + p[i].y;
       }
-      var last = p[p.length - 1];
-      s += " T " + last.x + " " + last.y;
       return s;
     }
-    var line = smoothPath(pts);
+    var line = linePath(pts);
 
-    /* 柱顶数值标注：按可用宽度算步长，标签间隔至少 30px 防重叠，最新点始终标注 */
+    /* 数值标注：按可用宽度算步长，标签间隔至少 30px 防重叠，最新点始终标注 */
     var maxLabels = Math.max(2, Math.floor(iw / 30));
     var labelStep = Math.ceil(n / maxLabels);
     var marks = "";
