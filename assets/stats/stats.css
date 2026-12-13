@@ -394,7 +394,12 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
 .stats-svg-value { fill: var(--stats-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .stats-bar-track { fill: var(--stats-card-2); }
 
-/* 趋势图：平滑曲线、数据点、点上数值标注 */
+/* 趋势图：柱状 + 平滑折线组合、数据点、柱顶数值标注 */
+.stats-trend-bar {
+  stroke: var(--stats-accent);
+  stroke-opacity: .28;
+  stroke-width: 1;
+}
 .stats-trend-line {
   fill: none;
   stroke: var(--stats-accent);
@@ -410,13 +415,19 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
 }
 .stats-dot:hover { r: 5; }
 .stats-dot--last { stroke-width: 2.5; }
+/* 描边垫底让数字压在柱顶/折线上仍清晰可读 */
 .stats-point-value {
-  fill: var(--stats-muted);
+  fill: var(--stats-text);
+  stroke: var(--stats-card);
+  stroke-width: 2.5px;
+  paint-order: stroke fill;
+  stroke-linejoin: round;
   font-size: 12px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .stats-point-value--last {
-  fill: var(--stats-text);
+  fill: var(--stats-accent);
   font-size: 13.5px;
   font-weight: 700;
 }

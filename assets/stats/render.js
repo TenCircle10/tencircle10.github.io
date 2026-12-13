@@ -176,7 +176,7 @@
 
   function trendSvg(days) {
     if (!days.length) return '<p class="stats-empty">暂无趋势数据</p>';
-    var W = 720, H = 260, PL = 46, PR = 16, PT = 34, PB = 34;
+    var W = 720, H = 280, PL = 46, PR = 16, PT = 44, PB = 34;
     var iw = W - PL - PR, ih = H - PT - PB;
     var n = days.length;
     var max = 0;
@@ -185,11 +185,12 @@
 
     function x(i) { return PL + (n === 1 ? iw / 2 : i * iw / (n - 1)); }
     function y(v) { return PT + ih - (v / max) * ih; }
+    var baseY = PT + ih;
 
     /* 五条淡网格线，让数值更易对齐 */
     var grid = "";
     [0, 0.25, 0.5, 0.75, 1].forEach(function (f) {
-      var gy = PT + ih * (1 - f);
+      var gy = baseY - ih * f;
       grid += '<line class="stats-svg-grid' + (f === 0 ? ' stats-svg-grid--base' : '') +
         '" x1="' + PL + '" y1="' + gy + '" x2="' + (W - PR) + '" y2="' + gy + '"></line>' +
         '<text class="stats-svg-axis" x="' + (PL - 9) + '" y="' + (gy + 4) +
@@ -198,7 +199,17 @@
 
     var pts = days.map(function (d, i) { return { x: x(i), y: y(int(d.pv)), v: int(d.pv), d: d }; });
 
-    /* 平滑曲线：用相邻点中点做二次贝塞尔控制点，视觉柔和且不过冲 */
+    /* 柱状图：槽宽自适应，柱子最多 34px；PV 为 0 时留 2px 可见底边 */
+    var slot = n > 1 ? iw / (n - 1) : iw;
+    var barW = Math.max(3, Math.min(34, slot * 0.6));
+    var bars = pts.map(function (p) {
+      var h = Math.max(p.v > 0 ? 2 : 0, baseY - p.y);
+      return '<rect class="stats-trend-bar" x="' + (p.x - barW / 2) + '" y="' + p.y +
+        '" width="' + barW + '" height="' + h + '" rx="3" style="fill:url(#statsTrendBar)"><title>' +
+        esc(p.d.date) + " · PV " + esc(p.v) + "</title></rect>";
+    }).join("");
+
+    /* 平滑折线：用相邻点中点做二次贝塞尔控制点，视觉柔和且不过冲 */
     function smoothPath(p) {
       if (p.length === 1) return "M " + p[0].x + " " + p[0].y;
       var s = "M " + p[0].x + " " + p[0].y;
@@ -211,17 +222,15 @@
       return s;
     }
     var line = smoothPath(pts);
-    var area = line + " L " + pts[n - 1].x + " " + (PT + ih) +
-      " L " + pts[0].x + " " + (PT + ih) + " Z";
 
-    /* 点 + 数值标注：点少时全标，点多时每隔几个标一次防止文字挤成一团；
-       最新点始终标注并加重显示。标注统一放在点上方，紧贴上移。 */
-    var labelStep = n <= 8 ? 1 : n <= 16 ? 2 : Math.ceil(n / 8);
+    /* 柱顶数值标注：按可用宽度算步长，标签间隔至少 30px 防重叠，最新点始终标注 */
+    var maxLabels = Math.max(2, Math.floor(iw / 30));
+    var labelStep = Math.ceil(n / maxLabels);
     var marks = "";
     pts.forEach(function (p, i) {
       var last = i === n - 1;
       marks += '<circle class="stats-dot' + (last ? ' stats-dot--last' : '') +
-        '" cx="' + p.x + '" cy="' + p.y + '" r="' + (last ? 5 : 3.5) +
+        '" cx="' + p.x + '" cy="' + p.y + '" r="' + (last ? 4.5 : 3) +
         '"><title>' + esc(p.d.date) + " · PV " + esc(p.v) + "</title></circle>";
       if (last || i % labelStep === 0) {
         marks += '<text class="stats-point-value' + (last ? ' stats-point-value--last' : '') +
@@ -237,12 +246,11 @@
         '" text-anchor="middle">' + esc(shortDate(d.date)) + "</text>";
     }).join("");
 
-    return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="每日浏览量趋势">' +
-      '<defs><linearGradient id="statsTrendFill" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0%" style="stop-color:var(--stats-accent);stop-opacity:.34"></stop>' +
-      '<stop offset="100%" style="stop-color:var(--stats-accent);stop-opacity:0"></stop>' +
-      "</linearGradient></defs>" + grid +
-      '<path d="' + area + '" style="fill:url(#statsTrendFill)"></path>' +
+    return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="每日浏览量柱状与折线趋势">' +
+      '<defs><linearGradient id="statsTrendBar" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" style="stop-color:var(--stats-accent);stop-opacity:.5"></stop>' +
+      '<stop offset="100%" style="stop-color:var(--stats-accent);stop-opacity:.1"></stop>' +
+      "</linearGradient></defs>" + grid + bars +
       '<path d="' + line + '" class="stats-trend-line"></path>' +
       marks + labels + "</svg>";
   }
