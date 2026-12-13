@@ -176,7 +176,7 @@
 
   function trendSvg(days) {
     if (!days.length) return '<p class="stats-empty">暂无趋势数据</p>';
-    var W = 720, H = 220, PL = 42, PR = 14, PT = 18, PB = 30;
+    var W = 720, H = 260, PL = 46, PR = 16, PT = 34, PB = 34;
     var iw = W - PL - PR, ih = H - PT - PB;
     var n = days.length;
     var max = 0;
@@ -186,41 +186,65 @@
     function x(i) { return PL + (n === 1 ? iw / 2 : i * iw / (n - 1)); }
     function y(v) { return PT + ih - (v / max) * ih; }
 
+    /* 五条淡网格线，让数值更易对齐 */
     var grid = "";
-    [0, 0.5, 1].forEach(function (f) {
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (f) {
       var gy = PT + ih * (1 - f);
-      grid += '<line class="stats-svg-grid" x1="' + PL + '" y1="' + gy + '" x2="' +
-        (W - PR) + '" y2="' + gy + '"></line>' +
-        '<text class="stats-svg-axis" x="' + (PL - 8) + '" y="' + (gy + 4) +
+      grid += '<line class="stats-svg-grid' + (f === 0 ? ' stats-svg-grid--base' : '') +
+        '" x1="' + PL + '" y1="' + gy + '" x2="' + (W - PR) + '" y2="' + gy + '"></line>' +
+        '<text class="stats-svg-axis" x="' + (PL - 9) + '" y="' + (gy + 4) +
         '" text-anchor="end">' + Math.round(max * f) + "</text>";
     });
 
-    var pts = days.map(function (d, i) { return x(i) + "," + y(int(d.pv)); });
-    var area = "M " + PL + " " + (PT + ih) + " L " + pts.join(" L ") +
-      " L " + x(n - 1) + " " + (PT + ih) + " Z";
-    var dots = days.map(function (d, i) {
-      var last = i === n - 1;
-      return '<circle cx="' + x(i) + '" cy="' + y(int(d.pv)) + '" r="' +
-        (last ? 4.5 : 3) + '" style="fill:var(--stats-accent);stroke:var(--stats-card)" stroke-width="' +
-        (last ? 2 : 1) + '"><title>' + esc(d.date) + " · PV " + esc(d.pv) + "</title></circle>";
-    }).join("");
+    var pts = days.map(function (d, i) { return { x: x(i), y: y(int(d.pv)), v: int(d.pv), d: d }; });
 
+    /* 平滑曲线：用相邻点中点做二次贝塞尔控制点，视觉柔和且不过冲 */
+    function smoothPath(p) {
+      if (p.length === 1) return "M " + p[0].x + " " + p[0].y;
+      var s = "M " + p[0].x + " " + p[0].y;
+      for (var i = 1; i < p.length; i++) {
+        var mx = (p[i - 1].x + p[i].x) / 2;
+        s += " Q " + mx + " " + p[i - 1].y + " " + mx + " " + (p[i - 1].y + p[i].y) / 2;
+      }
+      var last = p[p.length - 1];
+      s += " T " + last.x + " " + last.y;
+      return s;
+    }
+    var line = smoothPath(pts);
+    var area = line + " L " + pts[n - 1].x + " " + (PT + ih) +
+      " L " + pts[0].x + " " + (PT + ih) + " Z";
+
+    /* 点 + 数值标注：点少时全标，点多时每隔几个标一次防止文字挤成一团；
+       最新点始终标注并加重显示。标注统一放在点上方，紧贴上移。 */
+    var labelStep = n <= 8 ? 1 : n <= 16 ? 2 : Math.ceil(n / 8);
+    var marks = "";
+    pts.forEach(function (p, i) {
+      var last = i === n - 1;
+      marks += '<circle class="stats-dot' + (last ? ' stats-dot--last' : '') +
+        '" cx="' + p.x + '" cy="' + p.y + '" r="' + (last ? 5 : 3.5) +
+        '"><title>' + esc(p.d.date) + " · PV " + esc(p.v) + "</title></circle>";
+      if (last || i % labelStep === 0) {
+        marks += '<text class="stats-point-value' + (last ? ' stats-point-value--last' : '') +
+          '" x="' + p.x + '" y="' + (p.y - 11) + '" text-anchor="middle">' + p.v + "</text>";
+      }
+    });
+
+    /* X 轴日期标签最多 6 个 */
     var step = Math.ceil(n / 6);
     var labels = days.map(function (d, i) {
       if (i % step !== 0 && i !== n - 1) return "";
-      return '<text class="stats-svg-axis" x="' + x(i) + '" y="' + (H - 8) +
+      return '<text class="stats-svg-axis" x="' + x(i) + '" y="' + (H - 10) +
         '" text-anchor="middle">' + esc(shortDate(d.date)) + "</text>";
     }).join("");
 
     return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="每日浏览量趋势">' +
       '<defs><linearGradient id="statsTrendFill" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0%" style="stop-color:var(--stats-accent);stop-opacity:.28"></stop>' +
+      '<stop offset="0%" style="stop-color:var(--stats-accent);stop-opacity:.34"></stop>' +
       '<stop offset="100%" style="stop-color:var(--stats-accent);stop-opacity:0"></stop>' +
       "</linearGradient></defs>" + grid +
       '<path d="' + area + '" style="fill:url(#statsTrendFill)"></path>' +
-      '<path d="M ' + pts.join(" L ") +
-      '" style="fill:none;stroke:var(--stats-accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"></path>' +
-      dots + labels + "</svg>";
+      '<path d="' + line + '" class="stats-trend-line"></path>' +
+      marks + labels + "</svg>";
   }
 
   function barSvg(rows, limit) {
@@ -319,6 +343,14 @@
     return '<div class="stats-table-wrap">' + h + "</tbody></table></div>";
   }
 
+  /* 兜底：旧密文里的日报 HTML 是早期 mdToHtml 转的，开头带一段由 YAML front
+     matter 变成的 <p>---</p><p>layout: ...</p>…<p>---</p>，展开会看到原始配置。
+     这里在渲染前剥掉这段（从首个 --- 到收尾 ---），新密文已无此问题。 */
+  function stripFrontMatter(html) {
+    if (!html) return html;
+    return html.replace(/^\s*<p>\s*---\s*<\/p>(?:[\s\S]*?<p>\s*---\s*<\/p>)?/, "");
+  }
+
   function reports(days) {
     var list = days.slice().reverse();
     if (!list.length) return '<p class="stats-empty">暂无报告</p>';
@@ -326,7 +358,7 @@
       return '<details class="stats-report"><summary><span>' + esc(d.date) +
         "</span><span>PV " + esc(d.pv) + (d.uv == null ? "" : " · UV " + esc(d.uv)) +
         '</span></summary><div class="stats-report__body">' +
-        (d.report_html || '<p class="stats-empty">（当天无明细）</p>') +
+        (stripFrontMatter(d.report_html) || '<p class="stats-empty">（当天无明细）</p>') +
         "</div></details>";
     }).join("");
   }

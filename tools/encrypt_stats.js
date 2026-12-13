@@ -60,6 +60,13 @@ function mdToHtml(md) {
   const lines = md.split(/\r?\n/);
   const out = [];
   let i = 0;
+  // 跳过开头的 YAML front matter（--- 包裹的 layout/title/permalink 等配置）。
+  // 这些是 Jekyll 用的元数据，不是报表正文，渲染出来就是「看到原数据」。
+  if (lines[0] && lines[0].trim() === "---") {
+    i = 1;
+    while (i < lines.length && lines[i].trim() !== "---") i++;
+    if (i < lines.length) i++;   // 越过收尾的 ---
+  }
   while (i < lines.length) {
     const line = lines[i].replace(/\s+$/, "");
     if (!line) { i++; continue; }

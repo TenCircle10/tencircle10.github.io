@@ -388,10 +388,38 @@ html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
 }
 
 .stats-svg-grid { stroke: var(--stats-grid-line); stroke-width: 1; }
+.stats-svg-grid--base { stroke: var(--stats-muted); stroke-opacity: .45; }
 .stats-svg-axis { fill: var(--stats-muted); font-size: 13px; }
 .stats-svg-label { fill: var(--stats-text); font-size: 14px; }
 .stats-svg-value { fill: var(--stats-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .stats-bar-track { fill: var(--stats-card-2); }
+
+/* 趋势图：平滑曲线、数据点、点上数值标注 */
+.stats-trend-line {
+  fill: none;
+  stroke: var(--stats-accent);
+  stroke-width: 2.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.stats-dot {
+  fill: var(--stats-accent);
+  stroke: var(--stats-card);
+  stroke-width: 1.5;
+  transition: r .15s ease;
+}
+.stats-dot:hover { r: 5; }
+.stats-dot--last { stroke-width: 2.5; }
+.stats-point-value {
+  fill: var(--stats-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.stats-point-value--last {
+  fill: var(--stats-text);
+  font-size: 13.5px;
+  font-weight: 700;
+}
 
 .stats-empty {
   margin: 6px 0 !important;

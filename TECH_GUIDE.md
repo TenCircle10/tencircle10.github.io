@@ -1663,8 +1663,18 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     图例/表格 `.92rem`，SVG 轴 13px、标签/数值 14px，页脚 `.86rem`。
     条形图行高、基线、标签截断阈值在 `render.js` 的 `barSvg()` 里配套调整，
     改字号时两处必须同步，否则文字与条形会错位。当前版本号：
-    `stats.css?v=7`、`render.js?v=11`、`unlock.js?v=4`、`view.js?v=1`，
+    `stats.css?v=8`、`render.js?v=12`、`unlock.js?v=4`、`view.js?v=1`，
     递增绕开缓存。导出 HTML 实时 fetch 该 CSS 内联，网页/下载同效。
+  - **趋势图美化（2026-12-13）**：`trendSvg()` 用相邻点中点做二次贝塞尔
+    画平滑曲线（不额外引库），五条淡网格线，数据点上方标 PV 数值——点少全标、
+    点多按 `labelStep` 隔点标防挤，最新点加重显示。样式在 `stats.css` 的
+    `.stats-trend-line` / `.stats-dot` / `.stats-point-value`。
+  - **日报 front matter 不入库正文（2026-12-13）**：日报 MD 开头是 Jekyll
+    front matter（`---` 包裹），早期 `mdToHtml()` 逐行转换时把它当正文渲染，
+    展开「全部日报」会看到 `---`/`layout: note` 等原始配置。生成端
+    `encrypt_stats.js` 的 `mdToHtml()` 开头跳过 `---…---` 块；渲染端
+    `render.js` 的 `reports()` 用 `stripFrontMatter()` 兜底剥掉旧密文里已带
+    的那段（正则匹配首尾 `<p>---</p>`），不用重新加密也能干净显示。
   - **周期聚合（2026-12-13 新增）**：显示页「周期聚合」面板支持
     按周 / 月 / 年 / 全部切换（按钮 `data-gran`，默认按月），核心是
     `render.js` 的 `aggregateBy(days, gran)`：PV 与页面数按周期求和、日均取

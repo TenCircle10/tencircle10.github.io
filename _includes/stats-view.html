@@ -3,7 +3,7 @@
      view.js 收到后调用 render.js 渲染。这样显示页是干净的独立网址，
      登录态的 DOM 与样式不会干扰图表布局，也绕开了旧 CSS 的缓存。
      直接访问本页（无 opener / 未传数据）只显示提示，不泄露任何统计数字。 -->
-<link rel="stylesheet" href="/assets/stats/stats.css?v=7">
+<link rel="stylesheet" href="/assets/stats/stats.css?v=8">
 
 <div class="stats-shell">
   <div id="stats-wait" class="stats-wait">
@@ -19,5 +19,5 @@
   <div id="stats-view" hidden></div>
 </div>
 
-<script src="/assets/stats/render.js?v=11"></script>
+<script src="/assets/stats/render.js?v=12"></script>
 <script src="/assets/stats/view.js?v=1"></script>
