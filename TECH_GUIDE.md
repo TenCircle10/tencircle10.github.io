@@ -1330,8 +1330,14 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   取图用与 `resultCard` 同一个 `thumbOf(q)`，确保预热的就是卡片真正要显示那张，
   路径经 `thumbSrc()` 与 `thumbImgEl()` 一致才能命中，消除首屏白块；
   `warmThumbs` 去重、省流量/2G 跳过。改缩略图路径时两处必须一起改。
+- **搜索一键回顶（2026-12-13）**：搜索结果区的 `#quiz-search-top` 复用 `notes.css`
+  的 `.back-to-top` 样式（题库页已引 `notes.css`，**不重写 CSS**；笔记页那套在同文件，
+  题库页未引 fixed-fallback，无冲突）。`bindSearchBackTop()` 绑滚动与点击，
+  `syncSearchTop()` 按 `state.view === "search" && scrollY > 300` 切换 `is-visible`，
+  并由 `setView` 末尾调用——离开搜索页立即隐藏，刷题页不显示（有底栏、翻题本就回顶）。
+  三页 HTML 都要加这个按钮（放搜索区内）；SVG 图标与笔记页 `note.html` 那份一致。
 - **引擎版本号**：三个题库页（含模板）的 `app.js` 统一带 `?v=N`，改动引擎后递增
-  三处绕缓存；当前 `app.js?v=2`。
+  三处绕缓存；当前 `app.js?v=3`。
 - **搜索结果卡右上角可直接收藏**（`markButton(q, true)` 图标按钮）：嵌在 `.quiz-result`
   而非 `.quiz-result-head`（后者是 button，不能嵌套按钮）。所有带同一 `data-mark-id`
   的按钮靠 `toggleMark()` 一起同步，搜索页与刷题页收藏状态永远一致。

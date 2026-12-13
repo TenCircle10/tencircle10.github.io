@@ -2216,6 +2216,7 @@
     updateHome();
     updateTimerUi();
     syncUrl();
+    syncSearchTop();   // 回顶按钮只在搜索页显示，切页立即重判
   }
 
   function updatePaperUi() {
@@ -3165,7 +3166,29 @@
       run();
     });
 
+    // 搜索结果一键回顶：复用笔记页 .back-to-top 的显隐样式（notes.css 题库页已引），
+    // 具体绑定见 bindSearchBackTop()，显隐状态由 setView 调用 syncSearchTop() 同步。
+    bindSearchBackTop();
+
     syncChrome();
+  }
+
+  // 搜索页回顶按钮：只在搜索页、滚动超过 300px 时出现。
+  // 刷题页有底栏、翻题本来就回顶，故不在刷题页显示，避免悬浮按钮与底栏打架。
+  function bindSearchBackTop() {
+    var top = $("quiz-search-top");
+    if (!top) return;
+    window.addEventListener("scroll", syncSearchTop, { passive: true });
+    top.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: window.siteScrollBehavior ? window.siteScrollBehavior() : "smooth" });
+    });
+    syncSearchTop();
+  }
+
+  function syncSearchTop() {
+    var top = $("quiz-search-top");
+    if (!top) return;
+    top.classList.toggle("is-visible", state.view === "search" && window.scrollY > 300);
   }
 
   function bindLightbox() {
