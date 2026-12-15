@@ -1007,7 +1007,7 @@ description: "…"                # 页面 meta，搜索引擎用
 | `data-quiz-data` | `QUIZ_DATA` | 数据挂到 `window` 上的变量名 |
 | `data-quiz-base` | `/quiz/` | 页面 URL；本页显式写 `/mechanical-engineering-question-bank/` |
 | `data-quiz-img` | `/assets/quiz/img/` | 图片目录 |
-| `data-quiz-storage` | `quiz` | localStorage 前缀，派生 `<前缀>WrongSet` / `<前缀>Marks` / `<前缀>Profile` / `<前缀>Stats` / `<前缀>IntroSeen` / `<前缀>Sessions`（练习记录）/ `<前缀>TimerOn` / `<前缀>TimerMode` / `<前缀>TimerLimit` |
+| `data-quiz-storage` | `quiz` | localStorage 前缀，派生 `<前缀>WrongSet` / `<前缀>Marks` / `<前缀>Profile` / `<前缀>Stats` / `<前缀>IntroSeen` / `<前缀>Sessions`（练习记录）/ `<前缀>Progress`（未交卷断点）/ `<前缀>TimerOn` / `<前缀>TimerMode` / `<前缀>TimerLimit` |
 | `data-quiz-email` | 空 | 题目「反馈」的收件邮箱；拼 `mailto:`，留空则不显示反馈按钮 |
 | `data-quiz-search-hints` | 空 | 搜索框下方的示例关键词，**各题库必须写自己的**（机械写「左视图、螺纹…」，AI 写「GAN、补码…」）；空结果提示也读它，别在引擎里写死某一科的关键词 |
 
@@ -1192,7 +1192,8 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   `?type=…&q=主键`，这样分享出去的筛选链接重开还能接着同一个池。
   误触「← 题库首页」回首页时，只要还有进行中的练习（`state.session`），
   `syncUrl()` 就按 practice 保留参数；首页出现「继续练习 · 第 X / N 题」，
-  点它直接切回原进度，刷新页面也落在同一题池同一位置（交卷后自动消失）。
+  点它直接切回原进度。另见下方「练习状态机与断点续做」：刷新 / 重开浏览器
+  不仅回到同一题池同一位置，已答过的题连答案、对错与详解一并复原（交卷后断点消失）。
 - 旧地址 `/quiz/` 由 `quiz-redirect.html` 跳转，跳转带 `location.search`，
   所以 `/quiz/?id=1753760` 一样直达（无 JS 时退到 `noscript` 里的 meta refresh）。
 - 只刷收藏：`?mark=1`，与 `?wrong=1` 同构；`onlyMark` 与 `onlyWrong` 可以叠加，
@@ -1216,6 +1217,44 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   点进 `session` 视图后，答题卡**绿=对、红=错（含未答）、灰=待自评**，点格子看
   当时的题干、你的答案、标答与详解。记录也随首页「导出 / 导入」带走，清理本机
   数据时一起清。
+
+**练习状态机与断点续做（改这里之前先读这段，别重新摸一遍）**
+
+三页共用同一份 `assets/quiz/app.js`，靠 `data-quiz-storage` 前缀隔离各自的
+`localStorage`（机械 `quiz` / AI `ai_quiz` / 模板 `__STORAGE_PREFIX__`）。改一处
+逻辑三页同时生效，别在单个 HTML 里塞脚本。
+
+一次练习的活状态只有四样，全在内存 `state` 里：
+- `state.pool`：题目对象数组（`buildPool()` 按当前筛选 / 组卷生成）；
+- `state.pos`：当前题在池里的下标；
+- `state.session`：`{mode,label,at,items}`，`items[q.id] = {ans,picks,ok,ungraded}`
+  记一题的作答，**一题只记第一次**（`noteSessionItem()`，重复改答案以首次为准）；
+- `state.current`：`{q,selected,done,correct,matchPicks,displayOptions}`，当前题的作答态。
+
+关键结论（血泪史，别踩）：
+- **活状态不落盘**。刷新后 `init()` 靠 URL 里的筛选参数 + 当前题 id 重建 `pool`
+  并定位到同一题（`buildPoolById()` / `locateInPool()`），但 `session` 和
+  `current` 丢失 → 已答过的题变回空白。URL 只保题池和位置，**不保答案**。
+- `state.current` 在 `renderPractice()` 里**每次从零重建**（`selected=[]`, `done=false`）。
+  要回显已答题，必须在卡片渲染完之后按 `session.items[q.id]` 回填 `current`
+  再走 `showResult()`，不能在渲染中途改——选项按钮的点击处理器已绑定，
+  `showResult()` 负责标对错 / 显示答案与详解 / `disableCard()` 锁输入。
+- 打乱选项只改 `displayOptions` 的遍历顺序，原始 `label` 跟着内容走；
+  `selected` / `ans` 存的都是**原始 label**，回显与判分都按 label 匹配，
+  与显示位置无关。回填答案不要依赖按钮上的显示字母（`A.` 是重编号的）。
+- 交卷 `submitSession()` 把 `state.session` 做成一份快照压进 `<前缀>Sessions`
+  （做题记录）后清空。**`<前缀>Sessions` 是交卷快照，不能拿来当断点**——
+  它只在交卷那刻生成，进行中的练习用它存不了。断点要独立开一个 localStorage 键。
+- 首页「继续练习」按钮 `#quiz-home-resume` 的显隐由 `updateHome()` 从
+  `!!state.session && pool.length && view!=='practice'` 推导；点击走
+  `bindHome()` 的 `resume` 分支，只 `setView('practice')`，不动 pool/pos。
+
+**断点续做方案**（本次实现）：新增 `<前缀>Progress` 键存进行中的完整快照
+（`pool` 的题目 id 数组 + `pos` + `session` + 筛选条件 `type/subject/onlyImg/.../paper`）。
+作答 / 翻题 / 切换筛选时写盘，交卷时清除。`init()` 在读 URL 之后、设视图之前
+恢复：有断点就按 id 数组重建 pool（用 `byId` 查表）、还原 pos 与 session，
+`setView('practice')` 时由 `renderPractice()` + 回显逻辑复原已答题。
+断点与 `<前缀>Sessions` 互不影响：前者是"没交卷的进度"，后者是"交过的答卷"。
 - **错题口径**：答错时加入错题本且 `rec.w++`；**答对不再从错题本删除**
   （使用方明确要求「做对仍算错题」）。「错题本」清单里每题可手动「移出错题本」，
   做错次数仍来自 `records[id].w`，专练按它降序抽。

@@ -37,6 +37,7 @@
     storageStats: STORAGE_PREFIX + "Stats",
     storageIntro: STORAGE_PREFIX + "IntroSeen",
     storageSessions: STORAGE_PREFIX + "Sessions",   // 每次交卷的答卷快照（做题记录）
+    storageProgress: STORAGE_PREFIX + "Progress",   // 进行中的断点：题池/位置/作答/筛选
     storageSlowLoad: STORAGE_PREFIX + "SlowLoadSeen",   // 首屏「首次加载慢」提示已说过
     storageTimer: STORAGE_PREFIX + "TimerOn",
     storageAutoNext: STORAGE_PREFIX + "AutoNext",
@@ -1676,9 +1677,13 @@
     }
 
     host.appendChild(card);
+    // 断点恢复：这题在本轮答过就复原当时的作答（含对错与详解），否则保持空白可答
+    restoreAnswered(card, q);
     updateProgress();
     refreshDock();
     preloadAhead();
+    // 进入/切换到某一题即写盘：这样即使一题没答就刷新，也能回到同一个位置
+    saveProgress();
   }
 
   function renderSingle(card, q) {
@@ -1998,6 +2003,40 @@
     if (input) input.disabled = true;
     var selects = card.querySelectorAll(".quiz-select");
     for (var k = 0; k < selects.length; k++) selects[k].disabled = true;
+  }
+
+  // 断点恢复：某题在本轮练习里答过时，把当时的作答回填到刚渲染的卡片上。
+  // 必须在 renderPractice() 建完卡片、绑定好选项点击之后调用，再走 showResult()
+  // 统一标对错 / 显示答案详解 / 锁输入，保证和当场作答看到的一模一样。
+  function restoreAnswered(card, q) {
+    var s = state.session;
+    var it = s && s.items[q.id];
+    if (!it) return false;
+
+    var cur = state.current;
+    cur.selected = (it.ans || []).slice();
+    cur.matchPicks = (it.picks || []).slice();
+    cur.done = true;
+    cur.correct = it.ungraded ? null : it.ok;
+
+    // 选项：单选/多选按原始 label 勾回选中态（显示字母是重编号的，不能用）。
+    // showResult 会接着按 label 标 is-correct / is-wrong。
+    var opts = card.querySelectorAll(".quiz-option");
+    for (var i = 0; i < opts.length; i++) {
+      var label = opts[i].getAttribute("data-label");
+      if (cur.selected.indexOf(label) >= 0) opts[i].classList.add("is-selected");
+    }
+    // 填空 / 数值：把当时的输入写回框里，让人看得出当初填了什么
+    var input = card.querySelector(".quiz-input");
+    if (input && cur.selected.length) input.value = cur.selected[0];
+    // 匹配题：逐行还原下拉选择
+    var selects = card.querySelectorAll(".quiz-select");
+    for (var j = 0; j < selects.length; j++) {
+      if (cur.matchPicks[j]) selects[j].value = cur.matchPicks[j];
+    }
+
+    showResult(card, q, it.ungraded ? null : it.ok, !!it.ungraded);
+    return true;
   }
 
   // 答案 / 详解：判分后与「主动看答案」共用
@@ -3111,6 +3150,8 @@
       localStorage.removeItem(CONFIG.storageTimerMode);
       localStorage.removeItem(CONFIG.storageTimerLimit);
     } catch (err) { /* 忽略 */ }
+    clearProgress();
+    state.session = null;   // 首页「继续练习」入口随之消失；不动 pool，避免破坏当前视图
     state.timer.on = false;
     state.timer.mode = "up";
     state.timer.limit = TIMER_LIMIT_DEFAULT * 60000;
@@ -3457,6 +3498,88 @@
       " " + p(d.getHours()) + ":" + p(d.getMinutes());
   }
 
+  /* ------------------------------ 断点续做 ------------------------------
+
+     做题记录（Sessions）只在交卷那一刻生成，进行中的练习存不了。
+     这里单独存一份「没交卷的进度」：题池的题目 id 数组 + 当前位置 + 作答快照
+     + 筛选/组卷条件。存 id 而不是整题对象：省空间，且题库升级后按 id 查回当前
+     数据，不会把旧题干/旧选项一起冻进 localStorage。
+
+     与记录彻底分开：交卷清断点，清空记录不动断点（断点属于「还没做完」）。
+     */
+  function saveProgress() {
+    // 只有「进行中的练习」才存；搜索直达单题、回看记录等都不算断点
+    if (!state.session || !state.pool.length) return;
+    var snapshot = {
+      v: 1,
+      ids: state.pool.map(function (q) { return q.id; }),
+      pos: state.pos,
+      session: state.session,
+      stats: { answered: state.stats.answered, correct: state.stats.correct },
+      filters: {
+        type: state.type, subject: state.subject,
+        onlyImg: state.onlyImg, onlySolution: state.onlySolution,
+        onlyWrong: state.onlyWrong, onlyMark: state.onlyMark,
+        paper: state.paper
+      },
+      at: Date.now()
+    };
+    try {
+      localStorage.setItem(CONFIG.storageProgress, JSON.stringify(snapshot));
+    } catch (err) { /* 配额满 / 隐私模式：断点丢了不影响刷题本身 */ }
+  }
+
+  function loadProgress() {
+    try {
+      var raw = localStorage.getItem(CONFIG.storageProgress);
+      if (!raw) return null;
+      var p = JSON.parse(raw);
+      // 结构校验：坏数据直接当没断点，不让一页题因为残留脏值起不来
+      if (!p || p.v !== 1 || !Array.isArray(p.ids) || !p.ids.length ||
+          !p.session || typeof p.session !== "object" ||
+          !p.session.items || typeof p.session.items !== "object" ||
+          typeof p.pos !== "number") return null;
+      if (p.pos < 0 || p.pos >= p.ids.length) p.pos = 0;
+      return p;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function clearProgress() {
+    try { localStorage.removeItem(CONFIG.storageProgress); } catch (err) { /* 忽略 */ }
+  }
+
+  // 从断点快照重建题池：按 id 查回当前题库数据，查不到的题（题库换版本删掉了）
+  // 直接丢弃；因此 pos 要在重建后重新夹到合法范围。
+  function applyProgress(p) {
+    var pool = [];
+    var seen = {};
+    for (var i = 0; i < p.ids.length; i++) {
+      var q = byId[p.ids[i]];
+      if (q && !seen[q.id]) { pool.push(q); seen[q.id] = 1; }
+    }
+    if (!pool.length) return false;
+
+    var f = p.filters || {};
+    state.type = f.type || "";
+    state.subject = f.subject || "";
+    state.onlyImg = !!f.onlyImg;
+    state.onlySolution = !!f.onlySolution;
+    state.onlyWrong = !!f.onlyWrong;
+    state.onlyMark = !!f.onlyMark;
+    state.paper = f.paper || null;
+    state.pool = pool;
+    state.pos = Math.min(Math.max(0, p.pos), pool.length - 1);
+    state.session = p.session;
+    state.stats = {
+      answered: (p.stats && p.stats.answered) || 0,
+      correct: (p.stats && p.stats.correct) || 0
+    };
+    syncChips();
+    return true;
+  }
+
   // 会话名字：从当前筛选条件推，首页「怎么进来的」不重要
   function defaultSessionLabel() {
     if (state.paper) return "自定义组卷";
@@ -3480,6 +3603,8 @@
       ok: ungraded ? null : correct,
       ungraded: !!ungraded
     };
+    // 作答后立刻写盘：答完最后一题就关页面也不丢这一题的进度
+    saveProgress();
   }
 
   function submitSession() {
@@ -3524,6 +3649,7 @@
     state.sessions = state.sessions.slice(0, MAX_SESSIONS);
     saveSessions(state.sessions);
     state.session = null;
+    clearProgress();   // 交卷了，断点作废；这份进度已归档进做题记录
     state.viewing = rec;
     pauseTimer();
     setView("session");
@@ -3979,16 +4105,35 @@
     syncChips();
     buildPool();
 
+    // 断点续做：有未交卷的进度就先恢复它（含作答与位置），而不是从 URL 重建空池。
+    // 两种情况下不恢复：① 明确进搜索页；② URL 指向的题不在断点池里（外部直达新题）。
+    // 恢复后若 URL 仍指向池内某题，尊重 URL 的具体指向（分享链接落在池内时定位到它）。
+    var wantTarget = p.id || p.q;
+    var prog = loadProgress();
+    var useProgress = prog && p.mode !== "search" &&
+      (!wantTarget || prog.ids.indexOf(wantTarget) >= 0 || /^\d+$/.test(wantTarget));
+    var resumed = false;
+    if (useProgress) {
+      resumed = applyProgress(prog);
+      if (resumed && wantTarget) {
+        var tid = resolveTarget(wantTarget);
+        var at = tid ? locateInPool(tid) : -1;
+        if (at >= 0) state.pos = at;
+      }
+    }
+
     // 按 ID 直达：id 优先于 q，且不套筛选条件，直接落到那道题（交接文档 4.1）；
     // q 是旧链接的别名，能落在当前筛选池里就不拆池，否则才退回全库。
-    var wantTarget = p.id || p.q;
+    // 已恢复断点时跳过——再拆池会把整轮练习换成单题。
     var targetId = resolveTarget(wantTarget);
-    if (targetId && p.id) {
-      buildPoolById(targetId);
-    } else if (targetId && !locateInPool(targetId)) {
-      buildPoolById(targetId);
-    } else if (wantTarget && !targetId) {
-      showNotice("没有找到 ID 为 " + wantTarget + " 的题目，可能是题库版本不同。");
+    if (!resumed) {
+      if (targetId && p.id) {
+        buildPoolById(targetId);
+      } else if (targetId && !locateInPool(targetId)) {
+        buildPoolById(targetId);
+      } else if (wantTarget && !targetId) {
+        showNotice("没有找到 ID 为 " + wantTarget + " 的题目，可能是题库版本不同。");
+      }
     }
 
     bindModes();
@@ -4025,7 +4170,9 @@
     // 首次进搜索页不再卡一下（buildSearchIndex 自带幂等，重复调用无副作用）
     warmSearchIndex();
 
-    if (wantTarget && !targetId) {
+    if (resumed) {
+      setView("practice");   // 断点续做：直接回到上次那一题，卡片会回显已答状态
+    } else if (wantTarget && !targetId) {
       setView("home");   // 失效 ID：留在首页，让提示可见
     } else if (state.paper) {
       setView("practice");
