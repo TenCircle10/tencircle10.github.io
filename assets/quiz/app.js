@@ -3537,31 +3537,77 @@
 
   /* ---------------------------- 答题卡 ---------------------------- */
 
+  // 答题卡格子上显示的作答缩略：单选/判断取字母或「对/错」，多选拼成 AB，
+  // 填空/简答取前两字，连线题只标「连」。只做展示，不参与判分。
+  function sheetAnswerLabel(q, item) {
+    if (!item) return "";
+    var ans = item.ans || [];
+    var picks = item.picks || [];
+    if (q.type === "match" && picks.length) return "连";
+    if (!ans.length) return "";
+    var s = ans.join("");
+    if (s === "对" || s === "错") return s;
+    return s.length > 2 ? s.slice(0, 2) : s;
+  }
+
+  // 顶部摘要跟着当前筛选走：换个章节/知识点，打开的答题卡就只描述这一池题。
+  function sheetFilterText() {
+    var parts = [];
+    if (state.paper) {
+      parts.push("自定义组卷");
+    } else {
+      if (state.subject) parts.push(state.subject === "ai" ? "人工智能" : "计算机基础");
+      if (state.chapter) parts.push(chapterLabel(state.chapter));
+      if (state.point) parts.push(state.point);
+      if (state.type) parts.push(TYPE_LABEL[state.type] || state.type);
+      if (state.onlyWrong) parts.push("仅错题");
+      if (state.onlyMark) parts.push("仅收藏");
+      if (state.onlyImg) parts.push("仅图题");
+      if (state.onlySolution) parts.push("仅带解析");
+    }
+    return "当前筛选：" + (parts.length ? parts.join(" / ") : "全部题目");
+  }
+
   function renderSheet() {
     var grid = $("quiz-sheet-grid");
     if (!grid) return;
     grid.textContent = "";
 
     var frag = document.createDocumentFragment();
-    var done = 0, wrongCount = 0, marked = 0;
+    var answered = 0, right = 0, bad = 0, ungraded = 0, marked = 0, historic = 0;
+    var items = (state.session && state.session.items) || {};
 
     state.pool.forEach(function (q, i) {
-      var rec = state.records[q.id];
-      var isDone = !!(rec && rec.a);
-      var isWrong = !!(rec && rec.w);
+      var item = items[q.id];                 // 本轮逐题作答（含答案与对错）
+      var rec = state.records[q.id];          // 历史累计，仅作未答时的兜底提示
       var isMark = !!state.marks[q.id];
-      if (isDone) done++;
-      if (isWrong) wrongCount++;
-      if (isMark) marked++;
+      var cls = "quiz-sheet-cell";
+      var status = "未答";
 
-      var cell = ce("button", "quiz-sheet-cell", String(q.no));
+      if (item) {
+        answered++;
+        if (item.ungraded) { cls += " is-ungraded"; status = "待自评"; ungraded++; }
+        else if (item.ok === true) { cls += " is-ok"; status = "答对"; right++; }
+        else if (item.ok === false) { cls += " is-bad"; status = "答错"; bad++; }
+        else { cls += " is-done"; status = "已答"; }
+      } else if (rec && rec.w) {
+        cls += " is-wrong"; status = "历史答错过 " + rec.w + " 次"; historic++;
+      } else if (rec && rec.a) {
+        cls += " is-done"; status = "历史做过"; historic++;
+      }
+      if (isMark) { cls += " is-mark"; marked++; }
+      if (i === state.pos) cls += " is-current";
+
+      var cell = ce("button", cls);
       cell.type = "button";
-      if (isDone) cell.classList.add("is-done");
-      if (isWrong) cell.classList.add("is-wrong");
-      if (isMark) cell.classList.add("is-mark");
-      if (i === state.pos) cell.classList.add("is-current");
-      cell.title = "第 " + q.no + " 题" +
-        (isWrong ? "（答错过 " + rec.w + " 次）" : isDone ? "（做过）" : "") +
+      // 格子用「池内序号」而非全局题号：筛选后从 1 连续排，和 dajiba 一致；
+      // 原卷号放到 title，避免丢掉对答案时的定位信息。
+      cell.appendChild(ce("span", "quiz-sheet-num", String(i + 1)));
+      var lab = sheetAnswerLabel(q, item);
+      if (lab) cell.appendChild(ce("span", "quiz-sheet-ans", lab));
+      cell.title = "本池第 " + (i + 1) + " 题 · 原卷第 " + q.no + " 题" +
+        "（" + status + "）" +
+        (lab ? " · 你的答案 " + lab : "") +
         (isMark ? " · 已收藏" : "");
       cell.addEventListener("click", function () {
         state.pos = i;
@@ -3575,10 +3621,14 @@
 
     grid.appendChild(frag);
 
+    var filterLine = $("quiz-sheet-filter");
+    if (filterLine) filterLine.textContent = sheetFilterText();
+
     var summary = $("quiz-sheet-summary");
     if (summary) {
-      summary.textContent = "共 " + state.pool.length + " 题 · 做过 " + done +
-        " · 答错 " + wrongCount + " · 收藏 " + marked;
+      summary.textContent = "共 " + state.pool.length + " 题 · 已答 " + answered +
+        "（对 " + right + " / 错 " + bad + " / 待评 " + ungraded + "）" +
+        (historic ? " · 历史 " + historic : "") + " · 收藏 " + marked;
     }
   }
 
@@ -3606,8 +3656,14 @@
     document.addEventListener("click", function (e) {
       var btn = e.target.closest("[data-sheet-action]");
       if (btn) {
-        if (btn.getAttribute("data-sheet-action") === "open") openSheet();
-        else closeSheet();
+        var action = btn.getAttribute("data-sheet-action");
+        if (action === "open") openSheet();
+        else if (action === "submit") {
+          // 答题卡里直接交卷，不用先关掉再去找底栏那个按钮
+          closeSheet();
+          var submit = $("quiz-submit");
+          if (submit && !submit.hidden) submit.click();
+        } else closeSheet();
         return;
       }
       if (e.target === layer) closeSheet();
@@ -3624,9 +3680,17 @@
       var tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
 
-      // 弹层开着时只让 Esc 生效，别在答题卡/简介上继续翻题
       var intro = $("quiz-intro");
       var sheet = $("quiz-sheet");
+      // Shift+S 开关答题卡（借鉴 dajiba 的 S 快捷键）；小写 s 仍保留「看答案」，
+      // 两者不冲突。放在弹层拦截之前，答题卡开着时也能用同一个键关掉。
+      if (e.key === "S" && e.shiftKey) {
+        e.preventDefault();
+        if (sheet && !sheet.hidden) closeSheet();
+        else openSheet();
+        return;
+      }
+      // 弹层开着时只让 Esc 生效，别在答题卡/简介上继续翻题
       if ((intro && !intro.hidden) || (sheet && !sheet.hidden)) return;
 
       if (e.key === "Enter") {
@@ -3650,7 +3714,7 @@
         return;
       }
 
-      if (e.key === "s" || e.key === "S") {
+      if (e.key === "s") {
         e.preventDefault();
         revealAnswer();
         return;
@@ -3750,8 +3814,10 @@
       var raw = localStorage.getItem(CONFIG.storageProgress);
       if (!raw) return null;
       var p = JSON.parse(raw);
-      // 结构校验：坏数据直接当没断点，不让一页题因为残留脏值起不来
-      if (!p || p.v !== 1 || !Array.isArray(p.ids) || !p.ids.length ||
+      // 结构校验：坏数据直接当没断点，不让一页题因为残留脏值起不来。
+      // v1 是早期只存池/位置的快照；v2 起带上 session.items（逐题作答），
+      // 两版都要能读，否则历史断点会被误判成脏数据丢掉。
+      if (!p || (p.v !== 1 && p.v !== 2) || !Array.isArray(p.ids) || !p.ids.length ||
           !p.session || typeof p.session !== "object" ||
           !p.session.items || typeof p.session.items !== "object" ||
           typeof p.pos !== "number") return null;

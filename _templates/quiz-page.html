@@ -458,13 +458,20 @@ sitemap: false
         <button type="button" class="quiz-sheet-close" id="quiz-sheet-close"
                 data-sheet-action="close" aria-label="关闭答题卡">×</button>
       </div>
+      <p class="quiz-sheet-filter" id="quiz-sheet-filter"></p>
       <div class="quiz-sheet-legend">
-        <span class="quiz-sheet-key"><i class="quiz-sheet-dot"></i>未做</span>
-        <span class="quiz-sheet-key"><i class="quiz-sheet-dot is-done"></i>做过</span>
-        <span class="quiz-sheet-key"><i class="quiz-sheet-dot is-wrong"></i>答错过</span>
+        <span class="quiz-sheet-key"><i class="quiz-sheet-dot"></i>未答</span>
+        <span class="quiz-sheet-key"><i class="quiz-sheet-dot is-ok"></i>答对</span>
+        <span class="quiz-sheet-key"><i class="quiz-sheet-dot is-bad"></i>答错</span>
+        <span class="quiz-sheet-key"><i class="quiz-sheet-dot is-ungraded"></i>待自评</span>
+        <span class="quiz-sheet-key"><i class="quiz-sheet-dot is-done"></i>历史做过</span>
         <span class="quiz-sheet-key"><i class="quiz-sheet-dot is-mark"></i>收藏</span>
       </div>
       <div class="quiz-sheet-grid" id="quiz-sheet-grid"></div>
+      <div class="quiz-sheet-foot">
+        <button type="button" class="quiz-sheet-grow" data-sheet-action="close">继续答题</button>
+        <button type="button" class="quiz-sheet-grow quiz-sheet-primary" data-sheet-action="submit">交卷</button>
+      </div>
     </div>
   </div>
 
@@ -512,7 +519,7 @@ sitemap: false
 <!-- 数据文件：换题库时改这里的 src，或指向自己的 questions.js -->
 <script src="__DATA_SRC__"></script>
 <!-- 共享引擎；同一份可服务多个题库 -->
-<script src="/assets/quiz/app.js?v=10"></script>
+<script src="/assets/quiz/app.js?v=11"></script>
 <!-- 主题切换事件绑定：首页设置行与工具栏的 [data-theme-toggle] 都靠它 -->
 {% include theme-toggle-script.html %}
 {% include back-nav.html %}
