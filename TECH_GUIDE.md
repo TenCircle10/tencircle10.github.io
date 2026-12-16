@@ -1523,6 +1523,21 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     知识点多故用 select 不用 chip）。`state.chapter/point` 接入 buildPool / syncChips /
     syncFilters / URL(`chapter=&point=`) / `<前缀>Progress` 快照（v1→v2）。
     断点恢复时下拉选项随 state 重建。三页共用 app.js，机械题库不受影响。
+  - **章节 / 知识点按学科隔离（2026-12-16 修正）**：原先章节 c1–c10 与全部细知识点
+    都只属于 AI 题，237 道 CS 题既无 `chapter` 也无 `points`——选「计算机基础」后
+    标签筛选完全对不上。修正分两头：
+    - **数据**：给 237 道 CS 题（id 前缀 `ai14-*`，no 445–681）按题干关键词打一套
+      独立 `points`（13 个：`Word/Excel/PowerPoint 文字处理/电子表格/演示文稿`、
+      `计算机网络`、`计算机硬件组成`、`操作系统与软件`、`数据表示与编码`、
+      `程序设计基础`、`计算机发展史`、`多媒体技术`、`数据库基础`、
+      `计算机病毒与安全`、`计算机基础概念`）。这 13 个键与 AI 的 410 个知识点
+      **零交集**，所以即便在「全部」学科下选任一知识点也只会命中对应那科。
+    - **引擎**：`SUBJECT_POINTS` 按科收集、`HAS_POINT` 取代原 `HAS_CHAPTER` 决定
+      知识点行显隐；`pointsForSubject()` 取某科知识点（AI 随章节联动，CS 无章节取全量）。
+      知识点下拉在未选学科时用 `<optgroup>` 分成「人工智能」「计算机基础」两组，
+      选定学科后只列该科；章节行在 `state.subject==="cs"` 时隐藏（c1–c10 是 AI 专属）。
+      切学科时清空 `chapter/point` 并重建章节 chip，URL/断点恢复时若 `subject==="cs"`
+      也清掉残留章节，`buildPool()` 对 CS 不施加章节条件。
   - **去重口径**：dajiba 1056 题与站上题库大量同源（回忆版、试卷 D、复习手册）。
     严格按题干归一化去重，**习概 / 启明杯未合并**；习概题库已导出到
     `questions/xigai.json` 待以后单独处理。解析在 `ai_solutions.json` 双索引同步。

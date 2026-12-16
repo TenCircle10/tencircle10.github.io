@@ -86,6 +86,24 @@
     return order;
   })();
   var HAS_CHAPTER = CHAPTERS.length > 0;
+  // 知识点按科目分组：AI 与 CS 的知识点键不复用，
+  // 因此「全部」模式下选任一知识点也只会命中对应科目的题，不会串科。
+  var SUBJECT_POINTS = (function () {
+    var map = { ai: [], cs: [] };
+    var seen = { ai: {}, cs: {} };
+    for (var i = 0; i < QS.length; i++) {
+      var q = QS[i];
+      var s = q.subject === "cs" ? "cs" : "ai";
+      var ps = q.points || [];
+      for (var j = 0; j < ps.length; j++) {
+        if (ps[j] && !seen[s][ps[j]]) { seen[s][ps[j]] = 1; map[s].push(ps[j]); }
+      }
+    }
+    map.ai.sort(function (a, b) { return a.localeCompare(b, "zh"); });
+    map.cs.sort(function (a, b) { return a.localeCompare(b, "zh"); });
+    return map;
+  })();
+  var HAS_POINT = SUBJECT_POINTS.ai.length + SUBJECT_POINTS.cs.length > 0;
   var CHAPTER_LABEL = {
     c1: "第1章 概述", c2: "第2章 数据基础", c3: "第3章 计算基础",
     c4: "第4章 符号智能", c5: "第5章 机器学习", c6: "第6章 神经网络",
@@ -1459,7 +1477,8 @@
       state.pool = QS.filter(function (q) {
         if (state.type && q.type !== state.type) return false;
         if (state.subject && q.subject !== state.subject) return false;
-        if (state.chapter && q.chapter !== state.chapter) return false;
+        // 章节是 AI 专属；CS 学科（或残留的 cs 章节值）不受章节条件约束
+        if (state.subject !== "cs" && state.chapter && q.chapter !== state.chapter) return false;
         if (state.point && !(q.points || []).some(function (p) { return p === state.point; })) return false;
         if (state.onlyImg && !hasImgs(q)) return false;
         if (state.onlySolution && !hasSolution(q)) return false;
@@ -2222,7 +2241,8 @@
   function buildChapterChips() {
     var row = $("quiz-chapter-row");
     if (!row) return;
-    if (!HAS_CHAPTER) { row.hidden = true; return; }
+    // 章节是人工智能题库专属；计算机基础不套用 c1..c10，选它时整行隐藏。
+    if (!HAS_CHAPTER || state.subject === "cs") { row.hidden = true; return; }
     row.hidden = false;
     var group = row.querySelector("[data-chapter-chips]");
     if (!group) return;
@@ -2241,39 +2261,80 @@
     }
   }
 
-  // 知识点下拉：选项随章节联动。全部章节时列所有知识点（去重排序），
-  // 选定章节后只列该章题的知识点。知识点数量多，用 select 而非 chip，避免撑爆筛选条。
+  // 知识点下拉：按学科分组，AI 与 CS 的知识点绝不混用。
+  // 未选学科时用 optgroup 分成「人工智能」「计算机基础」两组，一眼看清归属；
+  // 选定学科后只列该科知识点。AI 知识点随章节联动，CS 无章节故不受影响。
   function refreshPointOptions() {
     var sel = $("quiz-point-select");
     if (!sel) return;
     var wrap = $("quiz-point-row");
-    if (!HAS_CHAPTER) { if (wrap) wrap.hidden = true; return; }
+    if (!HAS_POINT) { if (wrap) wrap.hidden = true; return; }
     if (wrap) wrap.hidden = false;
 
-    var seen = {}, points = [];
-    for (var i = 0; i < QS.length; i++) {
-      var q = QS[i];
-      if (state.chapter && q.chapter !== state.chapter) continue;
-      var ps = q.points || [];
-      for (var j = 0; j < ps.length; j++) {
-        if (ps[j] && !seen[ps[j]]) { seen[ps[j]] = 1; points.push(ps[j]); }
-      }
+    // 当前学科下要展示的知识点组：[{label, items}]，label 为空表示不分组标题
+    var groups = [];
+    var valid = {};
+    if (state.subject === "ai") {
+      var aiPts = pointsForSubject("ai");
+      groups.push({ label: "", items: aiPts });
+      markValid(valid, aiPts);
+    } else if (state.subject === "cs") {
+      var csPts = pointsForSubject("cs");
+      groups.push({ label: "", items: csPts });
+      markValid(valid, csPts);
+    } else {
+      var aiAll = pointsForSubject("ai");
+      var csAll = pointsForSubject("cs");
+      if (aiAll.length) groups.push({ label: "人工智能", items: aiAll });
+      if (csAll.length) groups.push({ label: "计算机基础", items: csAll });
+      markValid(valid, aiAll); markValid(valid, csAll);
     }
-    points.sort(function (a, b) { return a.localeCompare(b, "zh"); });
 
-    // 当前选择若不在新选项里（换章节后失效），清空
-    if (state.point && !seen[state.point]) state.point = "";
+    // 当前选择若不属于新学科/章节的选项（切科或换章后失效），清空
+    if (state.point && !valid[state.point]) state.point = "";
     sel.innerHTML = "";
-    var all = ce("option", null, state.chapter ? "本章全部知识点" : "全部知识点");
+    var all = ce("option", null, "全部知识点");
     all.value = "";
     sel.appendChild(all);
-    for (var k = 0; k < points.length; k++) {
-      var o = ce("option", null, points[k]);
-      o.value = points[k];
-      sel.appendChild(o);
+    for (var g = 0; g < groups.length; g++) {
+      var grp = groups[g];
+      var parent = sel;
+      if (grp.label) {
+        parent = ce("optgroup", null, null);
+        parent.label = grp.label;
+        sel.appendChild(parent);
+      }
+      for (var k = 0; k < grp.items.length; k++) {
+        var o = ce("option", null, grp.items[k]);
+        o.value = grp.items[k];
+        parent.appendChild(o);
+      }
     }
     sel.value = state.point;
-    sel.disabled = points.length === 0;
+    var total = 0;
+    for (var gi = 0; gi < groups.length; gi++) total += groups[gi].items.length;
+    sel.disabled = total === 0;
+  }
+
+  function markValid(dict, items) {
+    for (var i = 0; i < items.length; i++) dict[items[i]] = 1;
+  }
+
+  // 取某学科的知识点：AI 随章节联动（未选章=全章），CS 无章节取全量。
+  function pointsForSubject(subject) {
+    var seen = {}, out = [];
+    for (var i = 0; i < QS.length; i++) {
+      var q = QS[i];
+      var s = q.subject === "cs" ? "cs" : "ai";
+      if (s !== subject) continue;
+      if (subject === "ai" && state.chapter && q.chapter !== state.chapter) continue;
+      var ps = q.points || [];
+      for (var j = 0; j < ps.length; j++) {
+        if (ps[j] && !seen[ps[j]]) { seen[ps[j]] = 1; out.push(ps[j]); }
+      }
+    }
+    out.sort(function (a, b) { return a.localeCompare(b, "zh"); });
+    return out;
   }
 
   function bindFilters() {
@@ -2324,6 +2385,10 @@
         state.type = state.type === value ? "" : value;
       } else if (filter === "subject") {
         state.subject = state.subject === value ? "" : value;
+        // 学科是标签体系的分界：切科即清掉另一科的章节与知识点，避免空池
+        state.chapter = "";
+        state.point = "";
+        buildChapterChips();
       } else if (filter === "chapter") {
         // 换章节时清掉旧知识点（它可能不属于新章节）
         state.chapter = state.chapter === value ? "" : value;
@@ -3699,6 +3764,7 @@
     state.type = f.type || "";
     state.subject = f.subject || "";
     state.chapter = f.chapter || "";
+    if (state.subject === "cs") state.chapter = "";
     state.point = f.point || "";
     state.onlyImg = !!f.onlyImg;
     state.onlySolution = !!f.onlySolution;
@@ -4235,6 +4301,7 @@
     if (p.type) state.type = p.type;
     if (p.subject === "ai" || p.subject === "cs") state.subject = p.subject;
     if (p.chapter && CHAPTERS.indexOf(p.chapter) >= 0) state.chapter = p.chapter;
+    if (state.subject === "cs") state.chapter = "";
     if (p.point) state.point = p.point;
     if (p.img === "1") state.onlyImg = true;
     if (p.sol === "1") state.onlySolution = true;
