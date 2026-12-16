@@ -1483,6 +1483,41 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   块 7 后半混入的「大学计算机基础（课程改革之前）」老题库无答案、选项连写不可靠，
   按既有结论**未纳入**。同目录的试卷 D、回忆版-24/2025、真题判断题均已在库，
   不重复添加；串讲视频/PPT、考试大纲、复习笔记为知识点讲义（无成题）未纳入。
+- **补充题第六批（2026-12-16，593 题）**：从第三方刷题工具「期末大绩霸」
+  （`JunBzG/dajiba`）的构建产物 `index.html` 里抠题库。它是**单文件离线工具**，
+  全部题库内嵌在 `<script id="DATA" type="application/json">`（注意是 `DATA` 不是
+  `QUIZ_DATA`），按 `courses[].questions[]` 分三门课；仓库只有成品 HTML，无源码/题库 JSON。
+  克隆仓库（本机 `D:/szy/dajiba`）后用 `questions/extract.py` 可重复导出三门课 JSON
+  （`ai-cs-a` 1056 / `xigai` 185 / `qmb` 369）。**本次只并人工智能 A，习概与启明杯暂不做。**
+  - 去重口径：dajiba 正文 c1–c10 共 763 题；排除 c11（文档补充，原文无答案按通用知识补答）
+    与 c12（Office 2000 老题）——撞既有「老计算机基础题放弃」结论。与题干按归一化
+    （NFKC + 去标点/空白/题号/填空占位符）比对，明确重复 118 + 疑似重复 52（填空 `{{1}}`
+    vs `____`、带括号注释等同题不同排版）共 170 题剔除，**净新增 593 题**，
+    id 前缀 `ai15-dj-q`（723–1315），`total` 722→1315，全部 `subject:"ai"`。
+    去重时「疑似重复」用题干前 14 字反查，逐条确认是同题才剔除，宁可少并不重复加。
+  - 题型映射（dajiba 6 种 → 站上引擎）：`single`→`single`；`multi`→`single`+
+    `multiple:true`+多字母；`judge`（T/F）→`judge`（对/错）；`fill`→`short`，
+    多空的多个 accept 用 `//` 分隔（复用 `fillCorrect` 命中任一即可）；
+    `calc` / `short`→`short` 且加 `keyMode:"terms"`+`keyTerms`+`keyMin`，走关键词判分。
+  - **关键词判分**（新增）：`keyMode === "terms"` 的题，`keyTermsCorrect()` 把用户答案
+    和每个 `keyTerms` 用 `normalizeFill` 归一化后做子串匹配，命中 ≥ `keyMin` 个即算对。
+    43 道计算/简答的 `keyTerms` 逐题人工提取自 dajiba 官方答案的最终结果 / 核心要点
+    （计算题取数值结果，keyMin 多为 1；简答题取关键术语，keyMin 多为 2）。
+    `isAutoGradable` 与 `finishAnswer` 的 `short` 分支据此走关键词判分。
+    关键词来自官方答案要点，仅用于判分；完整答案仍在 `answer`，解析在 `solution`。
+  - **两层知识点标签**：`chapter`（c1–c10，c10 为「综合补充」跨章节）+ `points`
+    （细知识点数组，取自 dajiba `topic`，过滤掉「通识题 / 第N周 / doc3」等来源标记）。
+    c1–c9 的 topic 几乎每题一个精确知识点（图灵测试、补码求真值、KNN核心思想…），
+    593 题里 418 题带细知识点；无细知识点的题（多为 c10 来源标记题）只能按章节筛。
+  - **章节 / 知识点筛选 UI**：筛选条新增「章节」chip 行（由 `CHAPTERS` 从题库
+    chapter 字段动态生成，机械题库无该字段自动隐藏）+「知识点」下拉（选项随章节联动，
+    知识点多故用 select 不用 chip）。`state.chapter/point` 接入 buildPool / syncChips /
+    syncFilters / URL(`chapter=&point=`) / `<前缀>Progress` 快照（v1→v2）。
+    断点恢复时下拉选项随 state 重建。三页共用 app.js，机械题库不受影响。
+  - **去重口径**：dajiba 1056 题与站上题库大量同源（回忆版、试卷 D、复习手册）。
+    严格按题干归一化去重，**习概 / 启明杯未合并**；习概题库已导出到
+    `questions/xigai.json` 待以后单独处理。解析在 `ai_solutions.json` 双索引同步。
+  - **不标注来源、不建可见文档**：按既有约定，dajiba 仅作为题库输入，站点不展示来源、不说明来自哪个工具。
 - **抽取规则（2026-12-07 调整，救回 62 题）**：源里的写法比想象中杂，
   规则放宽过一轮：
   - 09-A 段：答案可以是**括号里的文字**（填空题，如「（ 操作码 ）」），不只单字母；

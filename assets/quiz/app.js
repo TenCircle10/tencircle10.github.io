@@ -74,6 +74,24 @@
   // 题库类别标签：只有数据带 subject 字段的题库（AI 题库）才用得到，
   // 机械题库无此字段，筛选行会被 bindFilters 自动隐藏。
   var SUBJECT_LABEL = { ai: "人工智能", cs: "计算机基础" };
+  // 章节标签：从题库 chapter 字段动态收集，机械题库无此字段时整行筛选自动隐藏。
+  // 顺序沿用题库出现顺序（题库按 c1→c10 排列，天然就是课程章节序）。
+  var CHAPTERS = (function () {
+    var seen = {}, order = [];
+    for (var i = 0; i < QS.length; i++) {
+      var c = QS[i].chapter;
+      if (c && !seen[c]) { seen[c] = 1; order.push(c); }
+    }
+    return order;
+  })();
+  var HAS_CHAPTER = CHAPTERS.length > 0;
+  var CHAPTER_LABEL = {
+    c1: "第1章 概述", c2: "第2章 数据基础", c3: "第3章 计算基础",
+    c4: "第4章 符号智能", c5: "第5章 机器学习", c6: "第6章 神经网络",
+    c7: "第7章 生成式", c8: "第8章 行为与群智能", c9: "第9章 系统与应用",
+    c10: "综合补充"
+  };
+  function chapterLabel(c) { return CHAPTER_LABEL[c] || c; }
 
   /* ---------------------------- 题目索引 ---------------------------- */
 
@@ -187,6 +205,24 @@
     });
   }
 
+  // 计算 / 简答题的关键词判分：命中 keyTerms 里至少 keyMin 个即算对。
+  // 关键词用 normalizeFill 归一化后做子串匹配，用户答案里包含该关键词即可——
+  // 计算题结果写法多样（"0.5,0.5" 也可能写成 "(0.5, 0.5)"），按归一化后的
+  // 数字串 / 术语命中，避免要求逐字一致。keyTerms 由题库逐题提供，来自官方答案要点。
+  function keyTermsCorrect(user, q) {
+    var terms = q.keyTerms || [];
+    var need = q.keyMin || 1;
+    if (!terms.length) return false;
+    var u = normalizeFill(user);
+    if (!u) return false;
+    var hit = 0;
+    for (var i = 0; i < terms.length; i++) {
+      var t = normalizeFill(terms[i]);
+      if (t && u.indexOf(t) >= 0) hit++;
+    }
+    return hit >= need;
+  }
+
   // 「含图」只看题干图与选项图：答案图 / 详解图不算题目本身带图
   function hasImgs(q) {
     if (q.stemImgs && q.stemImgs.length) return true;
@@ -221,7 +257,10 @@
     if (q.type === "judge") return !!norm(q.answer);
     if (q.type === "numeric") return !!norm(q.answer);
     if (q.type === "match") return matchRows(q).length > 0;
-    if (q.type === "short") return !!normalizeFill(q.answer);   // 填空，有答案即可判
+    if (q.type === "short") {
+      if (q.keyMode === "terms") return !!(q.keyTerms && q.keyTerms.length);  // 计算/简答按关键词判
+      return !!normalizeFill(q.answer);   // 填空，有答案即可判
+    }
     return false;
   }
 
@@ -1191,6 +1230,8 @@
     mode: "practice",    // 兼容旧逻辑：practice | search
     type: "",
     subject: "",         // 科目筛选："" 全部 | ai 人工智能 | cs 计算机基础
+    chapter: "",         // 章节筛选："" 全部 | c1..c10
+    point: "",           // 细知识点筛选："" 全部 | 具体知识点（随 chapter 联动）
     onlyImg: false,
     onlySolution: false,
     onlyWrong: false,
@@ -1417,6 +1458,8 @@
       state.pool = QS.filter(function (q) {
         if (state.type && q.type !== state.type) return false;
         if (state.subject && q.subject !== state.subject) return false;
+        if (state.chapter && q.chapter !== state.chapter) return false;
+        if (state.point && !(q.points || []).some(function (p) { return p === state.point; })) return false;
         if (state.onlyImg && !hasImgs(q)) return false;
         if (state.onlySolution && !hasSolution(q)) return false;
         if (state.onlyWrong && !state.wrong[q.id]) return false;
@@ -1448,6 +1491,8 @@
     state.paper = null;
     state.type = "";
     state.subject = "";
+    state.chapter = "";
+    state.point = "";
     state.onlyImg = false;
     state.onlySolution = false;
     state.onlyWrong = false;
@@ -1886,8 +1931,11 @@
     row.appendChild(input);
     row.appendChild(submit);
     card.appendChild(row);
-    card.appendChild(ce("p", "quiz-multi-tip",
-      "填完点提交；判分时忽略空格与标点，答案有多个要点时填对其中一项即可。"));
+    var tip = (q.keyMode === "terms")
+      ? "计算 / 简答题按关键词判分：写出核心结果或要点（命中 " + (q.keyMin || 1) +
+        " 个即可），完整答案见下方详解。"
+      : "填完点提交；判分时忽略空格与标点，答案有多个要点时填对其中一项即可。";
+    card.appendChild(ce("p", "quiz-multi-tip", tip));
   }
 
   /* ---------------------------- 判分 ---------------------------- */
@@ -1928,7 +1976,9 @@
         return norm(cur.matchPicks[i]) === norm(r.right);
       });
     } else if (q.type === "short") {
-      correct = fillCorrect(cur.selected[0], q.answer);
+      correct = (q.keyMode === "terms")
+        ? keyTermsCorrect(cur.selected[0], q)
+        : fillCorrect(cur.selected[0], q.answer);
     }
 
     cur.correct = correct;
@@ -2169,14 +2219,73 @@
 
   /* ---------------------------- 筛选 ---------------------------- */
 
+  // 章节 chip 行由题库数据动态生成（不在 HTML 写死），机械题库无 chapter 时整行隐藏。
+  function buildChapterChips() {
+    var row = $("quiz-chapter-row");
+    if (!row) return;
+    if (!HAS_CHAPTER) { row.hidden = true; return; }
+    row.hidden = false;
+    var group = row.querySelector("[data-chapter-chips]");
+    if (!group) return;
+    group.innerHTML = "";
+    group.appendChild(ce("button", "quiz-chip is-active", "全部"));
+    group.firstChild.setAttribute("data-filter", "chapter");
+    group.firstChild.setAttribute("data-value", "");
+    group.firstChild.type = "button";
+    for (var i = 0; i < CHAPTERS.length; i++) {
+      var c = CHAPTERS[i];
+      var b = ce("button", "quiz-chip", chapterLabel(c));
+      b.type = "button";
+      b.setAttribute("data-filter", "chapter");
+      b.setAttribute("data-value", c);
+      group.appendChild(b);
+    }
+  }
+
+  // 知识点下拉：选项随章节联动。全部章节时列所有知识点（去重排序），
+  // 选定章节后只列该章题的知识点。知识点数量多，用 select 而非 chip，避免撑爆筛选条。
+  function refreshPointOptions() {
+    var sel = $("quiz-point-select");
+    if (!sel) return;
+    var wrap = $("quiz-point-row");
+    if (!HAS_CHAPTER) { if (wrap) wrap.hidden = true; return; }
+    if (wrap) wrap.hidden = false;
+
+    var seen = {}, points = [];
+    for (var i = 0; i < QS.length; i++) {
+      var q = QS[i];
+      if (state.chapter && q.chapter !== state.chapter) continue;
+      var ps = q.points || [];
+      for (var j = 0; j < ps.length; j++) {
+        if (ps[j] && !seen[ps[j]]) { seen[ps[j]] = 1; points.push(ps[j]); }
+      }
+    }
+    points.sort(function (a, b) { return a.localeCompare(b, "zh"); });
+
+    // 当前选择若不在新选项里（换章节后失效），清空
+    if (state.point && !seen[state.point]) state.point = "";
+    sel.innerHTML = "";
+    var all = ce("option", null, state.chapter ? "本章全部知识点" : "全部知识点");
+    all.value = "";
+    sel.appendChild(all);
+    for (var k = 0; k < points.length; k++) {
+      var o = ce("option", null, points[k]);
+      o.value = points[k];
+      sel.appendChild(o);
+    }
+    sel.value = state.point;
+    sel.disabled = points.length === 0;
+  }
+
   function bindFilters() {
     var host = $("quiz-filters");
     if (!host) return;
 
     // 分类筛选只在「数据带 subject 字段」的题库出现（AI 题库有、机械题库无）。
-    // 这样同一套引擎服务多个题库时，机械题库不会冒出「人工智能/计算机基础」这类无关选项。
     var subjRow = host.querySelector("[data-filter-row='subject']");
     if (subjRow) subjRow.hidden = !HAS_SUBJECT;
+    buildChapterChips();
+    refreshPointOptions();
 
     // 折叠开关与 chip 点在同一容器里，先判开关再判 chip，避免两个监听互相误触
     var toggle = $("quiz-filters-toggle");
@@ -2187,6 +2296,20 @@
       });
     }
     syncFilters();
+
+    var pointSel = $("quiz-point-select");
+    if (pointSel) {
+      pointSel.addEventListener("change", function () {
+        state.point = pointSel.value;
+        if (state.paper) state.paper = null;
+        state.pos = 0;
+        syncChips();
+        buildPool();
+        renderPractice();
+        updatePaperUi();
+        syncUrl();
+      });
+    }
 
     host.addEventListener("click", function (e) {
       var btn = e.target.closest(".quiz-chip");
@@ -2202,6 +2325,11 @@
         state.type = state.type === value ? "" : value;
       } else if (filter === "subject") {
         state.subject = state.subject === value ? "" : value;
+      } else if (filter === "chapter") {
+        // 换章节时清掉旧知识点（它可能不属于新章节）
+        state.chapter = state.chapter === value ? "" : value;
+        state.point = "";
+        refreshPointOptions();
       } else if (filter === "img") {
         state.onlyImg = !state.onlyImg;
       } else if (filter === "solution") {
@@ -2389,6 +2517,7 @@
       var on = false;
       if (f === "type") on = state.type === v;
       else if (f === "subject") on = state.subject === v;
+      else if (f === "chapter") on = state.chapter === v;
       else if (f === "img") on = state.onlyImg;
       else if (f === "solution") on = state.onlySolution;
       else if (f === "wrong") on = state.onlyWrong;
@@ -2396,6 +2525,7 @@
       chips[i].classList.toggle("is-active", on);
       chips[i].setAttribute("aria-pressed", on ? "true" : "false");
     }
+    refreshPointOptions();
     syncFilters();
   }
 
@@ -2414,6 +2544,8 @@
     var parts = [];
     if (state.type) parts.push(TYPE_LABEL[state.type] || state.type);
     if (state.subject) parts.push(SUBJECT_LABEL[state.subject] || state.subject);
+    if (state.chapter) parts.push(chapterLabel(state.chapter));
+    if (state.point) parts.push(state.point);
     if (state.onlyImg) parts.push("含图");
     if (state.onlySolution) parts.push("有详解");
     if (state.onlyWrong) parts.push("错题");
@@ -2430,6 +2562,8 @@
   function clearFilters() {
     state.type = "";
     state.subject = "";
+    state.chapter = "";
+    state.point = "";
     state.onlyImg = false;
     state.onlySolution = false;
     state.onlyWrong = false;
@@ -3511,13 +3645,14 @@
     // 只有「进行中的练习」才存；搜索直达单题、回看记录等都不算断点
     if (!state.session || !state.pool.length) return;
     var snapshot = {
-      v: 1,
+      v: 2,
       ids: state.pool.map(function (q) { return q.id; }),
       pos: state.pos,
       session: state.session,
       stats: { answered: state.stats.answered, correct: state.stats.correct },
       filters: {
         type: state.type, subject: state.subject,
+        chapter: state.chapter, point: state.point,
         onlyImg: state.onlyImg, onlySolution: state.onlySolution,
         onlyWrong: state.onlyWrong, onlyMark: state.onlyMark,
         paper: state.paper
@@ -3564,6 +3699,8 @@
     var f = p.filters || {};
     state.type = f.type || "";
     state.subject = f.subject || "";
+    state.chapter = f.chapter || "";
+    state.point = f.point || "";
     state.onlyImg = !!f.onlyImg;
     state.onlySolution = !!f.onlySolution;
     state.onlyWrong = !!f.onlyWrong;
@@ -4048,6 +4185,8 @@
       } else {
         if (state.type) params.push("type=" + encodeURIComponent(state.type));
         if (state.subject) params.push("subject=" + encodeURIComponent(state.subject));
+        if (state.chapter) params.push("chapter=" + encodeURIComponent(state.chapter));
+        if (state.point) params.push("point=" + encodeURIComponent(state.point));
         if (state.onlyImg) params.push("img=1");
         if (state.onlySolution) params.push("sol=1");
         if (state.onlyWrong) params.push("wrong=1");
@@ -4096,6 +4235,8 @@
 
     if (p.type) state.type = p.type;
     if (p.subject === "ai" || p.subject === "cs") state.subject = p.subject;
+    if (p.chapter && CHAPTERS.indexOf(p.chapter) >= 0) state.chapter = p.chapter;
+    if (p.point) state.point = p.point;
     if (p.img === "1") state.onlyImg = true;
     if (p.sol === "1") state.onlySolution = true;
     if (p.wrong === "1") state.onlyWrong = true;
@@ -4179,6 +4320,7 @@
     } else if (p.mode === "search") {
       setView("search");
     } else if (p.mode === "practice" || targetId || p.type ||
+               p.chapter || p.point ||
                p.onlyImg || p.onlySolution || p.onlyWrong || p.onlyMark) {
       setView("practice");
     } else {

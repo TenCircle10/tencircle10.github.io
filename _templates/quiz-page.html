@@ -367,6 +367,15 @@ sitemap: false
         <button type="button" class="quiz-chip" data-filter="subject" data-value="ai">人工智能</button>
         <button type="button" class="quiz-chip" data-filter="subject" data-value="cs">计算机基础</button>
       </div>
+      <!-- 章节 / 知识点筛选：由题库数据动态生成，机械题库无 chapter 字段时整组隐藏 -->
+      <div class="quiz-chip-group" role="group" aria-label="章节" id="quiz-chapter-row" hidden>
+        <span class="quiz-chip-label">章节</span>
+        <span class="quiz-chapter-chips" data-chapter-chips></span>
+      </div>
+      <div class="quiz-point-row" id="quiz-point-row" hidden>
+        <label for="quiz-point-select">知识点</label>
+        <select id="quiz-point-select" class="quiz-point-select"></select>
+      </div>
       <div class="quiz-chip-group" role="group" aria-label="附加筛选">
         <button type="button" class="quiz-chip" data-filter="img">含图</button>
         <button type="button" class="quiz-chip" data-filter="solution">有详解</button>
@@ -521,7 +530,7 @@ sitemap: false
 <!-- 数据文件：换题库时改这里的 src，或指向自己的 questions.js -->
 <script src="__DATA_SRC__"></script>
 <!-- 共享引擎；同一份可服务多个题库 -->
-<script src="/assets/quiz/app.js?v=6"></script>
+<script src="/assets/quiz/app.js?v=7"></script>
 <!-- 主题切换事件绑定：首页设置行与工具栏的 [data-theme-toggle] 都靠它 -->
 {% include theme-toggle-script.html %}
 {% include back-nav.html %}
