@@ -334,7 +334,7 @@ python sync_notes.py --no-clean                # 跳过清理（调试用，正�
 |---|---|---|
 | 主页留言板 | `specific` | `data-term="homepage-guestbook"` |
 | 每篇笔记 | `pathname` | 按 URL 自动区分 |
-| 题库页 | `pathname` | 讨论标题是 `/mechanical-engineering-question-bank/`，和主页留言板互不干扰 |
+| 反馈页 | `pathname` | 讨论标识是 `/feedback/`，和主页留言板互不干扰 |
 
 - 统一由 `_includes/giscus.html` 生成（接受 `mapping` / `term` 参数）
 - **不是写死的静态 `<script>`**：用 JS 动态创建，`data-theme` 按当前 `data-theme` 或系统偏好计算，避免 `preferred_color_scheme` 不理会手动切换的问题
@@ -346,7 +346,7 @@ python sync_notes.py --no-clean                # 跳过清理（调试用，正�
 - **加载提示**：JS 插一句「正在加载评论…」，`iframe` 的 `load` 事件后撤掉（只等 iframe 元素出现不够，lazy 模式下元素早插进来了），12 秒兜底；无 JS 时用 `<noscript>` 说一句
 - ⚠️ 头像来自 `avatars.githubusercontent.com`，国内可能加载失败 → **破图通常是网络问题**
 - **按页面关闭**：`note.html` 里 Giscus 包了 `{% unless page.giscus == false %}`，哪一页不想开就写 `giscus: false`。
-- **题库页**：不走 note 布局，所以自己写 `{% include giscus.html mapping="pathname" %}`（放在 `<main class="quiz-page">` 里面，否则拿不到 860px 栏宽），照样按 pathname 一个题库一个讨论；题后的「反馈」已经独立成 `mailto:`，不依赖评论区
+- **反馈页**：`/feedback/` 是独立 html（`layout: null`），自己写 `{% include giscus.html mapping="pathname" %}`（放在 `<main class="quiz-page">` 里面，否则拿不到 860px 栏宽）。刷题页**不放评论区**——底部一有可点的东西，滑动刷题就误触；反馈与讨论全部集中到这一页，按 pathname 一个讨论
 
 ### 4.3 每日一言
 
@@ -980,7 +980,6 @@ description: "…"                # 页面 meta，搜索引擎用
   <div id="quiz-app" class="quiz-app" data-quiz-data="…" data-quiz-storage="…" …>
     … 首页 / 工具栏 / 刷题区 / 答题卡 / 介绍层 …
   </div>
-  {% include giscus.html mapping="pathname" %}   <!-- 必须在 <main> 里 -->
 </main>
 <script src="/assets/quiz/questions.js"></script>
 <script src="/assets/quiz/app.js"></script>
@@ -990,11 +989,15 @@ description: "…"                # 页面 meta，搜索引擎用
 </html>
 ```
 
+刷题页**不写 Giscus**（2026-12-16 起反馈与讨论统一搬到 `/feedback/` 页）：
+底部只留 `quiz-foot` 元信息行与 `quiz-quote` 每日一言，不放任何可点元素，
+避免滑动刷题时误触。`/feedback/` 页才 include giscus，同样要放在它的 `<main class="quiz-page">` 内。
+
 **易踩的三处**
 
 | 坑 | 后果 | 做法 |
 |---|---|---|
-| 把 Giscus 写在 `</main>` 之后 | `.giscus-container` 只有分隔线与留白、没有栏宽，评论铺满整屏 | include 放在 `<main class="quiz-page">` 内 |
+| 把 Giscus 写在 `</main>` 之后 | `.giscus-container` 只有分隔线与留白、没有栏宽，评论铺满整屏 | `/feedback/` 页的 include 放在 `<main class="quiz-page">` 内 |
 | 数据脚本抄成隔壁题库那份 | 要么 404，要么加载了错的 `window.*`，首页题量显示成 0 | 机械用 `/assets/quiz/questions.js`，AI 用 `/assets/review/questions.js` |
 | 又写 `toc:` / `nav:` / `math:` / `render_with_liquid:` | 无效字段，看着像生效其实是假的（没有布局读它） | 独立页只留 `title` / `permalink` / `description` |
 
@@ -1008,7 +1011,7 @@ description: "…"                # 页面 meta，搜索引擎用
 | `data-quiz-base` | `/quiz/` | 页面 URL；本页显式写 `/mechanical-engineering-question-bank/` |
 | `data-quiz-img` | `/assets/quiz/img/` | 图片目录 |
 | `data-quiz-storage` | `quiz` | localStorage 前缀，派生 `<前缀>WrongSet` / `<前缀>Marks` / `<前缀>Profile` / `<前缀>Stats` / `<前缀>IntroSeen` / `<前缀>Sessions`（练习记录）/ `<前缀>Progress`（未交卷断点）/ `<前缀>TimerOn` / `<前缀>TimerMode` / `<前缀>TimerLimit` |
-| `data-quiz-email` | 空 | 题目「反馈」的收件邮箱；拼 `mailto:`，留空则不显示反馈按钮 |
+| `data-quiz-email-user` / `data-quiz-email-domain` | 空 | 两段拼成邮箱，仅作「是否显示反馈按钮」的开关；按钮跳 `/feedback/`，留空则不显示 |
 | `data-quiz-search-hints` | 空 | 搜索框下方的示例关键词，**各题库必须写自己的**（机械写「左视图、螺纹…」，AI 写「GAN、补码…」）；空结果提示也读它，别在引擎里写死某一科的关键词 |
 
 **数据格式（`questions.js`）**
@@ -1261,11 +1264,14 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 - **我的收藏**：`list` 视图（`state.listKind='marks'`）列全部收藏题，按题号排；
   点某题以单题成卷进练习，行尾可取消收藏。「错题本」是同一个 `list` 视图的
   `wrong` 形态，两者共用 `renderQList()`。
-- 反馈：题目右上角「反馈」按 `data-quiz-email` 拼 `mailto:`，主题与正文自动带
-  题号、ID、题型和题干前 80 字；页面底部「讨论与反馈」区公开同一个邮箱地址，
-  也可以直接写信。**不依赖评论区**——没配 `data-quiz-email` 就不渲染「反馈」
-  按钮（页面底部的地址需手动删掉）。Giscus 评论区仍在，按 pathname 映射，
-  与主页 `homepage-guestbook` 独立，作为公开讨论区保留。
+- 反馈：题目右上角「反馈」**跳到独立的 `/feedback/` 页**，不在刷题页底部堆
+  邮箱和评论区（底部一有可点元素，手指滑动刷题就容易误触）。跳转 URL 带
+  `no/id/type/stem/from`：题号、ID、题型、题干前 80 字、来源页；反馈页回显
+  「你正在反馈这道题」并按题号预填邮件主题与正文，两个邮箱仍拆两段运行时拼 @。
+  **刷题页底部只剩题量元信息行（quiz-foot）与每日一言（quiz-quote）**。
+  没配 `data-quiz-email` 就不渲染「反馈」按钮（全站反馈入口一起消失）。
+  Giscus 只留在 `/feedback/` 页，按 pathname 映射为 `/feedback/` 一个讨论，
+  与主页 `homepage-guestbook` 独立。
 - 错题导出：学习统计详情里的「导出错题 .md」与「导出错题 PDF」，内容来自
   当前错题本，**按错误次数从多到少**排序（同次数按题号），与错题重刷顺序一致。
   - `.md`：图片用站点绝对地址，断网打不开。
@@ -1335,7 +1341,7 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
    `__STORAGE_PREFIX__` / `__COUNT__` / `__SOURCE__` / `__CREDIT__` / `__EMAIL__` 等）。
    `__SOURCE__` 与 `__CREDIT__` 只影响介绍层：前者写
    原卷名与整理者（来源不明就写「网络公开资料」），后者是协作 / 致谢句，
-   不需要就整行删掉。题后的「反馈」走 `data-quiz-email` 发邮件，与评论区无关。
+   不需要就整行删掉。题后的「反馈」跳全站 `/feedback/` 页，与本页是否放评论区无关。
 3. 改页面 `<div id="quiz-app">` 上的 `data-quiz-*` 属性：
    `data-quiz-data` 对应数据变量名，`data-quiz-storage` 必须与其它题库不同；
    `permalink` 与 `data-quiz-base` 保持同一个 URL。
@@ -1346,10 +1352,13 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 6. 可选：改页面标题、`description`（里面有手写题量）、首页 kicker / 文案、搜索提示词；
    介绍层的「关于这个题库」「祝学习顺利」也按自己的题库改写。
 
-**Giscus**：题库页**开着**评论区（pathname 映射，讨论标题
-`/mechanical-engineering-question-bank/`，与主页 `homepage-guestbook` 分开）。
-题目页自己不套布局，所以在页面末尾直接 `{% include giscus.html mapping="pathname" %}`；
-想关掉就删掉这一行。笔记页仍由 `note.html` 的 `{% unless page.giscus == false %}` 控制。
+**反馈**：新题库页**不放**评论区与邮箱列表，题后的「反馈」按钮跳 `/feedback/`
+（带 `no/id/type/stem/from`）。新题库只要页面上配了 `data-quiz-email-user/domain`，
+按钮就会带自己的来源路径过去，`/feedback/` 页自动回显并指向对应题库。
+`/feedback/` 页开着 Giscus（pathname 映射为 `/feedback/` 一个讨论，
+与主页 `homepage-guestbook` 分开）：它自己不套布局，在页面末尾
+`{% include giscus.html mapping="pathname" %}`。笔记页仍由 `note.html` 的
+`{% unless page.giscus == false %}` 控制。
 
 **注意**
 
@@ -1562,12 +1571,15 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   `data-quiz-base="/artificial-intelligence-review/question-bank/"`、
   `data-quiz-img="/assets/review/"`。storage 前缀必须和机械题库不同，否则错题与统计会串。
   引擎、样式仍是 `/assets/quiz/app.js` 与 `quiz.css`，不复制第二份。
-- **反馈**：两个题库页都用 `data-quiz-email-user` / `data-quiz-email-domain` 两段配
-  优先邮箱（学号），题后「反馈」发这里；页脚另列优先 + 备用两个邮箱，各自带「复制」
-  按钮（手机 mailto 常无反应）。**邮箱不做明文**：HTML 里只有用户名与域名，`@` 由
-  `app.js` 的 `buildEmail()` 用 `\u0040` 拼接后写入 `textContent` 与 `mailto`，
-  `href` 也是运行时赋值，源码里搜不到完整地址与 mailto 链接。主页邮箱同理，
-  由 `homepage.html` 读 `_config.yml` 的 `email_user` / `email_domain` 拼接。
+- **反馈**：刷题页只用 `data-quiz-email-user` / `data-quiz-email-domain` 两段当
+  「是否显示反馈按钮」的开关；点按钮跳全站统一的 `/feedback/` 页，带
+  `no/id/type/stem/from`，反馈页回显题目、按题号预填邮件正文。
+  两个邮箱（优先学号 + 备用）连同「复制」按钮只在 `/feedback/` 页出现——
+  刷题页底部只有题量元信息行与每日一言，不放任何可点的反馈元素。
+  **邮箱不做明文**：HTML 里只有用户名与域名，`@` 由 `/feedback/` 页的内联脚本
+  用 `\u0040` 拼接后写入 `textContent` 与 `mailto`，源码里搜不到完整地址与 mailto
+  链接。主页邮箱同理，由 `homepage.html` 读 `_config.yml` 的 `email_user` /
+  `email_domain` 拼接。
   题库页的介绍层不放回主页链接。
 - **页眉/页脚/水印去重**：PDF 转 md 会把每页的免责句、水印一起带进来（02 号材料
   同一句「注：该回忆版…」重复 8 次，06 号全是 `BITFJH` 水印变体）。`build_review.py`

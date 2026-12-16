@@ -1,0 +1,172 @@
+---
+layout: null
+title: "题目反馈"
+permalink: /feedback/
+description: "题库题目反馈与讨论：报告答案错误、题干缺字、图片错位等问题。"
+---
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ page.title }} | TenCircle10</title>
+  {% include theme-head.html %}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ page.description }}">
+  <link rel="icon" media="(prefers-color-scheme:dark)" href="/assets/img/favicon-dark.png" type="image/png" />
+  <link rel="icon" media="(prefers-color-scheme:light)" href="/assets/img/favicon.png" type="image/png" />
+  <script src="/assets/js/favicon-switcher.js" type="application/javascript"></script>
+  {% if site.font == "Sans Serif" %}
+  <link rel="stylesheet" href="/assets/css/font_sans_serif.css">
+  {% else %}
+  <link rel="stylesheet" href="/assets/css/font.css">
+  {% endif %}
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/publications.css?v={{ site.time | date: '%s' }}">
+  <link rel="stylesheet" href="/assets/css/notes.css?v={{ site.time | date: '%s' }}">
+  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261216b">
+</head>
+<body>
+
+<main class="quiz-page">
+  <!-- .quiz-app 提供配色变量与 .quiz-email-* / .quiz-comments-* 样式；
+       Giscus 放在它后面（兄弟节点），.quiz-app ~ .giscus-container 才生效 -->
+  <div class="quiz-app" id="feedback-app">
+
+    <div class="feedback-head">
+      <a class="feedback-back" id="feedback-back" href="/mechanical-engineering-question-bank/">← 返回题库</a>
+      <button type="button" class="theme-toggle theme-toggle--mini" data-theme-toggle
+              aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
+        <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.1"></circle>
+          <path d="M12 2.7v2.1M12 19.2v2.1M2.7 12h2.1M19.2 12h2.1M5.45 5.45l1.5 1.5M17.05 17.05l1.5 1.5M18.55 5.45l-1.5 1.5M6.95 17.05l-1.5 1.5"></path>
+        </svg>
+        <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.3 14.7A8.5 8.5 0 0 1 9.3 3.7a8.5 8.5 0 1 0 11 11z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <h1 class="feedback-title">题目反馈</h1>
+    <p class="quiz-comments-tip">
+      刷题页只管刷题，反馈统一放在这里。答案有误、题干缺字、图片错位，
+      带上题号告诉我就行——发邮件或直接在下方讨论区留言都可以。
+    </p>
+
+    <!-- 从刷题页跳来时带上了题目信息，这里回显，方便定位；直接打开则隐藏 -->
+    <div class="feedback-context" id="feedback-context" hidden>
+      <div class="feedback-context-head">你正在反馈这道题</div>
+      <p class="feedback-context-line" id="feedback-line"></p>
+      <p class="feedback-context-stem" id="feedback-stem"></p>
+    </div>
+
+    <h2 class="quiz-comments-title">讨论与反馈</h2>
+    <p class="quiz-comments-tip">
+      点邮箱地址发信（主题与正文已自动填好题号、ID 和题干），或点「复制」手动粘贴——手机上 mailto 常常没反应。
+      也可以直接在下方讨论区公开留言。
+    </p>
+    <!-- 邮箱拆成用户名 / 域名两段，@ 由本页脚本用 \u0040 拼接；源码里没有完整地址，也没有 mailto -->
+    <div class="quiz-email-list">
+      <div class="quiz-email-item">
+        <span class="quiz-email-tag quiz-email-tag--primary">优先</span>
+        <a class="quiz-email" data-user="zhengyuanshi" data-domain="bit.edu.cn"></a>
+        <button type="button" class="quiz-email-copy" data-user="zhengyuanshi" data-domain="bit.edu.cn">复制</button>
+      </div>
+      <div class="quiz-email-item">
+        <span class="quiz-email-tag">备用</span>
+        <a class="quiz-email" data-user="tencircle10" data-domain="qq.com"></a>
+        <button type="button" class="quiz-email-copy" data-user="tencircle10" data-domain="qq.com">复制</button>
+      </div>
+    </div>
+  </div>
+
+  {% include giscus.html mapping="pathname" %}
+</main>
+
+<script>
+  (function () {
+    function buildEmail(user, domain) {
+      return user && domain ? user + "\u0040" + domain : "";
+    }
+
+    // 刷题页跳转时带来的题目信息（题号 / ID / 题型 / 题干摘要 / 来源页）
+    var params = new URLSearchParams(location.search);
+    var no = params.get("no") || "";
+    var id = params.get("id") || "";
+    var type = params.get("type") || "";
+    var stem = params.get("stem") || "";
+    var from = params.get("from") || "";
+
+    // 返回链接只接受站内绝对路径，杜绝把 from 伪造成外链
+    var back = document.getElementById("feedback-back");
+    if (back && from.indexOf("/") === 0 && from.indexOf("//") !== 0) {
+      back.href = from;
+    }
+
+    var ctx = document.getElementById("feedback-context");
+    if (ctx && (no || id)) {
+      var line = document.getElementById("feedback-line");
+      var parts = [];
+      if (no) parts.push("第 " + no + " 题");
+      if (type) parts.push(type);
+      if (id) parts.push("ID " + id);
+      line.textContent = parts.join(" · ");
+      document.getElementById("feedback-stem").textContent = stem;
+      ctx.hidden = false;
+    }
+
+    // 主题与正文按题目信息预填，作者拿到邮件就能直接定位
+    var subject = "题目反馈：第 " + (no || "?") + " 题（ID " + (id || "?") + "）";
+    var body = "题目 ID：" + id +
+      "\n题号：第 " + no + " 题" +
+      "\n题型：" + type +
+      "\n题干：" + stem +
+      "\n\n我遇到的问题是：\n";
+
+    function fallbackCopy(text, cb) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); if (cb) cb(); } catch (err) { /* 忽略 */ }
+      document.body.removeChild(ta);
+    }
+
+    var items = document.querySelectorAll(".quiz-email-item");
+    for (var i = 0; i < items.length; i++) {
+      (function (item) {
+        var link = item.querySelector(".quiz-email[data-user]");
+        var copy = item.querySelector(".quiz-email-copy[data-user]");
+        var addr = buildEmail(link && link.getAttribute("data-user"),
+                              link && link.getAttribute("data-domain"));
+        if (!addr) return;
+        if (link) {
+          link.textContent = addr;
+          link.href = "mailto:" + addr +
+            "?subject=" + encodeURIComponent(subject) +
+            "&body=" + encodeURIComponent(body);
+          link.title = "发邮件到 " + addr;
+        }
+        if (copy) {
+          copy.addEventListener("click", function () {
+            var done = function () {
+              var old = copy.textContent;
+              copy.textContent = "已复制";
+              setTimeout(function () { copy.textContent = old; }, 1500);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(addr).then(done, function () { fallbackCopy(addr, done); });
+            } else {
+              fallbackCopy(addr, done);
+            }
+          });
+        }
+      })(items[i]);
+    }
+  })();
+</script>
+{% include theme-toggle-script.html %}
+{% include site-analytics.html %}
+</body>
+</html>

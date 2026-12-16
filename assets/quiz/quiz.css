@@ -2967,3 +2967,63 @@ body.quiz-dock-visible .back-to-top {
     gap: 6px;
   }
 }
+
+/* ==========================================================================
+   独立反馈页 /feedback/：刷题页不放反馈区，反馈集中到这里；
+   这里复用上面的 .quiz-comments-* / .quiz-email-*，只补本页专属的头部与题卡。
+   ========================================================================== */
+
+.feedback-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.feedback-back {
+  color: var(--q-accent);
+  font-size: 0.86rem;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .feedback-back:hover {
+    text-decoration: underline;
+  }
+}
+
+.feedback-title {
+  margin: 0 0 10px;
+  color: var(--q-text) !important;
+  font-size: 1.5rem;
+}
+
+/* 从刷题页跳来时回显的题目信息：让人一眼确认反馈的是哪道题 */
+.feedback-context {
+  margin: 18px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--q-border);
+  border-radius: var(--q-radius);
+  background-color: var(--q-soft);
+}
+
+.feedback-context-head {
+  margin-bottom: 4px;
+  color: var(--q-accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.feedback-context-line {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.feedback-context-stem {
+  margin: 4px 0 0;
+  color: var(--q-muted);
+  font-size: 0.84rem;
+  line-height: 1.6;
+  word-break: break-word;
+}

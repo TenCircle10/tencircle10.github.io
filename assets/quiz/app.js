@@ -48,8 +48,9 @@
     types: ["single", "judge", "numeric", "match", "short"],
     labels: { single: "选择", judge: "判断", numeric: "数值", match: "匹配", short: "填空" },
     searchLimit: 60,  // 搜索结果最多渲染多少条；命中更多时摘要会注明
-    // 题目「反馈」直接发邮件。邮箱拆成用户名 / 域名两段写在 HTML，
-    // @ 用 \u0040 拼接，源码里搜不到完整地址；留空则不显示。
+    // 题目「反馈」跳到独立 /feedback/ 页（刷题页不放反馈区，避免误触），
+    // 带题号 / ID / 题干过去。这里只作为「是否显示反馈按钮」的开关：
+    // 邮箱两段写在 HTML、@ 用 \u0040 拼接，留空则整站反馈入口不显示。
     email: buildEmail(quizAttr("data-quiz-email-user", ""), quizAttr("data-quiz-email-domain", "")),
     // 搜索空结果时的示例词：由各题库页面自己给，别在引擎里写死某一科的关键词
     searchHints: quizAttr("data-quiz-search-hints", "")
@@ -1563,22 +1564,20 @@
     return btn;
   }
 
-  // 反馈走页面底部评论区（Giscus，pathname 映射，和主页留言板是两个讨论）
-  // 反馈直接发邮件：主题与正文带题号、ID，作者拿到就能定位。
-  // 页面没配 data-quiz-email 就不渲染，换题库不会把反馈发到别人的邮箱。
+  // 反馈跳到独立的 /feedback/ 页，不在刷题页底部堆邮箱和评论区——
+  // 底部一有可点的东西，手指滑动时就容易误触、打断刷题。
+  // 题号 / ID / 题型 / 题干摘要 / 来源页都带过去，反馈页回显并预填邮件正文，
+  // 作者拿到就能定位。页面没配 data-quiz-email 就不渲染（沿用原开关）。
   function feedbackButton(q) {
     if (!CONFIG.email) return null;
-    var subject = "题目反馈：第 " + q.no + " 题（ID " + q.id + "）";
-    var body = "题目 ID：" + q.id +
-      "\n题号：第 " + q.no + " 题" +
-      "\n题型：" + (TYPE_LABEL[q.type] || q.type) +
-      "\n题干：" + String(q.stem || "").replace(/\s+/g, " ").slice(0, 80) +
-      "\n\n我遇到的问题是：\n";
+    var query = "no=" + encodeURIComponent(q.no) +
+      "&id=" + encodeURIComponent(q.id) +
+      "&type=" + encodeURIComponent(TYPE_LABEL[q.type] || q.type) +
+      "&stem=" + encodeURIComponent(String(q.stem || "").replace(/\s+/g, " ").slice(0, 80)) +
+      "&from=" + encodeURIComponent(location.pathname);
     var a = ce("a", "quiz-feedback", "反馈");
-    a.href = "mailto:" + CONFIG.email +
-      "?subject=" + encodeURIComponent(subject) +
-      "&body=" + encodeURIComponent(body);
-    a.title = "答案有误 / 题干缺字 / 图片错位，点这里发邮件告诉我";
+    a.href = "/feedback/?" + query;
+    a.title = "答案有误 / 题干缺字 / 图片错位，点这里去反馈页告诉我";
     return a;
   }
 
@@ -1695,7 +1694,7 @@
       }
     }
 
-    // 右侧：收藏 + 反馈（没有评论区时 feedbackButton 返回 null，只留收藏）
+    // 右侧：收藏 + 反馈（没配邮箱时 feedbackButton 返回 null，只留收藏）
     var tools = ce("span", "quiz-meta-tools");
     tools.appendChild(markButton(q));
     var fb = feedbackButton(q);

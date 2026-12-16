@@ -21,9 +21,10 @@ sitemap: false
        正文淡入那一整套，首屏只等 quiz.css 与数据；也不会被笔记页的正文
        选择器（h1~h6、p、.note-main 栏宽）牵着走。扩展名必须是 .html：
        .md 会过一遍 kramdown，页里的空白行和标签可能被重排。
-    6. 评论区按 pathname 映射，每个题库一个讨论，和主页留言板互不干扰。
-       题后的「反馈」不再依赖评论区：填了 __EMAIL_PRIOR_USER__ / __EMAIL_PRIOR_DOMAIN__
-       就直接发邮件，留空则不显示。
+    6. 刷题页不放评论区与邮箱列表——底部一有可点的东西，滑动刷题就容易误触。
+       题后的「反馈」跳到独立 /feedback/ 页（带题号 / ID / 题干，预填邮件正文），
+       反馈与讨论都集中在那里，Giscus 按 pathname 一个题库一个讨论。
+       填了 __EMAIL_PRIOR_USER__ / __EMAIL_PRIOR_DOMAIN__ 才显示反馈按钮，留空则不显示。
     7. 样式表引四份：`style.css`（主题）、`publications.css`（暗色覆盖 + Giscus 底色 + `--ease-out`，**少了它明暗开关不生效**）、`notes.css`（`.theme-toggle` 等公共组件）、`quiz.css`。页面栏宽由
        `<main class="quiz-page">`（860px，见 quiz.css）提供，别再写内联宽度。
        题库题干是纯文本，页面不引 MathJax —— 「$5 … $10」不会被当成公式。
@@ -443,26 +444,6 @@ sitemap: false
   <!-- 主页「每日一言」联动：同一天显示同一句，取不到就静默隐藏 -->
   <p class="quiz-quote" id="quiz-quote" hidden></p>
 
-  <!-- 讨论区标题：Giscus 由 note.html 紧接正文插入，题后「反馈」滚到这里 -->
-  <h2 class="quiz-comments-title" id="quiz-comments">讨论与反馈</h2>
-  <p class="quiz-comments-tip">
-    答案有误、题干缺字、图片错位，点题目右上角的「反馈」直接发邮件；
-    也可以写信到下面两个邮箱（点地址发信，或点「复制」手动粘贴——手机上 mailto 常常没反应）。
-  </p>
-  <!-- 邮箱拆成用户名 / 域名两段，@ 由 app.js 用 \u0040 拼接；源码里没有完整地址，也没有 mailto。
-       __EMAIL_PRIOR_* = 优先邮箱（学号），__EMAIL_BACKUP_* = 备用邮箱；改别名只换后者两段。 -->
-  <div class="quiz-email-list">
-    <div class="quiz-email-item">
-      <span class="quiz-email-tag quiz-email-tag--primary">优先</span>
-      <a class="quiz-email" data-user="__EMAIL_PRIOR_USER__" data-domain="__EMAIL_PRIOR_DOMAIN__"></a>
-      <button type="button" class="quiz-email-copy" data-user="__EMAIL_PRIOR_USER__" data-domain="__EMAIL_PRIOR_DOMAIN__">复制</button>
-    </div>
-    <div class="quiz-email-item">
-      <span class="quiz-email-tag">备用</span>
-      <a class="quiz-email" data-user="__EMAIL_BACKUP_USER__" data-domain="__EMAIL_BACKUP_DOMAIN__"></a>
-      <button type="button" class="quiz-email-copy" data-user="__EMAIL_BACKUP_USER__" data-domain="__EMAIL_BACKUP_DOMAIN__">复制</button>
-    </div>
-  </div>
 
   <!-- 答题卡：当前池子的题号网格，点题号直接跳过去 -->
   <div class="quiz-sheet" id="quiz-sheet" hidden>
@@ -521,16 +502,13 @@ sitemap: false
   <img id="quiz-lightbox-img" alt="">
 </div>
 
-<!-- 讨论区：必须留在 <main class="quiz-page"> 里，否则 .giscus-container
-       拿不到 860px 栏宽（它自己只写了分隔线和上下留白） -->
-{% include giscus.html mapping="pathname" %}
 
 </main>
 
 <!-- 数据文件：换题库时改这里的 src，或指向自己的 questions.js -->
 <script src="__DATA_SRC__"></script>
 <!-- 共享引擎；同一份可服务多个题库 -->
-<script src="/assets/quiz/app.js?v=7"></script>
+<script src="/assets/quiz/app.js?v=8"></script>
 <!-- 主题切换事件绑定：首页设置行与工具栏的 [data-theme-toggle] 都靠它 -->
 {% include theme-toggle-script.html %}
 {% include back-nav.html %}

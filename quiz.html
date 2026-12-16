@@ -45,7 +45,7 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
        少引它，点明暗开关只会换图标、页面底色不动 —— 三页必须都引。 -->
   <link rel="stylesheet" href="/assets/css/publications.css?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="/assets/css/notes.css?v={{ site.time | date: '%s' }}">
-  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261216a">
+  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261216b">
 </head>
 <body>
 
@@ -406,25 +406,6 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
   <!-- 主页「每日一言」联动：同一天显示同一句，取不到就静默隐藏 -->
   <p class="quiz-quote" id="quiz-quote" hidden></p>
 
-  <!-- 讨论区标题：Giscus 由 note.html 紧接正文插入，题后「反馈」滚到这里 -->
-  <h2 class="quiz-comments-title" id="quiz-comments">讨论与反馈</h2>
-  <p class="quiz-comments-tip">
-    答案有误、题干缺字、图片错位，点题目右上角的「反馈」直接发邮件；
-    也可以写信到下面两个邮箱（点地址发信，或点「复制」手动粘贴——手机上 mailto 常常没反应）。
-  </p>
-  <!-- 邮箱拆成用户名 / 域名两段，@ 由 app.js 用 \u0040 拼接；源码里没有完整地址，也没有 mailto -->
-  <div class="quiz-email-list">
-    <div class="quiz-email-item">
-      <span class="quiz-email-tag quiz-email-tag--primary">优先</span>
-      <a class="quiz-email" data-user="zhengyuanshi" data-domain="bit.edu.cn"></a>
-      <button type="button" class="quiz-email-copy" data-user="zhengyuanshi" data-domain="bit.edu.cn">复制</button>
-    </div>
-    <div class="quiz-email-item">
-      <span class="quiz-email-tag">备用</span>
-      <a class="quiz-email" data-user="tencircle10" data-domain="qq.com"></a>
-      <button type="button" class="quiz-email-copy" data-user="tencircle10" data-domain="qq.com">复制</button>
-    </div>
-  </div>
 
   <!-- 答题卡：当前池子的题号网格，点题号直接跳过去 -->
   <div class="quiz-sheet" id="quiz-sheet" hidden>
@@ -485,14 +466,11 @@ description: "机械工程题库在线刷题：1005 道选择、判断、数值�
 </div>
 <!-- 单向入口：题库里的任何页面都不放回主页的链接（含页脚、介绍层、底栏）。
      要回主页请从浏览器地址栏或主页入口进，别在题库里开口子。 -->
-<!-- 讨论区：必须留在 <main class="quiz-page"> 里，否则 .giscus-container
-       拿不到 860px 栏宽（它自己只写了分隔线和上下留白） -->
-{% include giscus.html mapping="pathname" %}
 
 </main>
 
 <script src="/assets/quiz/questions.js"></script>
-<script src="/assets/quiz/app.js?v=7"></script>
+<script src="/assets/quiz/app.js?v=8"></script>
 <!-- 主题切换事件绑定：多入口（首页设置行 / 工具栏），脚本必须照常加载 -->
 {% include theme-toggle-script.html %}
 {% include back-nav.html %}
