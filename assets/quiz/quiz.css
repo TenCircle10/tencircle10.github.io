@@ -683,13 +683,29 @@ html[data-quiz-slow-seen] .quiz-home-tip {
 
 /* ---------------------------- 筛选 chips ---------------------------- */
 
-/* 筛选默认收起，只留一行「筛选」开关，把屏幕高度让给题目 */
+/* 筛选默认收起，只留一行「筛选」开关（右侧并排收藏/反馈），把屏幕高度让给题目 */
 .quiz-filters {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 8px;
   margin: 8px 0 12px;
+}
+
+/* 筛选开关与题级工具（收藏/反馈）同一行，工具贴右 */
+.quiz-filters-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 30px;
+}
+
+.quiz-filter-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
 }
 
 .quiz-filters.has-filter {
@@ -1909,14 +1925,7 @@ html[data-theme="dark"] .quiz-thumb-img {
   }
 }
 
-/* ---- 题目元信息右侧：收藏 + 反馈 ---- */
-.quiz-meta-tools {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-left: auto;
-}
-
+/* ---- 筛选行右侧的题级工具：收藏 + 反馈（原在题卡头部，为省窄屏宽度移来） ---- */
 .quiz-mark {
   padding: 3px 9px;
   border: 1px solid var(--q-border);
@@ -2223,7 +2232,7 @@ html[data-theme="dark"] .quiz-thumb-img {
     grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
   }
 
-  .quiz-meta-tools {
+  .quiz-filter-tools {
     gap: 6px;
   }
 }

@@ -1550,9 +1550,9 @@
 
   /* ---------------------------- 收藏与反馈 ---------------------------- */
 
-  // 收藏按钮的外观与切换统一走这里。刷题卡用文字（☆ 收藏），搜索结果卡用图标
-  // （☆），靠 data-mark-icon 区分；所有带同一个 data-mark-id 的按钮一起同步，
-  // 于是「搜索里收藏 / 刷题里取消」两处状态永远一致。
+  // 收藏按钮的外观与切换统一走这里。筛选行工具用文字（☆ 收藏），搜索结果卡
+  // 用图标（☆），靠 data-mark-icon 区分；所有带同一个 data-mark-id 的按钮
+  // 一起同步，于是「搜索里收藏 / 刷题里取消」两处状态永远一致。
   function markVisual(btn, on) {
     var icon = btn.getAttribute("data-mark-icon") === "1";
     var base = icon ? "quiz-result-mark" : "quiz-mark";
@@ -1713,13 +1713,10 @@
       }
     }
 
-    // 右侧：收藏 + 反馈（没配邮箱时 feedbackButton 返回 null，只留收藏）
-    var tools = ce("span", "quiz-meta-tools");
-    tools.appendChild(markButton(q));
-    var fb = feedbackButton(q);
-    if (fb) tools.appendChild(fb);
-    meta.appendChild(tools);
     card.appendChild(meta);
+
+    // 收藏 + 反馈与筛选开关并排（在筛选行里渲染，不占题干头部空间）
+    syncFilterTools(q);
 
     // 题干
     var stem = ce("p", "quiz-stem", q.stem);
@@ -2237,6 +2234,18 @@
 
   /* ---------------------------- 筛选 ---------------------------- */
 
+  // 收藏 / 反馈按钮跟当前题走，放在筛选开关同一行（而非题卡头部），
+  // 省出题卡顶部横向空间。每次渲染题卡时重建，确保按钮对应当前题。
+  function syncFilterTools(q) {
+    var host = $("quiz-filter-tools");
+    if (!host) return;
+    host.textContent = "";
+    if (!q) return;
+    host.appendChild(markButton(q));
+    var fb = feedbackButton(q);
+    if (fb) host.appendChild(fb);
+  }
+
   // 章节 chip 行由题库数据动态生成（不在 HTML 写死），机械题库无 chapter 时整行隐藏。
   function buildChapterChips() {
     var row = $("quiz-chapter-row");
@@ -2514,10 +2523,10 @@
       }
     }
     var filters = $("quiz-filters");
-    // 专练 / 综合 / 错题专练 / 收藏专练 / 单题：题池是本次练习固定的，别再让筛选
-    // 把池子换掉（旧「错题重刷 / 收藏重刷」仍保留筛选，因为它们本质是自由刷题）。
-    var fixedSession = state.session && state.session.mode !== "free";
-    if (filters) filters.hidden = state.view !== "practice" || !!state.paper || fixedSession;
+    // 筛选行在刷题页常显：收藏 / 反馈工具与「筛选」开关并排，组卷/专练时
+    // 只由 syncFilters 藏掉开关与折叠体，工具入口始终保留。
+    if (filters) filters.hidden = state.view !== "practice";
+    syncFilters();
   }
 
   function homeNote(text) {
@@ -2593,12 +2602,20 @@
     syncFilters();
   }
 
+  // 组卷 / 固定题池的专练下筛选被锁：开关与折叠体都藏，但筛选行仍显示
+  // （收藏 / 反馈工具在同行的右侧，不能随开关一起藏掉）。
+  function filtersLocked() {
+    return !!state.paper || !!(state.session && state.session.mode !== "free");
+  }
+
   // 筛选条默认收起；标题旁摘要显示当前条件，收起时也知道正在按什么刷
   function syncFilters() {
     var body = $("quiz-filters-body");
     var toggle = $("quiz-filters-toggle");
-    if (body) body.hidden = !state.filtersOpen;
+    var locked = filtersLocked();
+    if (body) body.hidden = locked || !state.filtersOpen;
     if (toggle) {
+      toggle.hidden = locked;
       toggle.classList.toggle("is-open", state.filtersOpen);
       toggle.setAttribute("aria-expanded", state.filtersOpen ? "true" : "false");
       var caret = toggle.querySelector(".quiz-filters-caret");

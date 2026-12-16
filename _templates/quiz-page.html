@@ -350,11 +350,15 @@ sitemap: false
 
   <!-- 刷题：筛选条（默认收起，给题目让空间；组卷时隐藏） -->
   <div class="quiz-filters" id="quiz-filters" hidden>
-    <button type="button" class="quiz-filters-toggle" id="quiz-filters-toggle"
-            aria-expanded="false" aria-controls="quiz-filters-body">
-      <span class="quiz-filters-caret" aria-hidden="true">▸</span>
-      筛选<span class="quiz-filters-summary" id="quiz-filters-summary"></span>
-    </button>
+    <div class="quiz-filters-head">
+      <button type="button" class="quiz-filters-toggle" id="quiz-filters-toggle"
+              aria-expanded="false" aria-controls="quiz-filters-body">
+        <span class="quiz-filters-caret" aria-hidden="true">▸</span>
+        筛选<span class="quiz-filters-summary" id="quiz-filters-summary"></span>
+      </button>
+      <!-- 收藏 / 反馈与筛选开关并排，由 app.js 按当前题填内容 -->
+      <span class="quiz-filter-tools" id="quiz-filter-tools"></span>
+    </div>
     <div class="quiz-filters-body" id="quiz-filters-body" hidden>
       <div class="quiz-chip-group" role="group" aria-label="题型">
         <button type="button" class="quiz-chip is-active" data-filter="type" data-value="">全部</button>
@@ -508,7 +512,7 @@ sitemap: false
 <!-- 数据文件：换题库时改这里的 src，或指向自己的 questions.js -->
 <script src="__DATA_SRC__"></script>
 <!-- 共享引擎；同一份可服务多个题库 -->
-<script src="/assets/quiz/app.js?v=9"></script>
+<script src="/assets/quiz/app.js?v=10"></script>
 <!-- 主题切换事件绑定：首页设置行与工具栏的 [data-theme-toggle] 都靠它 -->
 {% include theme-toggle-script.html %}
 {% include back-nav.html %}
