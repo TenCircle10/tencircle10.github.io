@@ -1217,6 +1217,27 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     直接触发 `#quiz-submit`，不用先关层再去找底栏。
   - 键盘 `Shift+S` 开关答题卡（小写 `s` 仍是看答案），`Esc` 关闭；
     三页都要有 `#quiz-sheet-filter` 容器。
+- **沉浸模式 + 解析浮层（2026-12-17 加）**：工具栏「⛶ 沉浸」进入，
+  右上角悬浮「退出沉浸」/ `Esc` 退出；开关状态存 `<前缀>Immersive`，刷新后保持。
+  - 进入时给 `#quiz-app` 加 `.is-immersive`、给 `body` 加 `.quiz-body-immersive`：
+    CSS 隐藏工具栏/筛选/底栏/每日一言/页脚/组卷提示，题卡放大铺满视口。
+    `setImmersive()` 同时尝试 `requestFullscreen()`（浏览器真全屏），被拒或不支持
+    时静默降级为纯 CSS 沉浸；监听 `fullscreenchange`，用户按浏览器 Esc 退出真全屏
+    时同步收回 CSS 沉浸（浮层开着时不自动收，让 Esc 优先关浮层）。
+    **离开 practice 视图（首页/搜索/记录等）一律 `setImmersive(false)`**，
+    `setView()` 里做，别把别的页面也藏了。
+  - **解析浮层是本模式的核心**：`finishAnswer()` / `revealAnswer()` 判完后，
+    若 `state.immersive` 则 `openReveal(q, correct, ungraded)` 弹 `#quiz-reveal`。
+    结构固定为「题号 → 判定条 → 正确答案 → 详解（可滚）→ 翻题栏」：
+    **正确答案 `flex-shrink:0` 钉在顶部、只有 `#quiz-reveal-scroll` 可滚**，
+    卡片 `max-height: min(88vh,860px)`，保证答案一弹出就在视野内、不用下滑找。
+    内容复用 `verdictNode()` / `makeAnswerBlock()` / `makeSolutionBlock()`，
+    与题卡内联解析同源（改判分文案只改一处）。
+  - 浮层开着时暂停自动跳题（`openReveal()` 里 `clearAutoNext()`），由用户点
+    「下一题」推进；键盘 `←→` 翻题（翻题函数会 `closeReveal()`）、`Esc` 关浮层。
+    普通模式行为不变（仍内联展开、答对可自动下一题）。
+    三页都要有 `#quiz-immersive-toggle` / `#quiz-immersive-exit` / `#quiz-reveal`
+    及浮层内 8 个子 id；app.js v11→v12、quiz.css 20261217b 破缓存。
 - 收藏 / 反馈按钮的位置（2026-12-16 调整）：从题卡头部移到**筛选行**，与「筛选」
   开关并排（`#quiz-filters-head` 左开关、右 `.quiz-filter-tools`），省下窄屏题卡
   一行的宽度。`syncFilterTools(q)` 在 `renderPractice()` 里按当前题重建这两个
@@ -1309,8 +1330,9 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   - 抬头取自首页 `.quiz-home-kicker`（`bankName()`），**不要在引擎里写死题库名**。
 - 键盘：`1–9` 选项、`Enter` 下一题（已答时）、`←/→` 上一题 / 下一题、
   小写 `s` 展开答案（不计分、不写统计）、**`Shift+S` 开关答题卡**（2026-12-17
-  借鉴 dajiba；与小写 `s` 不冲突，弹层开着时也能用它关闭）、`Esc` 关弹层。
-  弹层或简介打开时只留 `Esc` 与 `Shift+S`。
+  借鉴 dajiba；与小写 `s` 不冲突，弹层开着时也能用它关闭）、`Esc` 关弹层 /
+  退出沉浸模式。弹层或简介打开时只留 `Esc` 与 `Shift+S`；解析浮层打开时
+  `←/→/Enter` 直接翻题、`Esc` 关浮层。
   快捷键在底部常驻栏上常显（`1–9` / `←→` / `S` / `Enter`），触屏自动隐藏提示。
 - **交互状态与入口**（统一原则：一个状态可以有多个入口，但只由 `state` 推导界面，
   切换走同一个 setter，不在一个入口里手动改另一个入口的 DOM）：

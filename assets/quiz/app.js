@@ -38,6 +38,7 @@
     storageIntro: STORAGE_PREFIX + "IntroSeen",
     storageSessions: STORAGE_PREFIX + "Sessions",   // 每次交卷的答卷快照（做题记录）
     storageProgress: STORAGE_PREFIX + "Progress",   // 进行中的断点：题池/位置/作答/筛选
+    storageImmersive: STORAGE_PREFIX + "Immersive",   // 沉浸模式开关（刷新后仍保持）
     storageSlowLoad: STORAGE_PREFIX + "SlowLoadSeen",   // 首屏「首次加载慢」提示已说过
     storageTimer: STORAGE_PREFIX + "TimerOn",
     storageAutoNext: STORAGE_PREFIX + "AutoNext",
@@ -1256,6 +1257,7 @@
     onlyWrong: false,
     onlyMark: false,
     filtersOpen: false,  // 筛选条是否展开：默认收起，把屏幕留给题目
+    immersive: loadImmersive(),  // 沉浸模式：隐藏一切干扰只留题目（刷新后保持）
     paper: null,         // { counts: {single: 10, ...}, seed: 123 } 或 null
     pool: [],
     pos: 0,
@@ -1966,6 +1968,7 @@
     if (!isAutoGradable(q)) {
       noteSessionItem(q, cur, null, true);
       showResult(cardOf(), q, null, true);
+      if (state.immersive) openReveal(q, null, true);
       return;
     }
 
@@ -2013,7 +2016,10 @@
     showResult(cardOf(), q, correct, false);
     updateProgress();
     renderStats();
-    scheduleAutoNext(correct);
+    // 沉浸模式：答案与详解以浮层跳出（openReveal 内部已暂停自动跳题）；
+    // 普通模式维持原行为，答对可自动下一题。
+    if (state.immersive) openReveal(q, correct, false);
+    else scheduleAutoNext(correct);
   }
 
   function cardOf() {
@@ -2045,20 +2051,19 @@
       }
     }
 
-    // 判定条
-    var verdict;
-    if (ungraded) {
-      verdict = ce("p", "quiz-verdict", "该题不支持自动判分，答案见下方。");
-    } else if (correct === null) {
-      verdict = ce("p", "quiz-verdict", "已记录你的自评。");
-    } else {
-      verdict = ce("p", "quiz-verdict " + (correct ? "is-correct" : "is-wrong"),
-        correct ? "回答正确" : "回答错误");
-    }
-    card.appendChild(verdict);
+    // 判定条（文案与沉浸浮层共用同一来源）
+    card.appendChild(verdictNode(correct, ungraded));
 
     appendAnswerBlocks(card, q);
     disableCard(card);
+  }
+
+  // 判定条文案统一在这里生成：题卡内联与沉浸浮层都用，避免两处口径漂移
+  function verdictNode(correct, ungraded) {
+    if (ungraded) return ce("p", "quiz-verdict", "该题不支持自动判分，答案见下方。");
+    if (correct === null) return ce("p", "quiz-verdict", "已记录你的自评。");
+    return ce("p", "quiz-verdict " + (correct ? "is-correct" : "is-wrong"),
+      correct ? "回答正确" : "回答错误");
   }
 
   // 判分 / 看答案后锁住输入控件。收藏与反馈按钮不禁用（原来就是这么设计的）。
@@ -2114,32 +2119,41 @@
     return !!q.aiSolution || /^【AI 生成解析，仅供复习参考】/.test(q.solution || "");
   }
 
-  function appendAnswerBlocks(card, q) {
-    // 正确答案：只显示内容，不显示 a/b/c 代号
+  // 只构建「正确答案」块（不显示 a/b/c 代号）。浮层把它钉在顶部、题卡照常内联。
+  function makeAnswerBlock(q) {
     var ansBlock = ce("div", "quiz-answer-block");
     ansBlock.appendChild(ce("p", "quiz-block-title", "正确答案"));
     ansBlock.appendChild(ce("p", "quiz-answer-text", answerText(q)));
     appendImgs(ansBlock, q.answerImgs);
-    card.appendChild(ansBlock);
+    return ansBlock;
+  }
 
-    if (hasSolution(q)) {
-      var solBlock = ce("div", "quiz-solution-block");
-      solBlock.appendChild(ce("p", "quiz-block-title", "详解"));
-      var text = solutionText(q);
-      if (text.trim()) {
-        solBlock.appendChild(ce("p", "quiz-answer-text", text));
-      }
-      appendImgs(solBlock, q.solutionImgs);
-      // AI 解析标注放最后：胶囊样式、不占正文开头，避免一展开就先看到免责声明
-      if (isAiSolution(q)) {
-        solBlock.appendChild(ce("span", "quiz-badge quiz-badge--ai", "AI 生成解析 · 仅供参考"));
-      }
-      card.appendChild(solBlock);
+  // 只构建「详解」块；无详解时返回 null。浮层把它放进可滚区。
+  function makeSolutionBlock(q) {
+    if (!hasSolution(q)) return null;
+    var solBlock = ce("div", "quiz-solution-block");
+    solBlock.appendChild(ce("p", "quiz-block-title", "详解"));
+    var text = solutionText(q);
+    if (text.trim()) {
+      solBlock.appendChild(ce("p", "quiz-answer-text", text));
     }
+    appendImgs(solBlock, q.solutionImgs);
+    // AI 解析标注放最后：胶囊样式、不占正文开头，避免一展开就先看到免责声明
+    if (isAiSolution(q)) {
+      solBlock.appendChild(ce("span", "quiz-badge quiz-badge--ai", "AI 生成解析 · 仅供参考"));
+    }
+    return solBlock;
+  }
+
+  function appendAnswerBlocks(card, q) {
+    card.appendChild(makeAnswerBlock(q));
+    var sol = makeSolutionBlock(q);
+    if (sol) card.appendChild(sol);
   }
 
   function nextQuestion() {
     clearAutoNext();
+    closeReveal();   // 翻题即收起浮层，避免解析停留在下一题上
     if (!state.pool.length) return;
     state.pos++;
     if (state.pos >= state.pool.length) {
@@ -2159,6 +2173,7 @@
 
   function prevQuestion() {
     clearAutoNext();
+    closeReveal();
     if (!state.pool.length) return;
     state.pos = state.pos > 0 ? state.pos - 1 : state.pool.length - 1;
     renderPractice();
@@ -2187,6 +2202,140 @@
     card.appendChild(ce("p", "quiz-verdict", "已显示答案，本题不计分。"));
     appendAnswerBlocks(card, q);
     disableCard(card);
+
+    // 沉浸模式下主动看答案也弹浮层（不计分的提示一并带过去）
+    openReveal(q, null, false, "已显示答案，本题不计分。");
+  }
+
+  /* ---------------------------- 沉浸模式 / 解析浮层 ----------------------------
+
+     沉浸模式只留题目：工具栏 / 筛选 / 底栏 / 每日一言 / 页脚一律隐藏，题卡铺满
+     视口。判分或看答案后答案与详解「跳出来」到一个 fixed 浮层：正确答案钉在
+     浮层顶部、只有详解区可滚——保证一弹出答案就在眼前，不用往题卡底部滑。
+
+     两个开关：工具栏「沉浸」按钮进入；浮层右上 ×、悬浮「退出」按钮、Esc 退出。
+     进入时尝试浏览器真全屏（requestFullscreen），被拒也静默降级为 CSS 沉浸。
+     */
+  function saveImmersive(on) {
+    try { localStorage.setItem(CONFIG.storageImmersive, on ? "1" : "0"); } catch (err) { /* 忽略 */ }
+  }
+
+  function loadImmersive() {
+    try { return localStorage.getItem(CONFIG.storageImmersive) === "1"; } catch (err) { return false; }
+  }
+
+  // 浮层开关：弹出时停自动跳题（否则答案会在眼前被下一题抽走），关掉后恢复用户的设置
+  function openReveal(q, correct, ungraded, plainText) {
+    var layer = $("quiz-reveal");
+    if (!layer) return;
+    var verdict = $("quiz-reveal-verdict");
+    var ans = $("quiz-reveal-answer");
+    var sol = $("quiz-reveal-solution");
+    if (!verdict || !ans || !sol) return;
+
+    verdict.textContent = "";
+    var vNode = plainText ? ce("p", "quiz-verdict", plainText) : verdictNode(correct, ungraded);
+    verdict.appendChild(vNode);
+
+    ans.textContent = "";
+    ans.appendChild(makeAnswerBlock(q));
+
+    sol.textContent = "";
+    var sb = makeSolutionBlock(q);
+    if (sb) sol.appendChild(sb);
+
+    var no = $("quiz-reveal-no");
+    if (no) no.textContent = "第 " + q.no + " 题" + (q.id ? " · " + q.id : "");
+
+    layer.hidden = false;
+    // 浮层打开时暂停自动跳题：用户读完自己点「下一题」，体验可控
+    clearAutoNext();
+    var scroll = $("quiz-reveal-scroll");
+    if (scroll) scroll.scrollTop = 0;
+    var closeBtn = $("quiz-reveal-close");
+    if (closeBtn && closeBtn.focus) closeBtn.focus();
+  }
+
+  function closeReveal() {
+    var layer = $("quiz-reveal");
+    if (layer) layer.hidden = true;
+  }
+
+  function revealIsOpen() {
+    var layer = $("quiz-reveal");
+    return !!(layer && !layer.hidden);
+  }
+
+  function requestFullscreenSafe() {
+    try {
+      var el = document.documentElement;
+      if (el && el.requestFullscreen) {
+        var p = el.requestFullscreen();
+        if (p && p.catch) p.catch(function () { /* 浏览器拒绝就只用 CSS 沉浸 */ });
+      }
+    } catch (err) { /* 不支持真全屏时静默降级 */ }
+  }
+
+  function exitFullscreenSafe() {
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        var p = document.exitFullscreen();
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (err) { /* 忽略 */ }
+  }
+
+  function syncImmersiveUi() {
+    var btn = $("quiz-immersive-toggle");
+    if (btn) {
+      btn.setAttribute("aria-pressed", state.immersive ? "true" : "false");
+      btn.title = state.immersive ? "退出沉浸模式（Esc）" : "沉浸模式：只显示题目，答完弹出答案与解析";
+      btn.textContent = state.immersive ? "⛶ 退出沉浸" : "⛶ 沉浸";
+    }
+    var exit = $("quiz-immersive-exit");
+    if (exit) exit.hidden = !state.immersive;
+    var app = $("quiz-app");
+    if (app) app.classList.toggle("is-immersive", state.immersive);
+    // body 上同步一份，供页面外壳（.quiz-page）让出宽度，避免依赖 :has()
+    document.body.classList.toggle("quiz-body-immersive", state.immersive);
+  }
+
+  function setImmersive(on) {
+    state.immersive = !!on;
+    saveImmersive(state.immersive);
+    if (!state.immersive) closeReveal();
+    syncImmersiveUi();
+    if (state.immersive) requestFullscreenSafe();
+    else exitFullscreenSafe();
+  }
+
+  function bindImmersive() {
+    document.addEventListener("click", function (e) {
+      // 沉浸开关：进入 / 退出
+      var im = e.target.closest("[data-immersive-action]");
+      if (im) {
+        setImmersive(im.getAttribute("data-immersive-action") === "enter");
+        return;
+      }
+      // 浮层内操作：关 / 上一题 / 下一题
+      var act = e.target.closest("[data-reveal-action]");
+      if (act) {
+        var what = act.getAttribute("data-reveal-action");
+        if (what === "close") closeReveal();
+        else if (what === "next") nextQuestion();
+        else if (what === "prev") prevQuestion();
+        return;
+      }
+      // 点浮层遮罩空白处关闭
+      if (e.target.id === "quiz-reveal") closeReveal();
+    });
+    // 用户用浏览器 Esc 退出真全屏时，同步状态（否则 CSS 沉浸还留着）
+    document.addEventListener("fullscreenchange", function () {
+      if (!document.fullscreenElement && state.immersive && !revealIsOpen()) {
+        // 只在没有浮层时自动退出：浮层开着时 Esc 优先关浮层
+        setImmersive(false);
+      }
+    });
   }
 
   /* ---------------------------- 底部常驻操作栏 ---------------------------- */
@@ -2431,7 +2580,12 @@
   }
 
   function setView(view) {
-    if (view !== "practice") clearAutoNext();
+    if (view !== "practice") {
+      clearAutoNext();
+      closeReveal();
+      // 沉浸只属于刷题页：离开时收回，别把首页/记录页也藏了
+      if (state.immersive) setImmersive(false);
+    }
     state.view = view;
     state.mode = view === "search" ? "search" : "practice";
 
@@ -3690,8 +3844,22 @@
         else openSheet();
         return;
       }
+      // 解析浮层开着：Esc 关、←→ 翻题（翻题函数会顺带收起浮层）、Enter 下一题
+      if (revealIsOpen()) {
+        if (e.key === "Escape") { e.preventDefault(); closeReveal(); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); prevQuestion(); }
+        else if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); nextQuestion(); }
+        return;
+      }
       // 弹层开着时只让 Esc 生效，别在答题卡/简介上继续翻题
       if ((intro && !intro.hidden) || (sheet && !sheet.hidden)) return;
+
+      // 沉浸中无浮层时，Esc 退出沉浸
+      if (e.key === "Escape" && state.immersive) {
+        e.preventDefault();
+        setImmersive(false);
+        return;
+      }
 
       if (e.key === "Enter") {
         var next = document.querySelector("#quiz-dock .quiz-next");
@@ -4443,7 +4611,12 @@
     bindSheet();
     bindDock();
     bindKeyboard();
+    bindImmersive();
     bindTrain();
+
+    // 沉浸开关的上次状态要落到按钮与 DOM class 上；这一步不请求全屏
+    // （浏览器全屏必须由用户手势触发），只恢复 CSS 沉浸外观。
+    syncImmersiveUi();
 
     loadQuote();
     migrateRecords();

@@ -337,6 +337,9 @@ sitemap: false
       <button type="button" class="quiz-mark quiz-dock-auto quiz-dock-shuffle" id="quiz-shuffle-toggle"
               aria-label="打乱选项顺序" aria-pressed="false"
               title="选项顺序：原题顺序（点击打乱）">⇄ 打乱选项</button>
+      <button type="button" class="quiz-mark quiz-immersive-toggle" id="quiz-immersive-toggle"
+              data-immersive-action="enter" aria-pressed="false"
+              title="沉浸模式：只显示题目，答完弹出答案与解析">⛶ 沉浸</button>
       <button type="button" class="quiz-btn quiz-submit" id="quiz-submit">交卷</button>
       <div class="quiz-progress" id="quiz-progress" aria-live="polite"></div>
     </div>
@@ -475,6 +478,29 @@ sitemap: false
     </div>
   </div>
 
+  <!-- 沉浸模式：退出悬浮按钮 + 解析浮层。答题后答案/详解固定跳出，无需下滑 -->
+  <button type="button" class="quiz-immersive-exit" id="quiz-immersive-exit"
+          data-immersive-action="exit" aria-label="退出沉浸模式" hidden>退出沉浸 ✕</button>
+  <div class="quiz-reveal" id="quiz-reveal" hidden>
+    <div class="quiz-reveal-card" role="dialog" aria-modal="true" aria-labelledby="quiz-reveal-no">
+      <div class="quiz-reveal-head">
+        <strong class="quiz-reveal-no" id="quiz-reveal-no"></strong>
+        <button type="button" class="quiz-reveal-close" id="quiz-reveal-close"
+                data-reveal-action="close" aria-label="关闭解析">×</button>
+      </div>
+      <div class="quiz-reveal-verdict" id="quiz-reveal-verdict"></div>
+      <div class="quiz-reveal-answer" id="quiz-reveal-answer"></div>
+      <div class="quiz-reveal-scroll" id="quiz-reveal-scroll">
+        <div id="quiz-reveal-solution"></div>
+      </div>
+      <div class="quiz-reveal-foot">
+        <button type="button" class="quiz-btn" data-reveal-action="prev" aria-label="上一题（←）">← 上一题</button>
+        <span class="quiz-reveal-hint">← → 翻题 · Esc 关闭</span>
+        <button type="button" class="quiz-btn quiz-btn--primary" data-reveal-action="next" aria-label="下一题（→）">下一题 →</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 引导介绍：首次进入自动显示，累计 3 次后只从首页「项目简介」打开 -->
   <div class="quiz-intro" id="quiz-intro" hidden>
     <div class="quiz-intro-card" role="dialog" aria-modal="true" aria-labelledby="quiz-intro-title">
@@ -519,7 +545,7 @@ sitemap: false
 <!-- 数据文件：换题库时改这里的 src，或指向自己的 questions.js -->
 <script src="__DATA_SRC__"></script>
 <!-- 共享引擎；同一份可服务多个题库 -->
-<script src="/assets/quiz/app.js?v=11"></script>
+<script src="/assets/quiz/app.js?v=12"></script>
 <!-- 主题切换事件绑定：首页设置行与工具栏的 [data-theme-toggle] 都靠它 -->
 {% include theme-toggle-script.html %}
 {% include back-nav.html %}
