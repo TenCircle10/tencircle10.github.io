@@ -1,5 +1,6 @@
 ---
 layout: homepage
+permalink: /home-old/
 ---
 
 ## About Me / 关于我

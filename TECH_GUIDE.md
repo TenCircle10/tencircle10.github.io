@@ -18,13 +18,18 @@
 
 三类页面各自成篇：主页与笔记页**各有一整套整页布局**，题库页**不用布局**、自己写文档骨架（都不继承主题的默认布局）：
 
-| 角色 | 入口 | 布局 | URL |
-|---|---|---|---|
-| 主页 | `index.md`（`layout: homepage`） | `_layouts/homepage.html` | `/` |
+| 主页（新） | `home.html`（`layout: null`，自包含） | 无 —— 内联全页 HTML/CSS/JS | `/` |
+| 主页（旧，保留） | `index.md`（`layout: homepage`） | `_layouts/homepage.html` | `/home-old/` |
 | 笔记 | `notes/*.md`（脚本生成，`layout: note`） | `_layouts/note.html` | `/notes/<slug>/` |
 | 题库 | `quiz.html`、`review/index.html`、`review/questions.html`（`layout: null`） | 自带 `<!DOCTYPE>` / `<head>` / `<main class="quiz-page">`，**不套任何布局** | `/mechanical-engineering-question-bank/` 等 |
 
-- **主页**：经典 Minimal Light 结构 —— 左侧固定侧边栏（头像、社交图标、日夜开关、每日一言）+ 右侧正文
+- **主页（新 `home.html`，2026-12-18）**：模仿 Hugo 的 hugo-theme-stack（Jimmy 作品）视觉，绿色系。自包含单文件（`layout: null` + `permalink: /`），不套任何布局、不依赖主题 CSS：
+  - 左侧固定侧栏（圆形头像 + 😊 角标、站名/slogan、图标导航、社交、每日一言、明暗切换、邮箱），右侧是「分类图卡 + 按年文章列表 + 工具卡片」三块，年轻化卡片流取代旧的纯文字列表。
+  - 用 `permalink: /` 抢占根路径；旧 `index.md` 内容**原封不动**，只加一行 `permalink: /home-old/` 让位，旧主页仍可从 `/home-old/` 访问（含 Giscus 留言板、News、工具清单）。根路径 owner 唯一，勿重复设 `permalink: /`。
+  - 明暗用独立键 `localStorage.homeColorScheme`（首次跟随系统），**不共享**笔记页的 `localStorage.theme`；新增导航/工具入口只需改这个文件。
+  - 邮箱源码无明文：用户名/域名来自 `site.email_user`/`site.email_domain`，JS 用 `\u0040` 拼接。访问统计（Cloudflare beacon + 今日访客）与 `back-nav` 压栈脚本沿用旧主页口径，已内联。
+  - 文章列表的笔记链接是写死在 HTML 里的（5 条 public 笔记），**不是** Liquid 遍历——以后新增笔记不会自动出现，需手动在此加一行。
+- **主页（旧 `index.md`）**：经典 Minimal Light 结构 —— 左侧固定侧边栏（头像、社交图标、日夜开关、每日一言）+ 右侧正文
 - **笔记页**：后来重做的「顶部导航栏 + 居中阅读区」结构，**没有侧边栏**
   - 顶栏：左=头像+昵称（点击回主页）+「返回」按钮，中=笔记标题（`flex: 1` 撑满并居中、省略号）；右侧不再放「返回主页」
   - 阅读区 `max-width: 860px` 居中；右下角有返回顶部按钮
