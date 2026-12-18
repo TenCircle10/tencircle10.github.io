@@ -24,11 +24,12 @@
 | 题库 | `quiz.html`、`review/index.html`、`review/questions.html`（`layout: null`） | 自带 `<!DOCTYPE>` / `<head>` / `<main class="quiz-page">`，**不套任何布局** | `/mechanical-engineering-question-bank/` 等 |
 
 - **主页（新 `home.html`，2026-12-18）**：模仿 Hugo 的 hugo-theme-stack（Jimmy 作品）视觉，绿色系。自包含单文件（`layout: null` + `permalink: /`），不套任何布局、不依赖主题 CSS：
-  - 左侧固定侧栏（圆形头像 + 😊 角标、站名/slogan、图标导航、社交、每日一言、明暗切换、邮箱），右侧是「分类图卡 + 按年文章列表 + 工具卡片」三块，年轻化卡片流取代旧的纯文字列表。
+  - 左侧固定侧栏（圆形头像 + 😊 角标、站名/slogan「「在互联网的洪流中 / 有我一叶扁舟」」两行交错、霞鹜文楷、图标导航、社交、每日一言、明暗切换、邮箱），右侧是「四分区卡片 + 笔记/随笔文章列表 + 工具卡片」三块，年轻化卡片流取代旧的纯文字列表。
+  - 四分区卡片（笔记 / 我的随笔 / 工具导航 / 关于我）用 Rough.js 预生成的**手绘简笔线稿静态 SVG**（书+铅笔、羽毛笔+墨痕、开口扳手、咖啡杯），同一视觉高度 74/120，右上角浅色线稿 + 左下两级文字 + 光标跟随光斑；明暗各一套 `--cat-ink`，不依赖运行时脚本与外部图标库。
   - 用 `permalink: /` 抢占根路径；旧 `index.md` 内容**原封不动**，只加一行 `permalink: /home-old/` 让位，旧主页仍可从 `/home-old/` 访问（含 Giscus 留言板、News、工具清单）。根路径 owner 唯一，勿重复设 `permalink: /`。
   - 明暗用独立键 `localStorage.homeColorScheme`（首次跟随系统），**不共享**笔记页的 `localStorage.theme`；新增导航/工具入口只需改这个文件。
   - 邮箱源码无明文：用户名/域名来自 `site.email_user`/`site.email_domain`，JS 用 `\u0040` 拼接。访问统计（Cloudflare beacon + 今日访客）与 `back-nav` 压栈脚本沿用旧主页口径，已内联。
-  - 文章列表的笔记链接是写死在 HTML 里的（5 条 public 笔记），**不是** Liquid 遍历——以后新增笔记不会自动出现，需手动在此加一行。
+  - 文章列表按 `origin/public/note/` 与 `origin/public/essay/` 拆成「笔记」和「我的随笔」两组，链接写死在 HTML 里（**不是** Liquid 遍历）——以后新增公开笔记需手动在对应分组加一行；分类标签按内容写（如「AI 与数学」「学习方法」「学习认知」），不再一律标「数学漫谈」。
 - **主页（旧 `index.md`）**：经典 Minimal Light 结构 —— 左侧固定侧边栏（头像、社交图标、日夜开关、每日一言）+ 右侧正文
 - **笔记页**：后来重做的「顶部导航栏 + 居中阅读区」结构，**没有侧边栏**
   - 顶栏：左=头像+昵称（点击回主页）+「返回」按钮，中=笔记标题（`flex: 1` 撑满并居中、省略号）；右侧不再放「返回主页」
@@ -54,16 +55,18 @@
 
 **两套内容来源**：
 
-- 笔记：`python sync_notes.py --src origin --dest <Hugo>/content/notes --for-hugo`，复用 Jekyll 的转换逻辑，只在 Hugo 模式把块公式内独占的 `=` 合并到上一行（Goldmark 会把 `=` 当 Setext 标题拆散 `$$` 块，无配置可关；默认 Jekyll 模式不启用，`notes/` 产物 MD5 不变）。
+- 笔记：`python sync_notes.py --src origin --dest <Hugo>/content/notes --for-hugo`，复用 Jekyll 的转换逻辑，只在 Hugo 模式把块公式内独占的 `=` 合并到上一行（Goldmark 会把 `=` 当 Setext 标题拆散 `$$` 块，无配置可关；默认 Jekyll 模式不启用，`notes/` 产物 MD5 不变）。`origin/public/note/` 与 `origin/public/essay/` 只决定 front matter 的 `kind: note|essay`，输出仍扁平落在 `content/notes/<slug>.md`，`/notes/<slug>/` 与 Giscus 绑定不变。
 - 复习资料/课件 md：`migrate_app_pages.py` 复制到 `content/{review,mechanical-courseware}/`，front matter 的 `permalink:` 改成 Hugo 的 `url:`。
 
-**关键配置 `hugo.toml`**：Goldmark `renderer.unsafe=true`（原始 HTML/callout 透传）、`typographer.disable=true`（保住 `f'(x)` 直引号）、passthrough 开 `$$`/`$`/`\[`/`\(`（MathJax 3 在浏览器端渲染）、`[permalinks] notes="/notes/:slug/"`。
+**Hugo 笔记布局 `layouts/_default/single.html`**：功能按 Jekyll `_layouts/note.html` 完整移植，视觉换成新首页的绿色系变量与线性语言（明暗双主题）。保留左侧 Tocbot 目录（高亮跟随、空目录自动隐藏、移动端抽屉 + 遮罩 + Esc 关闭）、返回顶部、Callout 展开动画（grid 行插值）、公式加载三球遮罩、主题按钮、返回上一页、Giscus、Mermaid、X5 fixed 兜底与统计。所有含花括号的运行时 JS 由 `migrate_app_pages.py` 从 Jekyll 布局/include 抽成三份静态脚本落到 `static/assets/js/note/{head,partials,page-runtime}.js`，Go 模板只输出 front matter 开关与 HTML 骨架。
+
+**关键配置 `hugo.toml`**：Goldmark `renderer.unsafe=true`（原始 HTML/callout 透传）、`typographer.disable=true`（保住 `f'(x)` 直引号）、passthrough 开 `$$`/`$`/`\[`/`\(`（MathJax 3 在浏览器端渲染）、`[permalinks] notes="/notes/:slug/"`；`[params]` 对齐旧站 `canonical` / `avatar` / Cloudflare token / 今日访客 / 页脚开关。
 
 **验证开关（长期复用）**：
 
 - `python tools/hugo_check.py --check`：26 篇笔记公式逐字比对（问题数须为 0）；
-- `python tools/migrate_app_pages.py --check`：10 个静态页存在性与公告注入正确；
-- `hugo --cleanDestinationDir`：须产出全部页面（当前 60 个），旧站 55 个 permalink 全部落地（Giscus `mapping=pathname` 的红线）。
+- `python tools/migrate_app_pages.py --check`：10 个静态页、22 篇阅读页与 3 份笔记静态脚本的存在性/公告注入正确；
+- `hugo`：须产出 60 个 HTML 页面，旧站 permalink 全集全部落地（Giscus `mapping=pathname` 的红线）。
 
 **引擎升级公告**（跟随切流上线，Jekyll 源不动）：两个刷题页顶部可关闭 banner，`localStorage.quizEngineNoticeDismissed_v1` 记住关闭态；由 `migrate_app_pages.py` 的 `NOTICE_HTML` 注入，只加在 Hugo 侧的 `quiz.html` / `review/questions.html`。
 
@@ -216,13 +219,16 @@ python sync_notes.py --no-clean                # 跳过清理（调试用，正�
 
 | 源位置 | 生成 front matter | 出现在主页列表 | URL |
 |---|---|---|---|
-| `origin/public/xxx.md` | `public: true` | ✅ | `/notes/<slug>/` |
-| `origin/hidden/xxx.md` | `public: false` | ❌ | `/notes/<slug>/`（仍可直接访问） |
-| `origin/xxx.md`（历史遗留） | `public: true` | ✅ | `/notes/<slug>/` |
+| `origin/public/note/xxx.md` | `public: true`、`kind: note` | ✅「笔记」组 | `/notes/<slug>/` |
+| `origin/public/essay/xxx.md` | `public: true`、`kind: essay` | ✅「我的随笔」组 | `/notes/<slug>/` |
+| `origin/public/xxx.md`（含测试稿） | `public: true`、`kind: test` | ❌（测试稿按文件名过滤） | `/notes/<slug>/` |
+| `origin/hidden/xxx.md` | `public: false`、无 `kind` | ❌ | `/notes/<slug>/`（仍可直接访问） |
+| `origin/xxx.md`（历史遗留） | `public: true`、无 `kind` | ✅ | `/notes/<slug>/` |
 
 关键设计：
 
-- **输出路径基于「仓内相对路径」**：`origin/public/数学分析笔记.md` → `notes/shu-xue-fen-xi-bi-ji.md`，permalink 仍是 `/notes/shu-xue-fen-xi-bi-ji/`。所以分仓**不会让任何旧链接失效**。
+- **输出路径基于「仓内相对路径」且扁平化**：`origin/public/note/数学分析笔记.md` → `notes/shu-xue-fen-xi-bi-ji.md`，permalink 仍是 `/notes/shu-xue-fen-xi-bi-ji/`。所以分仓与 `public/` 下细分 `note/` `essay/` **都不会让任何旧链接失效**。
+- **`kind` 只做归类标记**：由 `origin/public/` 下的子目录名决定（`note` / `essay` / `test`），写进 front matter 供新首页分组使用；`hidden/` 不区分随笔还是笔记，不写 `kind`。
 - **slug / 双链映射是全仓共享的**：`build_slug_map()` 吃的是 `rglob` 扫出来的全部文件（public + hidden 混在一起），所以 public 里的 `[[私密笔记]]` 能正确指向 hidden 里那篇的 `/notes/<slug>/`，反之亦然。
 - **仓归属是权威来源**：源笔记自己手写的 `public:` 会被脚本覆盖成所在仓的值，避免手滑写错把私密笔记挂到主页。
 - **fail-safe**：front matter 里缺 `public` 字段的页面，`page.public == true` 判定为 false → 不会出现在主页（默认隐藏，而不是默认公开）。
@@ -239,7 +245,7 @@ python sync_notes.py --no-clean                # 跳过清理（调试用，正�
 | 拼音 slug | 中文文件名 → `pypinyin.lazy_pinyin()` → 小写 → 非字母数字压成 `-`。例：`数学学习漫谈——Attention` → `shu-xue-xue-xi-man-tan-attention` |
 | emoji 兜底 | 拼音为空时用 `note-<正文 MD5 前 6 位>` |
 | title 自动补 | 没有 `title` 就取原文件名（中文） |
-| 强制注入 | `layout: note`、`permalink: /notes/<slug>/`、`public: true|false`、`generated_by: sync_notes.py`、`render_with_liquid: false` |
+| 强制注入 | `layout: note`、`permalink: /notes/<slug>/`、`public: true|false`、`kind: note|essay|test`（仅 public 子目录）、`generated_by: sync_notes.py`、`render_with_liquid: false` |
 | 产物标记 | `generated_by: sync_notes.py` —— 清理逻辑靠它区分「脚本产物」和「手写页面」 |
 | 手写优先 | front matter 里显式写的 `slug` / `title` 永远优先于自动生成 |
 
@@ -2266,6 +2272,8 @@ Personal-Website/
 ├── origin/                  # ★ Obsidian 原始笔记（gitignore，不上传）
 │   ├── .gitignore           #   忽略 public/ 与 hidden/ 的源文件（本身入库）
 │   ├── public/              #   → public: true  → 出现在主页列表
+│   │   ├── note/            #     → kind: note    → 新首页「笔记」组
+│   │   └── essay/           #     → kind: essay   → 新首页「我的随笔」组
 │   └── hidden/              #   → public: false → 不出现在主页，URL 仍可访问
 ├── sync_notes.py            # 转换脚本
 ├── TECH_GUIDE.md            # 本文档（exclude，不发布）
@@ -2311,4 +2319,4 @@ Personal-Website/
 1. **`notes/` 里的文件全部由脚本生成** —— 要改内容请改 `origin/` 再跑脚本，直接改 `notes/` 会被下次同步覆盖
 2. **`_includes/` 的注释里不能出现 Liquid 标签** —— HTML 注释挡不住 Liquid，会触发 `Nesting too deep`
 3. **推送由本人手动执行** —— 脚本只负责 `commit`，`git push` 自己来
-4. **笔记的可见性由所在目录决定** —— 放 `origin/public/` 才会出现在主页列表，放 `origin/hidden/` 就只保留 URL 入口；改 front matter 里的 `public:` 没用（会被脚本按目录覆盖）
+4. **笔记的可见性与分组都由所在目录决定** —— 放 `origin/public/` 才会出现在主页列表，其中 `note/` 进「笔记」组、`essay/` 进「我的随笔」组；放 `origin/hidden/` 就只保留 URL 入口。改 front matter 里的 `public:` / `kind:` 没用（会被脚本按目录覆盖）

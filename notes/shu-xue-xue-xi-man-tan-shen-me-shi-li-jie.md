@@ -4,6 +4,7 @@ title: "数学学习漫谈——什么是理解"
 slug: "shu-xue-xue-xi-man-tan-shen-me-shi-li-jie"
 permalink: "/notes/shu-xue-xue-xi-man-tan-shen-me-shi-li-jie/"
 public: true
+kind: essay
 generated_by: sync_notes.py
 render_with_liquid: false
 ---

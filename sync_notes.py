@@ -135,6 +135,23 @@ BUCKET_HIDDEN = "hidden"
 BUCKET_NAMES = (BUCKET_PUBLIC, BUCKET_HIDDEN)
 DEFAULT_BUCKET = BUCKET_PUBLIC
 
+# --------------------------------------------------------------------------- #
+# 笔记分类（kind）
+# --------------------------------------------------------------------------- #
+# public/ 下再按子目录细分两类，决定首页「学习笔记 / 随笔」两组列表的归属：
+#   origin/public/note/   -> kind: note  -> 首页「学习笔记」
+#   origin/public/essay/  -> kind: essay -> 首页「随笔」
+#   origin/public/ 根目录 -> kind: test（测试稿，两组都不显示）
+#   origin/hidden/        -> kind: ""（隐藏仓，不分类、不进任何列表）
+#
+# 关键：kind 只写进 front matter，【不进入输出路径】。所有笔记的输出文件仍是
+# notes/<slug>.md、permalink 仍是 /notes/<slug>/ —— 细分目录纯属源文件管理，
+# 不改变任何既有 URL（Giscus mapping=pathname 的红线）。
+KIND_NOTE = "note"
+KIND_ESSAY = "essay"
+KIND_TEST = "test"
+KIND_DIRS = {KIND_NOTE: KIND_NOTE, KIND_ESSAY: KIND_ESSAY}
+
 
 # --------------------------------------------------------------------------- #
 # 代码块保护：先整段抽出来，最后再原样放回，保证代码块里不做任何替换。
@@ -1555,6 +1572,29 @@ def apply_slug(front_matter: str, slug: str) -> str:
 _PUBLIC_LINE_RE = re.compile(r"^[ \t]*public[ \t]*:.*$", re.MULTILINE)
 
 
+_KIND_LINE_RE = re.compile(r"^[ \t]*kind[ \t]*:.*$", re.MULTILINE)
+
+
+def apply_kind(front_matter: str, kind: str) -> str:
+    """写入 front matter 的 kind 字段（note / essay / test）。
+
+    hidden 仓的 kind 是空串：不写这个字段（等于没有分类），保证隐藏笔记
+    不会误入任何首页列表。public 下子目录是权威来源，源文件手写的 kind
+    一律被覆盖，避免分类与目录不一致。
+    """
+    if not kind:
+        return front_matter
+    line = "kind: %s" % kind
+    if _KIND_LINE_RE.search(front_matter):
+        return _KIND_LINE_RE.sub(lambda _match: line, front_matter, count=1)
+    stripped = front_matter.rstrip("\n")
+    if not stripped.endswith("---"):
+        return front_matter
+    head = stripped[:-3].rstrip("\n")
+    updated = head + "\n" + line + "\n---\n"
+    return updated.rstrip("\n") + "\n\n"
+
+
 def apply_public(front_matter: str, is_public: bool) -> str:
     """写入 front matter 的 public 字段，决定这篇笔记是否出现在主页列表。
 
@@ -1724,17 +1764,38 @@ def classify_source(path: Path, src: Path) -> tuple[str, Path]:
     """判断源笔记属于哪个仓，返回 (仓名, 相对该仓目录的路径)。
 
     - ``origin/public/xxx.md``   -> ("public", "xxx.md")
+    - ``origin/public/note/xxx.md`` -> ("public", "note/xxx.md")
     - ``origin/hidden/xxx.md``   -> ("hidden", "xxx.md")
     - ``origin/xxx.md``（历史遗留）-> ("public", "xxx.md")
 
-    返回的「相对路径」决定生成文件落在 notes/ 下的什么位置，因此把笔记移进
-    public/ 子目录**不会改变**既有 URL（permalink 仍是 /notes/<slug>/）。
+    注意：public/note/、public/essay/ 这两层子目录【只用于分类，不进入输出路径】。
+    见 classify_kind() 与 main() 里对 inner 的扁平化处理 —— 输出文件仍是
+    notes/<slug>.md，permalink 仍是 /notes/<slug>/，细分目录不改变任何 URL。
     """
     relative = path.relative_to(src)
     parts = relative.parts
     if parts and parts[0] in BUCKET_NAMES:
         return parts[0], Path(*parts[1:])
     return DEFAULT_BUCKET, relative
+
+
+def classify_kind(path: Path, src: Path) -> str:
+    """按 public/ 下的子目录判断笔记分类，返回 kind 字符串。
+
+    - ``origin/public/note/*.md``   -> ``"note"``（首页「学习笔记」）
+    - ``origin/public/essay/*.md``  -> ``"essay"``（首页「随笔」）
+    - ``origin/public/*.md``        -> ``"test"``（根目录测试稿，两组都不列）
+    - ``origin/hidden/**/*.md``     -> ``""``（隐藏仓，不分类）
+
+    只写进 front matter；输出路径与 permalink 不受影响。
+    """
+    relative = path.relative_to(src)
+    parts = relative.parts
+    if not parts or parts[0] != BUCKET_PUBLIC:
+        return ""
+    if len(parts) >= 3 and parts[1] in KIND_DIRS:
+        return KIND_DIRS[parts[1]]
+    return KIND_TEST
 
 
 def build_slug_map(sources: list[Path]) -> dict[str, str]:
@@ -1785,6 +1846,7 @@ def convert_document(
     url_prefix: str,
     is_public: bool = True,
     for_hugo: bool = False,
+    kind: str = "",
 ) -> tuple[str, dict[str, int], bool]:
     """转换单个笔记，返回 (结果文本, 各类替换计数, 是否新插入 front matter)。"""
     counts = {
@@ -1868,6 +1930,9 @@ def convert_document(
     front_matter = apply_permalink(front_matter, permalink)
     # 分仓可见性：public/ 的笔记进主页列表，hidden/ 的不进（URL 仍可直接访问）
     front_matter = apply_public(front_matter, is_public)
+    # 分类：public/note -> note、public/essay -> essay、public 根目录 -> test。
+    # 只影响 front matter 的 kind 字段，不改输出路径与 permalink。
+    front_matter = apply_kind(front_matter, kind)
     # 产物标记：清理逻辑靠它识别「这个文件是脚本生成的」
     front_matter = apply_generated_by(front_matter)
     # 强制关闭 Liquid 渲染（Jekyll 4+ 生效；GitHub Pages 的 3.9 会忽略，另有 escape 兜底）
@@ -1989,15 +2054,20 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError:
         url_prefix = "/" + dest.name + "/"
 
-    # 第一遍：算出每篇的 slug / permalink / 所属仓，并检查 slug 冲突
-    # plans 的每一项是 (源相对路径, 仓内相对路径, slug, permalink, 原文, 是否公开)
-    plans: list[tuple[Path, Path, str, str, str, bool]] = []
+    # 第一遍：算出每篇的 slug / permalink / 所属仓 / 分类，并检查 slug 冲突
+    # plans 的每一项是 (源相对路径, 输出相对路径, slug, permalink, 原文, 是否公开, kind)
+    plans: list[tuple[Path, Path, str, str, str, bool, str]] = []
     seen_slugs: dict[str, Path] = {}
     conflicts: list[str] = []
     for path in sources:
         relative = path.relative_to(src)
         bucket, inner = classify_source(path, src)
         is_public = bucket == BUCKET_PUBLIC
+        kind = classify_kind(path, src)
+        # public/note/、public/essay/ 只是源文件的分类目录，不是输出层级。
+        # 把这两层摘掉，输出仍扁平到 notes/<slug>.md，URL 与切流前一致。
+        if inner.parent.as_posix().split("/")[0] in KIND_DIRS:
+            inner = Path(inner.name)
         text = path.read_text(encoding="utf-8")
         front_matter, _ = split_front_matter(text)
         fields = read_front_matter_fields(front_matter)
@@ -2012,11 +2082,19 @@ def main(argv: list[str] | None = None) -> int:
         else:
             seen_slugs[slug] = relative
 
-        # 输出路径基于「仓内相对路径」，所以 public/xxx.md -> notes/<slug>.md，
-        # permalink 仍是 /notes/<slug>/ —— 与分仓前完全一致，不会有旧链接失效
+        # 输出路径基于「扁平后的仓内相对路径」，所以 public/note/xxx.md ->
+        # notes/<slug>.md，permalink 仍是 /notes/<slug>/ —— 细分目录不改变 URL
         parent = "" if inner.parent == Path(".") else inner.parent.as_posix() + "/"
         plans.append(
-            (relative, inner, slug, url_prefix + parent + slug + "/", text, is_public)
+            (
+                relative,
+                inner,
+                slug,
+                url_prefix + parent + slug + "/",
+                text,
+                is_public,
+                kind,
+            )
         )
 
     if conflicts:
@@ -2036,7 +2114,7 @@ def main(argv: list[str] | None = None) -> int:
     # 测试稿和白名单里的文件一律保留。
     planned = {
         (inner.parent / (slug + ".md")).as_posix()
-        for _relative, inner, slug, _permalink, _text, _is_public in plans
+        for _relative, inner, slug, _permalink, _text, _is_public, _kind in plans
     }
     if args.no_clean:
         print("[clean] 已跳过（--no-clean）")
@@ -2051,7 +2129,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # 第二遍：逐篇转换。单篇失败只跳过它自己，绝不拖垮整站
     processed = 0
-    for relative, inner, slug, permalink, text, is_public in plans:
+    for relative, inner, slug, permalink, text, is_public, kind in plans:
         _, body_only = split_front_matter(text)
         if not body_only.strip():
             print("[skip] %s（正文为空）" % relative, file=sys.stderr)
@@ -2068,6 +2146,7 @@ def main(argv: list[str] | None = None) -> int:
                 url_prefix,
                 is_public,
                 for_hugo=args.for_hugo,
+                kind=kind,
             )
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(converted, encoding="utf-8", newline="\n")
@@ -2081,13 +2160,14 @@ def main(argv: list[str] | None = None) -> int:
 
         processed += 1
         print(
-            "[ok] %s -> %s  (slug=%s, permalink=%s, public=%s, callout=%d, math=%d, wikilink=%d, block_link=%d, block_id=%d, image=%d, obsidian=%d, fallback=%d, front_matter=%s)"
+            "[ok] %s -> %s  (slug=%s, permalink=%s, public=%s, kind=%s, callout=%d, math=%d, wikilink=%d, block_link=%d, block_id=%d, image=%d, obsidian=%d, fallback=%d, front_matter=%s)"
             % (
                 relative,
                 target.name,
                 slug,
                 permalink,
                 "true" if is_public else "false",
+                kind or "-",
                 counts["callout"],
                 counts["math"],
                 counts["wikilink"],
