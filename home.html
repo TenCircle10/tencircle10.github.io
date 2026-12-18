@@ -10,6 +10,8 @@ permalink: /
   <title>{{ site.title }}</title>
   <meta name="description" content="{{ site.description }}">
   <link rel="icon" href="{{ site.favicon | default: '/assets/img/avatar.png' }}" type="image/png">
+  <!-- 霞鹜文楷：仅侧栏 slogan 使用，复用 publications.css 已在用的同一 CDN 字体 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.6.0/style.css">
   <script>
   (function () {
     var key = "homeColorScheme";
@@ -63,7 +65,11 @@ permalink: /
       background: var(--sidebar); border: 1px solid var(--border);
     }
     .site-name { font-size: 1.3rem; font-weight: 600; margin: 0 0 6px; }
-    .site-desc { font-size: .82rem; color: var(--muted); margin: 0 0 28px; }
+    .site-desc {
+      font-family: "LXGW WenKai", "KaiTi", "楷体", serif;
+      font-size: .92rem; color: var(--muted); margin: 0 0 28px;
+      letter-spacing: .02em; line-height: 1.5;
+    }
 
     .nav { width: 100%; display: flex; flex-direction: column; gap: 4px; }
     .nav a {
@@ -132,12 +138,13 @@ permalink: /
     .post-title { font-size: .98rem; font-weight: 600; display: block; line-height: 1.45; }
     .post-meta { font-size: .74rem; color: var(--muted); margin-top: 6px; }
     .post-thumb {
-      width: 58px; height: 58px; flex: 0 0 58px; border-radius: 10px;
-      display: grid; place-items: center; font-size: 26px; color: #fff;
+      width: 52px; height: 52px; flex: 0 0 52px; border-radius: 12px;
+      display: grid; place-items: center; background: var(--soft);
+      color: var(--accent); border: 1px solid var(--border);
+      transition: transform .18s, border-color .18s;
     }
-    .post-thumb.t1 { background: linear-gradient(135deg, #2f855a, #68d391); }
-    .post-thumb.t2 { background: linear-gradient(135deg, #2c7a7b, #4fd1c5); }
-    .post-thumb.t3 { background: linear-gradient(135deg, #276749, #48bb78); }
+    .post:hover .post-thumb { transform: translateY(-2px); border-color: var(--accent); }
+    .post-thumb svg { width: 24px; height: 24px; }
 
     .tool-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
     .tool-card {
@@ -243,23 +250,23 @@ permalink: /
         <div class="post-list">
           <a class="post" href="/notes/cong-zheng-ming-xi-que-dao-zheng-ming-guo-sheng-ai-dui-shu-xue-de-chong-ji-ying-xiang-yu-wei-lai-zhan-wang/">
             <div class="post-body"><span class="post-title">从「证明稀缺」到「证明过剩」：AI 对数学的冲击、影响与未来展望</span><div class="post-meta">数学漫谈</div></div>
-            <div class="post-thumb t1">🤖</div>
+            <div class="post-thumb t1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 4h6"/><circle cx="9" cy="14" r="1.2"/><circle cx="15" cy="14" r="1.2"/><path d="M9 17h6"/></svg></div>
           </a>
           <a class="post" href="/notes/shu-xue-xue-xi-man-tan-attention-is-all-you-need/">
             <div class="post-body"><span class="post-title">数学学习漫谈——Attention is all you need</span><div class="post-meta">数学漫谈</div></div>
-            <div class="post-thumb t2">✨</div>
+            <div class="post-thumb t2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></div>
           </a>
           <a class="post" href="/notes/shu-xue-xue-xi-man-tan-shen-me-shi-li-jie/">
             <div class="post-body"><span class="post-title">数学学习漫谈——什么是理解</span><div class="post-meta">数学漫谈</div></div>
-            <div class="post-thumb t1">💡</div>
+            <div class="post-thumb t1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/></svg></div>
           </a>
           <a class="post" href="/notes/shu-xue-fen-xi-bi-ji/">
             <div class="post-body"><span class="post-title">数学分析笔记</span><div class="post-meta">课程笔记</div></div>
-            <div class="post-thumb t3">📐</div>
+            <div class="post-thumb t3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 20 4l1 16H3Z"/><path d="M8 16h6"/></svg></div>
           </a>
           <a class="post" href="/notes/xian-xing-dai-shu-bi-ji/">
             <div class="post-body"><span class="post-title">线性代数笔记</span><div class="post-meta">课程笔记</div></div>
-            <div class="post-thumb t2">🧮</div>
+            <div class="post-thumb t2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg></div>
           </a>
         </div>
       </section>
