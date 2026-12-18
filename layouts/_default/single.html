@@ -69,7 +69,13 @@
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     h2, h3, h4, h5 { scroll-margin-top: 96px; }
     img { max-width: 100%; border-radius: 10px; }
-    mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+    /* 公式溢出加固：行内与块级公式都限制在正文栏内，超长时由公式自身横向滚动，
+       不撑破页面；选择器带 jax="CHTML" 以压过 MathJax 运行时注入的默认样式。
+       html/body 用 overflow-x: clip 兜底（不创建滚动容器，不影响 sticky 与 fixed） */
+    html, body { overflow-x: clip; }
+    mjx-container[jax="CHTML"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; color: inherit; }
+    mjx-container[jax="CHTML"][display="true"] { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+    .note-main-content { overflow-wrap: break-word; }
 
     /* 顶部导航栏：与首页侧栏同色板 */
     .note-nav {
