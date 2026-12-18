@@ -42,6 +42,33 @@
 
 > ⚠️ 布局里刻意用 `<nav>` / `<main>` 而不是 `<header>` / `<section>`：主题 `_sass` 里有 `header{position:fixed;width:232px}`、`section{width:650px;float:right}` 这类**元素选择器**，用 `<section>` 会被那套侧边栏布局命中。
 
+### 1.1.1 Hugo 迁移骨架（2026-12-19，独立目录，未切流）
+
+**位置与状态**：`D:/szy/Personal-Website-Hugo/`，独立目录，**不 push、不切流**。线上仍跑 Jekyll，直到全部验证通过才切。归档回退点：`D:/szy/Personal-Website_重构前快照_20261218.7z` 与 git tag `pre-refactor-20261218`。
+
+**核心决策：静态优先，绕开 Go 模板**。除笔记外，所有 `layout: null` 自包含页（首页、两个刷题页、反馈页、旧主页、统计页、复习/课件入口）都由 `tools/migrate_app_pages.py` 把 Jekyll 的 Liquid 展开成**纯 HTML**，落到 `static/` 对应 permalink 路径。理由：
+
+- 题库是纯前端（JS/CSS/数据 435M、零 Liquid），逐字搬到 `static/assets/`，彻底避开 Go template 的 `{{` 字面量坑（同 Jekyll 那次 `u.indexOf("{{")` 事故）；
+- `static/` 文件 Hugo 原样拷贝，permalink 由目录结构天然对齐，`static/index.html` 会覆盖 Hugo 默认首页（已实测）；
+- 题库页面壳子里的 Liquid 只有 `include` / `if` / `{{ page.title }}` 等，展开器已覆盖；note layout 的 `assign/unless/relative_url` 太多，统计页因此不套 layout，用最简壳直接内联零 Liquid 的 `stats-unlock.html` / `stats-view.html`。
+
+**两套内容来源**：
+
+- 笔记：`python sync_notes.py --src origin --dest <Hugo>/content/notes --for-hugo`，复用 Jekyll 的转换逻辑，只在 Hugo 模式把块公式内独占的 `=` 合并到上一行（Goldmark 会把 `=` 当 Setext 标题拆散 `$$` 块，无配置可关；默认 Jekyll 模式不启用，`notes/` 产物 MD5 不变）。
+- 复习资料/课件 md：`migrate_app_pages.py` 复制到 `content/{review,mechanical-courseware}/`，front matter 的 `permalink:` 改成 Hugo 的 `url:`。
+
+**关键配置 `hugo.toml`**：Goldmark `renderer.unsafe=true`（原始 HTML/callout 透传）、`typographer.disable=true`（保住 `f'(x)` 直引号）、passthrough 开 `$$`/`$`/`\[`/`\(`（MathJax 3 在浏览器端渲染）、`[permalinks] notes="/notes/:slug/"`。
+
+**验证开关（长期复用）**：
+
+- `python tools/hugo_check.py --check`：26 篇笔记公式逐字比对（问题数须为 0）；
+- `python tools/migrate_app_pages.py --check`：10 个静态页存在性与公告注入正确；
+- `hugo --cleanDestinationDir`：须产出全部页面（当前 60 个），旧站 55 个 permalink 全部落地（Giscus `mapping=pathname` 的红线）。
+
+**引擎升级公告**（跟随切流上线，Jekyll 源不动）：两个刷题页顶部可关闭 banner，`localStorage.quizEngineNoticeDismissed_v1` 记住关闭态；由 `migrate_app_pages.py` 的 `NOTICE_HTML` 注入，只加在 Hugo 侧的 `quiz.html` / `review/questions.html`。
+
+**切流前待办**：构建部署 Actions（Hugo 不是 Pages 原生，需装 Hugo→build→部署 `public/`）；双站并行比对；DNS/CNAME 切换。切流过程中题库 JS/数据、URL、Giscus 绑定不得变化。
+
 ### 1.2 核心配置文件
 
 **`_config.yml`**
