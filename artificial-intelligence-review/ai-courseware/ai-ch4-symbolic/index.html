@@ -1,0 +1,738 @@
+<!doctype html><html lang=zh-CN data-math=true><head><meta charset=utf-8><meta http-equiv=X-UA-Compatible content="IE=edge"><meta name=viewport content="width=device-width,initial-scale=1"><title>第 4 章 · 符号智能 | TenCircle10 的主页</title><meta name=description content="符号表示、知识推理与专家系统"><link rel=canonical href=https://tencircle10.github.io/artificial-intelligence-review/ai-courseware/ai-ch4-symbolic/><link rel=icon media=(prefers-color-scheme:dark) href=/assets/img/favicon-dark.png type=image/png><link rel=icon media=(prefers-color-scheme:light) href=/assets/img/favicon.png type=image/png><script src=/assets/js/favicon-switcher.js type=application/javascript></script><script src=/assets/js/note/head.js></script><script id=MathJax-script async src=https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js></script><link rel=stylesheet href=/assets/css/obsidian-callouts.css><link rel=stylesheet href=https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.18.2/tocbot.css><script src=https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.18.2/tocbot.min.js defer></script><style>:root{--bg:#f5f8f5;--sidebar:#ffffff;--card:#ffffff;--text:#23302a;--muted:#6b7d73;--faint:#9aaba1;--accent:#2f855a;--accent-2:#48bb78;--soft:#eef7f0;--border:#e3ebe5;--shadow:0 6px 24px rgba(47,133,90,.08);--code-bg:#f2f6f3;--ease-out:cubic-bezier(.23,1,.32,1)}html[data-theme=dark]{--bg:#121613;--sidebar:#1a1f1b;--card:#1c221d;--text:#e3ece5;--muted:#9db0a4;--faint:#6f8277;--accent:#68d391;--accent-2:#48bb78;--soft:#1b2b20;--border:#2b352e;--shadow:0 6px 24px rgba(0,0,0,.3);--code-bg:#161d18}@media(prefers-color-scheme:dark){html:not([data-theme=light]){--bg:#121613;--sidebar:#1a1f1b;--card:#1c221d;--text:#e3ece5;--muted:#9db0a4;--faint:#6f8277;--accent:#68d391;--accent-2:#48bb78;--soft:#1b2b20;--border:#2b352e;--shadow:0 6px 24px rgba(0,0,0,.3);--code-bg:#161d18}}*{box-sizing:border-box}html{scroll-behavior:smooth}html,body{transform:none!important;filter:none!important;perspective:none!important;will-change:auto!important}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,segoe ui,pingfang sc,hiragino sans gb,microsoft yahei,sans-serif;font-size:16px;line-height:1.8;-webkit-font-smoothing:antialiased}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}h2,h3,h4,h5{scroll-margin-top:96px}img{max-width:100%;border-radius:10px}mjx-container[display=true]{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:4px 0}.note-nav{position:sticky;top:0;z-index:100;height:62px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 clamp(16px,4vw,40px);background:var(--sidebar);border-bottom:1px solid var(--border)}.note-nav-left{display:flex;align-items:center;gap:12px;min-width:0}.note-nav-home{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;flex:none}.note-nav-home:hover{text-decoration:none}.note-nav-home:not([href]){cursor:default}.note-nav-home:not([href]) .note-nav-name{color:var(--text)}.note-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--soft);display:block}.note-nav-name{font-size:.92rem;font-weight:600;color:var(--accent);transition:color .18s}.note-nav-home:hover .note-nav-name{color:var(--accent-2)}.note-nav-title{flex:1;min-width:0;text-align:center;font-size:.95rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.note-back-btn{display:inline-flex;align-items:center;gap:6px;flex:none;padding:6px 11px;font-size:.78rem;color:var(--muted);background:var(--soft);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:color .18s,border-color .18s}.note-back-btn[hidden]{display:none}.note-back-btn:hover{color:var(--accent);border-color:var(--accent);text-decoration:none}.note-back-btn__arrow{width:7px;height:7px;border-left:1.8px solid;border-bottom:1.8px solid;transform:rotate(45deg);margin-top:-2px}.note-topbar{position:fixed;right:18px;top:14px;z-index:110}.theme-toggle{width:36px;height:36px;display:grid;place-items:center;cursor:pointer;background:var(--sidebar);color:var(--muted);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);transition:color .18s,border-color .18s}.theme-toggle:hover{color:var(--accent);border-color:var(--accent)}.theme-toggle:active{transform:scale(.94)}.theme-toggle__icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.theme-toggle__icon--sun{display:block}.theme-toggle__icon--moon{display:none}html[data-theme=dark] .theme-toggle__icon--sun{display:none}html[data-theme=dark] .theme-toggle__icon--moon{display:block}@media(prefers-color-scheme:dark){html:not([data-theme=light]) .theme-toggle__icon--sun{display:none}html:not([data-theme=light]) .theme-toggle__icon--moon{display:block}}.note-container{display:flex;align-items:flex-start;gap:32px;max-width:1180px;margin:0 auto;padding:0 20px}.note-container.no-toc{max-width:900px;justify-content:center}.note-main{flex:auto;min-width:0;max-width:860px;padding:32px 20px 72px;position:relative}.note-loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:30;min-height:180px;pointer-events:none}.loader-balls-wrapper{position:relative;width:120px;height:40px}.loader-balls-circle{position:absolute;top:0;width:14px;height:14px;border-radius:50%;background:var(--accent);opacity:.85;animation:note-ball 1s ease-in-out infinite alternate}.loader-balls-circle:nth-child(1){left:4px;animation-delay:0s}.loader-balls-circle:nth-child(2){left:53px;animation-delay:.18s}.loader-balls-circle:nth-child(3){left:102px;animation-delay:.36s}.loader-balls-shadow{position:absolute;bottom:0;width:14px;height:3px;border-radius:50%;background:var(--accent);opacity:.22;animation:note-shadow 1s ease-in-out infinite alternate}.loader-balls-shadow:nth-child(4){left:4px;animation-delay:0s}.loader-balls-shadow:nth-child(5){left:53px;animation-delay:.18s}.loader-balls-shadow:nth-child(6){left:102px;animation-delay:.36s}@keyframes note-ball{from{transform:translateY(0);opacity:.55}to{transform:translateY(-14px);opacity:.95}}@keyframes note-shadow{from{transform:scaleX(1);opacity:.22}to{transform:scaleX(.6);opacity:.12}}.note-main-content{opacity:0;visibility:hidden}.note-main-content.is-ready{opacity:1;visibility:visible;transition:opacity .25s var(--ease-out)}.note-main-content h1,.note-main-content h2,.note-main-content h3,.note-main-content h4{color:var(--text);font-weight:650;line-height:1.4;margin:2em 0 .7em}.note-main-content h1{font-size:1.7rem;margin-top:.4em}.note-main-content h2{font-size:1.32rem;padding-bottom:8px;border-bottom:1px solid var(--border)}.note-main-content h2::before{content:"";display:inline-block;width:3px;height:1em;vertical-align:-2px;background:var(--accent);border-radius:2px;margin-right:10px}.note-main-content h3{font-size:1.1rem}.note-main-content h4{font-size:1rem;color:var(--muted)}.note-main-content p{margin:1em 0}.note-main-content ul,.note-main-content ol{padding-left:1.6em;margin:1em 0}.note-main-content li{margin:.35em 0}.note-main-content blockquote{margin:1.2em 0;padding:10px 16px;border-left:3px solid var(--accent);background:var(--soft);border-radius:0 8px 8px 0;color:var(--muted)}.note-main-content code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;padding:2px 5px;border-radius:5px;background:var(--code-bg);border:1px solid var(--border)}.note-main-content pre{padding:16px 18px;border-radius:10px;overflow-x:auto;background:var(--code-bg);border:1px solid var(--border);line-height:1.6}.note-main-content pre code{padding:0;border:0;background:0 0}.note-main-content table{border-collapse:collapse;width:100%;margin:1.2em 0;font-size:.94rem}.note-main-content th,.note-main-content td{border:1px solid var(--border);padding:8px 12px;text-align:left}.note-main-content th{background:var(--soft);font-weight:600}.note-main-content hr{border:0;border-top:1px solid var(--border);margin:2em 0}.note-title{font-size:1.5rem;font-weight:650;margin:.5em 0 1em}.callout-grid{display:grid;grid-template-rows:0fr}details.callout[open]>.callout-grid{grid-template-rows:1fr}.callout-grid>.callout-content{min-height:0;overflow:hidden}.giscus-container{margin-top:48px;padding-top:24px;border-top:1px solid var(--border)}.giscus-loading{font-size:.82rem;color:var(--faint);text-align:center}.site-today-visitors{text-align:center;color:var(--muted);font-size:.72rem;margin:18px auto 6px;opacity:.75}.toc-sidebar{flex:0 0 250px;width:250px;position:sticky;top:90px;max-height:calc(100vh - 110px);overflow-y:auto;padding:4px 0 24px;scrollbar-width:thin;background:0 0}.toc-sidebar.is-empty{display:none}.toc-title{font-size:.78rem;font-weight:700;letter-spacing:.12em;color:var(--accent);margin-bottom:10px;padding-left:12px}.toc-list,.js-toc .toc-list{list-style:none;margin:0;padding-left:0}.js-toc .toc-list .toc-list{padding-left:14px}.toc-link,.js-toc .toc-link{display:block;padding:6px 10px 6px 12px;color:var(--muted)!important;font-size:.86rem;line-height:1.5;text-decoration:none!important;border-left:2px solid transparent;border-radius:0 8px 8px 0;transition:color .2s,border-color .2s,background-color .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.toc-link:hover{color:var(--accent)!important;background:var(--soft)}.toc-link.is-active-link,.js-toc .toc-link.is-active-link{color:var(--accent)!important;border-left-color:var(--accent);background:var(--soft);font-weight:600}.js-toc .toc-link .toc-text,.js-toc .toc-link>span{display:inline}.js-toc .toc-number{display:none}.back-to-top,.toc-mobile-btn{position:fixed!important;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.back-to-top.is-fixed-fallback,.toc-mobile-btn.is-fixed-fallback{position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;z-index:9999!important;transition:none!important;will-change:transform}.back-to-top{right:22px;bottom:22px;z-index:90;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;border-radius:12px;color:var(--accent);background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);opacity:0;visibility:hidden;transform:translate3d(0,12px,0);transition:opacity .2s,transform .2s,visibility .2s,border-color .18s}.back-to-top.is-visible{opacity:1;visibility:visible;transform:translate3d(0,0,0)}.back-to-top:hover{border-color:var(--accent);transform:translate3d(0,-2px,0)}.back-to-top__icon{width:18px;height:18px;fill:currentColor}.toc-mobile-btn,.toc-overlay{display:none}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.note-main-content.is-ready{transition:none}.loader-balls-circle,.loader-balls-shadow{animation:none}.back-to-top{transition:none}}@media screen and (max-width:900px){.note-container{display:block;max-width:100%;padding:0}.note-main{padding:24px 20px 64px}.note-nav-title{text-align:left}.note-topbar{right:12px;top:13px}.toc-mobile-btn{display:grid;place-items:center;right:20px;bottom:80px;z-index:95;width:44px;height:44px;border-radius:12px;cursor:pointer;color:var(--accent);background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);transform:translate3d(0,0,0)}.toc-mobile-btn.is-empty{display:none}.toc-overlay{display:block;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}.toc-overlay.is-open{opacity:1;visibility:visible}.toc-sidebar{display:block;position:fixed;top:0;right:0;left:auto;width:280px;max-width:82vw;height:100vh;max-height:100vh;padding:24px 16px 40px;background:var(--sidebar);box-shadow:-4px 0 24px rgba(0,0,0,.14);z-index:10001;overflow-y:auto;transform:translateX(100%);visibility:hidden;transition:transform .25s var(--ease-out),visibility .25s var(--ease-out)}.toc-sidebar.is-open{transform:translateX(0);visibility:visible}.toc-sidebar.is-empty{display:none}}@media screen and (max-width:600px){.note-nav{padding:0 14px;gap:8px}.note-nav-name{display:none}.note-back-btn__text{display:none}.note-main{padding:20px 16px 60px}.note-main-content h2{font-size:1.18rem}}</style></head><body><div class=note-topbar><button class=theme-toggle data-theme-toggle type=button aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
+<svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.7v2.1m0 14.4v2.1M2.7 12h2.1m14.4.0h2.1M5.45 5.45l1.5 1.5m10.1 10.1 1.5 1.5m0-13.1-1.5 1.5M6.95 17.05l-1.5 1.5"/></svg>
+<svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 14.7a8.5 8.5.0 01-11-11 8.5 8.5.0 1011 11z"/></svg></button></div><nav class=note-nav><div class=note-nav-left><a class=note-nav-home aria-disabled=true><img class=note-avatar src=/assets/img/szy.jpg alt=avatar>
+<span class=note-nav-name>TenCircle10</span></a></div><div class=note-nav-title>第 4 章 · 符号智能</div></nav><button class=toc-mobile-btn id=toc-mobile-btn type=button aria-label=打开目录 aria-controls=toc-sidebar aria-expanded=false>
+<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button><div class=toc-overlay id=toc-overlay aria-hidden=true></div><div class=note-container><aside class=toc-sidebar id=toc-sidebar aria-label=文章目录><div class=toc-title>目录</div><div class="js-toc toc-list"></div></aside><main class=note-main><div id=page-loader class=note-loader role=status aria-label=公式渲染中><div class=loader-balls-wrapper><div class=loader-balls-circle></div><div class=loader-balls-circle></div><div class=loader-balls-circle></div><div class=loader-balls-shadow></div><div class=loader-balls-shadow></div><div class=loader-balls-shadow></div></div></div><div class=note-main-content id=note-content><noscript><style>.note-main-content{opacity:1!important;visibility:visible!important}#page-loader{display:none!important}</style></noscript><blockquote><p><strong>来源标注</strong>：人工智能与计算科学 A 课程课件（第4章 符号智能.pdf），按原页转换为图文版；请与教材和课堂讲授核对。</p></blockquote><p>《人工智能与计算科学》
+主讲教师：
+符号智能</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-001.jpg alt="page 1"></p><p>CONTENT
+目录
+4.1 搜索与问题求解
+4.2 知识表示与推理</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-002.jpg alt="page 2"></p><p>CONTENT
+目录
+4.1.1 引言
+4.1.2 搜索的基本概念
+4.1.3 状态空间表示
+4.1.4 搜索策略</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-003.jpg alt="page 3"></p><p>4
+计算机问题求解
+图灵机模型
+计算机
+程序
+输入数据
+输出数据</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-004.jpg alt="page 4"></p><p>5
+人工智能是什么?
+人工智能发展历史与概况
+Q. What is artificial intelligence?
+A. It is the science and engineering of making intelligent
+machines, especially intelligent computer programs. It is related
+to the similar task of using computers to understand human or
+other intelligence, but AI does not have to confine itself to
+methods that are biologically observable.
+Q. Yes, but what is intelligence?
+A.Intelligence is the computational part of the ability to achieve
+goals in the world. Varying kinds and degrees of intelligence
+occur in people, many animals and some machines.
+John McCarthy coined the phrase AI in 1956
+原文引自：http://www.formal.stanford.edu/jmc/whatisai/whatisai.html</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-005.jpg alt="page 5"></p><p>6
+搜索与问题求解
+搜索
+状态
+解</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-006.jpg alt="page 6"></p><p>7
+搜索与问题求解
+迷宫问题
+迷宫
+• 走迷宫是一种常见的游戏。
+右图是一个9个格子的迷宫。
+• �0是迷宫的入口，��是迷宫
+的出口。
+• 我们需要从入口开始，找到
+一条到达出口的路径。
+• 路径越短越好。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-007.jpg alt="page 7"></p><p>8
+搜索与问题求解
+复杂的迷宫？
+迷宫问题
+• 走迷宫是一种常见的游戏。
+右图是一个9个格子的迷宫。
+• �0是迷宫的入口，��是迷宫
+的出口。
+• 我们需要从入口开始，找到
+一条到达出口的路径。
+• 路径越短越好。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-008.jpg alt="page 8"></p><p>9
+搜索与问题求解
+八数码问题
+八数码问题
+• 在 3×3 的棋盘上，摆有
+八个棋子，每个棋子上标
+有 1 至 8 的某一数字。
+• 棋盘中留有一个空格。空
+格周围的棋子可以移到空
+格中。
+• 找到一种最少步骤的移动
+方法，实现从初始布局到
+目标布局的转变。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-009.jpg alt="page 9"></p><p>10
+搜索与问题求解
+传教士和野人问题
+传教士与野人
+• 有三个传教士和三个野人
+过河。只有一条能装下两
+个人的船。在河的一方或
+者船上，如果野人的人数
+大于传教士的人数，那么
+传教士就会被吃掉。
+• 能不能提出一种安全的渡
+河方法呢？</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-010.jpg alt="page 10"></p><p>CONTENT
+目录
+4.1.1 引言
+4.1.2 搜索的基本概念
+4.1.3 状态空间表示
+4.1.4 搜索策略</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-011.jpg alt="page 11"></p><p>12
+搜索与问题求解
+搜索与问题的解
+搜索是人工智能技术中进行问题求解的基本技术，不管是符
+号智能还是计算智能以及统计智能和交互智能，不管是解决
+具体应用问题，还是智能行为本身，最终往往都归结为某种
+搜索，都要用某种搜索算法来实现。
+问题的解：就是从初始状态到目标状态的一组行动序列。
+最优解：所有解里面代价最小的解即为最优解。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-012.jpg alt="page 12"></p><p>13
+搜索与问题求解
+搜索要考虑的问题
+•
+搜索过程是否一定能找到一个解。
+•
+当搜索过程找到一个解时，如何判断这个解是最优解。
+•
+搜索过程的时间与空间复杂性如何。
+•
+搜索过程是否会终止运行或是否会陷入死循环。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-013.jpg alt="page 13"></p><p>14
+搜索与问题求解
+搜索问题的5个组成部分
+•
+状态空间：对智能体和环境当前情形的描述。（初始状态、目
+标状态）
+•
+动作：从当前时刻所处状态转移到下一时刻所处状态所进行操
+作。
+•
+状态转移：智能体选择了一个动作之后，其所处状态相应变化。
+•
+路径/代价：一个完整的状态序列。该状态序列被一系列操作所
+连接。如一条完整的路径。
+•
+目标测试：评估当前状态是否为所求解的目标状态。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-014.jpg alt="page 14"></p><p>15
+搜索与问题求解
+八数码问题
+•
+状态：8个数字方块和空格在棋盘上的分布
+•
+初始状态：8数码一开始的初始分布
+•
+动作：移动空格
+•
+目标测试：检查是否达到目标状态
+•
+路径代价：每一步代价为1</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-015.jpg alt="page 15"></p><p>CONTENT
+目录
+4.1.1 引言
+4.1.2 搜索的基本概念
+4.1.3 状态空间表示
+4.1.4 搜索策略</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-016.jpg alt="page 16"></p><p>17
+搜索与问题求解
+如何让计算机知道问题是什么？
+状态空间表示法：状态、操作、状态空间
+状态：表示问题求解过程中每一步问题状况的数据结构，一
+般用一组数据表示
+��= {��0, ��1,  …}
+式中每个元素为集合的分量，称为状态变量
+•
+每个分量给与确定的值时，得到一个具体的状态
+•
+任何一种类型的数据结构都可以用来描述状态，只要他有
+利于问题求解</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-017.jpg alt="page 17"></p><p>18
+搜索与问题求解</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-018.jpg alt="page 18"></p><p>19
+搜索与问题求解</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-019.jpg alt="page 19"></p><p>20
+搜索与问题求解
+如何让计算机知道问题是什么？
+算符（操作）：当对一个问题状态使用某个可用操作时，它
+将引起该状态中某些分量值的变化，从而使问题从一个具体
+状态变为另一个具体状态。
+•
+算符可理解为状态集合上的一个函数，它描述了状态之间
+的关系。
+•
+算符可以是某种操作、规则、行为、变化、函数、算子、
+过程等。
+•
+算符也成为操作，问题的状态也只能经过定义在其上的这
+种操作而改变。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-020.jpg alt="page 20"></p><p>21
+搜索与问题求解</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-021.jpg alt="page 21"></p><p>22
+搜索与问题求解</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-022.jpg alt="page 22"></p><p>23
+搜索与问题求解
+如何让计算机知道问题是什么？
+状态空间：利用状态变量和操作符号，表示系统或问题的有
+关知识的符号体系，状态空间是一个四元组：
+�, �, �0, �
+其中， �表示集合状态， �表示操作算子的集合， �0是包含
+问题的初始状态，�是的非空子集，是若干具体状态或满足
+某些性质的路径信息描述。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-023.jpg alt="page 23"></p><p>24
+搜索与问题求解
+八数码状态空间的表示
+状态集 ：所有摆法
+S
+操作算子：
+将空格向上移Up
+将空格向左移Left
+将空格向下移Down
+将空格向右移Right</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-024.jpg alt="page 24"></p><p>25
+搜索与问题求解
+八数码状态空间的表示</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-025.jpg alt="page 25"></p><p>26
+搜索与问题求解
+状态空间的图表示
+状态图
+状态空间的图示形式称
+为状态空间图。其中图
+的节点表示状态，图的
+边表示算符。
+（状态）
+（操作算子）</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-026.jpg alt="page 26"></p><p>CONTENT
+目录
+4.1.1 引言
+4.1.2 搜索的基本概念
+4.1.3 状态空间表示
+4.1.4 搜索策略</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-027.jpg alt="page 27"></p><p>28
+搜索与问题求解
+搜索策略
+• 盲目的图搜索策略
+• 启发式图搜索策略</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-028.jpg alt="page 28"></p><p>29
+搜索与问题求解
+回溯策略
+迷宫问题
+• 从初始状态出发，不停地、试探性地
+寻找路径，直到它到达目的或“不可
+解结点”，即“死胡同”为止。
+• 若它遇到不可解结点就回溯到路径中
+最近的父结点上，查看该结点是否还
+有其他的子结点未被扩展。若有，则
+沿这些子结点继续搜索；如果找到目
+标，就成功退出搜索，返回解题路径。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-029.jpg alt="page 29"></p><p>30
+搜索与问题求解
+回溯搜索算法
+PS（path states）表：保存当前搜索路径上的状态。如果找
+到了目的，PS就是解路径上的状态有序集。
+NPS（new path states）表：新的路径状态表。它包含了等待
+搜索的状态，其后裔状态还未被搜索到，即未被生成扩展 。
+NSS（no solvable states）表：不可解状态集，列出了找不到
+解题路径的状态。如果在搜索中扩展出的状态是它的元素，
+则可立即将之排除，不必沿该状态继续搜索。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-030.jpg alt="page 30"></p><p>31
+搜索与问题求解</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-031.jpg alt="page 31"></p><p>32
+搜索与问题求解</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-032.jpg alt="page 32"></p><p>33
+搜索与问题求解</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-033.jpg alt="page 33"></p><p>34
+搜索与问题求解</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-034.jpg alt="page 34"></p><p>35
+搜索与问题求解</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-035.jpg alt="page 35"></p><p>36
+搜索与问题求解</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-036.jpg alt="page 36"></p><p>37
+搜索与问题求解
+图搜索算法（深度优先、宽度优先、最好优先搜索等）回溯思想：
+•
+用未处理状态表（NPS）使算法能返回（回溯）到其中任一状
+态。
+•
+用一张“死胡同”状态表（NSS）来避免算法重新搜索无解的
+路径。
+•
+在PS 表中记录当前搜索路径的状态，当满足目的时可以将它
+作为结果返回。
+•
+为避免陷入死循环必须对新生成的子状态进行检查，看它是否
+在该三张表中 。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-037.jpg alt="page 37"></p><p>38
+搜索与问题求解
+宽度优先搜索(breadth-first search，
+广度优先搜索): 以接近起始节点的程
+度（深度）为依据，进行逐层扩展的
+节点搜索方法。
+特点:
+•
+每次选择深度最浅的节点首先扩
+展，搜索是逐层进行的；
+•
+一种高价搜索，但若有解存在，
+则必能找到它。
+0S
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-038.jpg alt="page 38"></p><p>39
+搜索与问题求解
+•
+open表（NPS表）：已经生成出
+来但其子状态未被搜索的状态。
+•
+closed表（ PS表和NSS表的合
+并）：记录了已被生成扩展过的
+状态。
+0S
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-039.jpg alt="page 39"></p><p>40
+搜索与问题求解
+以八数码问题为例 （宽度优先搜索）
+初始状态
+目标状态</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-040.jpg alt="page 40"></p><p>41
+搜索与问题求解</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-041.jpg alt="page 41"></p><p>42
+搜索与问题求解
+深度优先搜索（Depth-first Search): 首先扩展最新产生的节点, 深
+度相等的节点按生成次序的盲目搜索。
+特点：扩展最深的节点的结果使得搜索沿着状态空间某条单一的路
+径从起始节点向下进行下去；仅当搜索到达一个没有后裔的状态时，
+才考虑另一条替代的路径。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-042.jpg alt="page 42"></p><p>43
+搜索与问题求解
+在深度优先搜索中，当搜索到某一个状态时，它所有的子状态以
+及子状态的后裔状态都必须先于该状态的兄弟状态被搜索。
+为了保证找到解，应选择合适的深度限制值，或采取不断加大深
+度限制值的办法，反复搜索，直到找到解。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-043.jpg alt="page 43"></p><p>44
+搜索与问题求解
+深度优先搜索并不能保证第一次搜索到的某个状态时的路径是到
+这个状态的最短路径。
+对任何状态而言，以后的搜索有可能找到另一条通向它的路径。
+如果路径的长度对解题很关键的话，当算法多次搜索到同一个状
+态时，它应该保留最短路径。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-044.jpg alt="page 44"></p><p>45
+搜索与问题求解
+初始状态
+目标状态
+以八数码问题为例 （深度优先搜索-有深度限制）</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-045.jpg alt="page 45"></p><p>46
+搜索与问题求解</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-046.jpg alt="page 46"></p><p>47
+搜索与问题求解
+搜索策略
+• 盲目的图搜索策略
+• 启发式图搜索策略</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-047.jpg alt="page 47"></p><p>48
+搜索与问题求解
+什么是启发式信息
+用来简化搜索过程有关具体问题领域的特性的信息叫做启发
+信息。
+启发式图搜索策略（利用启发信息的搜索方法）的特点：重
+排OPEN表，选择最有希望的节点加以扩展。
+种类：A、A*算法等。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-048.jpg alt="page 48"></p><p>49
+搜索与问题求解
+运用启发式策略的两种基本情况
+•
+一个问题由于存在问题陈述和数据获取的模糊性，可能会
+使它没有一个确定的解。
+•
+虽然一个问题可能有确定解，但是其状态空间特别大，搜
+索中生成扩展的状态数会随着搜索的深度呈指数级增长。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-049.jpg alt="page 49"></p><p>50
+搜索与问题求解
+运用启发式策略的两种基本情况
+•
+一个问题由于存在问题陈述和数据获取的模糊性，可能会
+使它没有一个确定的解。
+•
+虽然一个问题可能有确定解，但是其状态空间特别大，搜
+索中生成扩展的状态数会随着搜索的深度呈指数级增长。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-050.jpg alt="page 50"></p><p>51
+搜索与问题求解
+求解问题中能利用的大多是非完备的启发信息：
+•
+求解问题系统不可能知道与实际问题有关的全部信息，因而无
+法知道该问题的全部状态空间，也不可能用一套算法来求解所
+有的问题。
+•
+有些问题在理论上虽然存在着求解算法，但是在工程实践中，
+这些算法不是效率太低，就是根本无法实现。
+一字棋：9！，西洋跳棋：1078，国际象棋：10120，围棋：10761。
+假设每步可以搜索一个棋局，用极限并行速度（10-104年/步）来处理，搜
+索一遍国际象棋的全部棋局也得1016年即1亿亿年才可以算完！</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-051.jpg alt="page 51"></p><p>52
+搜索与问题求解
+估价函数
+估价函数（evaluation function）：估算节点“希望”程度的量度。
+估价函数值� �  ：从初始节点经过节点�到达目标节点的路径的
+最小代价估计值，其一般形式是
+� � = � � + ℎ �
+� � ：从初始节点 S0 到节点�的实际代价 ；
+ℎ � ：从节点�到目标节点 Sg 的最优路径的估计代价，称为启发
+函数。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-052.jpg alt="page 52"></p><p>53
+搜索与问题求解
+估价函数
+ℎ � 比重大：降低搜索工作量，但可能导致找不到最优解；
+ℎ � 比重小：一般导致工作量加大，极限情况下变为盲目搜索，
+但可能可以找到最优解。
+实现A算法的关键是� � 的计算，其中� � 可以通过已有的搜索
+结果计算得到，启发函数ℎ � 则需要根据问题定义。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-053.jpg alt="page 53"></p><p>54
+搜索与问题求解
+八数码问题的启发函数
+启发函数1: 取一棋局与目标棋局相比，其位置
+不符的数码数目，例如 h(S0) = 5;
+启发函数2: 各数码移到目标位置所需移动的距
+离的总和,例如 h(S0) =6;
+启发函数3：对每一对逆转数码乘以一个倍数,
+例如3倍，则h (S0) =3;
+启发函数4：将位置不符数码数目的总和与3倍
+数码逆转数目相加，例如 h (S0) =8。
+2
+1
+3
+7
+6
+4
+8
+5
+1
+2
+3
+8
+4
+7
+6
+5
+初始棋局
+目标棋局</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-054.jpg alt="page 54"></p><p>55
+搜索与问题求解
+八数码问题
+令ℎ � =不在位将牌的个数
+2
+8
+3
+1
+6
+4
+7
+5
+1
+2
+3
+8
+4
+7
+6
+5
+初始状态
+目标状态</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-055.jpg alt="page 55"></p><p>56
+搜索与问题求解
+A<em>算法
+在A算法中，如果启发函数ℎ � 满足如下条件
+ℎ � ≤ℎ∗ �
+则可以证明当问题有解时，A算法一定可以得到一个耗散值最
+小的结果，也即最佳解。满足该条件的A算法称为A</em>算法。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-056.jpg alt="page 56"></p><p>57
+搜索与问题求解
+A*算法
+如果启发函数h(n)满足以下条件：
+ℎ �� −ℎ �� ≤� ��, �� 且ℎ � = 0
+其中��是��的子节点，�是目标节点，� ��, �� 是��与��之间的
+耗散值。
+则称启发函数h(n)满足单调限制条件。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-057.jpg alt="page 57"></p><p>58
+搜索与问题求解
+思考题
+汉诺塔问题由三根柱子和若干个直径大小不一的圆盘组成，圆
+盘通常从大到小叠放在其中一根柱子上，形成一个圆盘塔。目
+标是将这个塔从初始柱子移动到目标柱子，且满足以下规则：
+1.每次只能移动一个圆盘。
+2.圆盘只能放在柱子顶端。
+3.不能将大圆盘放在小圆盘上面。
+思考：
+• 如何表示状态空间？
+• 如何用宽度优先搜索解决问题？</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-058.jpg alt="page 58"></p><p>CONTENT
+目录
+4.1 搜索与问题求解
+4.2 知识表示与推理</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-059.jpg alt="page 59"></p><p>CONTENT
+目录
+4.2.1 知识表示
+4.2.2 知识推理</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-060.jpg alt="page 60"></p><p>61
+知识表示
+知识
+我们听说过搜狗的机器人汪仔，也见过许多智能问答系统，那
+么请思考一个问题：
+如果汪仔和问答系统没有掌握类似人的相关知识，如何具有智
+能？</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-061.jpg alt="page 61"></p><p>62
+知识表示
+知识表示基本概念
+知识表示就是把人类知识符号化或模型化，转换为机器内部的
+一种数据结构，使得计算机能够方便地存储、处理和利用。
+知识表示方法：
+•
+一阶谓词逻辑表示法
+•
+产生式表示方法
+•
+语义网络表示方法
+•
+框架表示方法</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-062.jpg alt="page 62"></p><p>63
+知识表示
+一阶谓词逻辑
+• 人类的一条知识一般可以由具有完整意义的一句话或几句话表示出来，
+用形式化方法描述，即为：用一个或多个谓词方式表示对象属性。这
+里的对象属性具有层次，在谓词用法中，这种层次叫做“阶”。
+• 所谓“一阶谓词”就是指刻画个体属性的谓词，例如“超重”、“蓝
+色”、“等于”这类谓词都适用于个体概念，因为他允许使用量化陈
+述的公式。
+• 所以一阶谓词逻辑是使用于数学、哲学、语言学及计算机科学中的一
+种形式系统。
+• 一阶谓词逻辑是一种最早应用于人工智能中的表示方法。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-063.jpg alt="page 63"></p><p>64
+知识表示
+知识的谓词逻辑表示
+对于多个具有逻辑关系的一阶谓词，常用谓词连接词将他们
+关联。
+•
+“杜甫是诗人”这一知识，或者说这一事实，可以用一阶
+谓词表示为：POET(dupu)，POET表示谓词名“诗人”，
+dupu表示个体“杜甫”。
+•
+“9>6”这一知识，可用一阶谓词表示为：GREATER(9, 6)。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-064.jpg alt="page 64"></p><p>65
+知识表示
+知识的谓词逻辑表示
+一阶谓词的一般形式为：P(x1, x2, …, xn)
+其中，P是谓词名，x1, x2, …, xn是个体。
+常用谓词连接词：
+否定（ ¬ ）：表示否定后面的命题；
+合取（∧）：表示连接的两个命题具有“与”关系；
+析取（∨）：表示连接的两个命题具有“或”关系；
+蕴涵（→）：表示条件关系，如P→Q，即表示“如果P，则Q”。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-065.jpg alt="page 65"></p><p>66
+知识表示
+知识的谓词逻辑表示
+用这些谓词连接词可以表达更复杂的谓词逻辑公式。
+既可以表示事物的状态、属性和概念等事实性知识，
+也可以表示事物间具有确定因果关系的规则性知识
+。
+•
+事实性知识的谓词逻辑表示法：通常由合取符号(∧)和析
+取符号(∨)两种连接词联接形成谓词公式。
+•
+“规则性知识谓词逻辑表示法：通常由蕴涵符号(→)联接
+形成谓词公式，也称为蕴涵式。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-066.jpg alt="page 66"></p><p>67
+知识表示
+知识的谓词逻辑表示
+谓词逻辑真值表</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-067.jpg alt="page 67"></p><p>68
+知识表示
+知识的谓词逻辑表示
+[例4-1] 请用谓词公式表示事实性知识：“张智是学生，王能
+也是学生”。
+按上述的一般谓词形式和谓词连接词可表示如下：
+ISSTUDENT（zhangzhi） ∧ ISSTUDENT（wangneng）
+这里，ISSTUDENT（x）是一个谓词，表示x是学生；谓词
+连接词“∧”将两个谓词连接，表示“张智是学生并且王能
+也是学生”这一事实性知识。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-068.jpg alt="page 68"></p><p>69
+知识表示
+知识的谓词逻辑表示
+[例4-2] 请用谓词公式表示规则：如果张智大于18岁，则张智成
+年。
+与[例4-1]同理可以表示为：
+GREATER（zhangzhi，18）→ISADULT（zhangzhi）
+谓词GREATER（zhangzhi，18）表示“张智大于18岁”的事实，
+谓词ISADULT（zhangzhi）表示了“张智成年”的事实，而符
+号“→”将两个谓词连接，则构成了条件关系：“如果张智大
+于18岁，则张智成年”，这就表示了规则性知识的谓词逻辑。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-069.jpg alt="page 69"></p><p>70
+知识表示
+知识的谓词逻辑表示
+用谓词公式表示知识通常分为以下三个步骤：
+① 根据知识定义谓词和相关个体，确定每个谓词及个体的确切
+含义；
+② 根据所要表达的事物或概念，为每个谓词中的变元（变量）
+赋值；
+③ 根据所要表达知识的语义，用适当的联接词将各个谓词联接
+起来，形成谓词公式。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-070.jpg alt="page 70"></p><p>71
+知识表示
+知识的谓词逻辑表示
+[例4-3] 设有一组事实性知识如下：
+张辉是一名计算系的学生，但他不喜欢编程序。
+李鹏比他父亲长得高。
+人人爱劳动。
+请用谓词公式表示这些知识。
+按照表示知识的步骤，分为三步完成。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-071.jpg alt="page 71"></p><p>72
+知识表示
+知识的谓词逻辑表示
+第一步：首先需要定义的谓词如下：
+COMPUTER（x）：x是计算机系的学生。
+LIKE（x，y）：x喜欢y。
+HIGHER（x，y）：x比y长得高。
+LOVE（x，y）：x爱y。
+MAN（x）：x是人。
+以上谓词涉及的个体确切含义有：张辉(zhanghui)，编程序
+(programming)，李鹏(lipeng)，以father(lipeng)表示李鹏的父亲。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-072.jpg alt="page 72"></p><p>73
+知识表示
+知识的谓词逻辑表示
+第二步：将这些个体代入谓词中，得到
+COMPUTER(zhanghui),LIKE(zhanghui,programming),
+HIGHER(lipeng,father（lipeng）), LOVE(x,labour)
+第三步：根据题中语义，用逻辑联接词将谓词连接，就得到了
+表示上述知识的谓词公式如下：
+COMPUTER(zhanghui) ∧ ¬ LIKE(zhanghui, programming)
+HIGHER(lipeng, father(lipeng))
+(∀x)MAN(x) →LOVE(x,labour)</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-073.jpg alt="page 73"></p><p>74
+知识表示
+一阶谓词表示法的优点和缺点
+优点：
+①自然性。谓词逻辑表达与自然语言接近。
+②精确性。只有“真”和“假”两种结果。
+③易实现。比较容易转换为计算机的内部形式。
+④严密性。谓词逻辑具有严密的推理规则。
+缺点：
+①不适合表示不确定性和模糊性的知识。
+②难以表示启发性知识及元知识。
+③随着知识数目的增大，推理规则可能出现组合式爆炸。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-074.jpg alt="page 74"></p><p>75
+知识表示
+其他表示方法
+产生式表示方法，表示具有因果关系的规则知识。例如：“IF
+某动物会飞 AND 会下蛋 THEN该动物是鸟”，这就是因果关系
+非常明显的知识，所以用“IF THEN ”这样的规则表示。
+语义网络表示方法，用实体及其语义关系来表达知识的一种有
+向网络图，他既可以表示独立的事实性知识，也可以表示事实
+性知识之间的复杂联系。具有直观、自然、便于联想、表达能
+力强且灵活、符合人类的思维习惯等诸多优点。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-075.jpg alt="page 75"></p><p>76
+知识表示
+其他表示方法
+[例4-4] 关于“鸟、喜鹊、翅膀、巢”有两个知识：“喜鹊是鸟
+，所有鸟都有翅膀。”；“A是一只喜鹊，并且有一个叫做
+NEST-1的巢。”这是两个独立的事实，但是他们之间有联系，
+请用语义网络表示方法描述。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-076.jpg alt="page 76"></p><p>77
+知识表示
+情景问题
+对于我们前面提到的计算机处理家庭日常问题，比如家用电器
+故障、断电等日常问题的处理，你能想到多少条知识呢？适合
+用哪种知识表示方法来表示呢？还有一种框架表示方法 ，请扫
+描电子文档或查阅其它资料，判断是否适合我们的问题表示？</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-077.jpg alt="page 77"></p><p>CONTENT
+目录
+4.2.1 知识表示
+4.2.2 知识推理</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-078.jpg alt="page 78"></p><p>79
+知识推理
+基本概念
+知识表示是把知识用某种模式表示出来存储到计算机中，但是
+这距离人工智能的要求还远远不够，还需要进行知识求解。推
+理是求解的一种基本方法，是从已知事实出发，运用已掌握的
+知识，推导出其中蕴含的事实性结论，或归纳出某些新的结论
+的过程。
+知识推理方法：
+•
+确定性推理
+•
+不确定性推理</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-079.jpg alt="page 79"></p><p>80
+知识推理
+知识推理方法分类
+l
+确定性推理：推理时所用的知识与证据都是确定的，推出的
+结论也是确定的，其真值或者为真或者为假。
+l
+不确定性推理：推理时所用的知识与证据不都是确定的，推
+出的结论也是不确定的。
+似然推理
+近似推理或模糊推理
+不确定性推理
+（概率论）
+（模糊逻辑）</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-080.jpg alt="page 80"></p><p>81
+知识推理
+确定性推理
+确定性推理是指推理时所用的知识都是准确的，进行逻辑推理之
+后形成的结论也是准确的（或为真，或为假）。确定性推理主要
+有自然演绎推理和归结演绎推理。
+•
+所谓自然演绎推理就是从一组已知为真的事实出发，直接运用
+经典逻辑中的推理规则推出结论的过程称为自然演绎推理。
+•
+自然演绎推理证明过程自然，易于理解，推理规则丰富。但缺
+点是容易产生组合爆炸，即：推理过程中得到的中间结论一般
+按指数规律递增，难以实现。所以就有归结演绎推理。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-081.jpg alt="page 81"></p><p>82
+知识推理
+确定性推理
+假言三段论法（又称假言推理或基于规则的演绎推理），
+其基本形式为：P→Q, Q→R ⇒ P→R
+表示如果谓词公式P→Q和Q→R均为真，则谓词公式P→R也为真。
+假言推理可表示为：P, P→Q ⇒ Q
+式中表示：如果谓词公式P和P→Q均为真，则推出Q也为真。
+拒绝式的一般形式为：P→Q, ¬ Q ⇒ ¬ P
+式中表示：如果谓词公式P→Q为真且Q为假，则推出P也为假。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-082.jpg alt="page 82"></p><p>83
+知识推理
+确定性推理
+[例4-5] 设有下列事实性知识：
+张辉喜欢所有编程的课，所有程序设计语言课都是编程的课，C
+是一门程序设计语言课。
+求证：张辉喜欢C这门课。
+证明：
+首先定义谓词：
+PROG（x）：x是编程的课。
+LIKE（x，y）：x喜欢y。
+LANG（x）：x是一门程序设计语言课。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-083.jpg alt="page 83"></p><p>84
+知识推理
+确定性推理
+将已知事实代入谓词中，得到谓词公式如下：
+PROG (x) → LIKE(zhanghui, x)
+(∀x) (LANG (x) →PROG（x）)
+LANG (C)
+应用自然演绎推理：
+LANG (y) →PROG（y）全程固化
+LANG (C)，LANG (y) →PROG（y）⇒ PROG (C) 假言推理
+PROG (C)，PROG (x) → LIKE(zhanghui, x) ⇒ LIKE(zhanghui, C) 假言推理
+所以，张辉喜欢C这门课。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-084.jpg alt="page 84"></p><p>85
+知识推理
+不确定性推理
+不确定性推理是指推理时所用的知识与证据不都是准确的，推理
+规则是不确定的，推理的结论也是不完全准确的。用于解决某些
+难以用确定性推理解决的问题。
+简单实用的不确定性推理方法有：
+•
+可信度方法
+•
+证据理论
+•
+模糊推理</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-085.jpg alt="page 85"></p><p>86
+知识推理
+不确定性推理
+①可信度方法
+C-F模型是基于可信度表示的不确定性推理的基本方法。从不
+确定的初始证据出发，不断运用相关的不确性知识，逐步推出
+最终结论和该结论可信度的过程。比较直观、易于理解，领域
+专家凭经验就可以给出其度量值。
+②证据理论
+用集合表示命题的一种处理不确定性的理论，通过概率分配函
+数、信任函数和似然函数等描述和处理不确定性。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-086.jpg alt="page 86"></p><p>87
+知识推理
+不确定性推理
+③模糊推理
+用于处理由于事物自身所具有的模糊性引起的不确定性，其基
+本思想就是把推理模式中用词语描述的一组推理规则转换成描
+述中变项之间的一种模糊关系。例如，用“IF…THEN”规则
+描述控制逻辑，这些规则中的变量值可能有模糊的边界。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-087.jpg alt="page 87"></p><p>88
+知识推理
+练习与思考
+1.如何根据不同知识的特点选择合适的知识表示方法？
+2.已知如下事实：
+•
+如果断电，电灯和电器会停止工作；
+•
+保险熔断会引起断电；
+•
+过量用电会引起保险熔断；
+•
+如果灯泡故障，应该更换灯泡；
+通过推理求证过量用电会引起电灯停止工作。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-088.jpg alt="page 88"></p><p>89
+总结
+搜索与问题求解
+•
+搜索是人工智能技术中进行问题求解的基本技术。
+•
+问题的解就是从初始状态到目标状态的一组行动序列。
+•
+搜索要考虑的问题包括，是否有解，是否最优解，搜索过程
+的复杂度。
+•
+搜索策略包括盲目的图搜索和启发式图搜索</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-089.jpg alt="page 89"></p><p>90
+总结
+知识表示与推理
+•
+知识表示就是把人类知识符号化或模型化，转换为机器内部
+的一种数据结构，使得计算机能够方便地存储、处理和利用。
+•
+“一阶谓词”就是指刻画个体属性的谓词，优点包括：自然
+性、精确性、易实现、严密性；缺点包括：不适合表示不确
+定性和模糊性知识、难以表示启发性知识、随着知识数目的
+增大，推理规则可能出现组合式爆炸。
+•
+知识推理包括确定性推理和不确定性推理。</p><p><img src=/assets/review/ai-courseware/ai-ch4-symbolic/extracted/image-090.jpg alt="page 90"></p><div class=giscus-container><div class=giscus-thread></div></div><noscript><p class=giscus-loading>评论需要启用 JavaScript 才会显示。</p></noscript><p><small>Powered by Hugo and <a href=https://github.com/yaoyao-liu/minimal-light target=_blank rel=noopener>Minimal Light</a> theme.</small></p></div></main></div><p class=site-today-visitors id=site-today-visitors hidden title=今日访客数（每天更新）>今日访客 · <span id=site-today-count>—</span></p><button class=back-to-top id=back-to-top type=button aria-label=返回顶部 title=返回顶部>
+<svg class="back-to-top__icon" viewBox="0 0 384 512" aria-hidden="true"><path d="M214.6 41.4c-12.5-12.5-32.8-12.5-45.3.0l-160 160c-12.5 12.5-12.5 32.8.0 45.3s32.8 12.5 45.3.0L160 141.2V448c0 17.7 14.3 32 32 32s32-14.3 32-32V141.2l105.4 105.4c12.5 12.5 32.8 12.5 45.3.0s12.5-32.8.0-45.3l-160-160z"/></svg>
+</button>
+<script src=/assets/js/note/partials.js></script><script src=/assets/js/note/page-runtime.js></script><script type=module src=https://static.cloudflareinsights.com/beacon.min.js data-cf-beacon='{"token": "d10790173daa467db1d27421ab5bb429"}'></script></body></html>

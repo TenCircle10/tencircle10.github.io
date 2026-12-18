@@ -1,0 +1,1283 @@
+/* 霞鹜文楷 Web Font。
+   注意：@import 必须放在 CSS 文件最顶部（@charset 之后），放在中间会被浏览器直接忽略 */
+@import url('https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.6.0/style.css');
+
+/* ---- 固定定位的「防污染」兜底 ---------------------------------------------
+   html / body 一旦带上 transform、filter、perspective、will-change 或 contain，
+   它们就会成为 position: fixed 元素的包含块 —— 此时子元素的 fixed 会相对
+   这个祖先（而不是视口）定位，表现就是「悬浮按钮沉到整页最底部、
+   一滑动就被冲走」。
+
+   本文件在主页和笔记页都会加载（笔记页的 note.html 也引它），
+   这里显式清零属于永久防线，确保右下角悬浮球在任何设备上都固定在视口。 */
+html,
+body {
+  transform: none !important;
+  filter: none !important;
+  perspective: none !important;
+  will-change: auto !important;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.25em 0.4em;
+    font-size: 75%;
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: 0.25rem;
+    transition: color 0.25s var(--ease-out),background-color 0.25s var(--ease-out),border-color 0.25s var(--ease-out),box-shadow 0.25s var(--ease-out);
+}
+
+.badge {
+    color: #fff !important;
+    border-radius: 0.125rem;
+    -webkit-box-shadow: 0 2px 5px 0 rgb(0 0 0 / 16%), 0 2px 10px 0 rgb(0 0 0 / 12%);
+    box-shadow: 0 2px 5px 0 rgb(0 0 0 / 16%), 0 2px 10px 0 rgb(0 0 0 / 12%);
+}
+
+:root { --global-bg-color: #ffffff; --global-code-bg-color: rgba(181, 9, 172, 0.05); --global-text-color: #000000; --global-text-color-light: #828282; --global-theme-color: #002D72; --global-hover-color: #ffb81c; --global-footer-bg-color: #1c1c1c; --global-footer-text-color: #e8e8e8; --global-footer-link-color: #ffffff; --global-distill-app-color: #828282; }
+
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+
+@media (prefers-color-scheme: dark) { :root { --global-theme-color: rgb(36, 150, 203);}}
+
+blockquote { background: var(--global-bg-color); border-left: 2px solid var(--global-theme-color); margin: 1.5em 10px; padding: 0.5em 10px; font-size: inherit; }
+
+@media print, screen and (min-width: 480px) {.col-sm-9 {width: 100%;}}
+
+.publications { margin-top: 2rem; }
+
+.publications h1 { color: var(--global-theme-color); font-size: 2rem; text-align: center; margin-top: 1em; margin-bottom: 1em; }
+
+.publications h2 { margin-bottom: 1rem; }
+
+.publications h2 span { font-size: 1.5rem; }
+
+.publications h2.year { color: #e8e8e8; border-top: 1px solid #e8e8e8; margin-top: 2rem; margin-bottom: 0rem; text-align: right; }
+
+.publications ol.bibliography { list-style: none; padding: 0; margin-top: 0; }
+
+.publications ol.bibliography li { min-height: 110px; margin-bottom: 0.5rem; }
+
+.publications ol.bibliography li .abbr { height: 8rem; margin-bottom: 0.5rem; }
+
+.publications ol.bibliography li .abbr abbr { display: inline-block; background-color: var(--global-theme-color); padding-left: 1rem; padding-right: 1rem; position: absolute; top: 8px; left: 16px; }
+
+.publications ol.bibliography li .abbr abbr a { color: white; }
+
+.publications ol.bibliography li .abbr abbr a:hover { text-decoration: none; }
+
+.publications ol.bibliography li .abbr .award { color: var(--global-theme-color) !important; border: 1px solid var(--global-theme-color); }
+
+.publications ol.bibliography li .title { font-weight: bolder; }
+
+.publications ol.bibliography li .author a { border-bottom: 1px var(--global-theme-color); }
+
+.publications ol.bibliography li .author a:hover { border-bottom-style: solid; text-decoration: none; }
+
+.publications ol.bibliography li .author > em { border-bottom: 1px solid; font-style: normal; }
+
+.publications ol.bibliography li .links a.btn { color: #000000; border: 1px solid #000000; padding-left: 0.5rem; padding-right: 0.5rem; padding-top: 0.1rem; padding-bottom: 0.1rem; }
+
+@media (prefers-color-scheme: dark) {
+.publications ol.bibliography li .links a.btn { color: #FFFFFF; border: 1px solid #FFFFFF; padding-left: 0.5rem; padding-right: 0.5rem; padding-top: 0.1rem; padding-bottom: 0.1rem; }
+
+  }
+
+.publications ol.bibliography li .links a.btn:hover { color: var(--global-theme-color); border-color: var(--global-theme-color); }
+
+/* 论文摘要折叠：grid 行插值（0fr -> 1fr），高度连续变化，不再靠
+   max-height: 0 -> 100em 猜一个「够大」的上限（内容超过 100em 会被截断，
+   远小于 100em 时前大半段动画又毫无视觉变化）。
+   契约：.hidden 自身是 grid 容器，折叠内容必须放在唯一的 .hidden-inner 里；
+   内层 min-height:0 + overflow:hidden，否则 grid 行的自动最小尺寸会顶到
+   内容高度，0fr 压不下去。当前模板未启用折叠（见 TECH_GUIDE 4.8），
+   这段按预留样式保留；将来启用时模板必须包这一层。 */
+.publications ol.bibliography li .hidden { font-size: 0.875rem; display: grid; grid-template-rows: 0fr; overflow: hidden; text-align: justify; -webkit-transition:grid-template-rows 0.25s var(--ease-out), border-color 0.25s var(--ease-out); -moz-transition:grid-template-rows 0.25s var(--ease-out), border-color 0.25s var(--ease-out); -ms-transition:grid-template-rows 0.25s var(--ease-out), border-color 0.25s var(--ease-out); -o-transition:grid-template-rows 0.25s var(--ease-out), border-color 0.25s var(--ease-out); transition:grid-template-rows 0.25s var(--ease-out), border-color 0.25s var(--ease-out); }
+
+.publications ol.bibliography li .hidden > .hidden-inner { min-height: 0; overflow: hidden; }
+
+.publications ol.bibliography li .hidden p { line-height: 1.4em; margin: 10px; }
+
+.publications ol.bibliography li .hidden pre { font-size: 1em; line-height: 1.4em; padding: 10px; }
+
+.publications ol.bibliography li .hidden.open { grid-template-rows: 1fr; }
+
+.publications ol.bibliography li div.abstract.hidden { border: dashed 1px var(--global-bg-color); }
+
+.publications ol.bibliography li div.abstract.hidden.open { border-color: var(--global-text-color); }
+
+.publications ol.bibliography li .teaser { border-radius: 8px; box-shadow: 3px 3px 6px #888; height: 123px; width: 270px; margin-top: 5px; margin-left: 5px; margin-bottom: 5px; object-fit: cover; }
+
+/* ------------------------- 主页留言板（Giscus） ------------------------- */
+/* 注意：notes.css 只在笔记页加载，主页拿不到，所以主页专属样式放这里 */
+
+.homepage-guestbook {
+  margin-top: 3rem;
+}
+
+/* 留言板里的 giscus 容器不需要分隔线（标题本身已有下划线） */
+.homepage-guestbook .giscus-container {
+  margin-top: 1rem;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* iframe：跟随明暗色 + 去掉默认边框。
+   通用外观写在这里的原因：主页与笔记页都会加载本文件，而主页不加载 notes.css，
+   主题相关的几条规则只写一份才不会两边不一致。 */
+.giscus-thread {
+  /* 懒加载（data-loading="lazy"）要滚到附近才请求，没有高度占位的话
+     页面会先短后长、滚动位置突然跳一下 */
+  min-height: 150px;
+  background-color: #fff;
+}
+
+.giscus-loading {
+  margin: 0;
+  padding: 18px 0;
+  color: #828282;
+  font-size: 0.9rem;
+}
+
+.giscus-container iframe {
+  width: 100% !important;
+  border: none !important;
+  /* 不能写 light dark：那是「按系统偏好选」，手动切成暗色而系统还是亮色时，
+     iframe 里的滚动条和原生控件仍是浅色 */
+  color-scheme: light;
+  background-color: #fff;
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  /* 没手动切过主题时，分隔线也得跟着系统走；本文件后面那两条
+     html[data-theme="dark"|"light"] 只处理手动切换，默认路径靠这一条 */
+  html:not([data-theme="light"]) .giscus-container {
+    border-top-color: #34363f;
+  }
+
+  html:not([data-theme="light"]) .giscus-thread,
+  html:not([data-theme="light"]) .giscus-container iframe {
+    /* 与 giscus 的 dark_dimmed 主题同色（#22272e），加载与切换主题时不闪白 */
+    background-color: #22272e;
+  }
+
+  html:not([data-theme="light"]) .giscus-container iframe {
+    color-scheme: dark;
+  }
+
+  html:not([data-theme="light"]) .giscus-loading {
+    color: #a5acba;
+  }
+}
+
+/* 系统是亮色、用户手动切暗：上面那条 media 不生效，这里补一份 */
+html[data-theme="dark"] .giscus-thread,
+html[data-theme="dark"] .giscus-container iframe {
+  background-color: #22272e;
+}
+
+html[data-theme="dark"] .giscus-container iframe {
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] .giscus-loading {
+  color: #a5acba;
+}
+
+@media (prefers-color-scheme: dark) {
+  .homepage-guestbook h2 {
+    border-bottom-color: #34363f !important;
+  }
+}
+
+/* ------------------ 侧边栏社交面板（From Uiverse.io by Praashoo7，精简为 4 图标 2x2） ------------------
+   原组件是 9 个卡片（3x3）+ 背后渐变色块 + 居中文字；
+   这里只保留 4 个（GitHub / 哔哩哔哩 / 知乎 / X），排成 2x2。
+   交互与原设计一致：默认显示每日一言，悬停时文字淡出、色块淡出、卡片展开并浮出图标。
+   ------------------------------------------------------------------------------------------------ */
+
+.social-hover-panel {
+  position: relative;
+  width: 100%;
+  max-width: 260px;          /* 侧边栏约 232px，这里适当放宽后居中 */
+  height: 140px;             /* 固定高度，让文字和图标都有舒展空间 */
+  margin: 20px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+/* 原组件的粉蓝渐变背景块：按需求彻底隐藏 */
+.social-hover-back {
+  display: none;
+}
+
+/* 默认态文字：每日一言（霞鹜文楷），占据整个 260x140 区域 */
+.social-hover-quote {
+  /* 强制使用霞鹜文楷，回退到楷体 / 宋体 */
+  font-family: "LXGW WenKai", "KaiTi", "楷体", serif !important;
+  font-style: normal !important; /* 强制取消斜体 */
+  font-size: 1.1rem !important;
+  letter-spacing: 1px;
+  color: #555;
+  text-align: center;
+  line-height: 1.8;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0 14px;
+  z-index: 3;
+  opacity: 1;
+  transition: opacity 0.25s var(--ease-out);
+  /* 最多 4 行，超出用省略号截断 */
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.social-hover-panel:hover .social-hover-quote,
+.social-hover-panel:focus-within .social-hover-quote {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 悬停态：2x2 网格，在 260x140 区域内居中铺开 */
+.social-hover-cards {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 60px);
+  grid-template-rows: repeat(2, 60px);
+  gap: 8px;
+  place-content: center;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease-out);
+}
+
+.social-hover-panel:hover .social-hover-cards,
+.social-hover-panel:focus-within .social-hover-cards {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 单个卡片：60x60 毛玻璃，悬停时轻微上浮 */
+.social-hover-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.596);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease-out), transform 0.2s var(--ease-out), box-shadow 0.25s var(--ease-out);
+}
+
+.social-hover-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* 图标：放大到 28px，亮色模式默认用品牌色 */
+.social-hover-icon {
+  width: 28px;
+  height: 28px;
+  fill: currentColor;
+  opacity: 1;
+  transition: color 0.2s var(--ease-out);
+}
+
+.social-hover-icon--github   { color: #181717; }
+.social-hover-icon--bilibili { color: #FB7299; }
+.social-hover-icon--zhihu    { color: #0084FF; }
+.social-hover-icon--x        { color: #000000; }
+
+/* 单卡片悬停：品牌底色 + 纯白图标 */
+.social-hover-card:nth-child(1):hover { background-color: #181717 !important; }
+.social-hover-card:nth-child(1):hover .social-hover-icon { color: #ffffff; }
+
+.social-hover-card:nth-child(2):hover { background-color: #FB7299 !important; }
+.social-hover-card:nth-child(2):hover .social-hover-icon { color: #ffffff; }
+
+.social-hover-card:nth-child(3):hover { background-color: #0084FF !important; }
+.social-hover-card:nth-child(3):hover .social-hover-icon { color: #ffffff; }
+
+.social-hover-card:nth-child(4):hover { background-color: #000000 !important; }
+.social-hover-card:nth-child(4):hover .social-hover-icon { color: #ffffff; }
+
+/* X 暂无链接：不可点击 */
+.social-hover-card--soon {
+  cursor: default;
+}
+
+/* ---- 暗色：卡片深灰半透明；GitHub / X 的黑色图标改浅色，否则在深底上看不见 ---- */
+html[data-theme="dark"] .social-hover-card {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme="dark"] .social-hover-icon--github,
+html[data-theme="dark"] .social-hover-icon--x {
+  color: #f0f0f0;
+}
+
+html[data-theme="dark"] .social-hover-icon--bilibili { color: #FB7299; }
+html[data-theme="dark"] .social-hover-icon--zhihu    { color: #4FA8FF; }
+
+/* ---- 系统暗色（未手动切亮色时同样生效） ---- */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .social-hover-card {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  html:not([data-theme="light"]) .social-hover-icon--github,
+  html:not([data-theme="light"]) .social-hover-icon--x {
+    color: #f0f0f0;
+  }
+
+  html:not([data-theme="light"]) .social-hover-icon--bilibili { color: #FB7299; }
+  html:not([data-theme="light"]) .social-hover-icon--zhihu    { color: #4FA8FF; }
+}
+
+/* ---- 手动切亮色：强制回到亮色默认态（压过系统暗色） ---- */
+html[data-theme="light"] .social-hover-card {
+  background: rgba(255, 255, 255, 0.596);
+  border-color: transparent;
+}
+
+html[data-theme="light"] .social-hover-icon--github { color: #181717; }
+html[data-theme="light"] .social-hover-icon--x      { color: #000000; }
+
+/* ==========================================================================
+   移动端（≤768px）：手机没有 hover，取消悬停切换
+   改为上下排布 —— 上方常驻「每日一言」，下方直接展示 4 个图标（1x4 一排）
+   ========================================================================== */
+@media screen and (max-width: 768px) {
+  .social-hover-panel {
+    max-width: 100%;
+    height: auto;
+    flex-direction: column;
+    gap: 14px;
+    margin: 16px auto;
+    padding: 0 4px;
+  }
+
+  /* 一言：脱离绝对定位、常驻显示（覆盖所有 hover / focus 状态） */
+  .social-hover-quote,
+  .social-hover-panel:hover .social-hover-quote,
+  .social-hover-panel:focus-within .social-hover-quote {
+    position: static;
+    transform: none;
+    opacity: 1 !important;
+    pointer-events: auto;
+    padding: 0 8px;
+    font-size: 1rem !important;
+    -webkit-line-clamp: 3;
+  }
+
+  /* 图标：常驻显示，改为 1x4 一排 */
+  .social-hover-cards,
+  .social-hover-panel:hover .social-hover-cards,
+  .social-hover-panel:focus-within .social-hover-cards {
+    position: static;
+    inset: auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: auto;
+    gap: 8px;
+    place-content: stretch;
+    width: 100%;
+    opacity: 1 !important;
+    pointer-events: auto;
+    transition: none;
+  }
+
+  .social-hover-card {
+    width: 100%;
+    height: 56px;
+    transform: none !important;
+    box-shadow: none;
+  }
+
+  .social-hover-icon {
+    width: 26px;
+    height: 26px;
+    opacity: 1 !important;
+  }
+}
+
+/* 暗色模式适配 */
+@media (prefers-color-scheme: dark) {
+  .social-hover-quote {
+    color: #bbb !important;
+  }
+}
+
+/* ------------------- 主页日夜开关容器（绝对定位到页面右上角） ------------------- */
+
+.page-topbar {
+  /* 用 absolute 而不是 fixed：它仍属于文档流的一部分，
+     页面向下滚动时跟着一起滚走，不会固定在屏幕上。
+     参照物是 body（body 没有 position 时则相对初始包含块），
+     所以 right: 20px 贴的就是屏幕最右边。 */
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 100;
+}
+
+/* 移动端：不再隐藏，缩到 0.8 后贴右上角（缩放见 .theme-switch 的 768 规则）。
+   主页顶栏是 absolute，跟着文档滚动，不会一直挡住内容。 */
+@media screen and (max-width: 768px) {
+  .page-topbar {
+    top: 12px;
+    right: 12px;
+  }
+
+  .page-topbar .theme-switch {
+    transform-origin: top right;
+  }
+}
+
+/* ------------------- 日夜切换开关（From Uiverse.io by mamyapro123） ------------------- */
+
+.theme-switch {
+  --toggle-size: 14px;
+  --container-width: 5.625em;
+  --container-height: 2.5em;
+  --container-radius: 0.38em;
+  --container-light-bg: #5caad4;
+  --container-night-bg: #1b1e36;
+  --circle-container-diameter: 3.375em;
+  --sun-moon-diameter: 2.125em;
+  --sun-bg: #f5c518;
+  --moon-bg: #d8d4c0;
+  --spot-color: #9b9787;
+  --circle-container-offset: calc(
+    (var(--circle-container-diameter) - var(--container-height)) / 2 * -1
+  );
+  --stars-color: #fff8e1;
+  --clouds-color: #f4f4f4;
+  --back-clouds-color: #bacfe0;
+  --transition: 0.2s var(--ease-out);
+  --circle-transition: 0.25s var(--ease-out);
+  display: inline-block;
+
+  /* 默认回归文档流：具体摆放交给外层容器决定
+       · 主页   .page-topbar  → 内容区顶部右侧，随页面正常滚动
+       · 笔记页 .note-topbar  → 由下面的规则改回"固定右上角" */
+  position: relative;
+  z-index: 10;
+  margin: 0;
+  flex: 0 0 auto;              /* 放进 flex 容器也不会被压缩 */
+  transform-origin: center;
+}
+
+/* 窄屏整体缩小，避免在手机顶部显得臃肿 */
+@media screen and (max-width: 768px) {
+  .theme-switch {
+    transform: scale(0.8);
+  }
+}
+
+/* 笔记页不再使用这套手绘开关，改用 _includes/theme-toggle.html 的 32px 圆钮
+   （样式在 notes.css 的 .theme-toggle）。这里只保留主页的摆放规则。 */
+
+.theme-switch,
+.theme-switch *,
+.theme-switch *::before,
+.theme-switch *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-size: var(--toggle-size);
+}
+
+/* 手绘滤镜的 SVG 容器：不占布局空间（新增） */
+.theme-switch__filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.theme-switch__container {
+  width: var(--container-width);
+  height: var(--container-height);
+  background-color: var(--container-light-bg);
+  border-radius: var(--container-radius);
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  background-image: linear-gradient(
+    to bottom,
+    var(--container-light-bg) 0%,
+    #4a92bd 100%
+  );
+  transition: background-color var(--transition), background-image var(--transition);
+  box-shadow:
+    0 0 0 2.5px #1a1a1a,
+    3px 4px 0 2.5px rgba(26, 26, 26, 0.22);
+  transform: rotate(-0.7deg);
+  filter: url(#sketchy);
+}
+
+.theme-switch__container::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    -50deg,
+    transparent,
+    transparent 7px,
+    rgba(255, 255, 255, 0.04) 7px,
+    rgba(255, 255, 255, 0.04) 8px
+  );
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.theme-switch__checkbox {
+  display: none;
+}
+
+.theme-switch__circle-container {
+  width: var(--circle-container-diameter);
+  height: var(--circle-container-diameter);
+  background-color: rgba(255, 255, 255, 0.1);
+  position: absolute;
+  left: var(--circle-container-offset);
+  top: var(--circle-container-offset);
+  border-radius: var(--container-radius);
+  box-shadow:
+    inset 0 0 0 3.375em rgba(255, 255, 255, 0.1),
+    inset 0 0 0 3.375em rgba(255, 255, 255, 0.1),
+    0 0 0 0.625em rgba(255, 255, 255, 0.1),
+    0 0 0 1.25em rgba(255, 255, 255, 0.1);
+  display: flex;
+  transition: left var(--circle-transition);
+  pointer-events: none;
+}
+
+.theme-switch__circle-container::before {
+  content: "";
+  position: absolute;
+  width: calc(var(--circle-container-diameter) + 1.5em);
+  height: calc(var(--circle-container-diameter) + 1.5em);
+  left: -0.75em;
+  top: -0.75em;
+  border-radius: 50%;
+  background: conic-gradient(
+    transparent 0deg,
+    transparent 8deg,
+    rgba(245, 197, 24, 0.52) 8deg,
+    rgba(245, 197, 24, 0.52) 22deg,
+    transparent 22deg,
+    transparent 53deg,
+    rgba(245, 197, 24, 0.52) 53deg,
+    rgba(245, 197, 24, 0.52) 67deg,
+    transparent 67deg,
+    transparent 98deg,
+    rgba(245, 197, 24, 0.52) 98deg,
+    rgba(245, 197, 24, 0.52) 112deg,
+    transparent 112deg,
+    transparent 143deg,
+    rgba(245, 197, 24, 0.52) 143deg,
+    rgba(245, 197, 24, 0.52) 157deg,
+    transparent 157deg,
+    transparent 188deg,
+    rgba(245, 197, 24, 0.52) 188deg,
+    rgba(245, 197, 24, 0.52) 202deg,
+    transparent 202deg,
+    transparent 233deg,
+    rgba(245, 197, 24, 0.52) 233deg,
+    rgba(245, 197, 24, 0.52) 247deg,
+    transparent 247deg,
+    transparent 278deg,
+    rgba(245, 197, 24, 0.52) 278deg,
+    rgba(245, 197, 24, 0.52) 292deg,
+    transparent 292deg,
+    transparent 323deg,
+    rgba(245, 197, 24, 0.52) 323deg,
+    rgba(245, 197, 24, 0.52) 337deg,
+    transparent 337deg,
+    transparent 360deg
+  );
+  opacity: 1;
+  transition: opacity var(--transition);
+  pointer-events: none;
+  filter: url(#sketchy-sm);
+}
+
+.theme-switch__checkbox:checked
+  + .theme-switch__container
+  .theme-switch__circle-container::before {
+  opacity: 0;
+}
+
+.theme-switch__sun-moon-container {
+  pointer-events: auto;
+  position: relative;
+  z-index: 2;
+  width: var(--sun-moon-diameter);
+  height: var(--sun-moon-diameter);
+  margin: auto;
+  border-radius: var(--container-radius);
+  background-color: var(--sun-bg);
+  box-shadow:
+    0.062em 0.062em 0.062em 0em rgba(254, 255, 239, 0.61) inset,
+    0em -0.062em 0.062em 0em #a1872a inset,
+    0.1em 0.13em 0 0.04em #1a1a1a;
+  filter: url(#sketchy-sm)
+    drop-shadow(0.062em 0.125em 0.125em rgba(0, 0, 0, 0.25))
+    drop-shadow(0em 0.062em 0.125em rgba(0, 0, 0, 0.25));
+  overflow: hidden;
+  transition: transform var(--transition);
+  transform: scale(1);
+}
+
+.theme-switch__sun-moon-container:hover {
+  transform: scale(1.1) rotate(5deg);
+}
+
+.theme-switch__moon {
+  transform: translateX(100%);
+  width: 100%;
+  height: 100%;
+  background-color: var(--moon-bg);
+  border-radius: inherit;
+  box-shadow:
+    0.062em 0.062em 0.062em 0em rgba(254, 255, 239, 0.61) inset,
+    0em -0.062em 0.062em 0em #969696 inset;
+  transition: transform 0.25s var(--ease-out);
+  position: relative;
+}
+
+.theme-switch__moon:hover {
+  transform: rotate(15deg);
+}
+
+.theme-switch__spot {
+  position: absolute;
+  top: 0.75em;
+  left: 0.312em;
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: var(--container-radius);
+  background-color: var(--spot-color);
+  box-shadow: 0em 0.0312em 0.062em rgba(0, 0, 0, 0.25) inset;
+  transition: background-color 0.25s var(--ease-out);
+  filter: url(#sketchy-sm);
+}
+
+.theme-switch__spot:nth-of-type(2) {
+  width: 0.375em;
+  height: 0.375em;
+  top: 0.937em;
+  left: 1.375em;
+}
+
+.theme-switch__spot:nth-last-of-type(3) {
+  width: 0.25em;
+  height: 0.25em;
+  top: 0.312em;
+  left: 0.812em;
+}
+
+.theme-switch__moon:hover .theme-switch__spot {
+  background-color: #7a7f8c;
+}
+
+.theme-switch__clouds {
+  width: 1.25em;
+  height: 1.25em;
+  background-color: var(--clouds-color);
+  border-radius: var(--container-radius);
+  position: absolute;
+  bottom: -0.625em;
+  left: 0.312em;
+  box-shadow:
+    0.937em 0.312em var(--clouds-color),
+    -0.312em -0.312em var(--back-clouds-color),
+    1.437em 0.375em var(--clouds-color),
+    0.5em -0.125em var(--back-clouds-color),
+    2.187em 0 var(--clouds-color),
+    1.25em -0.062em var(--back-clouds-color),
+    2.937em 0.312em var(--clouds-color),
+    2em -0.312em var(--back-clouds-color),
+    3.625em -0.062em var(--clouds-color),
+    2.625em 0em var(--back-clouds-color),
+    4.5em -0.312em var(--clouds-color),
+    3.375em -0.437em var(--back-clouds-color),
+    4.625em -1.75em 0 0.437em var(--clouds-color),
+    4em -0.625em var(--back-clouds-color),
+    4.125em -2.125em 0 0.437em var(--back-clouds-color);
+  transition: bottom 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+  filter: url(#sketchy-sm);
+}
+
+.theme-switch__stars-container {
+  position: absolute;
+  color: var(--stars-color);
+  top: -100%;
+  left: 0.312em;
+  width: 2.75em;
+  height: auto;
+  transition: top var(--transition), transform var(--transition);
+}
+
+.theme-switch__checkbox:checked + .theme-switch__container {
+  background-color: var(--container-night-bg);
+  background-image: linear-gradient(
+    to bottom,
+    var(--container-night-bg) 0%,
+    #252a4a 100%
+  );
+}
+
+.theme-switch__checkbox:checked
+  + .theme-switch__container
+  .theme-switch__circle-container {
+  left: calc(
+    100% - var(--circle-container-offset) - var(--circle-container-diameter)
+  );
+}
+
+.theme-switch__checkbox:checked
+  + .theme-switch__container
+  .theme-switch__circle-container:hover {
+  left: calc(
+    100% - var(--circle-container-offset) - var(--circle-container-diameter) -
+      0.187em
+  );
+}
+
+.theme-switch__circle-container:hover {
+  left: calc(var(--circle-container-offset) + 0.187em);
+}
+
+.theme-switch__checkbox:checked + .theme-switch__container .theme-switch__moon {
+  transform: translate(0);
+}
+
+.theme-switch__checkbox:checked
+  + .theme-switch__container
+  .theme-switch__clouds {
+  bottom: -4.062em;
+}
+
+.theme-switch__checkbox:checked
+  + .theme-switch__container
+  .theme-switch__stars-container {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.theme-switch__container:hover .theme-switch__clouds {
+  transform: translateX(15px) scale(1.02);
+}
+
+.theme-switch__sun-moon-container::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.2) 0%,
+    transparent 70%
+  );
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-out);
+}
+
+.theme-switch__sun-moon-container:hover::after {
+  opacity: 1;
+}
+
+.theme-switch__shooting-star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: white;
+  top: 20%;
+  left: -10%;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-out);
+}
+
+.theme-switch__shooting-star-2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  background: white;
+  top: 35%;
+  left: -10%;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-out);
+}
+
+.theme-switch__meteor {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #ffd700;
+  border-radius: 50%;
+  top: -10%;
+  left: 50%;
+  opacity: 0;
+  filter: blur(1px);
+  transition: opacity 0.25s var(--ease-out);
+}
+
+.theme-switch__checkbox:checked
+  + .theme-switch__container
+  .theme-switch__shooting-star {
+  opacity: 1;
+}
+
+.theme-switch__checkbox:checked
+  + .theme-switch__container
+  .theme-switch__shooting-star-2 {
+  opacity: 1;
+}
+
+.theme-switch__checkbox:checked
+  + .theme-switch__container
+  .theme-switch__meteor {
+  opacity: 1;
+}
+
+.theme-switch__stars-cluster {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-out);
+}
+
+.theme-switch__stars-cluster .star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 4px 1px white;
+}
+
+.theme-switch__stars-cluster .star:nth-child(1) {
+  top: 20%;
+  left: 20%;
+}
+
+.theme-switch__stars-cluster .star:nth-child(2) {
+  top: 30%;
+  left: 55%;
+}
+
+.theme-switch__stars-cluster .star:nth-child(3) {
+  top: 40%;
+  left: 80%;
+}
+
+.theme-switch__stars-cluster .star:nth-child(4) {
+  top: 60%;
+  left: 30%;
+}
+
+.theme-switch__stars-cluster .star:nth-child(5) {
+  top: 70%;
+  left: 65%;
+}
+
+.theme-switch__aurora {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 255, 255, 0) 0%,
+    rgba(0, 255, 255, 0.2) 25%,
+    rgba(128, 0, 255, 0.2) 50%,
+    rgba(0, 255, 255, 0.2) 75%,
+    rgba(0, 255, 255, 0) 100%
+  );
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(-100%);
+  transition: opacity 0.25s var(--ease-out);
+}
+
+.theme-switch__comets {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-out);
+}
+
+.theme-switch__comets .comet {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: linear-gradient(90deg, white 0%, transparent 90%);
+  border-radius: 50%;
+  filter: blur(1px);
+}
+
+.theme-switch__comets .comet:nth-child(1) {
+  top: 30%;
+  left: -10%;
+}
+
+.theme-switch__comets .comet:nth-child(2) {
+  top: 50%;
+  left: -10%;
+}
+
+.theme-switch__checkbox:checked
+  + .theme-switch__container
+  .theme-switch__stars-cluster {
+  opacity: 1;
+}
+
+.theme-switch__checkbox:checked
+  + .theme-switch__container
+  .theme-switch__aurora {
+  opacity: 1;
+}
+
+.theme-switch__checkbox:checked
+  + .theme-switch__container
+  .theme-switch__comets {
+  opacity: 1;
+}
+
+/* ------------------- 手动主题（html[data-theme]）覆盖 ------------------- */
+/* 主题自带的暗色是用 @media (prefers-color-scheme: dark) 写的，
+   这里用 html[data-theme] + !important 让开关能压过系统设置 */
+
+html[data-theme="dark"] body {
+  background-color: #20212b !important;
+  color: #dadbdf !important;
+}
+
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] h5,
+html[data-theme="dark"] h6 {
+  color: rgb(62, 183, 240) !important;
+}
+
+html[data-theme="dark"] a { color: rgb(62, 183, 240) !important; }
+html[data-theme="dark"] strong { color: #eeeff0 !important; }
+html[data-theme="dark"] autocolor { color: #dadbdf !important; }
+html[data-theme="dark"] .social-hover-quote { color: #bbb !important; }
+html[data-theme="dark"] .giscus-container { border-top-color: #34363f !important; }
+html[data-theme="dark"] .homepage-guestbook h2 { border-bottom-color: #34363f !important; }
+html[data-theme="dark"] .note-nav {
+  background-color: #20212b !important;
+  border-bottom-color: #34363f !important;
+}
+html[data-theme="dark"] .note-nav-name,
+html[data-theme="dark"] .note-nav-title { color: rgb(62, 183, 240) !important; }
+
+/* 系统本身就是暗色时，也要能手动切回亮色 */
+html[data-theme="light"] body {
+  background-color: #fff !important;
+  color: #595959 !important;
+}
+
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3,
+html[data-theme="light"] h4,
+html[data-theme="light"] h5,
+html[data-theme="light"] h6 {
+  color: #043361 !important;
+}
+
+html[data-theme="light"] a { color: #39c !important; }
+html[data-theme="light"] strong { color: #222 !important; }
+html[data-theme="light"] autocolor { color: #595959 !important; }
+html[data-theme="light"] .social-hover-quote { color: #555 !important; }
+html[data-theme="light"] .giscus-container { border-top-color: #eaeaea !important; }
+html[data-theme="light"] .homepage-guestbook h2 { border-bottom-color: #eaeaea !important; }
+html[data-theme="light"] .note-nav {
+  background-color: #fff !important;
+  border-bottom-color: #e5e5e5 !important;
+}
+html[data-theme="light"] .note-nav-name,
+html[data-theme="light"] .note-nav-title { color: #043361 !important; }
+
+/* ------------------ 每日一言的加载动画（三个小球弹跳） ------------------ */
+/* 类名统一加 loader-balls- 前缀，避免和主题的 .wrapper / .circle / .shadow 冲突。
+   尺寸按左侧边栏（232px）缩小过。 */
+
+.loader-balls-wrapper {
+  position: relative;
+  width: 120px;
+  height: 30px;
+  margin: 0 auto;
+}
+
+.loader-balls-circle {
+  position: absolute;
+  top: 0;
+  left: 12%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: #555;
+  transform-origin: 50%;
+  animation: loader-balls-bounce 0.5s alternate infinite ease;
+}
+
+.loader-balls-circle:nth-child(2) {
+  left: 45%;
+  animation-delay: 0.2s;
+}
+
+.loader-balls-circle:nth-child(3) {
+  left: auto;
+  right: 12%;
+  animation-delay: 0.3s;
+}
+
+.loader-balls-shadow {
+  position: absolute;
+  top: 24px;
+  left: 12%;
+  width: 14px;
+  height: 3px;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.6);
+  filter: blur(1px);
+  animation: loader-balls-shadow 0.5s alternate infinite ease;
+}
+
+.loader-balls-shadow:nth-child(5) {
+  left: 45%;
+  animation-delay: 0.2s;
+}
+
+.loader-balls-shadow:nth-child(6) {
+  left: auto;
+  right: 12%;
+  animation-delay: 0.3s;
+}
+
+@keyframes loader-balls-bounce {
+  0% {
+    top: 26px;
+    height: 4px;
+    border-radius: 50px 50px 25px 25px;
+    transform: scaleX(1.6);
+  }
+  40% {
+    height: 14px;
+    border-radius: 50%;
+    transform: scaleX(1);
+  }
+  100% {
+    top: 0;
+    height: 14px;
+  }
+}
+
+@keyframes loader-balls-shadow {
+  0% {
+    transform: scaleX(1.5);
+  }
+  40% {
+    transform: scaleX(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scaleX(0.2);
+    opacity: 0.4;
+  }
+}
+
+/* 暗色模式：浅灰小球 + 半透明白阴影（纯黑阴影在深色背景上完全看不见） */
+@media (prefers-color-scheme: dark) {
+  .loader-balls-circle {
+    background-color: #e0e0e0;
+  }
+
+  .loader-balls-shadow {
+    background-color: rgba(255, 255, 255, 0.2);
+  }
+}
+
+/* 手动切暗色 */
+html[data-theme="dark"] .loader-balls-circle {
+  background-color: #e0e0e0;
+}
+
+html[data-theme="dark"] .loader-balls-shadow {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* 手动切亮色（覆盖系统暗色） */
+html[data-theme="light"] .loader-balls-circle {
+  background-color: #555;
+}
+
+html[data-theme="light"] .loader-balls-shadow {
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+/* ==========================================================================
+   暗色补充适配：blockquote / 代码块 / 表格 / callout / 分隔线
+   --------------------------------------------------------------------------
+   背景：主题 minimal-light 把 --global-bg-color 写死成 #ffffff，
+   而本文件里 blockquote 的背景用的正是这个变量；主题的暗色媒体查询
+   只改了 --global-theme-color，没有改 --global-bg-color，
+   于是引用块在暗色下变成「白底 + 浅灰字」，完全看不清。
+   同理 pre(#f8f8f8) / code(#333) / th-td 边框(#e5e5e5) / .callout(#f5f5f5)
+   也都是硬编码的浅色。
+
+   这里按三种来源分别兜底：
+     · 系统暗色    @media (prefers-color-scheme: dark)
+     · 手动切暗色  html[data-theme="dark"]
+     · 手动切亮色  html[data-theme="light"]（防止系统暗色样式残留）
+   ========================================================================== */
+
+/* ---------- ① 系统暗色 ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --global-bg-color: #2a2b36;
+  }
+
+  /* 引用块（用户反馈的"暗黑模式瞎眼"问题） */
+  blockquote {
+    background-color: #2a2b36 !important;
+    color: #bbb !important;
+    border-left-color: #444 !important;
+  }
+
+  code,
+  pre {
+    color: #dadbdf !important;
+  }
+
+  pre {
+    background-color: #2a2b36 !important;
+    border-color: #34363f !important;
+  }
+
+  th,
+  td {
+    border-bottom-color: #34363f !important;
+  }
+
+  .callout {
+    background-color: #2a2b36 !important;
+  }
+
+  hr {
+    border-color: #34363f !important;
+  }
+}
+
+/* ---------- ② 手动切到暗色（覆盖系统亮色） ---------- */
+html[data-theme="dark"] {
+  --global-bg-color: #2a2b36;
+}
+
+html[data-theme="dark"] blockquote {
+  background-color: #2a2b36 !important;
+  color: #bbb !important;
+  border-left-color: #444 !important;
+}
+
+html[data-theme="dark"] code,
+html[data-theme="dark"] pre {
+  color: #dadbdf !important;
+}
+
+html[data-theme="dark"] pre {
+  background-color: #2a2b36 !important;
+  border-color: #34363f !important;
+}
+
+html[data-theme="dark"] th,
+html[data-theme="dark"] td {
+  border-bottom-color: #34363f !important;
+}
+
+html[data-theme="dark"] .callout {
+  background-color: #2a2b36 !important;
+}
+
+html[data-theme="dark"] hr {
+  border-color: #34363f !important;
+}
+
+/* ---------- ③ 手动切到亮色（覆盖系统暗色的残留） ---------- */
+html[data-theme="light"] {
+  --global-bg-color: #ffffff;
+}
+
+html[data-theme="light"] blockquote {
+  background-color: #f7f8fa !important;
+  color: #333 !important;
+  border-left-color: #dfe3e8 !important;
+}
+
+html[data-theme="light"] code,
+html[data-theme="light"] pre {
+  color: #333 !important;
+}
+
+html[data-theme="light"] pre {
+  background-color: #f8f8f8 !important;
+  border-color: #e5e5e5 !important;
+}
+
+html[data-theme="light"] th,
+html[data-theme="light"] td {
+  border-bottom-color: #e5e5e5 !important;
+}
+
+html[data-theme="light"] .callout {
+  background-color: #f5f5f5 !important;
+}
+
+html[data-theme="light"] hr {
+  border-color: #e5e5e5 !important;
+}
+
+/* 减少动态效果：三球加载动画是无限循环，必须停掉。
+   保留静态小球作为「仍在加载」的指示，不引入淡入或位移。 */
+@media (prefers-reduced-motion: reduce) {
+  .loader-balls-circle,
+  .loader-balls-shadow {
+    animation: none;
+  }
+  /* 摘要折叠：减少动效时直接开合，不做行插值 */
+  .publications ol.bibliography li .hidden {
+    transition: none;
+  }
+}

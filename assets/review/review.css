@@ -1,0 +1,414 @@
+/* ==========================================================================
+   复习与题库 · 入口页样式
+   色板与 assets/quiz/quiz.css 同源（换前缀 --r-*），两套页面观感一致。
+   明暗跟随站点：html[data-theme] 优先，其次系统偏好。
+   ========================================================================== */
+
+.review-app [hidden] {
+  display: none !important;
+}
+
+/* ------------------------------ 页面外壳 ------------------------------
+   本页是独立 html（layout: null），没有 note 布局的 .note-main 给栏宽；
+   这里补一个等宽的居中容器：860px 与笔记页正文、题库页 .quiz-page 一致。
+   ⚠️ 页面里一律用 <div class="review-*">，不要用 <header>/<section>/<footer>：
+   主题 _sass 有 header{position:fixed;width:232px}、section{width:650px;float:right}、
+   footer{position:fixed;bottom:30px} 三条元素选择器，命中后正文会互相重叠。 */
+.review-page {
+  box-sizing: border-box;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+}
+
+@media screen and (max-width: 900px) {
+  .review-page {
+    padding: 20px 14px 48px;
+  }
+}
+
+.review-app {
+  --r-text: #24262f;
+  --r-muted: #5a6270;
+  --r-border: #e3e5eb;
+  --r-bg: #fcfcfa;
+  --r-soft: #f4f5f8;
+  --r-accent: #0b63c5;
+  --r-accent-soft: rgba(11, 99, 197, 0.09);
+  --r-warn: #a6631b;
+  --r-warn-soft: rgba(166, 99, 27, 0.1);
+  --r-license: #6c4aa8;
+  --r-license-soft: rgba(108, 74, 168, 0.1);
+  --r-radius: 12px;
+
+  color: var(--r-text);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .review-app {
+    --r-text: #e2e5ee;
+    --r-muted: #a5acba;
+    --r-border: #373a49;
+    --r-bg: #1d1f28;
+    --r-soft: #252733;
+    --r-accent: #8ac6ff;
+    --r-accent-soft: rgba(138, 198, 255, 0.12);
+    --r-warn: #e0a869;
+    --r-warn-soft: rgba(224, 168, 105, 0.12);
+    --r-license: #c4a6ff;
+    --r-license-soft: rgba(196, 166, 255, 0.12);
+  }
+}
+
+html[data-theme="dark"] .review-app {
+  --r-text: #e2e5ee;
+  --r-muted: #a5acba;
+  --r-border: #373a49;
+  --r-bg: #1d1f28;
+  --r-soft: #252733;
+  --r-accent: #8ac6ff;
+  --r-accent-soft: rgba(138, 198, 255, 0.12);
+  --r-warn: #e0a869;
+  --r-warn-soft: rgba(224, 168, 105, 0.12);
+  --r-license: #c4a6ff;
+  --r-license-soft: rgba(196, 166, 255, 0.12);
+}
+
+.review-app a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.review-app button,
+.review-app input {
+  font: inherit;
+}
+
+.review-app :focus-visible {
+  outline: 2px solid var(--r-accent);
+  outline-offset: 2px;
+}
+
+/* ------------------------------ 头部 ------------------------------ */
+
+.review-hero {
+  margin: 8px 0 22px;
+}
+
+.review-kicker {
+  margin: 0 0 2px;
+  color: var(--r-accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.review-title {
+  margin: 0 0 10px;
+  color: var(--r-text) !important;
+  font-size: 1.9rem;
+  line-height: 1.3;
+}
+
+.review-desc {
+  margin: 0;
+  max-width: 760px;
+  color: var(--r-muted);
+  font-size: 0.92rem;
+  line-height: 1.85;
+}
+
+/* 材料来源一行：紧跟说明，比正文小一号，链接用主色，只做指路不抢戏 */
+.review-source {
+  margin: 10px 0 0;
+  max-width: 760px;
+  color: var(--r-muted);
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+.review-source a {
+  color: var(--r-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ------------------------------ 刷题入口 ------------------------------ */
+
+.review-practice {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 18px;
+  align-items: center;
+  box-sizing: border-box;
+  margin: 0 0 26px;
+  padding: 18px 20px;
+  border: 1px solid var(--r-accent);
+  border-radius: var(--r-radius);
+  background-color: var(--r-accent-soft);
+  color: var(--r-text);
+}
+
+.review-practice-tag {
+  grid-column: 1 / -1;
+  color: var(--r-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.review-practice-title {
+  grid-column: 1;
+  font-size: 1.1rem;
+}
+
+.review-practice-desc {
+  grid-column: 1;
+  color: var(--r-muted);
+  font-size: 0.84rem;
+  line-height: 1.7;
+}
+
+/* 首次加载提示：跟在卡片说明后面单起一行，字号再小一号 */
+.review-practice-tip {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+}
+
+/* 进过题库一次（本地已缓存题库数据）就不再提示；标记由页面头部脚本打上 */
+html[data-quiz-slow-seen] .review-practice-tip {
+  display: none !important;
+}
+
+.review-practice-go {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  color: var(--r-accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ------------------------------ 筛选 ------------------------------ */
+
+.review-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.review-search {
+  flex: 1 1 auto;
+  max-width: 420px;
+}
+
+.review-search input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--r-border);
+  border-radius: 999px;
+  background-color: var(--r-bg);
+  color: var(--r-text);
+  font-size: 16px;   /* iOS 上小于 16px 会触发自动放大 */
+}
+
+.review-count {
+  color: var(--r-muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+/* ------------------------------ 分组与卡片 ------------------------------ */
+
+.review-group {
+  margin: 0 0 26px;
+}
+
+.review-group-title {
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--r-border);
+  color: var(--r-text) !important;
+  font-size: 1rem;
+}
+
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.review-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-sizing: border-box;
+  min-height: 168px;
+  padding: 15px 16px;
+  border: 1px solid var(--r-border);
+  border-radius: var(--r-radius);
+  background-color: var(--r-soft);
+  color: var(--r-text);
+}
+
+.review-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.review-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--r-border);
+  border-radius: 999px;
+  color: var(--r-muted);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.review-badge--source {
+  border-color: var(--r-accent);
+  background-color: var(--r-accent-soft);
+  color: var(--r-accent);
+}
+
+.review-badge--warn {
+  border-color: var(--r-warn);
+  background-color: var(--r-warn-soft);
+  color: var(--r-warn);
+}
+
+.review-badge--license {
+  border-color: var(--r-license);
+  background-color: var(--r-license-soft);
+  color: var(--r-license);
+}
+
+.review-card-title {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.review-card-note {
+  color: var(--r-muted);
+  font-size: 0.8rem;
+  line-height: 1.75;
+}
+
+.review-card-note a {
+  color: var(--r-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.review-card-go {
+  margin-top: auto;
+  color: var(--r-accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .review-card:hover,
+  .review-practice:hover {
+    border-color: var(--r-accent);
+    transform: translateY(-1px);
+  }
+}
+
+.review-card:active,
+.review-practice:active {
+  transform: translateY(0);
+}
+
+.review-empty {
+  margin: 12px 0 24px;
+  padding: 14px;
+  border-radius: var(--r-radius);
+  background-color: var(--r-soft);
+  color: var(--r-muted);
+  font-size: 0.9rem;
+}
+
+/* ------------------------------ 页脚 ------------------------------ */
+
+.review-foot {
+  margin-top: 30px;
+  padding-top: 16px;
+  border-top: 1px solid var(--r-border);
+  color: var(--r-muted);
+  font-size: 0.8rem;
+}
+
+.review-foot p {
+  margin: 0 0 6px;
+}
+
+.review-foot a {
+  color: var(--r-accent);
+}
+
+/* ------------------------------ 窄屏 ------------------------------ */
+
+@media screen and (max-width: 600px) {
+  .review-title {
+    font-size: 1.6rem;
+  }
+
+  .review-practice {
+    grid-template-columns: 1fr;
+    padding: 15px 16px;
+  }
+
+  .review-practice-go {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 4px;
+  }
+
+  .review-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .review-card {
+    min-height: 0;
+  }
+}
+
+/* 页脚那颗明暗圆钮：notes.css 的 .theme-toggle 是给笔记页顶栏用的
+   position: fixed; top:14px; right:20px —— 不压回来就会飘到右上角。
+   选择器必须比 html[data-theme] .theme-toggle 高，否则又被刷回实心圆钮。 */
+.review-page .theme-toggle.theme-toggle--mini {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin: 0 4px;
+  padding: 0;
+  border: 1px solid var(--r-border);
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--r-muted);
+  box-shadow: none;
+  vertical-align: -7px;   /* 落在文字行内，不把行盒撑高 */
+}
+
+.review-page .theme-toggle.theme-toggle--mini .theme-toggle__icon {
+  width: 15px;
+  height: 15px;
+}
+
+.review-page .theme-toggle.theme-toggle--mini:hover {
+  border-color: var(--r-accent);
+  color: var(--r-accent);
+}

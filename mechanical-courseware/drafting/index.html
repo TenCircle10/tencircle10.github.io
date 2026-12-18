@@ -1,0 +1,586 @@
+<!doctype html><html lang=zh-CN data-math=true><head><meta charset=utf-8><meta http-equiv=X-UA-Compatible content="IE=edge"><meta name=viewport content="width=device-width,initial-scale=1"><title>制图 | TenCircle10 的主页</title><meta name=description content="工程制图基础：工程语言、制图方法、图纸规范与文字图线尺寸比例"><link rel=canonical href=https://tencircle10.github.io/mechanical-courseware/drafting/><link rel=icon media=(prefers-color-scheme:dark) href=/assets/img/favicon-dark.png type=image/png><link rel=icon media=(prefers-color-scheme:light) href=/assets/img/favicon.png type=image/png><script src=/assets/js/favicon-switcher.js type=application/javascript></script><script src=/assets/js/note/head.js></script><script id=MathJax-script async src=https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js></script><link rel=stylesheet href=/assets/css/obsidian-callouts.css><link rel=stylesheet href=https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.18.2/tocbot.css><script src=https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.18.2/tocbot.min.js defer></script><style>:root{--bg:#f5f8f5;--sidebar:#ffffff;--card:#ffffff;--text:#23302a;--muted:#6b7d73;--faint:#9aaba1;--accent:#2f855a;--accent-2:#48bb78;--soft:#eef7f0;--border:#e3ebe5;--shadow:0 6px 24px rgba(47,133,90,.08);--code-bg:#f2f6f3;--ease-out:cubic-bezier(.23,1,.32,1)}html[data-theme=dark]{--bg:#121613;--sidebar:#1a1f1b;--card:#1c221d;--text:#e3ece5;--muted:#9db0a4;--faint:#6f8277;--accent:#68d391;--accent-2:#48bb78;--soft:#1b2b20;--border:#2b352e;--shadow:0 6px 24px rgba(0,0,0,.3);--code-bg:#161d18}@media(prefers-color-scheme:dark){html:not([data-theme=light]){--bg:#121613;--sidebar:#1a1f1b;--card:#1c221d;--text:#e3ece5;--muted:#9db0a4;--faint:#6f8277;--accent:#68d391;--accent-2:#48bb78;--soft:#1b2b20;--border:#2b352e;--shadow:0 6px 24px rgba(0,0,0,.3);--code-bg:#161d18}}*{box-sizing:border-box}html{scroll-behavior:smooth}html,body{transform:none!important;filter:none!important;perspective:none!important;will-change:auto!important}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,segoe ui,pingfang sc,hiragino sans gb,microsoft yahei,sans-serif;font-size:16px;line-height:1.8;-webkit-font-smoothing:antialiased}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}h2,h3,h4,h5{scroll-margin-top:96px}img{max-width:100%;border-radius:10px}mjx-container[display=true]{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:4px 0}.note-nav{position:sticky;top:0;z-index:100;height:62px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 clamp(16px,4vw,40px);background:var(--sidebar);border-bottom:1px solid var(--border)}.note-nav-left{display:flex;align-items:center;gap:12px;min-width:0}.note-nav-home{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;flex:none}.note-nav-home:hover{text-decoration:none}.note-nav-home:not([href]){cursor:default}.note-nav-home:not([href]) .note-nav-name{color:var(--text)}.note-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--soft);display:block}.note-nav-name{font-size:.92rem;font-weight:600;color:var(--accent);transition:color .18s}.note-nav-home:hover .note-nav-name{color:var(--accent-2)}.note-nav-title{flex:1;min-width:0;text-align:center;font-size:.95rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.note-back-btn{display:inline-flex;align-items:center;gap:6px;flex:none;padding:6px 11px;font-size:.78rem;color:var(--muted);background:var(--soft);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:color .18s,border-color .18s}.note-back-btn[hidden]{display:none}.note-back-btn:hover{color:var(--accent);border-color:var(--accent);text-decoration:none}.note-back-btn__arrow{width:7px;height:7px;border-left:1.8px solid;border-bottom:1.8px solid;transform:rotate(45deg);margin-top:-2px}.note-topbar{position:fixed;right:18px;top:14px;z-index:110}.theme-toggle{width:36px;height:36px;display:grid;place-items:center;cursor:pointer;background:var(--sidebar);color:var(--muted);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);transition:color .18s,border-color .18s}.theme-toggle:hover{color:var(--accent);border-color:var(--accent)}.theme-toggle:active{transform:scale(.94)}.theme-toggle__icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.theme-toggle__icon--sun{display:block}.theme-toggle__icon--moon{display:none}html[data-theme=dark] .theme-toggle__icon--sun{display:none}html[data-theme=dark] .theme-toggle__icon--moon{display:block}@media(prefers-color-scheme:dark){html:not([data-theme=light]) .theme-toggle__icon--sun{display:none}html:not([data-theme=light]) .theme-toggle__icon--moon{display:block}}.note-container{display:flex;align-items:flex-start;gap:32px;max-width:1180px;margin:0 auto;padding:0 20px}.note-container.no-toc{max-width:900px;justify-content:center}.note-main{flex:auto;min-width:0;max-width:860px;padding:32px 20px 72px;position:relative}.note-loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:30;min-height:180px;pointer-events:none}.loader-balls-wrapper{position:relative;width:120px;height:40px}.loader-balls-circle{position:absolute;top:0;width:14px;height:14px;border-radius:50%;background:var(--accent);opacity:.85;animation:note-ball 1s ease-in-out infinite alternate}.loader-balls-circle:nth-child(1){left:4px;animation-delay:0s}.loader-balls-circle:nth-child(2){left:53px;animation-delay:.18s}.loader-balls-circle:nth-child(3){left:102px;animation-delay:.36s}.loader-balls-shadow{position:absolute;bottom:0;width:14px;height:3px;border-radius:50%;background:var(--accent);opacity:.22;animation:note-shadow 1s ease-in-out infinite alternate}.loader-balls-shadow:nth-child(4){left:4px;animation-delay:0s}.loader-balls-shadow:nth-child(5){left:53px;animation-delay:.18s}.loader-balls-shadow:nth-child(6){left:102px;animation-delay:.36s}@keyframes note-ball{from{transform:translateY(0);opacity:.55}to{transform:translateY(-14px);opacity:.95}}@keyframes note-shadow{from{transform:scaleX(1);opacity:.22}to{transform:scaleX(.6);opacity:.12}}.note-main-content{opacity:0;visibility:hidden}.note-main-content.is-ready{opacity:1;visibility:visible;transition:opacity .25s var(--ease-out)}.note-main-content h1,.note-main-content h2,.note-main-content h3,.note-main-content h4{color:var(--text);font-weight:650;line-height:1.4;margin:2em 0 .7em}.note-main-content h1{font-size:1.7rem;margin-top:.4em}.note-main-content h2{font-size:1.32rem;padding-bottom:8px;border-bottom:1px solid var(--border)}.note-main-content h2::before{content:"";display:inline-block;width:3px;height:1em;vertical-align:-2px;background:var(--accent);border-radius:2px;margin-right:10px}.note-main-content h3{font-size:1.1rem}.note-main-content h4{font-size:1rem;color:var(--muted)}.note-main-content p{margin:1em 0}.note-main-content ul,.note-main-content ol{padding-left:1.6em;margin:1em 0}.note-main-content li{margin:.35em 0}.note-main-content blockquote{margin:1.2em 0;padding:10px 16px;border-left:3px solid var(--accent);background:var(--soft);border-radius:0 8px 8px 0;color:var(--muted)}.note-main-content code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;padding:2px 5px;border-radius:5px;background:var(--code-bg);border:1px solid var(--border)}.note-main-content pre{padding:16px 18px;border-radius:10px;overflow-x:auto;background:var(--code-bg);border:1px solid var(--border);line-height:1.6}.note-main-content pre code{padding:0;border:0;background:0 0}.note-main-content table{border-collapse:collapse;width:100%;margin:1.2em 0;font-size:.94rem}.note-main-content th,.note-main-content td{border:1px solid var(--border);padding:8px 12px;text-align:left}.note-main-content th{background:var(--soft);font-weight:600}.note-main-content hr{border:0;border-top:1px solid var(--border);margin:2em 0}.note-title{font-size:1.5rem;font-weight:650;margin:.5em 0 1em}.callout-grid{display:grid;grid-template-rows:0fr}details.callout[open]>.callout-grid{grid-template-rows:1fr}.callout-grid>.callout-content{min-height:0;overflow:hidden}.giscus-container{margin-top:48px;padding-top:24px;border-top:1px solid var(--border)}.giscus-loading{font-size:.82rem;color:var(--faint);text-align:center}.site-today-visitors{text-align:center;color:var(--muted);font-size:.72rem;margin:18px auto 6px;opacity:.75}.toc-sidebar{flex:0 0 250px;width:250px;position:sticky;top:90px;max-height:calc(100vh - 110px);overflow-y:auto;padding:4px 0 24px;scrollbar-width:thin;background:0 0}.toc-sidebar.is-empty{display:none}.toc-title{font-size:.78rem;font-weight:700;letter-spacing:.12em;color:var(--accent);margin-bottom:10px;padding-left:12px}.toc-list,.js-toc .toc-list{list-style:none;margin:0;padding-left:0}.js-toc .toc-list .toc-list{padding-left:14px}.toc-link,.js-toc .toc-link{display:block;padding:6px 10px 6px 12px;color:var(--muted)!important;font-size:.86rem;line-height:1.5;text-decoration:none!important;border-left:2px solid transparent;border-radius:0 8px 8px 0;transition:color .2s,border-color .2s,background-color .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.toc-link:hover{color:var(--accent)!important;background:var(--soft)}.toc-link.is-active-link,.js-toc .toc-link.is-active-link{color:var(--accent)!important;border-left-color:var(--accent);background:var(--soft);font-weight:600}.js-toc .toc-link .toc-text,.js-toc .toc-link>span{display:inline}.js-toc .toc-number{display:none}.back-to-top,.toc-mobile-btn{position:fixed!important;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.back-to-top.is-fixed-fallback,.toc-mobile-btn.is-fixed-fallback{position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;z-index:9999!important;transition:none!important;will-change:transform}.back-to-top{right:22px;bottom:22px;z-index:90;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;border-radius:12px;color:var(--accent);background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);opacity:0;visibility:hidden;transform:translate3d(0,12px,0);transition:opacity .2s,transform .2s,visibility .2s,border-color .18s}.back-to-top.is-visible{opacity:1;visibility:visible;transform:translate3d(0,0,0)}.back-to-top:hover{border-color:var(--accent);transform:translate3d(0,-2px,0)}.back-to-top__icon{width:18px;height:18px;fill:currentColor}.toc-mobile-btn,.toc-overlay{display:none}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.note-main-content.is-ready{transition:none}.loader-balls-circle,.loader-balls-shadow{animation:none}.back-to-top{transition:none}}@media screen and (max-width:900px){.note-container{display:block;max-width:100%;padding:0}.note-main{padding:24px 20px 64px}.note-nav-title{text-align:left}.note-topbar{right:12px;top:13px}.toc-mobile-btn{display:grid;place-items:center;right:20px;bottom:80px;z-index:95;width:44px;height:44px;border-radius:12px;cursor:pointer;color:var(--accent);background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);transform:translate3d(0,0,0)}.toc-mobile-btn.is-empty{display:none}.toc-overlay{display:block;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}.toc-overlay.is-open{opacity:1;visibility:visible}.toc-sidebar{display:block;position:fixed;top:0;right:0;left:auto;width:280px;max-width:82vw;height:100vh;max-height:100vh;padding:24px 16px 40px;background:var(--sidebar);box-shadow:-4px 0 24px rgba(0,0,0,.14);z-index:10001;overflow-y:auto;transform:translateX(100%);visibility:hidden;transition:transform .25s var(--ease-out),visibility .25s var(--ease-out)}.toc-sidebar.is-open{transform:translateX(0);visibility:visible}.toc-sidebar.is-empty{display:none}}@media screen and (max-width:600px){.note-nav{padding:0 14px;gap:8px}.note-nav-name{display:none}.note-back-btn__text{display:none}.note-main{padding:20px 16px 60px}.note-main-content h2{font-size:1.18rem}}</style></head><body><div class=note-topbar><button class=theme-toggle data-theme-toggle type=button aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
+<svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.7v2.1m0 14.4v2.1M2.7 12h2.1m14.4.0h2.1M5.45 5.45l1.5 1.5m10.1 10.1 1.5 1.5m0-13.1-1.5 1.5M6.95 17.05l-1.5 1.5"/></svg>
+<svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 14.7a8.5 8.5.0 01-11-11 8.5 8.5.0 1011 11z"/></svg></button></div><nav class=note-nav><div class=note-nav-left><a class=note-nav-home aria-disabled=true><img class=note-avatar src=/assets/img/szy.jpg alt=avatar>
+<span class=note-nav-name>TenCircle10</span></a></div><div class=note-nav-title>制图</div></nav><button class=toc-mobile-btn id=toc-mobile-btn type=button aria-label=打开目录 aria-controls=toc-sidebar aria-expanded=false>
+<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button><div class=toc-overlay id=toc-overlay aria-hidden=true></div><div class=note-container><aside class=toc-sidebar id=toc-sidebar aria-label=文章目录><div class=toc-title>目录</div><div class="js-toc toc-list"></div></aside><main class=note-main><div id=page-loader class=note-loader role=status aria-label=公式渲染中><div class=loader-balls-wrapper><div class=loader-balls-circle></div><div class=loader-balls-circle></div><div class=loader-balls-circle></div><div class=loader-balls-shadow></div><div class=loader-balls-shadow></div><div class=loader-balls-shadow></div></div></div><div class=note-main-content id=note-content><noscript><style>.note-main-content{opacity:1!important;visibility:visible!important}#page-loader{display:none!important}</style></noscript><blockquote><p><strong>来源标注</strong>：机械工程基础课程课件，本站按原页转换为图文版，内容未改动；请与课程教材和课堂讲授核对。</p></blockquote><p>制图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-001.jpg alt="page 1"></p><p>制图
+-工程语言
+-制图方法
+-图纸
+-文字
+-图线
+-尺寸
+-比例</p><p><img src=/assets/review/mechanical/drafting/extracted/image-002.jpg alt="page 2"></p><p>-工程语言</p><p><img src=/assets/review/mechanical/drafting/extracted/image-003.jpg alt="page 3"></p><p>工程师的语言…
+-自然语言
+-数学语言
+-计算机语言
+-工程语言</p><p><img src=/assets/review/mechanical/drafting/extracted/image-004.jpg alt="page 4"></p><p>工程师的语言…</p><p><img src=/assets/review/mechanical/drafting/extracted/image-005.jpg alt="page 5"></p><p>工程师的语言…
+-几何图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-006.jpg alt="page 6"></p><p>工程师的语言…
+-机械图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-007.jpg alt="page 7"></p><p>工程师的语言…
+-机械图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-008.jpg alt="page 8"></p><p>工程师的语言…
+-原理图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-009.jpg alt="page 9"></p><p>工程师的语言…
+-建筑图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-010.jpg alt="page 10"></p><p>工程师的语言…
+-土木图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-011.jpg alt="page 11"></p><p>工程师的语言…
+-地图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-012.jpg alt="page 12"></p><p>工程师的语言…
+-地形图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-013.jpg alt="page 13"></p><p>工程师的语言…
+-电气图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-014.jpg alt="page 14"></p><p>工程师的语言…
+-电路图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-015.jpg alt="page 15"></p><p>工程师的语言…
+-管路图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-016.jpg alt="page 16"></p><p>工程师的语言…
+-布线图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-017.jpg alt="page 17"></p><p>工程师的语言…
+-示意图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-018.jpg alt="page 18"></p><p>-制图方法</p><p><img src=/assets/review/mechanical/drafting/extracted/image-019.jpg alt="page 19"></p><p>制图方法</p><p><img src=/assets/review/mechanical/drafting/extracted/image-020.jpg alt="page 20"></p><p>徒手绘图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-021.jpg alt="page 21"></p><p>徒手绘图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-022.jpg alt="page 22"></p><p>徒手绘图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-023.jpg alt="page 23"></p><p>铅笔
+HB
+B
+H
+… 2B
+2H …
+常用
+软
+硬</p><p><img src=/assets/review/mechanical/drafting/extracted/image-024.jpg alt="page 24"></p><p>徒手绘图
+-徒手绘图着重手和眼的互相配合，所以在真正画线前应先试画。试画时，先用手执
+笔，令笔尖不触及画纸，然后将笔在起点和终点间直线移动，以作手眼配合练习。</p><p><img src=/assets/review/mechanical/drafting/extracted/image-025.jpg alt="page 25"></p><p>徒手绘图
+-将笔尖放在起点上，用眼注视终点，然后轻力执笔画直线到终点。如果用右手执笔
+，画水平线时通常由左至右绘画会较为方便。画垂直线时则通常会由上至下绘画。</p><p><img src=/assets/review/mechanical/drafting/extracted/image-026.jpg alt="page 26"></p><p>徒手绘图
+-如果要绘画均匀分布的倾斜线，应先在画纸上均匀地标示各线的起点和终点。跟着
+，便手眼配合地用笔画线连接各起点和终点。在画线时，可因应斜线的倾斜方向來
+选择合适的画线方向和先后次序。</p><p><img src=/assets/review/mechanical/drafting/extracted/image-027.jpg alt="page 27"></p><p>徒手绘图
+-用手画线时，如果只让手臂自然地沿关节摆动，往往会好像圆规般画出弧线。所以，画
+长直线时要适当地移动手臂，以免画成曲线。相似地，画短直线时要适当地移动手腕。
+只摆动手臂会画出弧线
+画长直线时移动手臂
+画短直线时移动手腕</p><p><img src=/assets/review/mechanical/drafting/extracted/image-028.jpg alt="page 28"></p><p>徒手绘图
+-如果只靠眼來判断直线的方向，线条容易偏移。所以，徒手画直线时应先标示线
+条的起点和終点，以准确地连成直线。
+画线前沒有标示起点和终点
+起點
+終點
+画线前先标示起点和终点</p><p><img src=/assets/review/mechanical/drafting/extracted/image-029.jpg alt="page 29"></p><p>徒手绘图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-030.jpg alt="page 30"></p><p>徒手绘图
+5个单位
+3个单位
+3个单位
+3
+个
+单
+位
+5
+个
+单
+位
+3
+个
+单
+位</p><p><img src=/assets/review/mechanical/drafting/extracted/image-031.jpg alt="page 31"></p><p>徒手绘图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-032.jpg alt="page 32"></p><p>徒手绘图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-033.jpg alt="page 33"></p><p>徒手绘图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-034.jpg alt="page 34"></p><p>徒手绘图
+加上中心线
+绘画曲线</p><p><img src=/assets/review/mechanical/drafting/extracted/image-035.jpg alt="page 35"></p><p>徒手绘图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-036.jpg alt="page 36"></p><p>徒手绘图
+正面观察
+倾斜观察
+正投影图
+立体图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-037.jpg alt="page 37"></p><p>徒手绘图
+绘画立方体外框
+加上细节
+绘画立体图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-038.jpg alt="page 38"></p><p>徒手绘图
+绘画外框
+分割各部分
+绘画立体图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-039.jpg alt="page 39"></p><p>尺规制图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-040.jpg alt="page 40"></p><p>尺规制图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-041.jpg alt="page 41"></p><p>尺规制图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-042.jpg alt="page 42"></p><p>尺规制图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-043.jpg alt="page 43"></p><p>尺规制图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-044.jpg alt="page 44"></p><p>尺规制图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-045.jpg alt="page 45"></p><p>尺规制图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-046.jpg alt="page 46"></p><p>尺规制图
+2’</p><p><img src=/assets/review/mechanical/drafting/extracted/image-047.jpg alt="page 47"></p><p>尺规制图
+2’</p><p><img src=/assets/review/mechanical/drafting/extracted/image-048.jpg alt="page 48"></p><p>尺规制图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-049.jpg alt="page 49"></p><p>尺规制图
+2’</p><p><img src=/assets/review/mechanical/drafting/extracted/image-050.jpg alt="page 50"></p><p>尺规制图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-051.jpg alt="page 51"></p><p>尺规制图
+1
+2
+3
+4
+5
+6
+N
+A
+B
+-画外接圆
+-将外接圆直径等分为N等份
+-以N点为圆心，以外接圆直径为半径作圆与水平中心线交于点A、B
+-由A和B分别与奇数（或偶数）分点连线并与外接圆相交，依次连接各交点</p><p><img src=/assets/review/mechanical/drafting/extracted/image-052.jpg alt="page 52"></p><p>尺规制图
+5单位
+1单位
+1:5</p><p><img src=/assets/review/mechanical/drafting/extracted/image-053.jpg alt="page 53"></p><p>尺规制图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-054.jpg alt="page 54"></p><p>尺规制图
+1单位
+5
+1:5
+25
+-20
+5单位</p><p><img src=/assets/review/mechanical/drafting/extracted/image-055.jpg alt="page 55"></p><p>尺规制图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-056.jpg alt="page 56"></p><p>尺规制图
+O1
+T1
+O2
+T2
+T3
+O3</p><p><img src=/assets/review/mechanical/drafting/extracted/image-057.jpg alt="page 57"></p><p>尺规制图
+o
+A
+-连接OA
+-以OA为直径作圆
+-分别连接AC1、AC2
+C2
+●
+C1
+●
+-过圆外一点画圆的切线</p><p><img src=/assets/review/mechanical/drafting/extracted/image-058.jpg alt="page 58"></p><p>尺规制图
+-以O2为圆心，R2-R1为半径作辅助圆
+O1
+O2
+-过O1作辅助圆的切线O1C
+-连接O2C并延长使其与O2圆交于C2
+-过O1作O2C2的平行线
+-连接C1C2即为两圆的外公切线
+C2
+●
+C
+●
+C1
+●
+R2-R1
+-两圆的外公切线画法</p><p><img src=/assets/review/mechanical/drafting/extracted/image-059.jpg alt="page 59"></p><h2 id=o2>尺规制图
+O1
+O2</h2><h2 id=以o1o2为直径作辅助圆>以O1O2为直径作辅助圆</h2><h2 id=以o２为圆心-r2r1为半径作圆弧与辅助圆相交于k>以O２为圆心, R2+R1为半径作圆弧与辅助圆相交于K</h2><h2 id=连接o2k与大圆交于c2点>连接O2K，与大圆交于C2点</h2><h2 id=过o1作o2c2的平行线>过O1作O2C2的平行线</h2><p>连接C1C2即为两圆的内公切线
+C2 ●
+C1
+●
+K
+●
+-两圆的内公切线画法</p><p><img src=/assets/review/mechanical/drafting/extracted/image-060.jpg alt="page 60"></p><h2 id=o>尺规制图
+R
+O
+O</h2><h2 id=作两条辅助线分别与两已知直线平行且相距r>作两条辅助线分别与两已知直线平行且相距R</h2><h2 id=由点o分别向两已知直线作垂线垂足即切点>由点O分别向两已知直线作垂线，垂足即切点</h2><p>以点O为圆心，R为半径画连接圆弧
+交点O即为连接圆弧的圆心
+O
+M
+●
+N
+●
+M
+●
+N
+●
+M●
+N
+●
+-相切圆角的画法</p><p><img src=/assets/review/mechanical/drafting/extracted/image-061.jpg alt="page 61"></p><p>尺规制图
+-以O1为圆心，R1+R为半径画圆弧
+-以O2为圆心，R2+R为半径画圆弧
+-以O3为圆心，R为半径画连接圆弧
+-分别连接O1O3、O2O3 求得两个切点
+O1
+O2
+R
+C2
+●
+C1
+●
+O3
+●
+-与两圆相切的连接圆弧画法</p><p><img src=/assets/review/mechanical/drafting/extracted/image-062.jpg alt="page 62"></p><p>尺规制图
+-以O1为圆心，R-R1为半径画圆弧
+-以O2为圆心，R-R2为半径画圆弧
+-以O3为圆心，R为半径画连接圆弧
+-分别连接O3O1、O3O2 并延长求得
+两个切点
+R
+O1
+O2
+O3
+●
+C1
+●
+C2
+●
+R-R2
+-与两圆相切的连接圆弧画法</p><p><img src=/assets/review/mechanical/drafting/extracted/image-063.jpg alt="page 63"></p><p>尺规制图
+-以O1为圆心，R1+R为半径作圆弧
+-作与已知直线平行且相距为R的直线
+-连接O1O，求得与已知圆弧的切点
+-由O向已知直线作垂线，求得与已知直线的切点
+-以O为圆心，R为半径画连接圆弧
+O1
+R
+O
+●
+C2
+●
+C1
+●
+-与圆和直线相切的圆弧画法</p><p><img src=/assets/review/mechanical/drafting/extracted/image-064.jpg alt="page 64"></p><p>尺规制图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-065.jpg alt="page 65"></p><p>尺规制图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-066.jpg alt="page 66"></p><p>尺规制图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-067.jpg alt="page 67"></p><p>尺规制图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-068.jpg alt="page 68"></p><p>尺规制图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-069.jpg alt="page 69"></p><p>尺规制图</p><p><img src=/assets/review/mechanical/drafting/extracted/image-070.jpg alt="page 70"></p><p>CAD</p><p><img src=/assets/review/mechanical/drafting/extracted/image-071.jpg alt="page 71"></p><p>PTC Creo
+3’</p><p><img src=/assets/review/mechanical/drafting/extracted/image-072.jpg alt="page 72"></p><p>Siemens NX
+4’</p><p><img src=/assets/review/mechanical/drafting/extracted/image-073.jpg alt="page 73"></p><p>Dassault CATIA
+5’
+6’</p><p><img src=/assets/review/mechanical/drafting/extracted/image-074.jpg alt="page 74"></p><p>Autodesk AutoCAD
+3’</p><p><img src=/assets/review/mechanical/drafting/extracted/image-075.jpg alt="page 75"></p><p>-图纸</p><p><img src=/assets/review/mechanical/drafting/extracted/image-076.jpg alt="page 76"></p><p>图幅
+1261
+1471
+1682
+1982
+2102
+2523
+630
+1051
+A4-5
+A4-4
+A4-3
+A0
+841
+1189
+0
+A1
+594
+1486 1783 2080 2378
+A3-3 A3-4
+891
+420
+A2
+297
+A3
+210
+A4
+-必要时，可以按规定加长图纸的
+幅面。幅面的尺寸由基本幅面的
+短边成整数倍增加后得出。
+•
+粗实线幅面为第1选择
+•
+细实线幅面为第2选择
+•
+细虚线幅面为第3选择</p><p><img src=/assets/review/mechanical/drafting/extracted/image-077.jpg alt="page 77"></p><p>图幅</p><p><img src=/assets/review/mechanical/drafting/extracted/image-078.jpg alt="page 78"></p><p>标题栏
+每张图纸上都必须画有标题栏。标题栏位于图纸的右下角，其格式和尺寸要遵守国标
+装配图中的明细栏由国标GB/T
+10609．2—2009规定，其格式和尺寸</p><p><img src=/assets/review/mechanical/drafting/extracted/image-079.jpg alt="page 79"></p><p>标题栏
+简化练习时可用以下的标题栏和明细栏
+零件图使用的标题栏
+装配图使用的标题栏</p><p><img src=/assets/review/mechanical/drafting/extracted/image-080.jpg alt="page 80"></p><p>标题栏</p><p><img src=/assets/review/mechanical/drafting/extracted/image-081.jpg alt="page 81"></p><p>图纸</p><p><img src=/assets/review/mechanical/drafting/extracted/image-082.jpg alt="page 82"></p><p>晒图
+1’
+晒图是采用晒图机将描图纸上的图形通过曝光手段转移到感光材料上，即晒图
+纸上，再通过显影洗出蓝图。</p><p><img src=/assets/review/mechanical/drafting/extracted/image-083.jpg alt="page 83"></p><p>图纸</p><p><img src=/assets/review/mechanical/drafting/extracted/image-084.jpg alt="page 84"></p><p>图纸</p><p><img src=/assets/review/mechanical/drafting/extracted/image-085.jpg alt="page 85"></p><p>图纸</p><p><img src=/assets/review/mechanical/drafting/extracted/image-086.jpg alt="page 86"></p><p>图纸</p><p><img src=/assets/review/mechanical/drafting/extracted/image-087.jpg alt="page 87"></p><p>图纸</p><p><img src=/assets/review/mechanical/drafting/extracted/image-088.jpg alt="page 88"></p><p>-文字</p><p><img src=/assets/review/mechanical/drafting/extracted/image-089.jpg alt="page 89"></p><p>文字</p><p><img src=/assets/review/mechanical/drafting/extracted/image-090.jpg alt="page 90"></p><p>文字
+字号：字体高度（用h表示，单位为mm）
+1.8、2.5、3.5、5、7、10、14、20
+字体：汉字应写成长仿宋体字，汉字的高度h 不应小于3.5 mm，其字宽一般为
+2
+/
+h</p><p><img src=/assets/review/mechanical/drafting/extracted/image-091.jpg alt="page 91"></p><p>文字
+-字母和数字可写成斜体或直体，注意全图统一
+-斜体字字头向右倾斜，与水平基准线成75°</p><p><img src=/assets/review/mechanical/drafting/extracted/image-092.jpg alt="page 92"></p><p>文字
+-用作指数、分数、极限偏差、注脚等的数字及字母一般应采用小一号的字体
+-图样中的数学符号、物理量符号、计量单位符号以及其他符号、代号，应分别符合
+国家的有关法令和标准的规定</p><p><img src=/assets/review/mechanical/drafting/extracted/image-093.jpg alt="page 93"></p><p>-图线</p><p><img src=/assets/review/mechanical/drafting/extracted/image-094.jpg alt="page 94"></p><p>图线
+断裂边界线、剖视分界线
+细波浪线
+双折线
+假想轮廓线、轨迹线
+极限位置轮廓线
+细双点画线
+中心线、对称线、
+齿轮的节圆线
+限定范围表示线
+细点画线
+不可见轮廓线
+细虚线
+尺寸线、尺寸界线、指引线、
+剖面线等
+可见轮廓线、螺纹牙顶线、
+螺纹终止线、相贯线等
+细实线
+应用
+线型
+名称
+粗实线
+粗点画线
+粗虚线
+允许表面处理的表示线</p><p><img src=/assets/review/mechanical/drafting/extracted/image-095.jpg alt="page 95"></p><p>图线</p><p><img src=/assets/review/mechanical/drafting/extracted/image-096.jpg alt="page 96"></p><p>图线
+-粗点画线: 限定范围表示线
+-粗虚线: 允许表面处理的表示线</p><p><img src=/assets/review/mechanical/drafting/extracted/image-097.jpg alt="page 97"></p><p>图线
+-所有线型的图线宽度( d )（单位为mm）：
+0.13、0.18、0.25、0.35、0.5、0.7、1.0、1.4、2
+-在同一图样中，同类图线的宽度应一致。
+-机械工程图样上采用两类线宽，称为粗线和细线，细线的线宽为：d/2</p><p><img src=/assets/review/mechanical/drafting/extracted/image-098.jpg alt="page 98"></p><p>图线</p><p><img src=/assets/review/mechanical/drafting/extracted/image-099.jpg alt="page 99"></p><p>图线
+-虚线直接在实线延长线上相接时，虚线应留间隔
+-虚线与实线相交，不应留间隔
+-两虚线相交，应交在线段上</p><p><img src=/assets/review/mechanical/drafting/extracted/image-100.jpg alt="page 100"></p><p>-尺寸</p><p><img src=/assets/review/mechanical/drafting/extracted/image-101.jpg alt="page 101"></p><p>尺寸画法
+尺寸线
+尺寸界线
+尺寸数字
+R4
+4
+7
+100
+80
+R7
+45
+64
+68
+48
+标注一个尺寸，一般应包括尺寸界线、尺寸线和尺寸数字三个部分</p><p><img src=/assets/review/mechanical/drafting/extracted/image-102.jpg alt="page 102"></p><p>尺寸画法
+这些间距＞7毫米
+最好不超过10毫米
+尺寸界线
+尺寸线
+尺寸界线超出箭头约2毫米
+尺寸界线：
+-尺寸界线用来限定尺寸度量的范围
+-细实线，并应由轮廓线、轴线或对称中心线处引出，也可用这些线代替</p><p><img src=/assets/review/mechanical/drafting/extracted/image-103.jpg alt="page 103"></p><p>尺寸画法
+C1.5
+-10
+C1.5
+20
+35
+尺寸数字
+数字高度3.5毫米
+尺寸线
+这些间距＞7毫米,
+最好不超过10毫米
+尺寸界线超出箭头约2毫米
+尺寸界线
+尺寸线：
+-细实线，一端或两端带有终端（箭头或斜线）符号
+-16</p><p><img src=/assets/review/mechanical/drafting/extracted/image-104.jpg alt="page 104"></p><p>尺寸画法
+尺寸线：
+-尺寸线不能用其它图线代替，也不得与其它图线重合或画在其延长线上
+-标注线性尺寸时尺寸线必须与所标注线段平行
+错误
+56
+2X 8
+28
+20
+17
+(a)
+18
+正确
+28
+56
+10
+20
+32
+10
+2X 8
+32
+17
+18
+(b)</p><p><img src=/assets/review/mechanical/drafting/extracted/image-105.jpg alt="page 105"></p><p>尺寸画法
+2
+15
+32
+20
+28
+56
+R10
+10
+20
+-同一图样中，一般只能采用一种终端形式。但当采用斜
+线终端形式时，图中圆弧的半径尺寸、投影为圆的直径
+尺寸、及尺寸线与尺寸界线成倾斜的尺寸，这些尺寸线
+的终端应画成箭头
+-斜线终端：必须在尺寸线与尺寸界线相互垂直时才能使
+用。斜线终端用细实线绘制，方向以尺寸线为准，逆时
+针旋转45°画出
+-机械图样中一般采用箭头作为尺寸线的终端</p><p><img src=/assets/review/mechanical/drafting/extracted/image-106.jpg alt="page 106"></p><p>尺寸画法
+≥6d
+d 粗实线宽度
+字高
+尺寸线
+45°</p><p><img src=/assets/review/mechanical/drafting/extracted/image-107.jpg alt="page 107"></p><p>尺寸画法
+-尺寸数字不可被任何图线所通过，否则必须将该图线断开
+6
+26
+14
+36
+3XM6-6H</p><p><img src=/assets/review/mechanical/drafting/extracted/image-108.jpg alt="page 108"></p><p>尺寸画法
+16
+30 °
+16
+16
+16
+-尺寸数字应按国标要求书写
+-水平方向字头向上，垂直方向字头向左
+-并尽可能避免在图示30°范围内注写尺寸，如无法避免可采用右图形式</p><p><img src=/assets/review/mechanical/drafting/extracted/image-109.jpg alt="page 109"></p><p>尺寸画法
+20
+32
+30
+70
+50
+30
+26
+10
+75
+-尺寸数字一般应注在尺寸线的上方，也可注在尺寸线的中断处
+-对于非水平方向的尺寸，其尺寸数字可水平注写在尺寸线的中断处</p><p><img src=/assets/review/mechanical/drafting/extracted/image-110.jpg alt="page 110"></p><p>尺寸画法
+名称
+符号或
+缩写词
+名称
+符号或
+缩写词
+直径
+半径
+R
+圆球直径
+S
+圆球半径
+SR
+厚度
+t
+45°倒角
+C
+均布
+EQS
+正方形
+深度
+沉孔或锪平
+埋头孔
+弧长
+中心孔
+展开</p><p><img src=/assets/review/mechanical/drafting/extracted/image-111.jpg alt="page 111"></p><p>尺寸画法</p><p><img src=/assets/review/mechanical/drafting/extracted/image-112.jpg alt="page 112"></p><p>尺寸画法</p><p><img src=/assets/review/mechanical/drafting/extracted/image-113.jpg alt="page 113"></p><p>尺寸画法
+5°
+90°
+60°
+25°
+-尺寸界线沿径向引出，尺寸线应画成圆弧，
+其圆心是该角的顶点
+-角度数字一律水平写。通常写在尺寸线的
+中断处，必要时允许写在尺寸线的外面，
+或引出标注</p><p><img src=/assets/review/mechanical/drafting/extracted/image-114.jpg alt="page 114"></p><p>尺寸画法
+-似平行时未标注即平行，0° 无法标注
+-似垂直时未标注即垂直，90 ° 一般无需标注</p><p><img src=/assets/review/mechanical/drafting/extracted/image-115.jpg alt="page 115"></p><p>尺寸画法
+-10
+-20
+-10
+-5
+-5
+-标注直径尺寸时，应在尺寸数字前加注符号-
+-整圆或大于半圆注直径
+-直径尺寸可以标注在非圆视图上</p><p><img src=/assets/review/mechanical/drafting/extracted/image-116.jpg alt="page 116"></p><p>尺寸画法
+R10
+R6
+R5
+R3
+R10
+×
+-标注半径尺寸时，应在尺寸数字前加注符号R
+-应标注在是圆弧的视图上</p><p><img src=/assets/review/mechanical/drafting/extracted/image-117.jpg alt="page 117"></p><p>尺寸画法</p><p><img src=/assets/review/mechanical/drafting/extracted/image-118.jpg alt="page 118"></p><p>尺寸画法
+-当圆弧半径过大，在图纸范围内无法标出圆心位置时，按左图形式标注；
+-若不需标出圆心位置按右图形式标注</p><p><img src=/assets/review/mechanical/drafting/extracted/image-119.jpg alt="page 119"></p><p>尺寸画法
+3
+5
+5
+3 2
+●
+●
+●
+3
+3
+5
+5
+3
+●
+-当采用箭头终端形式，遇到位置不够画出箭头时，允许用圆点或斜线代替箭头</p><p><img src=/assets/review/mechanical/drafting/extracted/image-120.jpg alt="page 120"></p><p>尺寸画法
+-对称零件
+当对称机件的图形只画出一半或略大于一半时，尺寸线应略超过
+对称中心线或断裂处的边界线，并在尺寸线一端画出箭头</p><p><img src=/assets/review/mechanical/drafting/extracted/image-121.jpg alt="page 121"></p><p>尺寸画法
+-尺寸界线一般应与尺寸线垂直, 必要时才允许倾斜</p><p><img src=/assets/review/mechanical/drafting/extracted/image-122.jpg alt="page 122"></p><p>尺寸画法
+-弧长符号</p><p><img src=/assets/review/mechanical/drafting/extracted/image-123.jpg alt="page 123"></p><p>尺寸画法
+-深
+埋头孔
+沉孔、锪平符号</p><p><img src=/assets/review/mechanical/drafting/extracted/image-124.jpg alt="page 124"></p><p>尺寸画法
+-中心孔符号
+-在完工的零件上要求保留中
+心孔
+-A型中心孔d=4，D1=8.5
+-在完工的零件上不允许保留
+中心孔
+-B型中心孔d=3.15，D1=10
+-在完工的零件上是否保留中
+心孔都可以
+-B型中心孔d=3.15，D1=10
+A型
+B型</p><p><img src=/assets/review/mechanical/drafting/extracted/image-125.jpg alt="page 125"></p><p>尺寸画法
+-简化注法</p><p><img src=/assets/review/mechanical/drafting/extracted/image-126.jpg alt="page 126"></p><p>尺寸画法
+-简化注法</p><p><img src=/assets/review/mechanical/drafting/extracted/image-127.jpg alt="page 127"></p><p>尺寸画法
+-简化注法</p><p><img src=/assets/review/mechanical/drafting/extracted/image-128.jpg alt="page 128"></p><p>尺寸画法
+5× -8
+10
+20
+4×20=80
+100
+8×-6
+8×-6EQS
+15°
+省略
+-简化注法</p><p><img src=/assets/review/mechanical/drafting/extracted/image-129.jpg alt="page 129"></p><p>尺寸画法
+18×18
+16
+16×16
+18
+t2
+厚度
+-简化注法</p><p><img src=/assets/review/mechanical/drafting/extracted/image-130.jpg alt="page 130"></p><p>尺寸画法
+h
+30°
+字高
+-斜度符号方向应与斜线方向一致</p><p><img src=/assets/review/mechanical/drafting/extracted/image-131.jpg alt="page 131"></p><p>尺寸画法
+2.5h
+1.4h
+h=字高
+-锥度符号方向应与圆锥方向一致</p><p><img src=/assets/review/mechanical/drafting/extracted/image-132.jpg alt="page 132"></p><p>尺寸画法
+-真实尺寸的标注：
+在不反映真实大小的投影视图上，在其真实尺寸数值下方加划粗实线</p><p><img src=/assets/review/mechanical/drafting/extracted/image-133.jpg alt="page 133"></p><p>未定义形状边
+-边：两个表面的交线
+-未定义形状边：没有确切指
+定形状的边</p><p><img src=/assets/review/mechanical/drafting/extracted/image-134.jpg alt="page 134"></p><p>未定义形状边
+符号
+元素
+含
+义
+外部边
+内部边
+＋
+允许毛刺
+允许过渡状态
+不允许侧凹
+不允许侧凹
+－
+不允许毛刺
+不允许过渡状态
+需要侧凹
+需要侧凹
+±
+允许毛刺和侧凹
+允许侧凹或过渡状态</p><p><img src=/assets/review/mechanical/drafting/extracted/image-135.jpg alt="page 135"></p><p>未定义形状边
+-允许最大毛刺为0.3mm的外部边,毛刺方向确定
+-允许最大毛刺为0.3mm的外部边,毛刺方向不定
+-无毛刺的外部边,最大允许侧凹0.3mm
+-允许侧凹尺寸从0.1mm至0.5mm的内部边,侧凹方向不定
+-允许最大过渡状态为0.3mm的内部边</p><p><img src=/assets/review/mechanical/drafting/extracted/image-136.jpg alt="page 136"></p><p>-比例</p><p><img src=/assets/review/mechanical/drafting/extracted/image-137.jpg alt="page 137"></p><p>比例
+2:1
+1:2
+1:1
+比值
+比例
+不缩放
+= 1
+1:1
+放
+大</p><blockquote><p>1
+2:1
+2.5:1 4:1 5:1
+1×10n:1 2×10n:1 2.5×10n:1 4×10n:1
+5×10n:1
+缩
+小
+&lt; 1
+1:1.5 1:2 1:2.5 1:3 1:4 1:5
+1:6 1:1×10n
+1:2×10n
+1:1.5×10n
+1:2.5×10n
+1:3×10n
+1:4×10n
+1:5×10n
+1:6×10n
+-不随绘图比例变化：
+• 图线宽度
+• 字号
+• 尺寸数值</p></blockquote><p><img src=/assets/review/mechanical/drafting/extracted/image-138.jpg alt="page 138"></p><p><img src=/assets/review/mechanical/drafting/extracted/image-139.jpg alt="page 139"></p><div class=giscus-container><div class=giscus-thread></div></div><noscript><p class=giscus-loading>评论需要启用 JavaScript 才会显示。</p></noscript><p><small>Powered by Hugo and <a href=https://github.com/yaoyao-liu/minimal-light target=_blank rel=noopener>Minimal Light</a> theme.</small></p></div></main></div><p class=site-today-visitors id=site-today-visitors hidden title=今日访客数（每天更新）>今日访客 · <span id=site-today-count>—</span></p><button class=back-to-top id=back-to-top type=button aria-label=返回顶部 title=返回顶部>
+<svg class="back-to-top__icon" viewBox="0 0 384 512" aria-hidden="true"><path d="M214.6 41.4c-12.5-12.5-32.8-12.5-45.3.0l-160 160c-12.5 12.5-12.5 32.8.0 45.3s32.8 12.5 45.3.0L160 141.2V448c0 17.7 14.3 32 32 32s32-14.3 32-32V141.2l105.4 105.4c12.5 12.5 32.8 12.5 45.3.0s12.5-32.8.0-45.3l-160-160z"/></svg>
+</button>
+<script src=/assets/js/note/partials.js></script><script src=/assets/js/note/page-runtime.js></script><script type=module src=https://static.cloudflareinsights.com/beacon.min.js data-cf-beacon='{"token": "d10790173daa467db1d27421ab5bb429"}'></script></body></html>

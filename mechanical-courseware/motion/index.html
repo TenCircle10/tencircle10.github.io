@@ -1,0 +1,612 @@
+<!doctype html><html lang=zh-CN data-math=true><head><meta charset=utf-8><meta http-equiv=X-UA-Compatible content="IE=edge"><meta name=viewport content="width=device-width,initial-scale=1"><title>运动 | TenCircle10 的主页</title><meta name=description content="机械运动 basics：运动副、机构运动简图与自由度"><link rel=canonical href=https://tencircle10.github.io/mechanical-courseware/motion/><link rel=icon media=(prefers-color-scheme:dark) href=/assets/img/favicon-dark.png type=image/png><link rel=icon media=(prefers-color-scheme:light) href=/assets/img/favicon.png type=image/png><script src=/assets/js/favicon-switcher.js type=application/javascript></script><script src=/assets/js/note/head.js></script><script id=MathJax-script async src=https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js></script><link rel=stylesheet href=/assets/css/obsidian-callouts.css><link rel=stylesheet href=https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.18.2/tocbot.css><script src=https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.18.2/tocbot.min.js defer></script><style>:root{--bg:#f5f8f5;--sidebar:#ffffff;--card:#ffffff;--text:#23302a;--muted:#6b7d73;--faint:#9aaba1;--accent:#2f855a;--accent-2:#48bb78;--soft:#eef7f0;--border:#e3ebe5;--shadow:0 6px 24px rgba(47,133,90,.08);--code-bg:#f2f6f3;--ease-out:cubic-bezier(.23,1,.32,1)}html[data-theme=dark]{--bg:#121613;--sidebar:#1a1f1b;--card:#1c221d;--text:#e3ece5;--muted:#9db0a4;--faint:#6f8277;--accent:#68d391;--accent-2:#48bb78;--soft:#1b2b20;--border:#2b352e;--shadow:0 6px 24px rgba(0,0,0,.3);--code-bg:#161d18}@media(prefers-color-scheme:dark){html:not([data-theme=light]){--bg:#121613;--sidebar:#1a1f1b;--card:#1c221d;--text:#e3ece5;--muted:#9db0a4;--faint:#6f8277;--accent:#68d391;--accent-2:#48bb78;--soft:#1b2b20;--border:#2b352e;--shadow:0 6px 24px rgba(0,0,0,.3);--code-bg:#161d18}}*{box-sizing:border-box}html{scroll-behavior:smooth}html,body{transform:none!important;filter:none!important;perspective:none!important;will-change:auto!important}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,segoe ui,pingfang sc,hiragino sans gb,microsoft yahei,sans-serif;font-size:16px;line-height:1.8;-webkit-font-smoothing:antialiased}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}h2,h3,h4,h5{scroll-margin-top:96px}img{max-width:100%;border-radius:10px}mjx-container[display=true]{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:4px 0}.note-nav{position:sticky;top:0;z-index:100;height:62px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 clamp(16px,4vw,40px);background:var(--sidebar);border-bottom:1px solid var(--border)}.note-nav-left{display:flex;align-items:center;gap:12px;min-width:0}.note-nav-home{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;flex:none}.note-nav-home:hover{text-decoration:none}.note-nav-home:not([href]){cursor:default}.note-nav-home:not([href]) .note-nav-name{color:var(--text)}.note-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--soft);display:block}.note-nav-name{font-size:.92rem;font-weight:600;color:var(--accent);transition:color .18s}.note-nav-home:hover .note-nav-name{color:var(--accent-2)}.note-nav-title{flex:1;min-width:0;text-align:center;font-size:.95rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.note-back-btn{display:inline-flex;align-items:center;gap:6px;flex:none;padding:6px 11px;font-size:.78rem;color:var(--muted);background:var(--soft);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:color .18s,border-color .18s}.note-back-btn[hidden]{display:none}.note-back-btn:hover{color:var(--accent);border-color:var(--accent);text-decoration:none}.note-back-btn__arrow{width:7px;height:7px;border-left:1.8px solid;border-bottom:1.8px solid;transform:rotate(45deg);margin-top:-2px}.note-topbar{position:fixed;right:18px;top:14px;z-index:110}.theme-toggle{width:36px;height:36px;display:grid;place-items:center;cursor:pointer;background:var(--sidebar);color:var(--muted);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);transition:color .18s,border-color .18s}.theme-toggle:hover{color:var(--accent);border-color:var(--accent)}.theme-toggle:active{transform:scale(.94)}.theme-toggle__icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.theme-toggle__icon--sun{display:block}.theme-toggle__icon--moon{display:none}html[data-theme=dark] .theme-toggle__icon--sun{display:none}html[data-theme=dark] .theme-toggle__icon--moon{display:block}@media(prefers-color-scheme:dark){html:not([data-theme=light]) .theme-toggle__icon--sun{display:none}html:not([data-theme=light]) .theme-toggle__icon--moon{display:block}}.note-container{display:flex;align-items:flex-start;gap:32px;max-width:1180px;margin:0 auto;padding:0 20px}.note-container.no-toc{max-width:900px;justify-content:center}.note-main{flex:auto;min-width:0;max-width:860px;padding:32px 20px 72px;position:relative}.note-loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:30;min-height:180px;pointer-events:none}.loader-balls-wrapper{position:relative;width:120px;height:40px}.loader-balls-circle{position:absolute;top:0;width:14px;height:14px;border-radius:50%;background:var(--accent);opacity:.85;animation:note-ball 1s ease-in-out infinite alternate}.loader-balls-circle:nth-child(1){left:4px;animation-delay:0s}.loader-balls-circle:nth-child(2){left:53px;animation-delay:.18s}.loader-balls-circle:nth-child(3){left:102px;animation-delay:.36s}.loader-balls-shadow{position:absolute;bottom:0;width:14px;height:3px;border-radius:50%;background:var(--accent);opacity:.22;animation:note-shadow 1s ease-in-out infinite alternate}.loader-balls-shadow:nth-child(4){left:4px;animation-delay:0s}.loader-balls-shadow:nth-child(5){left:53px;animation-delay:.18s}.loader-balls-shadow:nth-child(6){left:102px;animation-delay:.36s}@keyframes note-ball{from{transform:translateY(0);opacity:.55}to{transform:translateY(-14px);opacity:.95}}@keyframes note-shadow{from{transform:scaleX(1);opacity:.22}to{transform:scaleX(.6);opacity:.12}}.note-main-content{opacity:0;visibility:hidden}.note-main-content.is-ready{opacity:1;visibility:visible;transition:opacity .25s var(--ease-out)}.note-main-content h1,.note-main-content h2,.note-main-content h3,.note-main-content h4{color:var(--text);font-weight:650;line-height:1.4;margin:2em 0 .7em}.note-main-content h1{font-size:1.7rem;margin-top:.4em}.note-main-content h2{font-size:1.32rem;padding-bottom:8px;border-bottom:1px solid var(--border)}.note-main-content h2::before{content:"";display:inline-block;width:3px;height:1em;vertical-align:-2px;background:var(--accent);border-radius:2px;margin-right:10px}.note-main-content h3{font-size:1.1rem}.note-main-content h4{font-size:1rem;color:var(--muted)}.note-main-content p{margin:1em 0}.note-main-content ul,.note-main-content ol{padding-left:1.6em;margin:1em 0}.note-main-content li{margin:.35em 0}.note-main-content blockquote{margin:1.2em 0;padding:10px 16px;border-left:3px solid var(--accent);background:var(--soft);border-radius:0 8px 8px 0;color:var(--muted)}.note-main-content code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;padding:2px 5px;border-radius:5px;background:var(--code-bg);border:1px solid var(--border)}.note-main-content pre{padding:16px 18px;border-radius:10px;overflow-x:auto;background:var(--code-bg);border:1px solid var(--border);line-height:1.6}.note-main-content pre code{padding:0;border:0;background:0 0}.note-main-content table{border-collapse:collapse;width:100%;margin:1.2em 0;font-size:.94rem}.note-main-content th,.note-main-content td{border:1px solid var(--border);padding:8px 12px;text-align:left}.note-main-content th{background:var(--soft);font-weight:600}.note-main-content hr{border:0;border-top:1px solid var(--border);margin:2em 0}.note-title{font-size:1.5rem;font-weight:650;margin:.5em 0 1em}.callout-grid{display:grid;grid-template-rows:0fr}details.callout[open]>.callout-grid{grid-template-rows:1fr}.callout-grid>.callout-content{min-height:0;overflow:hidden}.giscus-container{margin-top:48px;padding-top:24px;border-top:1px solid var(--border)}.giscus-loading{font-size:.82rem;color:var(--faint);text-align:center}.site-today-visitors{text-align:center;color:var(--muted);font-size:.72rem;margin:18px auto 6px;opacity:.75}.toc-sidebar{flex:0 0 250px;width:250px;position:sticky;top:90px;max-height:calc(100vh - 110px);overflow-y:auto;padding:4px 0 24px;scrollbar-width:thin;background:0 0}.toc-sidebar.is-empty{display:none}.toc-title{font-size:.78rem;font-weight:700;letter-spacing:.12em;color:var(--accent);margin-bottom:10px;padding-left:12px}.toc-list,.js-toc .toc-list{list-style:none;margin:0;padding-left:0}.js-toc .toc-list .toc-list{padding-left:14px}.toc-link,.js-toc .toc-link{display:block;padding:6px 10px 6px 12px;color:var(--muted)!important;font-size:.86rem;line-height:1.5;text-decoration:none!important;border-left:2px solid transparent;border-radius:0 8px 8px 0;transition:color .2s,border-color .2s,background-color .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.toc-link:hover{color:var(--accent)!important;background:var(--soft)}.toc-link.is-active-link,.js-toc .toc-link.is-active-link{color:var(--accent)!important;border-left-color:var(--accent);background:var(--soft);font-weight:600}.js-toc .toc-link .toc-text,.js-toc .toc-link>span{display:inline}.js-toc .toc-number{display:none}.back-to-top,.toc-mobile-btn{position:fixed!important;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.back-to-top.is-fixed-fallback,.toc-mobile-btn.is-fixed-fallback{position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;z-index:9999!important;transition:none!important;will-change:transform}.back-to-top{right:22px;bottom:22px;z-index:90;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;border-radius:12px;color:var(--accent);background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);opacity:0;visibility:hidden;transform:translate3d(0,12px,0);transition:opacity .2s,transform .2s,visibility .2s,border-color .18s}.back-to-top.is-visible{opacity:1;visibility:visible;transform:translate3d(0,0,0)}.back-to-top:hover{border-color:var(--accent);transform:translate3d(0,-2px,0)}.back-to-top__icon{width:18px;height:18px;fill:currentColor}.toc-mobile-btn,.toc-overlay{display:none}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.note-main-content.is-ready{transition:none}.loader-balls-circle,.loader-balls-shadow{animation:none}.back-to-top{transition:none}}@media screen and (max-width:900px){.note-container{display:block;max-width:100%;padding:0}.note-main{padding:24px 20px 64px}.note-nav-title{text-align:left}.note-topbar{right:12px;top:13px}.toc-mobile-btn{display:grid;place-items:center;right:20px;bottom:80px;z-index:95;width:44px;height:44px;border-radius:12px;cursor:pointer;color:var(--accent);background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);transform:translate3d(0,0,0)}.toc-mobile-btn.is-empty{display:none}.toc-overlay{display:block;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}.toc-overlay.is-open{opacity:1;visibility:visible}.toc-sidebar{display:block;position:fixed;top:0;right:0;left:auto;width:280px;max-width:82vw;height:100vh;max-height:100vh;padding:24px 16px 40px;background:var(--sidebar);box-shadow:-4px 0 24px rgba(0,0,0,.14);z-index:10001;overflow-y:auto;transform:translateX(100%);visibility:hidden;transition:transform .25s var(--ease-out),visibility .25s var(--ease-out)}.toc-sidebar.is-open{transform:translateX(0);visibility:visible}.toc-sidebar.is-empty{display:none}}@media screen and (max-width:600px){.note-nav{padding:0 14px;gap:8px}.note-nav-name{display:none}.note-back-btn__text{display:none}.note-main{padding:20px 16px 60px}.note-main-content h2{font-size:1.18rem}}</style></head><body><div class=note-topbar><button class=theme-toggle data-theme-toggle type=button aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
+<svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.7v2.1m0 14.4v2.1M2.7 12h2.1m14.4.0h2.1M5.45 5.45l1.5 1.5m10.1 10.1 1.5 1.5m0-13.1-1.5 1.5M6.95 17.05l-1.5 1.5"/></svg>
+<svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 14.7a8.5 8.5.0 01-11-11 8.5 8.5.0 1011 11z"/></svg></button></div><nav class=note-nav><div class=note-nav-left><a class=note-nav-home aria-disabled=true><img class=note-avatar src=/assets/img/szy.jpg alt=avatar>
+<span class=note-nav-name>TenCircle10</span></a></div><div class=note-nav-title>运动</div></nav><button class=toc-mobile-btn id=toc-mobile-btn type=button aria-label=打开目录 aria-controls=toc-sidebar aria-expanded=false>
+<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button><div class=toc-overlay id=toc-overlay aria-hidden=true></div><div class=note-container><aside class=toc-sidebar id=toc-sidebar aria-label=文章目录><div class=toc-title>目录</div><div class="js-toc toc-list"></div></aside><main class=note-main><div id=page-loader class=note-loader role=status aria-label=公式渲染中><div class=loader-balls-wrapper><div class=loader-balls-circle></div><div class=loader-balls-circle></div><div class=loader-balls-circle></div><div class=loader-balls-shadow></div><div class=loader-balls-shadow></div><div class=loader-balls-shadow></div></div></div><div class=note-main-content id=note-content><noscript><style>.note-main-content{opacity:1!important;visibility:visible!important}#page-loader{display:none!important}</style></noscript><blockquote><p><strong>来源标注</strong>：机械工程基础课程课件，本站按原页转换为图文版，内容未改动；请与课程教材和课堂讲授核对。</p></blockquote><p>运动</p><p><img src=/assets/review/mechanical/motion/extracted/image-001.jpg alt="page 1"></p><p>运动
+• 运动
+• 原动机
+• 运动副
+• 运动链</p><p><img src=/assets/review/mechanical/motion/extracted/image-002.jpg alt="page 2"></p><p>运动</p><p><img src=/assets/review/mechanical/motion/extracted/image-003.jpg alt="page 3"></p><p>-位移（轨迹）
+-速度
+-加速度
+运动</p><p><img src=/assets/review/mechanical/motion/extracted/image-004.jpg alt="page 4"></p><p>-位移（轨迹）
+运动</p><p><img src=/assets/review/mechanical/motion/extracted/image-005.jpg alt="page 5"></p><p>运动
+-位移（轨迹）</p><p><img src=/assets/review/mechanical/motion/extracted/image-006.jpg alt="page 6"></p><p>运动
+-位移（轨迹）</p><p><img src=/assets/review/mechanical/motion/extracted/image-007.jpg alt="page 7"></p><p>45°45°
+lAD
+r
+已知：曲柄长度r、机架长度lAD
+求：摇杆长度R
+运动
+-位移（轨迹）</p><p><img src=/assets/review/mechanical/motion/extracted/image-008.jpg alt="page 8"></p><p>运动
+-速度、加速度</p><p><img src=/assets/review/mechanical/motion/extracted/image-009.jpg alt="page 9"></p><p>已知：输入轴匀速旋转运动
+求：输出轴角度、角速度和
+角加速度的变化规律
+运动
+-位移（轨迹）</p><p><img src=/assets/review/mechanical/motion/extracted/image-010.jpg alt="page 10"></p><p>3’
+It’s wonderful, stupendous, colossal
+It wakes up all of my loves
+The most wonderful gadget ever
+Now what would you say that it does?
+It has big gears and small gears and levers
+It has a governor too
+This machine is downright exciting
+I wonder what all it can do?
+There’re seven hundred gears to amaze
+you
+There’s even a flashing red light
+Things go this way and that way and new
+ways
+It’s just a most wonderful sight.
+A magnificent kind of invention
+A wonderful thing to behold
+The most beautiful thing in the world
+It’s a do nothing machine I am told.
+Lawrence Wahlstrom
+Do nothing machine</p><p><img src=/assets/review/mechanical/motion/extracted/image-011.jpg alt="page 11"></p><p>原运动
+原动机
+传动机构
+执行机构
+▲传递和转换：
+• 能量
+• 运动形式
+• 运动速度
+▲机器的动力来源
+▲完成机器功能
+运动传递</p><p><img src=/assets/review/mechanical/motion/extracted/image-012.jpg alt="page 12"></p><p>▼摩擦传动
+-摩擦轮传动
+-带传动
+• 缆绳传动
+• 平带传动
+• V带传动
+• 圆带传动
+• 钢带传动
+▼啮合传动
+-带传动
+• 同步带传动
+-链传动
+-齿轮传动
+• 圆柱齿轮传动
+• 锥齿轮传动
+• 齿条传动
+• 蜗杆传动
+• …
+固体传动
+流体传动
+机械传动
+-液压传动
+-气压传动
+▼约束传动
+• 螺旋机构
+• 连杆机构
+• 凸轮机构
+• …
+传动</p><p><img src=/assets/review/mechanical/motion/extracted/image-013.jpg alt="page 13"></p><p>-传动效率：
+输出功率与输入功率之比
+传动能量
+η = Wr
+Wd</p><p><img src=/assets/review/mechanical/motion/extracted/image-014.jpg alt="page 14"></p><p>-传动比：
+速比，主动件与从动件的速度之比
+𝑖= 𝑣𝑖
+𝑣𝑜
+= 𝜔𝑖
+𝜔𝑜
+运动速度转换</p><p><img src=/assets/review/mechanical/motion/extracted/image-015.jpg alt="page 15"></p><p>机器执行部分
+的运动形式
+原动机的
+回转运动
+变速回转
+往复摆动
+往复移动
+间歇运动
+特定轨迹
+间歇机构
+连杆机构
+连杆机构
+连杆机构
+凸轮机构
+凸轮机构
+连杆机构
+运动形式转换</p><p><img src=/assets/review/mechanical/motion/extracted/image-016.jpg alt="page 16"></p><p>6’
+运动传递</p><p><img src=/assets/review/mechanical/motion/extracted/image-017.jpg alt="page 17"></p><p>原动机</p><p><img src=/assets/review/mechanical/motion/extracted/image-018.jpg alt="page 18"></p><p>-化石
+能量</p><p><img src=/assets/review/mechanical/motion/extracted/image-019.jpg alt="page 19"></p><p>-自然
+能量</p><p><img src=/assets/review/mechanical/motion/extracted/image-020.jpg alt="page 20"></p><p>能量
+-人</p><p><img src=/assets/review/mechanical/motion/extracted/image-021.jpg alt="page 21"></p><p>能量
+-动物</p><p><img src=/assets/review/mechanical/motion/extracted/image-022.jpg alt="page 22"></p><p>原动机
+-一次原动机
+使用自然界能源，直接将自然界能源
+转变为机械能，如蒸汽机、内燃机、
+风力机、水轮机等；
+-二次原动机
+将电能、介质动力、压力能转变为机
+械能，如电动机、液压马达等。
+-能量</p><p><img src=/assets/review/mechanical/motion/extracted/image-023.jpg alt="page 23"></p><p>原动机
+-运动形式
+-往复摆动
+-连续回转
+-往复直线
+内燃机
+液压马达
+气动马达
+电动机
+液压马达
+控制电机
+气动马达
+油缸
+气缸
+直线电机
+电磁铁
+汽油机
+柴油机
+燃气轮机
+直流电动机
+交流电动机
+伺服电动机
+步进电动机</p><p><img src=/assets/review/mechanical/motion/extracted/image-024.jpg alt="page 24"></p><p>原动机
+Savery，1698
+Newcomen，1705
+Watt，1765
+-蒸汽机</p><p><img src=/assets/review/mechanical/motion/extracted/image-025.jpg alt="page 25"></p><p>原动机
+Stephenson，1814
+-蒸汽机</p><p><img src=/assets/review/mechanical/motion/extracted/image-026.jpg alt="page 26"></p><p>汽轮机
+6’</p><p><img src=/assets/review/mechanical/motion/extracted/image-027.jpg alt="page 27"></p><p>汽轮机</p><p><img src=/assets/review/mechanical/motion/extracted/image-028.jpg alt="page 28"></p><p>原动机
+Huygens，1670
+Lebon，1801
+Lenoir，1862
+Otto，1876
+Benz，1886
+Diesel，1892
+-内燃机</p><p><img src=/assets/review/mechanical/motion/extracted/image-029.jpg alt="page 29"></p><p>内燃机
+3’
+Diesel</p><p><img src=/assets/review/mechanical/motion/extracted/image-030.jpg alt="page 30"></p><p>原动机
+Faraday，1821
+Gramme，1873
+-电机</p><p><img src=/assets/review/mechanical/motion/extracted/image-031.jpg alt="page 31"></p><p>原动机
+-电机实现电能和机械能相互转换
+-电动机将电能转换成为机械能
+-直流电动机
+-交流电动机
+• 同步电动机
+• 异步电动机
+-动力电机以高效率的能量转换为目的
+-控制电机以高灵敏度、高准确度的转换
+和传递为目的
+-发电机将机械能转换成为电能</p><p><img src=/assets/review/mechanical/motion/extracted/image-032.jpg alt="page 32"></p><p>原动机
+-控制电机：伺服电机、步进电机</p><p><img src=/assets/review/mechanical/motion/extracted/image-033.jpg alt="page 33"></p><p>原动机
+-直线电机</p><p><img src=/assets/review/mechanical/motion/extracted/image-034.jpg alt="page 34"></p><p>原动机
+-气动</p><p><img src=/assets/review/mechanical/motion/extracted/image-035.jpg alt="page 35"></p><p>原动机
+-气动</p><p><img src=/assets/review/mechanical/motion/extracted/image-036.jpg alt="page 36"></p><p>原动机
+-液压</p><p><img src=/assets/review/mechanical/motion/extracted/image-037.jpg alt="page 37"></p><p>原动机
+-液压</p><p><img src=/assets/review/mechanical/motion/extracted/image-038.jpg alt="page 38"></p><p>原动机
+-电磁</p><p><img src=/assets/review/mechanical/motion/extracted/image-039.jpg alt="page 39"></p><p>原动机
+-电磁</p><p><img src=/assets/review/mechanical/motion/extracted/image-040.jpg alt="page 40"></p><p>运动副</p><p><img src=/assets/review/mechanical/motion/extracted/image-041.jpg alt="page 41"></p><p>4’
+机器
+-机械：完成一定机
+械运动的装置
+-机器：某一个具体
+的机械
+-机构：机械中执行
+机械运动的装置，
+是由若干构件以某
+种形式连接组成的</p><p><img src=/assets/review/mechanical/motion/extracted/image-042.jpg alt="page 42"></p><p>-最小运动单元
+-由一个零件构成或由多个零件刚性连接而成
+构件</p><p><img src=/assets/review/mechanical/motion/extracted/image-043.jpg alt="page 43"></p><p>-最小制造单元
+零件</p><p><img src=/assets/review/mechanical/motion/extracted/image-044.jpg alt="page 44"></p><p>-运动副：两个构件直接接触组成的仍能产生某些相对运动
+的联接
+-运动副元素：两构件上参与接触而构成运动副的部分
+座孔圆柱面
+导轨外表面
+轴颈圆柱面
+滑块内孔面
+运动副</p><p><img src=/assets/review/mechanical/motion/extracted/image-045.jpg alt="page 45"></p><p>转动副
+移动副
+齿轮副
+凸轮副
+球面副
+圆柱副
+球销副
+螺旋副
+运动副</p><p><img src=/assets/review/mechanical/motion/extracted/image-046.jpg alt="page 46"></p><p>-低副面接触，应力低
+运动副</p><p><img src=/assets/review/mechanical/motion/extracted/image-047.jpg alt="page 47"></p><p>-高副点、线接触，应力高
+运动副</p><p><img src=/assets/review/mechanical/motion/extracted/image-048.jpg alt="page 48"></p><p>低副
+高副
+高副
+转动副
+相
+对
+运
+动
+类
+型
+移动副
+高副
+接
+触
+方
+式
+低副
+Ⅰ级
+运
+动
+副
+的
+约
+束
+…..
+Ⅱ级
+Ⅴ级
+平
+面
+运
+动
+副
+的
+分
+类
+转动副Ⅴ级副
+齿轮副Ⅳ级副
+凸轮副Ⅳ级副
+低副
+移动副Ⅴ级副
+运动副</p><p><img src=/assets/review/mechanical/motion/extracted/image-049.jpg alt="page 49"></p><p>在表示构件时，仅关心构件的长度尺寸，不关注构件的材料、截
+面形状及截面尺寸、强度等
+构件的表达</p><p><img src=/assets/review/mechanical/motion/extracted/image-050.jpg alt="page 50"></p><p>杆、轴构件
+固定构件
+同一构件
+构件的表达</p><p><img src=/assets/review/mechanical/motion/extracted/image-051.jpg alt="page 51"></p><p>1
+2
+2
+1
+2
+1
+• 转动副
+运动副的表达</p><p><img src=/assets/review/mechanical/motion/extracted/image-052.jpg alt="page 52"></p><p>1
+2
+1
+2
+1
+2
+1
+移动副
+2
+1
+凸
+轮
+副
+齿
+轮
+副
+螺
+旋
+副
+2
+1
+运动副的表达</p><p><img src=/assets/review/mechanical/motion/extracted/image-053.jpg alt="page 53"></p><p>三副构件
+两副构件
+运动副的表达</p><p><img src=/assets/review/mechanical/motion/extracted/image-054.jpg alt="page 54"></p><p>运动副的表达</p><p><img src=/assets/review/mechanical/motion/extracted/image-055.jpg alt="page 55"></p><p>运动链
+运动链</p><p><img src=/assets/review/mechanical/motion/extracted/image-056.jpg alt="page 56"></p><p>若干个构件通过运动副连接起来所组成的可动构件系统
+桁架结构
+运动链
+= 1个构件
+运动链</p><p><img src=/assets/review/mechanical/motion/extracted/image-057.jpg alt="page 57"></p><p>闭式运动链
+(闭链)
+开式运动链
+(开链)
+平面
+运动链
+空间
+运动链
+运动链中各构件构成了
+首尾封闭的系统
+运动链的各构件
+首尾没有封闭
+各构件在相
+同或平行的
+平面内运动
+各构件在不
+相互平行的
+平面内运动
+结构是
+否封闭
+空间关系
+运动链</p><p><img src=/assets/review/mechanical/motion/extracted/image-058.jpg alt="page 58"></p><p>运动链</p><p><img src=/assets/review/mechanical/motion/extracted/image-059.jpg alt="page 59"></p><p>运动链</p><p><img src=/assets/review/mechanical/motion/extracted/image-060.jpg alt="page 60"></p><p>机构</p><p><img src=/assets/review/mechanical/motion/extracted/image-061.jpg alt="page 61"></p><p>4’
+Watch</p><p><img src=/assets/review/mechanical/motion/extracted/image-062.jpg alt="page 62"></p><p>-带有机架的运动链
+若干
+1个或几个
+1个
+机构＝机架＋原动件＋从动件
+机构</p><p><img src=/assets/review/mechanical/motion/extracted/image-063.jpg alt="page 63"></p><p>-执行机械运动的装置
+-具有确定运动的运动链。
+机构</p><p><img src=/assets/review/mechanical/motion/extracted/image-064.jpg alt="page 64"></p><p>-具有确定运动的运动链
+-高副机构：
+-低副机构
+完全由低副连接而成
+至少含有一个高副
+机构</p><p><img src=/assets/review/mechanical/motion/extracted/image-065.jpg alt="page 65"></p><p>-空间机构
+-平面机构
+各构件的运动平面互相平行
+至少有一个构件不在相互平
+行平面上运动
+机构
+-具有确定运动的运动链</p><p><img src=/assets/review/mechanical/motion/extracted/image-066.jpg alt="page 66"></p><p>-闭链机构
+-开链机构
+由开链得到的机构
+由闭链得到的机构
+-具有确定运动的运动链
+机构</p><p><img src=/assets/review/mechanical/motion/extracted/image-067.jpg alt="page 67"></p><p>-机构运动简图
+用以说明机构中各构件之间的相对运动关系的图形
+由简单符号和线条分别表示运动副和构件，并按照比例尺绘制
+机构表达</p><p><img src=/assets/review/mechanical/motion/extracted/image-068.jpg alt="page 68"></p><p>-用以说明机构中各构件之间的相对运动关系的图形
+机构运动简图</p><p><img src=/assets/review/mechanical/motion/extracted/image-069.jpg alt="page 69"></p><p>1
+2
+3
+4
+5
+6
+A
+B
+C
+D
+E
+F
+G
+-用以说明机构中各构件之间的相对运动关系的图形
+机构运动简图</p><p><img src=/assets/review/mechanical/motion/extracted/image-070.jpg alt="page 70"></p><p>机构运动简图
+2
+1
+4
+3
+3
+1
+2
+4</p><p><img src=/assets/review/mechanical/motion/extracted/image-071.jpg alt="page 71"></p><p>自由度</p><p><img src=/assets/review/mechanical/motion/extracted/image-072.jpg alt="page 72"></p><h2 id=x>-构件自由度F
+y
+x</h2><h2 id=y>A
+B
+O
+x
+z
+y
+sx
+sz
+sy
+-y
+-x
+-z
+y</h2><h2 id=z>x-
+z</h2><p>O-
+sx
+sy
+自由度
+构件所具有的独立运动数目
+• 在平面内作自由运动的两构件间具有3 个独立的相对运动
+• 在三维空间作自由运动的两构件间具有6 个独立的相对运动</p><p><img src=/assets/review/mechanical/motion/extracted/image-073.jpg alt="page 73"></p><p>-运动副对构件间相对运动的限制作用
+-对构件施加的约束数R 等于其自由度减少数
+z
+x
+y
+O
+-z
+sz
+约束</p><p><img src=/assets/review/mechanical/motion/extracted/image-074.jpg alt="page 74"></p><p>机构自由度( F ) — 机构具有确定运动时，所必须给定的独立
+运动参数的数目
+-机构自由度是机构的固有属性；
+-仅由机构中的构件数目及运动副的类型及数目确定。
+A
+D
+C
+B
+1
+2
+3
+4
+4
+F = 1
+机构自由度</p><p><img src=/assets/review/mechanical/motion/extracted/image-075.jpg alt="page 75"></p><p>-由运动副连接的两构件间独立的相对运动自由度
+＝自由构件的自由度数－约束数
+F ＝3－R
+y
+x
+1
+2
+S
+y
+x
+1
+2
+x
+y
+1
+2
+R=2, F=1
+R=2, F=1
+R=1, F=2
+θ
+-1 个平面低副提供2 个约束
+-1 个平面高副提供1 个约束
+平面机构的自由度</p><p><img src=/assets/review/mechanical/motion/extracted/image-076.jpg alt="page 76"></p><p>-平面机构自由度计算公式
+4 个自由构件
+4 个转动副
+F总
+R总
+F链
+F机构
+运动链
+=3×4=12
+=2×4=8
+= F总– R总= 4
+= F链– 3 = 1
+机构
+式中：n 为活动构件个数; PL 为低副个数; PH为高副个数
+F = 3n - 2PL - PH
+平面机构的自由度</p><p><img src=/assets/review/mechanical/motion/extracted/image-077.jpg alt="page 77"></p><p>S3
+1
+2
+3
+F = 3n －2PL－PH
+= 3×3 －2×4
+= 1
+平面机构的自由度
+-平面机构自由度计算公式
+式中：n 为活动构件个数; PL 为低副个数; PH为高副个数
+F = 3n - 2PL - PH</p><p><img src=/assets/review/mechanical/motion/extracted/image-078.jpg alt="page 78"></p><p>n = 4
+PL = 5
+PH = 0
+F = 3n – 2PL – PH
+= 12 – 10 – 0
+= 2
+5
+A
+B
+C
+D
+E
+5
+4
+3
+2
+1
+平面机构的自由度
+-平面机构自由度计算公式
+式中：n 为活动构件个数; PL 为低副个数; PH为高副个数
+F = 3n - 2PL - PH</p><p><img src=/assets/review/mechanical/motion/extracted/image-079.jpg alt="page 79"></p><p>O
+2
+3
+1
+n = 2
+PL = 2
+PH = 1
+F = 3n – 2PL – PH
+= 6 – 4 – 1
+= 1
+平面机构的自由度
+-平面机构自由度计算公式
+式中：n 为活动构件个数; PL 为低副个数; PH为高副个数
+F = 3n - 2PL - PH</p><p><img src=/assets/review/mechanical/motion/extracted/image-080.jpg alt="page 80"></p><p>冗余约束：对机
+构的运动不起限
+制作用的约束
+复合铰链：两个以
+上构件在同一处以
+转动副连接
+冗余自由度：机构中
+不影响其他构件运动
+的自由度
+滑动摩擦
+滚动摩擦
+计算前去除冗余约束
+认清复合铰链处转动副个数
+m 个构件构成复合铰链
+(m-1) 个转动副
+将滚子中心处转动副钢化
+F = 3n - 2PL - PH
+平面机构的自由度</p><p><img src=/assets/review/mechanical/motion/extracted/image-081.jpg alt="page 81"></p><p>F = 6n - 5P5 - 4P4 - 3P3 - 2P2 - P1
+空间机构的自由度</p><p><img src=/assets/review/mechanical/motion/extracted/image-082.jpg alt="page 82"></p><p>-机构具有确定运动的条件：
+机构自由度＝原动件数
+机构具有确定运动的条件</p><p><img src=/assets/review/mechanical/motion/extracted/image-083.jpg alt="page 83"></p><p>-原动件是独立运动的构件，一个原动件只提供一个独立
+运动
+原动件作移动
+原动件作转动
+机构具有确定运动的条件</p><p><img src=/assets/review/mechanical/motion/extracted/image-084.jpg alt="page 84"></p><p>-若Ｆ>０，而原动件数> F，则构件间不能运动或产生破坏
+机构具有确定运动的条件
+A
+B
+C
+D
+1
+2
+3
+4</p><p><img src=/assets/review/mechanical/motion/extracted/image-085.jpg alt="page 85"></p><p>-若Ｆ>０，而原动件数&lt; 机构自由度数，机构运动不确定
+机构具有确定运动的条件</p><p><img src=/assets/review/mechanical/motion/extracted/image-086.jpg alt="page 86"></p><p>-若机构自由度Ｆ≤０，则机构不能动
+机构具有确定运动的条件</p><p><img src=/assets/review/mechanical/motion/extracted/image-087.jpg alt="page 87"></p><p>机构具有确定运动的条件</p><p><img src=/assets/review/mechanical/motion/extracted/image-088.jpg alt="page 88"></p><p>机械手</p><p><img src=/assets/review/mechanical/motion/extracted/image-089.jpg alt="page 89"></p><p>压力角
+A
+B
+C
+D</p><p><img src=/assets/review/mechanical/motion/extracted/image-090.jpg alt="page 90"></p><h2 id=当传动角过小时机构将发生自锁现象>-压力角：从动件驱动力F 与力作用点绝对速度之间所夹锐角α
+-传动角：压力角的余角γ
+-机构的传动角越大，传力性能越好，反之机构的传力性能就差，
+当传动角过小时，机构将发生自锁现象</h2><ul><li></li><li></li></ul><h2 id=d>-”
+-”
+C’
+B’
+C”
+B”
+A
+B
+C
+D
+a
+b
+c
+d</h2><h2 id=pt>P-
+nP-
+v
+Pt</h2><ul><li></li></ul><p>,
+压力角</p><p><img src=/assets/review/mechanical/motion/extracted/image-091.jpg alt="page 91"></p><h2 id=b>-max
+-min
+a
+B
+b
+A
+C
+e
+a
+B
+b
+A
+C
+A
+b</h2><ul><li></li><li></li><li></li></ul><h2 id=p-->-min
+-min
+v
+P -</h2><p>,
+压力角</p><p><img src=/assets/review/mechanical/motion/extracted/image-092.jpg alt="page 92"></p><ul><li></li><li></li></ul><h2 id=p---1>v
+P -</h2><p>,
+--00
+--900
+压力角</p><p><img src=/assets/review/mechanical/motion/extracted/image-093.jpg alt="page 93"></p><p>-机构运动时出现传动角γ = 0〫
+的位置
+-死点位置时从动件卡死或运动不确定
+机构死点
+B1
+C1
+B2
+C2
+4
+A
+B
+C
+D
+2
+3
+1
+P-
+v-
+-=00
+P
+v
+-=00</p><p><img src=/assets/review/mechanical/motion/extracted/image-094.jpg alt="page 94"></p><p>机构死点
+-机构运动时出现传动角γ = 0〫
+的位置
+-死点位置时从动件卡死或运动不确定
+B
+A
+C
+B1
+C１
+-=00
+C2
+B2
+-=00</p><p><img src=/assets/review/mechanical/motion/extracted/image-095.jpg alt="page 95"></p><p>机构死点
+A
+B
+C
+D</p><p><img src=/assets/review/mechanical/motion/extracted/image-096.jpg alt="page 96"></p><p>机构死点</p><p><img src=/assets/review/mechanical/motion/extracted/image-097.jpg alt="page 97"></p><p>机构死点
+G
+G’
+E
+F
+E’
+F’</p><p><img src=/assets/review/mechanical/motion/extracted/image-098.jpg alt="page 98"></p><p>机构死点</p><p><img src=/assets/review/mechanical/motion/extracted/image-099.jpg alt="page 99"></p><p>机构死点</p><p><img src=/assets/review/mechanical/motion/extracted/image-100.jpg alt="page 100"></p><p><img src=/assets/review/mechanical/motion/extracted/image-101.jpg alt="page 101"></p><div class=giscus-container><div class=giscus-thread></div></div><noscript><p class=giscus-loading>评论需要启用 JavaScript 才会显示。</p></noscript><p><small>Powered by Hugo and <a href=https://github.com/yaoyao-liu/minimal-light target=_blank rel=noopener>Minimal Light</a> theme.</small></p></div></main></div><p class=site-today-visitors id=site-today-visitors hidden title=今日访客数（每天更新）>今日访客 · <span id=site-today-count>—</span></p><button class=back-to-top id=back-to-top type=button aria-label=返回顶部 title=返回顶部>
+<svg class="back-to-top__icon" viewBox="0 0 384 512" aria-hidden="true"><path d="M214.6 41.4c-12.5-12.5-32.8-12.5-45.3.0l-160 160c-12.5 12.5-12.5 32.8.0 45.3s32.8 12.5 45.3.0L160 141.2V448c0 17.7 14.3 32 32 32s32-14.3 32-32V141.2l105.4 105.4c12.5 12.5 32.8 12.5 45.3.0s12.5-32.8.0-45.3l-160-160z"/></svg>
+</button>
+<script src=/assets/js/note/partials.js></script><script src=/assets/js/note/page-runtime.js></script><script type=module src=https://static.cloudflareinsights.com/beacon.min.js data-cf-beacon='{"token": "d10790173daa467db1d27421ab5bb429"}'></script></body></html>

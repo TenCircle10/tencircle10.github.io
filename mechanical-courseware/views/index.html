@@ -1,0 +1,817 @@
+<!doctype html><html lang=zh-CN data-math=true><head><meta charset=utf-8><meta http-equiv=X-UA-Compatible content="IE=edge"><meta name=viewport content="width=device-width,initial-scale=1"><title>视图 | TenCircle10 的主页</title><meta name=description content="三面投影体系与三视图、可见轮廓线与尺寸表达"><link rel=canonical href=https://tencircle10.github.io/mechanical-courseware/views/><link rel=icon media=(prefers-color-scheme:dark) href=/assets/img/favicon-dark.png type=image/png><link rel=icon media=(prefers-color-scheme:light) href=/assets/img/favicon.png type=image/png><script src=/assets/js/favicon-switcher.js type=application/javascript></script><script src=/assets/js/note/head.js></script><script id=MathJax-script async src=https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js></script><link rel=stylesheet href=/assets/css/obsidian-callouts.css><link rel=stylesheet href=https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.18.2/tocbot.css><script src=https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.18.2/tocbot.min.js defer></script><style>:root{--bg:#f5f8f5;--sidebar:#ffffff;--card:#ffffff;--text:#23302a;--muted:#6b7d73;--faint:#9aaba1;--accent:#2f855a;--accent-2:#48bb78;--soft:#eef7f0;--border:#e3ebe5;--shadow:0 6px 24px rgba(47,133,90,.08);--code-bg:#f2f6f3;--ease-out:cubic-bezier(.23,1,.32,1)}html[data-theme=dark]{--bg:#121613;--sidebar:#1a1f1b;--card:#1c221d;--text:#e3ece5;--muted:#9db0a4;--faint:#6f8277;--accent:#68d391;--accent-2:#48bb78;--soft:#1b2b20;--border:#2b352e;--shadow:0 6px 24px rgba(0,0,0,.3);--code-bg:#161d18}@media(prefers-color-scheme:dark){html:not([data-theme=light]){--bg:#121613;--sidebar:#1a1f1b;--card:#1c221d;--text:#e3ece5;--muted:#9db0a4;--faint:#6f8277;--accent:#68d391;--accent-2:#48bb78;--soft:#1b2b20;--border:#2b352e;--shadow:0 6px 24px rgba(0,0,0,.3);--code-bg:#161d18}}*{box-sizing:border-box}html{scroll-behavior:smooth}html,body{transform:none!important;filter:none!important;perspective:none!important;will-change:auto!important}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,segoe ui,pingfang sc,hiragino sans gb,microsoft yahei,sans-serif;font-size:16px;line-height:1.8;-webkit-font-smoothing:antialiased}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}h2,h3,h4,h5{scroll-margin-top:96px}img{max-width:100%;border-radius:10px}mjx-container[display=true]{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:4px 0}.note-nav{position:sticky;top:0;z-index:100;height:62px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 clamp(16px,4vw,40px);background:var(--sidebar);border-bottom:1px solid var(--border)}.note-nav-left{display:flex;align-items:center;gap:12px;min-width:0}.note-nav-home{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;flex:none}.note-nav-home:hover{text-decoration:none}.note-nav-home:not([href]){cursor:default}.note-nav-home:not([href]) .note-nav-name{color:var(--text)}.note-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--soft);display:block}.note-nav-name{font-size:.92rem;font-weight:600;color:var(--accent);transition:color .18s}.note-nav-home:hover .note-nav-name{color:var(--accent-2)}.note-nav-title{flex:1;min-width:0;text-align:center;font-size:.95rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.note-back-btn{display:inline-flex;align-items:center;gap:6px;flex:none;padding:6px 11px;font-size:.78rem;color:var(--muted);background:var(--soft);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:color .18s,border-color .18s}.note-back-btn[hidden]{display:none}.note-back-btn:hover{color:var(--accent);border-color:var(--accent);text-decoration:none}.note-back-btn__arrow{width:7px;height:7px;border-left:1.8px solid;border-bottom:1.8px solid;transform:rotate(45deg);margin-top:-2px}.note-topbar{position:fixed;right:18px;top:14px;z-index:110}.theme-toggle{width:36px;height:36px;display:grid;place-items:center;cursor:pointer;background:var(--sidebar);color:var(--muted);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);transition:color .18s,border-color .18s}.theme-toggle:hover{color:var(--accent);border-color:var(--accent)}.theme-toggle:active{transform:scale(.94)}.theme-toggle__icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.theme-toggle__icon--sun{display:block}.theme-toggle__icon--moon{display:none}html[data-theme=dark] .theme-toggle__icon--sun{display:none}html[data-theme=dark] .theme-toggle__icon--moon{display:block}@media(prefers-color-scheme:dark){html:not([data-theme=light]) .theme-toggle__icon--sun{display:none}html:not([data-theme=light]) .theme-toggle__icon--moon{display:block}}.note-container{display:flex;align-items:flex-start;gap:32px;max-width:1180px;margin:0 auto;padding:0 20px}.note-container.no-toc{max-width:900px;justify-content:center}.note-main{flex:auto;min-width:0;max-width:860px;padding:32px 20px 72px;position:relative}.note-loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:30;min-height:180px;pointer-events:none}.loader-balls-wrapper{position:relative;width:120px;height:40px}.loader-balls-circle{position:absolute;top:0;width:14px;height:14px;border-radius:50%;background:var(--accent);opacity:.85;animation:note-ball 1s ease-in-out infinite alternate}.loader-balls-circle:nth-child(1){left:4px;animation-delay:0s}.loader-balls-circle:nth-child(2){left:53px;animation-delay:.18s}.loader-balls-circle:nth-child(3){left:102px;animation-delay:.36s}.loader-balls-shadow{position:absolute;bottom:0;width:14px;height:3px;border-radius:50%;background:var(--accent);opacity:.22;animation:note-shadow 1s ease-in-out infinite alternate}.loader-balls-shadow:nth-child(4){left:4px;animation-delay:0s}.loader-balls-shadow:nth-child(5){left:53px;animation-delay:.18s}.loader-balls-shadow:nth-child(6){left:102px;animation-delay:.36s}@keyframes note-ball{from{transform:translateY(0);opacity:.55}to{transform:translateY(-14px);opacity:.95}}@keyframes note-shadow{from{transform:scaleX(1);opacity:.22}to{transform:scaleX(.6);opacity:.12}}.note-main-content{opacity:0;visibility:hidden}.note-main-content.is-ready{opacity:1;visibility:visible;transition:opacity .25s var(--ease-out)}.note-main-content h1,.note-main-content h2,.note-main-content h3,.note-main-content h4{color:var(--text);font-weight:650;line-height:1.4;margin:2em 0 .7em}.note-main-content h1{font-size:1.7rem;margin-top:.4em}.note-main-content h2{font-size:1.32rem;padding-bottom:8px;border-bottom:1px solid var(--border)}.note-main-content h2::before{content:"";display:inline-block;width:3px;height:1em;vertical-align:-2px;background:var(--accent);border-radius:2px;margin-right:10px}.note-main-content h3{font-size:1.1rem}.note-main-content h4{font-size:1rem;color:var(--muted)}.note-main-content p{margin:1em 0}.note-main-content ul,.note-main-content ol{padding-left:1.6em;margin:1em 0}.note-main-content li{margin:.35em 0}.note-main-content blockquote{margin:1.2em 0;padding:10px 16px;border-left:3px solid var(--accent);background:var(--soft);border-radius:0 8px 8px 0;color:var(--muted)}.note-main-content code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;padding:2px 5px;border-radius:5px;background:var(--code-bg);border:1px solid var(--border)}.note-main-content pre{padding:16px 18px;border-radius:10px;overflow-x:auto;background:var(--code-bg);border:1px solid var(--border);line-height:1.6}.note-main-content pre code{padding:0;border:0;background:0 0}.note-main-content table{border-collapse:collapse;width:100%;margin:1.2em 0;font-size:.94rem}.note-main-content th,.note-main-content td{border:1px solid var(--border);padding:8px 12px;text-align:left}.note-main-content th{background:var(--soft);font-weight:600}.note-main-content hr{border:0;border-top:1px solid var(--border);margin:2em 0}.note-title{font-size:1.5rem;font-weight:650;margin:.5em 0 1em}.callout-grid{display:grid;grid-template-rows:0fr}details.callout[open]>.callout-grid{grid-template-rows:1fr}.callout-grid>.callout-content{min-height:0;overflow:hidden}.giscus-container{margin-top:48px;padding-top:24px;border-top:1px solid var(--border)}.giscus-loading{font-size:.82rem;color:var(--faint);text-align:center}.site-today-visitors{text-align:center;color:var(--muted);font-size:.72rem;margin:18px auto 6px;opacity:.75}.toc-sidebar{flex:0 0 250px;width:250px;position:sticky;top:90px;max-height:calc(100vh - 110px);overflow-y:auto;padding:4px 0 24px;scrollbar-width:thin;background:0 0}.toc-sidebar.is-empty{display:none}.toc-title{font-size:.78rem;font-weight:700;letter-spacing:.12em;color:var(--accent);margin-bottom:10px;padding-left:12px}.toc-list,.js-toc .toc-list{list-style:none;margin:0;padding-left:0}.js-toc .toc-list .toc-list{padding-left:14px}.toc-link,.js-toc .toc-link{display:block;padding:6px 10px 6px 12px;color:var(--muted)!important;font-size:.86rem;line-height:1.5;text-decoration:none!important;border-left:2px solid transparent;border-radius:0 8px 8px 0;transition:color .2s,border-color .2s,background-color .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.toc-link:hover{color:var(--accent)!important;background:var(--soft)}.toc-link.is-active-link,.js-toc .toc-link.is-active-link{color:var(--accent)!important;border-left-color:var(--accent);background:var(--soft);font-weight:600}.js-toc .toc-link .toc-text,.js-toc .toc-link>span{display:inline}.js-toc .toc-number{display:none}.back-to-top,.toc-mobile-btn{position:fixed!important;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.back-to-top.is-fixed-fallback,.toc-mobile-btn.is-fixed-fallback{position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;z-index:9999!important;transition:none!important;will-change:transform}.back-to-top{right:22px;bottom:22px;z-index:90;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;border-radius:12px;color:var(--accent);background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);opacity:0;visibility:hidden;transform:translate3d(0,12px,0);transition:opacity .2s,transform .2s,visibility .2s,border-color .18s}.back-to-top.is-visible{opacity:1;visibility:visible;transform:translate3d(0,0,0)}.back-to-top:hover{border-color:var(--accent);transform:translate3d(0,-2px,0)}.back-to-top__icon{width:18px;height:18px;fill:currentColor}.toc-mobile-btn,.toc-overlay{display:none}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.note-main-content.is-ready{transition:none}.loader-balls-circle,.loader-balls-shadow{animation:none}.back-to-top{transition:none}}@media screen and (max-width:900px){.note-container{display:block;max-width:100%;padding:0}.note-main{padding:24px 20px 64px}.note-nav-title{text-align:left}.note-topbar{right:12px;top:13px}.toc-mobile-btn{display:grid;place-items:center;right:20px;bottom:80px;z-index:95;width:44px;height:44px;border-radius:12px;cursor:pointer;color:var(--accent);background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);transform:translate3d(0,0,0)}.toc-mobile-btn.is-empty{display:none}.toc-overlay{display:block;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}.toc-overlay.is-open{opacity:1;visibility:visible}.toc-sidebar{display:block;position:fixed;top:0;right:0;left:auto;width:280px;max-width:82vw;height:100vh;max-height:100vh;padding:24px 16px 40px;background:var(--sidebar);box-shadow:-4px 0 24px rgba(0,0,0,.14);z-index:10001;overflow-y:auto;transform:translateX(100%);visibility:hidden;transition:transform .25s var(--ease-out),visibility .25s var(--ease-out)}.toc-sidebar.is-open{transform:translateX(0);visibility:visible}.toc-sidebar.is-empty{display:none}}@media screen and (max-width:600px){.note-nav{padding:0 14px;gap:8px}.note-nav-name{display:none}.note-back-btn__text{display:none}.note-main{padding:20px 16px 60px}.note-main-content h2{font-size:1.18rem}}</style></head><body><div class=note-topbar><button class=theme-toggle data-theme-toggle type=button aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
+<svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.7v2.1m0 14.4v2.1M2.7 12h2.1m14.4.0h2.1M5.45 5.45l1.5 1.5m10.1 10.1 1.5 1.5m0-13.1-1.5 1.5M6.95 17.05l-1.5 1.5"/></svg>
+<svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 14.7a8.5 8.5.0 01-11-11 8.5 8.5.0 1011 11z"/></svg></button></div><nav class=note-nav><div class=note-nav-left><a class=note-nav-home aria-disabled=true><img class=note-avatar src=/assets/img/szy.jpg alt=avatar>
+<span class=note-nav-name>TenCircle10</span></a></div><div class=note-nav-title>视图</div></nav><button class=toc-mobile-btn id=toc-mobile-btn type=button aria-label=打开目录 aria-controls=toc-sidebar aria-expanded=false>
+<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button><div class=toc-overlay id=toc-overlay aria-hidden=true></div><div class=note-container><aside class=toc-sidebar id=toc-sidebar aria-label=文章目录><div class=toc-title>目录</div><div class="js-toc toc-list"></div></aside><main class=note-main><div id=page-loader class=note-loader role=status aria-label=公式渲染中><div class=loader-balls-wrapper><div class=loader-balls-circle></div><div class=loader-balls-circle></div><div class=loader-balls-circle></div><div class=loader-balls-shadow></div><div class=loader-balls-shadow></div><div class=loader-balls-shadow></div></div></div><div class=note-main-content id=note-content><noscript><style>.note-main-content{opacity:1!important;visibility:visible!important}#page-loader{display:none!important}</style></noscript><blockquote><p><strong>来源标注</strong>：机械工程基础课程课件，本站按原页转换为图文版，内容未改动；请与课程教材和课堂讲授核对。</p></blockquote><p>@ 视图</p><p><img src=/assets/review/mechanical/views/extracted/image-001.jpg alt="page 1"></p><p>视图
+V
+➢视图：形体的正投影图
+➢在三面投影体系中可得到物体的三个视图，其中V
+投影称为主视图，H投影称为俯视图，W投影称为左
+视图。
+➢规定可见轮廓线用粗实线表示，不可见轮廓线用细
+虚线绘制；不画投影轴和视图间的投影连线。
+➢三视图间的投影规律：长对正、高平齐、宽相等</p><p><img src=/assets/review/mechanical/views/extracted/image-002.jpg alt="page 2"></p><p>视图
+◼基本视图
+◼剖视图
+◼断面图
+◼第三角投影
+◼尺寸
+V</p><p><img src=/assets/review/mechanical/views/extracted/image-003.jpg alt="page 3"></p><p>◼基本视图</p><p><img src=/assets/review/mechanical/views/extracted/image-004.jpg alt="page 4"></p><p>基本视图
+• 右视图
+• 主视图
+• 俯视图
+• 左视图
+• 后视图
+• 仰视图
+从右向左投射
+从下向上投射
+从后向前投射
+V</p><p><img src=/assets/review/mechanical/views/extracted/image-005.jpg alt="page 5"></p><p>基本视图
+主视
+俯视
+仰视</p><p><img src=/assets/review/mechanical/views/extracted/image-006.jpg alt="page 6"></p><p>基本视图
+长
+高
+上
+下
+左
+右
+前
+后
+右
+左
+度量对应关系：仍遵守“三等”规律：长对正、高平齐、宽相等
+方位对应关系：除后视图外，靠近主视图的一边是物体的后面，远离主视图的一边是物体的前面
+主视
+俯视
+仰视
+左视
+右视
+后视
+长
+主视图投影
+左视图投影
+俯视图投影
+右视图投影
+仰视图投影
+后视图投影</p><p><img src=/assets/review/mechanical/views/extracted/image-007.jpg alt="page 7"></p><p>基本视图
+➢主视图是最重要的视图，应当先选择主视图。选择主
+视图时一般应先考虑形体的放置方式，再考虑所选用
+的投射方向；
+➢放置方式：形体应当按照自然稳定且画图简便的位置
+放置，一般将较大的平面作为底面；
+➢投射方向：选择能反映形状特征及各部分相互关系最
+多的方向为主视图的投射方向，应使形体的可见性最
+好，也就是使三个视图中虚线（不可见轮廓）最少。
+主视图投影
+左视图投影
+俯视图投影
+右视图投影
+仰视图投影
+后视图投影</p><p><img src=/assets/review/mechanical/views/extracted/image-008.jpg alt="page 8"></p><p>基本视图
+C
+A
+B
+D
+(A) (B)
+(C) (D)
+轴承座模型组合体</p><p><img src=/assets/review/mechanical/views/extracted/image-009.jpg alt="page 9"></p><p>向视图
+➢向视图是通过在主视图或其他视图上指示投影方向而获得的视图
+➢向视图是基本视图的另一种表现形式，它们的主要差别在于视图的配置发生了
+变化，即向视图是可以自由配置的视图，
+✓在向视图的上方标注字母，在相应视图附近用箭头指明投射方向，并标注相同的字母
+✓表示投射方向的箭头尽可能配置在主视图上，只是表示后视投射方向的箭头才配置在其它视图上</p><p><img src=/assets/review/mechanical/views/extracted/image-010.jpg alt="page 10"></p><p>向视图
+左视图
+主视图
+俯视图
+右视图
+后视图
+仰视图
+A
+A
+B
+B
+C
+C</p><p><img src=/assets/review/mechanical/views/extracted/image-011.jpg alt="page 11"></p><p>局部视图
+局部视图是将物体的某一部分向基本投影面投射所得的视图，常用于仅有某局部结
+构形状需要表达
+A
+B
+◼用带字母的箭头指明要表达
+的部位和投射方向，并注明
+视图名称。
+◼局部视图的范围用波浪线表
+示。当表示的局部结构是完
+整的且外轮廓封闭时，波浪
+线可省略。
+◼局部视图可按基本视图的配
+置形式配置(这时不需标注)，
+也可按向视图的配置形式配
+置并标注。</p><p><img src=/assets/review/mechanical/views/extracted/image-012.jpg alt="page 12"></p><p>局部视图
+A
+A</p><p><img src=/assets/review/mechanical/views/extracted/image-013.jpg alt="page 13"></p><p>斜视图
+15
+◼增设一个与倾斜表面平行的辅助
+投影面
+◼将倾斜部分向辅助投影面投射
+V
+H
+A
+斜视图是物体向不平行于基本投影面的平面投射所得的视图</p><p><img src=/assets/review/mechanical/views/extracted/image-014.jpg alt="page 14"></p><p>斜视图
+16
+A
+A
+A
+◼斜视图的断裂边界用波浪线或双折线表示
+◼斜视图通常按投射方向配置和标注
+◼允许将斜视图旋转配置，但需在斜视图上方注明（文字靠近箭头）</p><p><img src=/assets/review/mechanical/views/extracted/image-015.jpg alt="page 15"></p><p>斜视图
+17</p><p><img src=/assets/review/mechanical/views/extracted/image-016.jpg alt="page 16"></p><p>斜视图
+18
+◼字母标在旋转箭头方向所指侧，如标注角度紧跟在字母后面</p><p><img src=/assets/review/mechanical/views/extracted/image-017.jpg alt="page 17"></p><p>◼剖视图
+19</p><p><img src=/assets/review/mechanical/views/extracted/image-018.jpg alt="page 18"></p><p>剖视图
+20
+如何表达机件的内部形状？</p><p><img src=/assets/review/mechanical/views/extracted/image-019.jpg alt="page 19"></p><p>剖视图
+21
+✓假想用一剖切面将机件剖开，
+移去剖切面和观察者之间的部
+分，将其余部分向投影面投射，
+并在剖面区域内画上剖面符号。</p><p><img src=/assets/review/mechanical/views/extracted/image-020.jpg alt="page 20"></p><p>剖视图
+22
+◆确定剖切面的位置
+◆想象哪部分移走了？剖
+面区域的形状？哪些部
+分投射时可看到？
+◆在剖面区域内画上剖面
+符号</p><p><img src=/assets/review/mechanical/views/extracted/image-021.jpg alt="page 21"></p><p>剖视图
+23
+A
+A －A
+A
+✓剖切符号 表示剖切面起、迄
+和转折位置（用粗短画表示）
+及投射方向（用箭头表示）
+✓剖视图的名称: 一般应在剖视图的上方用大写拉丁字母标出剖视图的名称“╳—╳”。
+字母必须水平书写
+✓剖切线 指示剖切面的（细点画
+线），一般情况下可省略</p><p><img src=/assets/review/mechanical/views/extracted/image-022.jpg alt="page 22"></p><p>剖视图
+24
+✓部分剖切结构：应用剖切线连接剖切符号，剖切面可位于零件实体之外
+（实体之外不画剖切线）</p><p><img src=/assets/review/mechanical/views/extracted/image-023.jpg alt="page 23"></p><p>剖视图
+25
+✓为使剖视图反映真形，剖切平面一般应平行于某一对应的投影面，并通过机
+件的对称面或孔的轴线。</p><p><img src=/assets/review/mechanical/views/extracted/image-024.jpg alt="page 24"></p><p>剖视图
+26
+✓剖视图按基本视图关系配置，中
+间又无其它图形隔开时，可省略
+箭头
+✓当单一剖切面通过机件的对称（或
+基本对称）平面，且剖视图按基本
+视图关系配置时，可不标注</p><p><img src=/assets/review/mechanical/views/extracted/image-025.jpg alt="page 25"></p><p>剖视图
+27
+✓在剖视图上已经表达清楚的结构，
+在其它视图上此部分结构的投影为
+虚线时，其虚线省略不画
+✓在剖视图中一般不画虚线，若增
+加少量虚线能减少视图数量时，
+才画出必要的虚线</p><p><img src=/assets/review/mechanical/views/extracted/image-026.jpg alt="page 26"></p><p>剖视图
+28
+✓剖面符号 在剖面区域应画出相应的剖面线。当不需要在剖面区域中表示材料的类别
+时，可采用通用剖面线来表示。
+金属材料（已有规定剖面符号除外）
+木质胶合板
+线圈绕组元件
+基础周围的泥土
+转子、电枢、变压器和电抗器等迭钢片
+混凝土
+非金属片材料
+钢筋混凝土
+型沙、填沙、粉末冶金、砂轮、陶瓷刀
+片、硬质合金刀片等
+砖
+玻璃及供观察用的其他透明材料
+格网
+（筛网过滤网等）
+木材
+纵剖面
+液体
+横剖面
+剖面线倾斜45度或
+135度</p><p><img src=/assets/review/mechanical/views/extracted/image-027.jpg alt="page 27"></p><p>剖视图
+29
+✓同一个零件各个剖视图剖面线方向应一致</p><p><img src=/assets/review/mechanical/views/extracted/image-028.jpg alt="page 28"></p><p>剖视图
+30
+✓当图形的主要轮廓线与水平线成45º时，则图形中的剖面线可改为与水
+平线成30º或60º画出，但其倾斜方向和间隔仍应与其它图形保持一致。</p><p><img src=/assets/review/mechanical/views/extracted/image-029.jpg alt="page 29"></p><p>剖视图
+31
+✓由于剖切是假想的，因此，当机件的某一视图画成剖视图后，其它视图
+仍按完整的物体画出。</p><p><img src=/assets/review/mechanical/views/extracted/image-030.jpg alt="page 30"></p><p>剖视图
+32
+✓不要漏画剖切平面后的可见轮廓线。</p><p><img src=/assets/review/mechanical/views/extracted/image-031.jpg alt="page 31"></p><p>剖视图
+33</p><p><img src=/assets/review/mechanical/views/extracted/image-032.jpg alt="page 32"></p><p>全剖视图
+34
+用剖切面完全地剖开物体所得的剖视图。
+✓外形较简单
+✓内形较复杂
+✓图形不对称
+A
+A－A
+A</p><p><img src=/assets/review/mechanical/views/extracted/image-033.jpg alt="page 33"></p><p>全剖视图
+35
+用剖切面完全地剖开物体所得的剖视图。
+✓外形较简单
+✓内形较复杂
+✓图形不对称</p><p><img src=/assets/review/mechanical/views/extracted/image-034.jpg alt="page 34"></p><p>半剖视图
+36
+当物体具有对称平面时，在垂直于对称平面的投影面上的投影所得的图形，可以对
+称中心线为分界，一半画成剖视图以表达内形，另一半画成视图以表达外形，称为
+半剖视图
+✓内、外形都需要表达
+✓形状对称或基本对称</p><p><img src=/assets/review/mechanical/views/extracted/image-035.jpg alt="page 35"></p><p>半剖视图
+37
+不能表达外形
+不能表达内部</p><p><img src=/assets/review/mechanical/views/extracted/image-036.jpg alt="page 36"></p><p>半剖视图
+38
+A-A
+A
+A
+B-B
+B
+B</p><p><img src=/assets/review/mechanical/views/extracted/image-037.jpg alt="page 37"></p><p>半剖视图
+39
+✓当机件的形状接近于对称，且不对称部分已在其它图形表达清楚时，
+也可采用半剖视图。
+A
+A-A
+A</p><p><img src=/assets/review/mechanical/views/extracted/image-038.jpg alt="page 38"></p><p>半剖视图
+40
+C C
+不画粗实线
+不画虚线
+不标互相垂直的剖切平面
+不能用半剖视图
+不能用半剖视图
+B B
+C
+C
+C
+B
+B
+B
+C
+C
+B B
+C C
+B
+B</p><p><img src=/assets/review/mechanical/views/extracted/image-039.jpg alt="page 39"></p><p>半剖视图
+41
+A
+A
+B-B
+B
+B
+A-A
+✓标注机件的内形尺寸时，由于一半是视图（未被剖出），其尺寸
+线末端仅画一个箭头。</p><p><img src=/assets/review/mechanical/views/extracted/image-040.jpg alt="page 40"></p><p>局部剖视图
+42
+用剖切面局部地剖开机件所得到的剖视图，通常用波浪线表示剖切范围。
+✓内、外形状都比较复杂
+✓形状不对称</p><p><img src=/assets/review/mechanical/views/extracted/image-041.jpg alt="page 41"></p><p>局部剖视图
+43
+✓只有局部内形需要剖切表示，而又不宜采用全剖视或半剖视时</p><p><img src=/assets/review/mechanical/views/extracted/image-042.jpg alt="page 42"></p><p>局部剖视图
+44
+✓可用双折线代替波浪线
+B
+B
+A－A</p><p><img src=/assets/review/mechanical/views/extracted/image-043.jpg alt="page 43"></p><p>局部剖视图
+45
+✓当被剖结构为回转体时，允许将其中心线作局部剖的分界线
+✓在一个视图中，局部剖的数量不宜过多</p><p><img src=/assets/review/mechanical/views/extracted/image-044.jpg alt="page 44"></p><p>局部剖视图
+46
+局部剖视图一般不标注</p><p><img src=/assets/review/mechanical/views/extracted/image-045.jpg alt="page 45"></p><p>局部剖视图
+47
+✓波浪线应画在机件的实体部分，若遇孔、槽时，波浪线必须断开</p><p><img src=/assets/review/mechanical/views/extracted/image-046.jpg alt="page 46"></p><p>局部剖视图
+48
+✓波浪线不能超出视图的外形轮廓线</p><p><img src=/assets/review/mechanical/views/extracted/image-047.jpg alt="page 47"></p><p>局部剖视图
+49
+✓波浪线不能与图形上的其它图线重合或画在它们的延长线位置上</p><p><img src=/assets/review/mechanical/views/extracted/image-048.jpg alt="page 48"></p><p>局部剖视图
+50
+✓当对称机件的轮廓线与中心线重合时，不能用半剖视图，而应采用
+局部剖视图</p><p><img src=/assets/review/mechanical/views/extracted/image-049.jpg alt="page 49"></p><p>局部剖视图
+51
+✓当不对称物体的内、外部形状都需要表达，常采用局部剖视图</p><p><img src=/assets/review/mechanical/views/extracted/image-050.jpg alt="page 50"></p><p>局部剖视图
+52</p><p><img src=/assets/review/mechanical/views/extracted/image-051.jpg alt="page 51"></p><p>正剖视
+53
+◼用一个剖切平面或柱面剖开机件
+✓平行于某一基本投影面的剖切平面，称为正剖切平面
+全剖视图
+半剖视图
+局部剖视图</p><p><img src=/assets/review/mechanical/views/extracted/image-052.jpg alt="page 52"></p><p>斜剖视图
+54
+A-A
+A-A
+A-A
+A
+A
+B
+B
+B-B
+✓用一个不平行于任何基本投影面的剖切平面剖开物体
+✓采用斜剖画剖视图时，标注不能省略。剖视图最好配置在箭头所指的方向，并符合投影关系，但
+也允许放置在其他位置。在不致于引起误解时允许旋转配置，但必须在剖视图上方标注出旋转符号及
+剖视图名称</p><p><img src=/assets/review/mechanical/views/extracted/image-053.jpg alt="page 53"></p><p>斜剖视图
+55</p><p><img src=/assets/review/mechanical/views/extracted/image-054.jpg alt="page 54"></p><p>阶梯剖
+56
+◼用几个平行的剖切平面剖开机件
+✓当机件上的孔槽及空腔等内部结构不在同一平面内时
+✓所得剖视图应看作是一个完整的图形，不能画出各剖切平面的分界线
+✓阶梯剖视图必须进行标注
+A
+A
+A
+A
+A－A
+B
+B
+A
+A</p><p><img src=/assets/review/mechanical/views/extracted/image-055.jpg alt="page 55"></p><p>阶梯剖
+57
+✓两剖切平面的转折处不应与图上的轮廓线重合
+✓在剖视图上不应在转折处画线
+A
+A
+A
+A
+A－A
+B
+B
+×
+A
+A
+×</p><p><img src=/assets/review/mechanical/views/extracted/image-056.jpg alt="page 56"></p><p>阶梯剖
+58
+✓在剖视图内不能出现不完整要素
+A－A
+A
+A
+A
+A
+A－A
+A
+A
+A
+A</p><p><img src=/assets/review/mechanical/views/extracted/image-057.jpg alt="page 57"></p><p>阶梯剖
+59
+✓几个剖视面转折处应互相垂直
+A
+A
+A
+A
+A
+A
+A-A
+X
+X</p><p><img src=/assets/review/mechanical/views/extracted/image-058.jpg alt="page 58"></p><p>阶梯剖
+60
+✓当两个要素在图形上有公共对称中心线或轴线时，可 以对称中心线或
+轴线为界各画一半
+A
+A
+A
+A
+A－A
+A
+A
+A
+A
+A-A</p><p><img src=/assets/review/mechanical/views/extracted/image-059.jpg alt="page 59"></p><p>旋转剖
+61
+◼用两个相交的剖切平面（其交线垂直于某一基本投影面）剖开机件
+✓当机件的内部结构形状用一个剖切平面剖切不能表达完全，且机件又具有
+回转轴时</p><p><img src=/assets/review/mechanical/views/extracted/image-060.jpg alt="page 60"></p><p>旋转剖
+62
+✓两剖切面的交线一般应与机件的轴线重合
+✓旋转剖视图必须进行标注
+A
+A
+A
+A－A
+A</p><p><img src=/assets/review/mechanical/views/extracted/image-061.jpg alt="page 61"></p><p>旋转剖
+63
+✓应按“先剖切后旋转”的方法绘制剖视图
+A－A
+A－A
+A
+A
+A</p><p><img src=/assets/review/mechanical/views/extracted/image-062.jpg alt="page 62"></p><p>旋转剖
+64
+✓剖切平面对筋板的纵向剖切，不画剖面线，对筋板的横向剖切，要
+画剖面线
+A
+A-A
+A
+A</p><p><img src=/assets/review/mechanical/views/extracted/image-063.jpg alt="page 63"></p><p>旋转剖
+65
+✓位于剖切平面后且与所表达的结构关系不甚密切的结构，或一起旋
+转容易引起误解的结构，一般仍按原来的位置投射
+A
+油孔
+A
+A
+A－A</p><p><img src=/assets/review/mechanical/views/extracted/image-064.jpg alt="page 64"></p><p>旋转剖
+66
+✓位于剖切平面后，与被切结构有直接联系且密切相关的结构，或不一
+起旋转难以表达的结构，应“先旋转后投射”
+螺孔
+A
+A
+A
+A－A</p><p><img src=/assets/review/mechanical/views/extracted/image-065.jpg alt="page 65"></p><p>旋转剖
+67
+✓当剖切后产生不完整要素时，该部分按不剖绘制
+A－A
+A
+A
+A
+A－A
+A
+A
+A</p><p><img src=/assets/review/mechanical/views/extracted/image-066.jpg alt="page 66"></p><p>复合剖
+68
+◼用几个相交的剖切平面剖开机件</p><p><img src=/assets/review/mechanical/views/extracted/image-067.jpg alt="page 67"></p><p>复合剖
+69
+✓复合剖=旋转剖+阶梯剖
+✓复合剖视图必须进行标注
+A
+A
+A
+A
+A-A
+A</p><p><img src=/assets/review/mechanical/views/extracted/image-068.jpg alt="page 68"></p><p>复合剖
+70
+A-A展开
+A
+A
+A
+A
+复合剖 = 几个旋转剖</p><p><img src=/assets/review/mechanical/views/extracted/image-069.jpg alt="page 69"></p><p>◼断面图
+71</p><p><img src=/assets/review/mechanical/views/extracted/image-070.jpg alt="page 70"></p><p>断面图
+72
+✓假想用剖切面将物体的某处切断，只画出该剖切面与物体接触部分
+（剖面区域）的图形
+断面图
+剖视图
+➢断面图是面的投影，仅画出断面的形状；
+➢剖视图是体的投影，要将剖切面之后结构的投影画出</p><p><img src=/assets/review/mechanical/views/extracted/image-071.jpg alt="page 71"></p><p>移出断面图
+73
+✓画在视图之外，轮廓线用粗实线绘制
+✓配置在剖切线的延长线上或其他适当的位置</p><p><img src=/assets/review/mechanical/views/extracted/image-072.jpg alt="page 72"></p><p>移出断面图
+74
+✓断面图的标注内容和剖视图标注基本相同
+✓配置在剖切符号延长线上的不对称的移出断面，或按投影关系配置的对称的
+移出断面，可省略字母
+✓配置在其他位置的对称的移出断面图，可省略箭头
+A
+A
+A－A</p><p><img src=/assets/review/mechanical/views/extracted/image-073.jpg alt="page 73"></p><p>移出断面图
+75
+✓当剖切平面通过非圆孔，会导致完全分离的两个断面时，这些结构也应
+按剖视画绘制
+B-B
+B-B
+B
+B</p><p><img src=/assets/review/mechanical/views/extracted/image-074.jpg alt="page 74"></p><p>移出断面图
+76
+✓当剖切平面通过由回转面形成的孔或凹坑的轴线时，这些结构按剖视图绘制
+A-A
+A
+A
+B-B
+B
+B</p><p><img src=/assets/review/mechanical/views/extracted/image-075.jpg alt="page 75"></p><p>移出断面图
+77
+✓用两个或多个相交的剖切平面剖切得出的移出断面，中间一般应断开
+✓有时为了得到完整的断面图，也允许中间不断开</p><p><img src=/assets/review/mechanical/views/extracted/image-076.jpg alt="page 76"></p><p>移出断面图
+78
+✓当断面图形对称时，也可画在视图的中断处</p><p><img src=/assets/review/mechanical/views/extracted/image-077.jpg alt="page 77"></p><p>重合断面图
+79
+✓画在视图之内，轮廓线用细实线绘制</p><p><img src=/assets/review/mechanical/views/extracted/image-078.jpg alt="page 78"></p><p>重合断面图
+80
+✓当视图中的轮廓线与断面图的图线重合时，视图中的轮廓线仍应连续画出</p><p><img src=/assets/review/mechanical/views/extracted/image-079.jpg alt="page 79"></p><p>重合断面图
+81
+✓为了得到断面的真实形状，剖切平面一般应垂直于物体上被
+剖切部分的轮廓线</p><p><img src=/assets/review/mechanical/views/extracted/image-080.jpg alt="page 80"></p><p>重合断面图
+82
+✓配置在剖切线上的不对称的重合断面图，可省略字母
+✓对称的重合断面图，可不标注</p><p><img src=/assets/review/mechanical/views/extracted/image-081.jpg alt="page 81"></p><p>视图应用
+83</p><p><img src=/assets/review/mechanical/views/extracted/image-082.jpg alt="page 82"></p><p>视图应用
+84</p><p><img src=/assets/review/mechanical/views/extracted/image-083.jpg alt="page 83"></p><p>视图应用
+85</p><p><img src=/assets/review/mechanical/views/extracted/image-084.jpg alt="page 84"></p><p>视图应用
+86</p><p><img src=/assets/review/mechanical/views/extracted/image-085.jpg alt="page 85"></p><p>◼第三角投影
+87</p><p><img src=/assets/review/mechanical/views/extracted/image-086.jpg alt="page 86"></p><p>第三角画法
+88
+✓三个互相垂直的投影面V、H、W，将W面左侧空间划分为四个区域，按顺序
+分别称为第一角、第二角、第三角、第四角
+✓将物体放在第三角，使投影面处在观察者和物体之间进行投射
+◼中国、英国、德国和俄罗斯等采用第一角投影
+◼美国、日本、新加坡及中国港/台等采用第三角
+投影
+◼ISO国际标准规定：第一角和第三角投影法同等
+有效</p><p><img src=/assets/review/mechanical/views/extracted/image-087.jpg alt="page 87"></p><p>◼尺寸
+96</p><p><img src=/assets/review/mechanical/views/extracted/image-088.jpg alt="page 88"></p><p>尺寸
+97
+◼用特定单位表示长度或角度
+值的数值
+◼用来描述零件几何要素大小、
+方向、位置和其他几何特征
+的数值</p><p><img src=/assets/review/mechanical/views/extracted/image-089.jpg alt="page 89"></p><p>米制尺寸
+98
+✓除非特别注明,毫米是公制体系中
+图纸通常采用的测量单位
+✓当公制尺寸是整数时，小数点和零
+省略
+✓当公制尺寸小于1毫米时，小数点
+前要求有零
+✓当公制尺寸不是整数时，小数点后
+的数值(例如0.x, 0.xx)应规定</p><p><img src=/assets/review/mechanical/views/extracted/image-090.jpg alt="page 90"></p><p>英制尺寸
+99
+✓除非特别注明,英寸是英制体系中
+图纸通常采用的测量单位
+✓当英制尺寸是整数时，小数点和零
+省略
+✓当英制尺寸小于1英寸时，小数点
+前省略零
+✓当英制尺寸不是整数时，小数点后
+的数值(例如0.x, 0.xx)应规定</p><p><img src=/assets/review/mechanical/views/extracted/image-091.jpg alt="page 91"></p><p>形状尺寸
+100
+◼基本几何体</p><p><img src=/assets/review/mechanical/views/extracted/image-092.jpg alt="page 92"></p><p>形状尺寸
+101
+◼基本几何体</p><p><img src=/assets/review/mechanical/views/extracted/image-093.jpg alt="page 93"></p><p>形状尺寸
+102
+◼叠加几何体
+✓分解后各基本体或简单体
+的形状尺寸</p><p><img src=/assets/review/mechanical/views/extracted/image-094.jpg alt="page 94"></p><p>形状尺寸
+103
+◼切割几何体
+✓切割前原始形体及孔、沟
+槽等结构形状的尺寸</p><p><img src=/assets/review/mechanical/views/extracted/image-095.jpg alt="page 95"></p><p>位置尺寸
+104
+◼叠加几何体
+✓确定分解后各基本体或简单
+体之间相对位置的尺寸</p><p><img src=/assets/review/mechanical/views/extracted/image-096.jpg alt="page 96"></p><p>位置尺寸
+105
+◼切割几何体
+✓确定切割面及孔、
+沟槽等结构位置
+的尺寸</p><p><img src=/assets/review/mechanical/views/extracted/image-097.jpg alt="page 97"></p><p>位置尺寸
+106
+基准
+基准
+基准
+基准
+基准
+基准
+基准
+基准
+基准
+◆一组孔的定位尺寸
+◆立方体的定位尺寸
+◆圆柱体的定位尺寸</p><p><img src=/assets/review/mechanical/views/extracted/image-098.jpg alt="page 98"></p><p>组合体尺寸
+107
+✓两相交体各自的尺寸
+✓彼此间的相对位置尺寸
+✓由于交线是自然形成的，所以
+在交线上不标注尺寸</p><p><img src=/assets/review/mechanical/views/extracted/image-099.jpg alt="page 99"></p><p>组合体尺寸
+108
+✓两相交体各自的尺寸
+✓彼此间的相对位置尺寸
+✓由于交线是自然形成的，所以在相贯线上不标注尺寸</p><p><img src=/assets/review/mechanical/views/extracted/image-100.jpg alt="page 100"></p><p>总体尺寸
+109
+✓几何体一般都需要标注
+总体尺寸
+(44)</p><p><img src=/assets/review/mechanical/views/extracted/image-101.jpg alt="page 101"></p><p>总体尺寸
+110
+✓总体尺寸有时可能就是某形体的定形或定位尺寸，这时不再注出
+✓当标注总体尺寸后出现多余尺寸时，需作调整，避免出现尺寸冗余</p><p><img src=/assets/review/mechanical/views/extracted/image-102.jpg alt="page 102"></p><p>总体尺寸
+111
+✓当组合体在某个方向上的端部为回转面时，总体尺寸已由“中心
+距加半径”确定，则该方向上不再标注总体尺寸
+(
+)
+(
+)
+(
+)</p><p><img src=/assets/review/mechanical/views/extracted/image-103.jpg alt="page 103"></p><p>尺寸基准
+112
+设计基准
+加工基准
+设计基准</p><p><img src=/assets/review/mechanical/views/extracted/image-104.jpg alt="page 104"></p><p>尺寸基准
+113
+c
+b
+c
+d
+✓与加工基准一致</p><p><img src=/assets/review/mechanical/views/extracted/image-105.jpg alt="page 105"></p><p>尺寸基准
+114
+✓同一个方向只能有一个非加工面与加工面联系
+A：加工面
+B、C、D：非加工面
+8
+8
+34
+48
+A
+B
+C
+D
+A
+B
+C
+D
+8
+34
+48
+42</p><p><img src=/assets/review/mechanical/views/extracted/image-106.jpg alt="page 106"></p><p>尺寸基准
+115
+✓与测量基准一致
+A
+C
+B
+C</p><p><img src=/assets/review/mechanical/views/extracted/image-107.jpg alt="page 107"></p><p>尺寸基准
+116
+设计基准
+检测基准
+加工基准
+装配基准
+基准统一
+原则</p><p><img src=/assets/review/mechanical/views/extracted/image-108.jpg alt="page 108"></p><p>尺寸基准
+117</p><p><img src=/assets/review/mechanical/views/extracted/image-109.jpg alt="page 109"></p><p>【例】
+118</p><p><img src=/assets/review/mechanical/views/extracted/image-110.jpg alt="page 110"></p><p>尺寸标注
+119
+◼标注正确 应严格遵守相关国家标准的规
+定，尺寸的数值及单位也必须正确。
+◼尺寸完整 能完全确定形体各部分形状大
+小及相对位置的尺寸，不得遗漏，也不得
+重复。
+◼布置清晰 应标注在最能反映物体特征的
+位置上，且排布整齐、便于读图和理解。
+◼标注合理 应满足工程设计和制造工艺的
+要求，尺寸标注基准的合理选择。</p><p><img src=/assets/review/mechanical/views/extracted/image-111.jpg alt="page 111"></p><p>尺寸标注
+120
+◼反映特征</p><p><img src=/assets/review/mechanical/views/extracted/image-112.jpg alt="page 112"></p><p>【例】
+121
+✓尺寸应标注在结构特征明显的地方</p><p><img src=/assets/review/mechanical/views/extracted/image-113.jpg alt="page 113"></p><p>尺寸标注
+122
+◼集中标注</p><p><img src=/assets/review/mechanical/views/extracted/image-114.jpg alt="page 114"></p><p>尺寸标注
+123
+◼排列整齐</p><p><img src=/assets/review/mechanical/views/extracted/image-115.jpg alt="page 115"></p><p>【例】
+124
+✓同一方向尺寸尽量排在一条线上。</p><p><img src=/assets/review/mechanical/views/extracted/image-116.jpg alt="page 116"></p><p>126
+✓相互平行的尺寸，应按大小顺序排列，小尺寸在内，大尺寸在外。
+◼避免交叉
+尺寸标注</p><p><img src=/assets/review/mechanical/views/extracted/image-117.jpg alt="page 117"></p><p>【例】
+127
+✓尺寸数字应尽量标在图形外面。
+4×-
+R
+4×-</p><p><img src=/assets/review/mechanical/views/extracted/image-118.jpg alt="page 118"></p><p>【例】
+128
+✓尺寸数字不能被图样上的任何图线所通过，否则须将图线断开。</p><p><img src=/assets/review/mechanical/views/extracted/image-119.jpg alt="page 119"></p><p>尺寸标注
+129
+◼直径半径</p><p><img src=/assets/review/mechanical/views/extracted/image-120.jpg alt="page 120"></p><h2 id=4->【例】
+130
+✓同心圆柱的直径尺寸，最好注在非圆的视图上。
+4×-
+4×-</h2><ul><li></li><li></li><li></li></ul><p><img src=/assets/review/mechanical/views/extracted/image-121.jpg alt="page 121"></p><p>【例】
+131
+✓半径尺寸标在反映圆弧的视图上。</p><p><img src=/assets/review/mechanical/views/extracted/image-122.jpg alt="page 122"></p><p>【例】
+132
+✓引出线不能在轮廓线处转折。</p><p><img src=/assets/review/mechanical/views/extracted/image-123.jpg alt="page 123"></p><p>尺寸标注
+133
+◼虚线不注</p><p><img src=/assets/review/mechanical/views/extracted/image-124.jpg alt="page 124"></p><p>【例】
+134
+✓尽量避免在虚线上标注尺寸。</p><p><img src=/assets/review/mechanical/views/extracted/image-125.jpg alt="page 125"></p><p>尺寸标注
+135
+◼对称尺寸</p><p><img src=/assets/review/mechanical/views/extracted/image-126.jpg alt="page 126"></p><p>尺寸标注
+136
+◼不能够在交线上直接标注尺寸
+×</p><p><img src=/assets/review/mechanical/views/extracted/image-127.jpg alt="page 127"></p><h2 id=不能够在相贯线上直接标注尺寸>尺寸标注
+137
+◼不能够在相贯线上直接标注尺寸</h2><ul><li></li></ul><h2 id=heading>×
+×</h2><ul><li></li></ul><p>×</p><p><img src=/assets/review/mechanical/views/extracted/image-128.jpg alt="page 128"></p><p>尺寸标注
+138
+◼尺寸冗余</p><p><img src=/assets/review/mechanical/views/extracted/image-129.jpg alt="page 129"></p><p>【例】
+139
+✓尺寸冗余</p><p><img src=/assets/review/mechanical/views/extracted/image-130.jpg alt="page 130"></p><p>尺寸数字方向、位置错误
+尺寸布置错误
+尺寸标注常见错误
+140
+尺寸数字方向、位置错误
+尺寸数字位置错误
+尺寸数字位置错误
+尺寸布置错误
+尺寸文字与轮廓线重叠
+角度尺寸文字应水平书写
+应标注直径
+尺寸数字方向、位置错误</p><p><img src=/assets/review/mechanical/views/extracted/image-131.jpg alt="page 131"></p><p>尺寸标注常见错误
+141</p><p><img src=/assets/review/mechanical/views/extracted/image-132.jpg alt="page 132"></p><p>尺寸标注常见错误
+142
+70
+130
+60
+125
+5
+25
+20
+2XΦ25
+R20
+105
+70
+Ф
+55
+20
+20
+45
+40
+Ф
+110
+应标注圆柱总长
+主要定位尺寸应从基准开始标注
+尺寸文字重叠
+尺寸线应
+避免交叉
+尺寸数字应写
+于尺寸线之上
+尺寸线距离太小
+尺寸界线太长
+尺寸文字重叠
+应标注在非圆视图上
+尺寸线太长
+尺寸界线应
+超出尺寸线
+应标注在特征上
+40</p><p><img src=/assets/review/mechanical/views/extracted/image-133.jpg alt="page 133"></p><p>尺寸标注常见错误
+143
+85
+45
+35
+25
+40
+125
+5
+25
+20
+55
+20
+20
+2X 25
+R20
+105
+70
+Ф
+Ф
+Ф
+Ф
+10
+55
+30
+相贯线不应注尺寸
+过渡线不应注尺寸
+截交线不应注尺寸
+应标注直径
+尺寸线不能与别
+的任何线重合
+尺寸数字
+朝向错误
+尺寸数字、箭
+头大小应一致
+对称尺寸不能
+只标注一半
+尺寸线不应倾斜</p><p><img src=/assets/review/mechanical/views/extracted/image-134.jpg alt="page 134"></p><p>【例】
+144
+组合体视图的尺寸标注。</p><p><img src=/assets/review/mechanical/views/extracted/image-135.jpg alt="page 135"></p><h2 id=2->【例】
+145
+组合体视图的尺寸标注。
+R
+2×-</h2><p>基准
+基准
+基准
+①形体分析
+②确定尺寸基准
+③标注形状尺寸
+④标注定位尺寸
+⑤标注总体尺寸</p><p><img src=/assets/review/mechanical/views/extracted/image-136.jpg alt="page 136"></p><p>【例】
+146
+组合体视图的尺寸标注。
+✓确定尺寸基准</p><p><img src=/assets/review/mechanical/views/extracted/image-137.jpg alt="page 137"></p><p>【例】
+147
+组合体视图的尺寸标注。
+✓标注底盘的尺寸</p><p><img src=/assets/review/mechanical/views/extracted/image-138.jpg alt="page 138"></p><p>【例】
+148
+组合体视图的尺寸标注。
+✓标注立轴的尺寸</p><p><img src=/assets/review/mechanical/views/extracted/image-139.jpg alt="page 139"></p><p>【例】
+149
+组合体视图的尺寸标注。
+✓加注总体尺寸</p><p><img src=/assets/review/mechanical/views/extracted/image-140.jpg alt="page 140"></p><p>150</p><p><img src=/assets/review/mechanical/views/extracted/image-141.jpg alt="page 141"></p><p>151</p><p><img src=/assets/review/mechanical/views/extracted/image-142.jpg alt="page 142"></p><div class=giscus-container><div class=giscus-thread></div></div><noscript><p class=giscus-loading>评论需要启用 JavaScript 才会显示。</p></noscript><p><small>Powered by Hugo and <a href=https://github.com/yaoyao-liu/minimal-light target=_blank rel=noopener>Minimal Light</a> theme.</small></p></div></main></div><p class=site-today-visitors id=site-today-visitors hidden title=今日访客数（每天更新）>今日访客 · <span id=site-today-count>—</span></p><button class=back-to-top id=back-to-top type=button aria-label=返回顶部 title=返回顶部>
+<svg class="back-to-top__icon" viewBox="0 0 384 512" aria-hidden="true"><path d="M214.6 41.4c-12.5-12.5-32.8-12.5-45.3.0l-160 160c-12.5 12.5-12.5 32.8.0 45.3s32.8 12.5 45.3.0L160 141.2V448c0 17.7 14.3 32 32 32s32-14.3 32-32V141.2l105.4 105.4c12.5 12.5 32.8 12.5 45.3.0s12.5-32.8.0-45.3l-160-160z"/></svg>
+</button>
+<script src=/assets/js/note/partials.js></script><script src=/assets/js/note/page-runtime.js></script><script type=module src=https://static.cloudflareinsights.com/beacon.min.js data-cf-beacon='{"token": "d10790173daa467db1d27421ab5bb429"}'></script></body></html>

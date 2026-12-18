@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>机械工程基础 · 课程课件 | TenCircle10</title>
+
+  <!-- 主题初始化必须最早执行，与笔记页 / 两个题库页 / AI 复习页共用同一份 -->
+  <!-- 主题初始化：必须尽早执行（放在 <head> 里），
+     否则暗色模式下会先闪一下白屏再变暗 -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved === "dark" || saved === "light") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    } catch (error) {
+      /* 隐私模式下 localStorage 可能被禁用，忽略即可，回退到跟随系统 */
+    }
+
+    // 当前主题：优先手动切换写入的 data-theme，否则跟随系统偏好
+    function currentTheme() {
+      var attr = document.documentElement.getAttribute("data-theme");
+      if (attr === "dark" || attr === "light") return attr;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    }
+
+    // Giscus 主题名：暗色用 dark_dimmed（背景 #22272e），和站点 body 的 #20212b
+    // 基本同一档；giscus 的 dark 是 #0d1117，比页面暗一截，接在底部像一块黑斑。
+    // 全站只在这里映射，giscus.html 与所有切换入口都调它，避免三处各写一套。
+    function giscusThemeName(theme) {
+      return theme === "dark" ? "dark_dimmed" : "light";
+    }
+    window.giscusThemeName = giscusThemeName;
+
+    // 把主题推给 Giscus 的 iframe（跨域只能用 postMessage）
+    window.updateGiscusTheme = function (theme) {
+      var iframe = document.querySelector("iframe.giscus-frame");
+      if (!iframe || !iframe.contentWindow) return;
+      iframe.contentWindow.postMessage(
+        {
+          giscus: {
+            setConfig: {
+              theme: giscusThemeName(theme)
+            }
+          }
+        },
+        "https://giscus.app"
+      );
+    };
+
+    // Giscus 加载完成会发 discussion 事件；此时补发一次当前主题，
+    // 防止页面初始化时抢在 iframe 就绪之前调用而丢失
+    window.addEventListener("message", function (event) {
+      if (event.origin !== "https://giscus.app") return;
+      if (!event.data || !event.data.giscus || !event.data.giscus.discussion) return;
+      window.updateGiscusTheme(currentTheme());
+    });
+  })();
+</script>
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="机械工程基础课程课件图文版：11 份、约 1260 页，覆盖绪论、制图、投影、视图、工程图、运动、机构、传动、轴系与考点梳理，整页图配可复制文本。">
+  <link rel="icon" media="(prefers-color-scheme:dark)" href="/assets/img/favicon-dark.png" type="image/png" />
+  <link rel="icon" media="(prefers-color-scheme:light)" href="/assets/img/favicon.png" type="image/png" />
+  <script src="/assets/js/favicon-switcher.js" type="application/javascript"></script>
+
+  
+  <link rel="stylesheet" href="/assets/css/font.css">
+  
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/publications.css?v=1796890377">
+  <link rel="stylesheet" href="/assets/css/notes.css?v=1796890377">
+  <!-- 复用 AI 复习页样式，类名一律 review-*，不新增 CSS -->
+  <link rel="stylesheet" href="/assets/review/review.css?v=20261207e">
+</head>
+<body>
+
+<!-- 与 AI 复习页一致：独立文档（layout: null），全部用 <div class="review-*">，
+     避开主题 header/section/footer 的元素选择器骨架。 -->
+<main class="review-page">
+<div class="review-app" id="review-app">
+
+  <div class="review-hero">
+    <p class="review-kicker">机械工程基础</p>
+    <h2 class="review-title no-toc">课程课件</h2>
+    <p class="review-desc">
+      11 份课程课件，约 1260 页，按原页转成图文版：每页保留整页原图，文字可选中复制。
+      覆盖绪论、工程制图、投影与视图、常用机构与轴系，另附一份考点梳理。
+      课件来自本校课程教学材料与 bitshare 分享资料，具体见每篇来源标注；请与教材和课堂讲授核对。
+    </p>
+    <p class="review-source">
+      配套在线题库：
+      <a href="/mechanical-engineering-question-bank/">机械工程题库 · 刷题 / 组卷 / 搜索 →</a>
+    </p>
+  </div>
+
+  <a class="review-practice" href="/mechanical-engineering-question-bank/">
+    <span class="review-practice-tag">在线刷题</span>
+    <strong class="review-practice-title">1005 道题 · 选择 / 判断 / 数值 / 匹配 / 填空</strong>
+    <span class="review-practice-desc">
+      组卷、搜索、错题重刷、答题卡、学习统计。错题只存在本机，换设备可用导出 / 导入带走。
+      <span class="review-practice-tip">首次进入要把题库下载到本地，会慢几秒；之后走浏览器缓存。</span>
+    </span>
+    <span class="review-practice-go">进入题库 →</span>
+  </a>
+
+  <div class="review-tools">
+    <label class="review-search">
+      <input type="search" id="review-filter" placeholder="筛选课件：制图 / 投影 / 机构 / 传动…"
+             autocomplete="off" spellcheck="false" aria-label="筛选课件">
+    </label>
+    <span class="review-count" id="review-count">11 份课件</span>
+  </div>
+
+  <!-- 概述 -->
+  <div class="review-group" data-group="概述">
+    <h3 class="review-group-title">概述</h3>
+    <div class="review-grid">
+
+      <a class="review-card" href="/mechanical-courseware/introduction/"
+         data-text="绪论 机械 概念 发展 课程 概览">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">60 页</span>
+        </span>
+        <strong class="review-card-title">00 · 绪论</strong>
+        <span class="review-card-note">机械的概念、发展历程与课程概览。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- 制图基础 -->
+  <div class="review-group" data-group="制图基础">
+    <h3 class="review-group-title">工程制图基础</h3>
+    <div class="review-grid">
+
+      <a class="review-card" href="/mechanical-courseware/drafting/"
+         data-text="制图 工程语言 图纸 文字 图线 尺寸 比例">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">139 页</span>
+        </span>
+        <strong class="review-card-title">02 · 制图</strong>
+        <span class="review-card-note">工程语言、制图方法、图纸规范与文字、图线、尺寸、比例。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/mechanical-courseware/projection/"
+         data-text="投影 投影法 点 直线 平面 体 结构">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">130 页</span>
+        </span>
+        <strong class="review-card-title">03 · 投影</strong>
+        <span class="review-card-note">投影法与点、直线、平面、体的投影，含结构概述。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/mechanical-courseware/solids/"
+         data-text="几何体 组合体 截交线 相贯线 读图">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">139 页</span>
+        </span>
+        <strong class="review-card-title">04 · 几何体</strong>
+        <span class="review-card-note">组合体、截交线与相贯线、读图方法。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/mechanical-courseware/views/"
+         data-text="视图 三视图 三面投影 主视图 俯视图 左视图">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">142 页</span>
+        </span>
+        <strong class="review-card-title">05 · 视图</strong>
+        <span class="review-card-note">三面投影体系与三视图、可见轮廓线与尺寸表达。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/mechanical-courseware/engineering-drawing/"
+         data-text="工程图 规定画法 零件图 装配图 工艺结构 公差">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">154 页</span>
+        </span>
+        <strong class="review-card-title">06 · 工程图</strong>
+        <span class="review-card-note">规定画法、零件图、装配图、工艺结构与公差。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- 机械原理 -->
+  <div class="review-group" data-group="机械原理">
+    <h3 class="review-group-title">机械原理与零件</h3>
+    <div class="review-grid">
+
+      <a class="review-card" href="/mechanical-courseware/motion/"
+         data-text="运动 运动副 机构运动简图 自由度">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">101 页</span>
+        </span>
+        <strong class="review-card-title">07 · 运动</strong>
+        <span class="review-card-note">运动副、机构运动简图与自由度。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/mechanical-courseware/mechanisms/"
+         data-text="机构 连杆 凸轮 齿轮 平面机构">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">98 页</span>
+        </span>
+        <strong class="review-card-title">08 · 机构</strong>
+        <span class="review-card-note">平面连杆机构、凸轮机构、齿轮机构等常用机构。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/mechanical-courseware/transmission/"
+         data-text="传动 带传动 链传动 齿轮传动">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">58 页</span>
+        </span>
+        <strong class="review-card-title">09 · 传动</strong>
+        <span class="review-card-note">带传动、链传动、齿轮传动等机械传动方式。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/mechanical-courseware/shafts/"
+         data-text="轴系 轴 轴承 键联接 结构设计">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">75 页</span>
+        </span>
+        <strong class="review-card-title">10 · 轴系</strong>
+        <span class="review-card-note">轴、轴承、键联接与轴系结构设计。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- 复习梳理 -->
+  <div class="review-group" data-group="复习梳理">
+    <h3 class="review-group-title">复习梳理</h3>
+    <div class="review-grid">
+
+      <a class="review-card" href="/mechanical-courseware/key-points/"
+         data-text="知识点 梳理 考点 考试 复习 重点 制图 投影 视图 bitshare">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">bitshare</span>
+          <span class="review-badge">162 页</span>
+        </span>
+        <strong class="review-card-title">11 · 重要知识点梳理</strong>
+        <span class="review-card-note">考试形式、考点分级与作图要点，按原页图文版呈现。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+    </div>
+  </div>
+
+  <p class="review-empty" id="review-empty" hidden>没有匹配的课件，换个关键词试试。</p>
+
+  <div class="review-foot">
+    <p>课件按原页转换成图文版，正文文字可选中复制；内容以课堂讲授与教材为准。</p>
+    <p>明暗跟随站点设置，在这里也能直接切：<button type="button" class="theme-toggle theme-toggle--mini" data-theme-toggle
+              aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
+        <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.1"></circle>
+          <path d="M12 2.7v2.1M12 19.2v2.1M2.7 12h2.1M19.2 12h2.1M5.45 5.45l1.5 1.5M17.05 17.05l1.5 1.5M18.55 5.45l-1.5 1.5M6.95 17.05l-1.5 1.5"></path>
+        </svg>
+        <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.3 14.7A8.5 8.5 0 0 1 9.3 3.7a8.5 8.5 0 1 0 11 11z"></path>
+        </svg>
+      </button></p>
+  </div>
+
+</div>
+
+<!-- Giscus 评论区（主题跟随站点的手动切换，跨 iframe 用 postMessage 同步）
+
+     用法：在布局里 include 本文件
+       · 文章评论：只传 mapping="pathname"
+       · 主页留言：传 mapping="specific" 和 term="homepage-guestbook"
+
+     注意：本文件里绝不能写 Liquid 的 include 标签（连 HTML 注释里也不行），
+     因为 Jekyll 会执行注释里的 Liquid，导致 include 自己、触发
+     "Nesting too deep" 构建失败。 -->
+<div class="giscus-container">
+  <div class="giscus-thread"></div>
+</div>
+<noscript>
+  <p class="giscus-loading">评论需要启用 JavaScript 才会显示。</p>
+</noscript>
+
+<script>
+  (function () {
+    var container = document.querySelector(".giscus-thread");
+    if (!container || container.dataset.loaded === "1") return;
+    container.dataset.loaded = "1";
+
+    // 当前主题：优先看手动切换写入的 html[data-theme]，没有就跟随系统
+    function resolveTheme() {
+      var attr = document.documentElement.getAttribute("data-theme");
+      if (attr === "dark" || attr === "light") return attr;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    }
+
+    // 主题名只在 theme-head.html 里映射一次（暗色 = dark_dimmed），这里兜底
+    function giscusTheme(theme) {
+      if (typeof window.giscusThemeName === "function") return window.giscusThemeName(theme);
+      return theme === "dark" ? "dark_dimmed" : "light";
+    }
+
+    // 加载提示：放在容器里占住位置，也告一声「不是没反应」
+    var loading = document.createElement("p");
+    loading.className = "giscus-loading";
+    loading.textContent = "正在加载评论…";
+    container.appendChild(loading);
+
+    // iframe 的 load 完成后才撤掉提示；只等 iframe 元素出现是不够的，
+    // lazy 模式下元素早就插进来了，里面还是一片空白
+    function dropLoading() {
+      if (loading && loading.parentNode) loading.parentNode.removeChild(loading);
+    }
+    var watch = function () {
+      var iframe = container.querySelector("iframe.giscus-frame");
+      if (!iframe) return false;
+      iframe.addEventListener("load", dropLoading);
+      // 网络太差时也别让提示一直挂着；12 秒是「lazy 到真正加载完」的宽限
+      setTimeout(dropLoading, 12000);
+      return true;
+    };
+    if (watch() === false && window.MutationObserver) {
+      var mo = new MutationObserver(function () {
+        if (!watch()) return;
+        mo.disconnect();
+      });
+      mo.observe(container, { childList: true, subtree: true });
+    }
+
+    var script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.setAttribute("data-repo", "TenCircle10/tencircle10.github.io");
+    script.setAttribute("data-repo-id", "R_kgDOUnlf8Q");
+    script.setAttribute("data-category", "Announcements");
+    script.setAttribute("data-category-id", "DIC_kwDOUnlf8c4DIwnF");
+    script.setAttribute("data-mapping", "pathname");
+    if ("" !== "") {
+      script.setAttribute("data-term", "");
+    }
+    script.setAttribute("data-strict", "1");
+    script.setAttribute("data-reactions-enabled", "1");
+    script.setAttribute("data-emit-metadata", "0");
+    script.setAttribute("data-input-position", "top");
+    // 关键：这里不写 preferred_color_scheme，改为按当前站点主题计算
+    script.setAttribute("data-theme", giscusTheme(resolveTheme()));
+    script.setAttribute("data-lang", "zh-CN");
+    script.setAttribute("data-loading", "lazy");
+    script.crossOrigin = "anonymous";
+    script.async = true;
+
+    container.appendChild(script);
+  })();
+</script>
+
+</main>
+
+<script>
+  (function () {
+    var input = document.getElementById("review-filter");
+    var count = document.getElementById("review-count");
+    var empty = document.getElementById("review-empty");
+    if (!input) return;
+    var cards = [].slice.call(document.querySelectorAll(".review-card"));
+    var groups = [].slice.call(document.querySelectorAll(".review-group"));
+    function apply() {
+      var q = input.value.trim().toLowerCase();
+      var shown = 0;
+      cards.forEach(function (card) {
+        var text = ((card.getAttribute("data-text") || "") + " " +
+                    (card.textContent || "")).toLowerCase();
+        var ok = !q || text.indexOf(q) >= 0;
+        card.hidden = !ok;
+        if (ok) shown++;
+      });
+      groups.forEach(function (g) {
+        var any = [].slice.call(g.querySelectorAll(".review-card"))
+          .some(function (c) { return !c.hidden; });
+        g.hidden = !any;
+      });
+      if (count) count.textContent = "显示 " + shown + " / " + cards.length + " 份";
+      if (empty) empty.hidden = shown !== 0;
+    }
+    input.addEventListener("input", apply);
+    apply();
+  })();
+</script>
+
+<!-- 主题切换的绑定逻辑：给页面上所有 [data-theme-toggle] 按钮挂事件。
+     单独抽成一个 include，是因为应用页（front matter 写 nav: false）不渲染
+     右上角圆钮，但页面正文里还放着别的入口，脚本必须照常加载。
+     放在 </body> 前引入；若提前引入，DOMContentLoaded 会兜住。 -->
+<script>
+  (function () {
+    function init() {
+      var buttons = document.querySelectorAll("[data-theme-toggle]");
+      if (!buttons.length) return;
+
+      function systemTheme() {
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+      }
+
+      function currentTheme() {
+        var attr = document.documentElement.getAttribute("data-theme");
+        return attr === "dark" || attr === "light" ? attr : systemTheme();
+      }
+
+      function syncPressed() {
+        var pressed = currentTheme() === "dark" ? "true" : "false";
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].setAttribute("aria-pressed", pressed);
+        }
+      }
+
+      function toggleTheme() {
+        var next = currentTheme() === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem("theme", next);
+        } catch (err) {
+          /* 写不进去也不影响本次切换 */
+        }
+        // 评论区在跨域 iframe 里，只能靠 postMessage 同步
+        if (typeof window.updateGiscusTheme === "function") {
+          window.updateGiscusTheme(next);
+        }
+        syncPressed();
+      }
+
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].addEventListener("click", toggleTheme);
+      }
+      syncPressed();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+  })();
+</script>
+
+<!-- ============ 站内跳转的「返回」能力 ============
+     统一用 sessionStorage 记一个栈：点站内链接之前，把「当前页面 + 滚动位置」
+     压进去。笔记页导航栏的「返回」按钮消费栈顶：
+       · 跨页（from ≠ 当前页）→ 跳回来源页，并恢复当时的滚动位置
+       · 页内锚点（from = 当前页，点目录 / 脚注 / 引用）→ 不重新加载，直接滚回去
+     首页只引入这段脚本、不渲染按钮：这样从首页点进笔记后，笔记页的「返回」
+     能落回首页原来的位置；首页本身不出现一个多余按钮。
+     按钮由 _layouts/note.html 写在导航栏里，脚本按栈空与否控制显隐。 -->
+<script>
+  (function () {
+    var STACK_KEY = "siteBackStack";
+    var RESTORE_KEY = "siteBackRestore";
+    var MAX = 20;   // 栈上限，防止长会话里无限增长
+
+    function readStack() {
+      try {
+        var raw = sessionStorage.getItem(STACK_KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Object.prototype.toString.call(arr) === "[object Array]" ? arr : [];
+      } catch (err) { return []; }
+    }
+
+    function writeStack(arr) {
+      try {
+        sessionStorage.setItem(STACK_KEY, JSON.stringify(arr.slice(-MAX)));
+      } catch (err) { /* 隐私模式下写不进去也不影响跳转 */ }
+    }
+
+    function currentPath() {
+      return location.pathname + location.search;
+    }
+
+    function currentFull() {
+      return currentPath() + location.hash;
+    }
+
+    function scrollTop() {
+      return Math.round(window.scrollY || window.pageYOffset || 0);
+    }
+
+    var btn = document.getElementById("note-back-btn");
+
+    // 按钮只在确实发生过站内跳转时出现：栈空就 hidden。
+    // 返回一次会 pop 掉当前记录，栈空后按钮随之消失，不预留常驻入口。
+    function updateButton() {
+      if (!btn) return;
+      btn.hidden = readStack().length === 0;
+    }
+
+    // 1) 初始化：若栈顶的「来源页」正是当前页（且是跨页记录），说明用户是用
+    //    浏览器后退自己回来的，这条记录已经消费过，弹掉，免得按钮又把人送回去。
+    //    页内记录的 from 与 to 相同，不参与这个判断。
+    (function consumeIfBackedInto() {
+      var s = readStack();
+      var last = s[s.length - 1];
+      if (last && last.from !== last.to && last.from === currentPath()) {
+        s.pop();
+        writeStack(s);
+      }
+    })();
+
+    // 2) 点击站内链接：跳转前压栈。capture 阶段保证在页面卸载前执行；
+    //    不 preventDefault，跳转行为完全不变（外链、新窗口、下载一律跳过）。
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+      var target = e.target;
+      if (!target || typeof target.closest !== "function") return;
+      var a = target.closest("a[href]");
+      if (!a) return;
+      if (a.target && a.target !== "_self") return;
+      if (a.hasAttribute("download")) return;
+
+      var rawHref = a.getAttribute("href");
+      if (!rawHref || rawHref === "#") return;   // 占位链接
+
+      // 用 <a> 自身解析绝对地址，兼容不提供 URL 构造函数的旧内核
+      var probe = document.createElement("a");
+      probe.href = rawHref;
+      if (!probe.host || probe.host !== location.host) return;   // 外站不记
+      if (probe.protocol !== location.protocol) return;
+
+      var to = probe.pathname + probe.search;
+      var toFull = to + probe.hash;
+      if (toFull === currentFull()) return;   // 点自己
+
+      var s = readStack();
+      var entry = { from: currentPath(), to: to, y: scrollTop() };
+      var last = s[s.length - 1];
+      if (last && last.from === entry.from && last.to === entry.to) {
+        s[s.length - 1] = entry;   // 连续点同一个目标，覆盖而不是堆栈
+      } else {
+        s.push(entry);
+      }
+      writeStack(s);
+      updateButton();
+    }, true);
+
+    // 3) 点「返回」：消费栈顶
+    function scrollBack(y) {
+      var behavior = typeof window.siteScrollBehavior === "function"
+        ? window.siteScrollBehavior()
+        : "smooth";
+      if ("scrollBehavior" in document.documentElement.style) {
+        window.scrollTo({ top: y, behavior: behavior });
+      } else {
+        window.scrollTo(0, y);
+      }
+    }
+
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var s = readStack();
+        var entry = s.pop();
+        writeStack(s);
+        updateButton();
+        if (!entry) return;   // 防御：正常情况下栈空时按钮已经隐藏，走不到这里
+
+        if (entry.from === currentPath()) {
+          // 页内锚点：不重新加载，直接滚回点击前的位置
+          scrollBack(entry.y);
+          return;
+        }
+
+        // 跨页：把要恢复的位置交给来源页，再跳回去
+        try {
+          sessionStorage.setItem(RESTORE_KEY, JSON.stringify({
+            path: entry.from, y: entry.y
+          }));
+        } catch (err) { /* 恢复不了位置也不影响跳转 */ }
+        location.href = entry.from;
+      });
+    }
+
+    // 4) 跨页返回后恢复滚动位置。
+    //    load 时定位一次，再用两帧 rAF 校正 —— MathJax 排版与图片加载会改变
+    //    页面高度，第一帧算出来的滚动上限可能还不完整。
+    (function restorePosition() {
+      var raw;
+      try { raw = sessionStorage.getItem(RESTORE_KEY); } catch (err) { return; }
+      if (!raw) return;
+
+      var data;
+      try { data = JSON.parse(raw); } catch (err) {
+        try { sessionStorage.removeItem(RESTORE_KEY); } catch (e2) {}
+        return;
+      }
+      if (!data || data.path !== currentPath()) return;
+      try { sessionStorage.removeItem(RESTORE_KEY); } catch (err) {}
+
+      function apply() {
+        // notes.css 里有 html { scroll-behavior: smooth }，它会作用到
+        // scrollTo 的默认 behavior —— 返回时看着页面自己从顶部滑下来很别扭。
+        // 临时把根元素切成 auto，这一次定位瞬时完成，随后立刻还原。
+        var root = document.documentElement;
+        var prev = root.style.scrollBehavior;
+        root.style.scrollBehavior = "auto";
+        window.scrollTo(0, data.y);
+        root.style.scrollBehavior = prev;
+      }
+
+      if (document.readyState === "complete") {
+        apply();
+      } else {
+        window.addEventListener("load", apply);
+      }
+
+      // 等两帧：把同步排版（含 MathJax 已就绪的情况）造成的位移补掉。
+      // 旧内核没有 rAF 时直接跳过，load 那一次定位已经生效。
+      var raf = window.requestAnimationFrame || window.webkitRequestAnimationFrame;
+      if (raf) {
+        raf(function () { raf(apply); });
+      }
+    })();
+
+    updateButton();
+  })();
+</script>
+
+<!-- ============ 站点统计（统一注入点）============
+     两类数据：
+       1) Cloudflare Web Analytics：beacon 只负责上报，后台逐页报表看 CF 面板，
+          或用 tools/daily_report.py 每天导出 MD。token 在 _config.yml 配。
+       2) 前台「今日访客」：读 /assets/stats/today.json（由每日报告脚本写入），
+          取不到就整块隐藏，不显示 0、不留占位 —— 避免误导。
+     所有页面都在 back-nav 后 include 本文件：note.html / homepage.html /
+     quiz.html / review/index.html / review/questions.html /
+     mechanical-courseware/index.html 共 6 处。 -->
+
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon='{"token": "d10790173daa467db1d27421ab5bb429"}'></script>
+
+
+
+<p class="site-today-visitors" id="site-today-visitors" hidden
+   title="今日访客数（每天更新）"
+   style="margin:18px auto 6px;text-align:center;font-size:.72rem;line-height:1.4;color:var(--text-muted,#888);opacity:.75;">今日访客 · <span id="site-today-count">—</span></p>
+<script>
+(function () {
+  var box = document.getElementById("site-today-visitors");
+  var num = document.getElementById("site-today-count");
+  if (!box || !num) return;
+  fetch("/assets/stats/today.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d || typeof d.today_visitors !== "number") return;
+      num.textContent = d.today_visitors;
+      box.hidden = false;
+    })
+    .catch(function () { /* 取不到就不显示，不留占位 */ });
+})();
+</script>
+
+
+</body>

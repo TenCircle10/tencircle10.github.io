@@ -1,0 +1,3316 @@
+/* ==========================================================================
+   题库引擎样式 · 由题库页面引入；暗色走三套选择器（系统偏好 / 手动暗 / 手动亮）
+   与站点其它页面保持一致。
+   ========================================================================== */
+
+/* hidden 属性必须压过组件自己的 display:flex，否则 JS 设 hidden 不生效 */
+.quiz-app [hidden] {
+  display: none !important;
+}
+
+.quiz-app {
+  --q-text: #24262f;
+  --q-muted: #5a6270;
+  --q-border: #e3e5eb;
+  --q-bg: #fcfcfa;
+  --q-soft: #f4f5f8;
+  --q-accent: #0b63c5;
+  --q-accent-soft: rgba(11, 99, 197, 0.09);
+  --q-ok: #2b8f52;
+  --q-ok-soft: rgba(43, 143, 82, 0.1);
+  --q-bad: #c93f3f;
+  --q-bad-soft: rgba(201, 63, 63, 0.1);
+  --q-radius: 12px;
+
+  color: var(--q-text);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+/* ------------------------------ 页面外壳 ------------------------------
+   题库页是独立 html 文档（front matter 写 layout: null），没有 note 布局的
+   .note-main 提供栏宽与留白，这里补一个等宽的居中容器：860px 与笔记页正文
+   一致，从题库跳到笔记页不会觉得换了个站点。 */
+.quiz-page {
+  box-sizing: border-box;
+  max-width: 860px;   /* = .note-main 的 max-width */
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+}
+
+@media screen and (max-width: 900px) {
+  .quiz-page {
+    padding: 20px 14px 48px;
+  }
+}
+
+/* 触屏：去掉系统灰蓝高亮与双击缩放等待，按压反馈交给 :active */
+.quiz-app button,
+.quiz-app input,
+.quiz-app a {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.quiz-app button:focus-visible,
+.quiz-app input:focus-visible,
+.quiz-app a:focus-visible {
+  outline: 2px solid var(--q-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .quiz-app {
+    --q-text: #e2e5ee;
+    --q-muted: #a5acba;
+    --q-border: #373a49;
+    --q-bg: #1d1f28;
+    --q-soft: #252733;
+    --q-accent: #8ac6ff;
+    --q-accent-soft: rgba(138, 198, 255, 0.12);
+    --q-ok: #6fd394;
+    --q-ok-soft: rgba(111, 211, 148, 0.14);
+    --q-bad: #ff8a8a;
+    --q-bad-soft: rgba(255, 138, 138, 0.14);
+  }
+}
+
+html[data-theme="dark"] .quiz-app {
+  --q-text: #e2e5ee;
+  --q-muted: #a5acba;
+  --q-border: #373a49;
+  --q-bg: #1d1f28;
+  --q-soft: #252733;
+  --q-accent: #8ac6ff;
+  --q-accent-soft: rgba(138, 198, 255, 0.12);
+  --q-ok: #6fd394;
+  --q-ok-soft: rgba(111, 211, 148, 0.14);
+  --q-bad: #ff8a8a;
+  --q-bad-soft: rgba(255, 138, 138, 0.14);
+}
+
+html[data-theme="light"] .quiz-app {
+  --q-text: #24262f;
+  --q-muted: #5a6270;
+  --q-border: #e3e5eb;
+  --q-bg: #fcfcfa;
+  --q-soft: #f4f5f8;
+  --q-accent: #0b63c5;
+  --q-accent-soft: rgba(11, 99, 197, 0.09);
+  --q-ok: #2b8f52;
+  --q-ok-soft: rgba(43, 143, 82, 0.1);
+  --q-bad: #c93f3f;
+  --q-bad-soft: rgba(201, 63, 63, 0.1);
+}
+
+/* ---------------------------- 题库首页 ---------------------------- */
+
+.quiz-home {
+  padding: 6px 2px 0;
+}
+
+.quiz-home-kicker {
+  margin: 0 0 6px;
+  color: var(--q-accent);
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+}
+
+.quiz-home-title {
+  margin: 0 0 10px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.quiz-home-desc {
+  margin: 0 0 22px;
+  color: var(--q-muted);
+  font-size: 0.9rem;
+}
+
+/* 首次加载提示：挂在首页说明里当第二行，比单独一段更不抢戏；
+   题库数据整份同步加载，头一回必然慢，先把预期说清楚 */
+.quiz-home-tip {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  line-height: 1.65;
+}
+
+/* 只在真正第一次打开时说一次：app.js 数据就绪后给 <html> 打这个标记，
+   或者页面头部脚本读到底层 localStorage 里已经加载过，同样先打标记再来渲染，
+   两种情况都由这一条把提示藏掉（不闪） */
+html[data-quiz-slow-seen] .quiz-home-tip {
+  display: none !important;
+}
+
+.quiz-home-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.quiz-home-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid var(--q-border);
+  border-radius: 10px;
+  background-color: var(--q-bg);
+  color: var(--q-text);
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: color 0.2s var(--ease-out), border-color 0.2s var(--ease-out),
+    background-color 0.2s var(--ease-out), transform 0.15s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiz-home-btn:hover {
+    border-color: var(--q-accent);
+    color: var(--q-accent);
+  }
+}
+
+.quiz-home-btn:active {
+  transform: scale(0.985);
+}
+
+.quiz-home-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* 主按钮：浅色下白字蓝底，暗色下用 --q-bg 反色，两种主题都够对比度 */
+.quiz-home-btn--primary {
+  border-color: var(--q-accent);
+  background-color: var(--q-accent);
+  color: var(--q-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiz-home-btn--primary:hover {
+    border-color: var(--q-accent);
+    background-color: var(--q-accent);
+    color: var(--q-bg);
+    opacity: 0.9;
+  }
+}
+
+/* 误触退出后的「继续练习」入口：虚线边区别于从头开始的实心主按钮 */
+.quiz-home-btn--resume {
+  border-style: dashed;
+  border-color: var(--q-accent);
+  color: var(--q-accent);
+}
+
+.quiz-home-count {
+  margin-left: 2px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background-color: var(--q-soft);
+  color: var(--q-muted);
+  font-size: 0.76rem;
+}
+
+/* 组卷面板 */
+
+.quiz-paper {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--q-border);
+  border-radius: var(--q-radius);
+  background-color: var(--q-soft);
+}
+
+.quiz-paper-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 12px;
+}
+
+.quiz-paper-head span {
+  color: var(--q-muted);
+  font-size: 0.8rem;
+}
+
+.quiz-paper-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 8px 14px;
+}
+
+.quiz-paper-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.quiz-paper-label {
+  flex: 0 0 2.4em;
+}
+
+.quiz-paper-input {
+  width: 72px;
+  padding: 6px 8px;
+  border: 1px solid var(--q-border);
+  border-radius: 7px;
+  background-color: var(--q-bg);
+  color: var(--q-text);
+  font: inherit;
+}
+
+.quiz-paper-max {
+  color: var(--q-muted);
+  font-size: 0.78rem;
+}
+
+.quiz-paper-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.quiz-paper-total {
+  color: var(--q-muted);
+  font-size: 0.85rem;
+}
+
+/* 首页底部：计时开关 */
+
+.quiz-home-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--q-border);
+  color: var(--q-muted);
+  font-size: 0.85rem;
+}
+
+.quiz-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.quiz-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.quiz-switch-track {
+  position: relative;
+  width: 34px;
+  height: 19px;
+  border-radius: 999px;
+  background-color: var(--q-border);
+  transition: background-color 0.2s var(--ease-out);
+}
+
+.quiz-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background-color: #fff;
+  transition: transform 0.2s var(--ease-out);
+}
+
+.quiz-switch input:checked + .quiz-switch-track {
+  background-color: var(--q-accent);
+}
+
+.quiz-switch input:checked + .quiz-switch-track::after {
+  transform: translateX(15px);
+}
+
+.quiz-switch input:focus-visible + .quiz-switch-track {
+  outline: 2px solid var(--q-accent);
+  outline-offset: 2px;
+}
+
+/* 计时方式：正计时 / 倒计时 + 分钟数 */
+.quiz-timer-config {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.quiz-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--q-border);
+  border-radius: 999px;
+}
+
+.quiz-seg-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 10px;
+  background-color: transparent;
+  color: var(--q-muted);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
+}
+
+.quiz-seg-btn.is-active {
+  background-color: var(--q-accent-soft);
+  color: var(--q-accent);
+}
+
+.quiz-timer-limit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.quiz-timer-limit input {
+  box-sizing: border-box;
+  width: 4.2em;
+  padding: 3px 6px;
+  border: 1px solid var(--q-border);
+  border-radius: 6px;
+  background-color: var(--q-bg);
+  color: var(--q-text);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.quiz-timer-limit input:focus-visible {
+  outline: 2px solid var(--q-accent);
+  outline-offset: 1px;
+}
+
+/* 倒计时归零：只改颜色，不做闪烁动画 */
+.quiz-timer.is-over {
+  color: var(--q-bad);
+  font-weight: 600;
+}
+
+/* 本机身份：代号 / 昵称 / 导入导出入口，弱化处理，不抢首页按钮 */
+.quiz-profile {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 14px;
+  color: var(--q-muted);
+  font-size: 0.8rem;
+}
+
+.quiz-profile-label {
+  opacity: 0.8;
+}
+
+.quiz-profile-name {
+  padding: 2px 0;
+  color: var(--q-text);
+  font-weight: 500;
+  cursor: pointer;
+  border-bottom: 1px dashed var(--q-border);
+}
+
+.quiz-profile-input {
+  box-sizing: border-box;
+  width: 8em;
+  padding: 2px 6px;
+  border: 1px solid var(--q-accent);
+  border-radius: 5px;
+  background-color: var(--q-bg);
+  color: var(--q-text);
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.quiz-profile-code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: var(--q-soft);
+  color: var(--q-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.quiz-profile-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.quiz-link-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--q-accent);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* 学习统计：四个数字常驻，详情默认折叠 */
+.quiz-stats {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--q-border);
+  border-radius: var(--q-radius);
+  background-color: var(--q-soft);
+}
+
+.quiz-stats-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.quiz-stats-title {
+  color: var(--q-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.quiz-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.quiz-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background-color: var(--q-bg);
+  text-align: center;
+}
+
+.quiz-stat-num {
+  color: var(--q-text);
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.quiz-stat-label {
+  color: var(--q-muted);
+  font-size: 0.72rem;
+}
+
+.quiz-stats-detail {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--q-border);
+}
+
+.quiz-stats-line {
+  margin: 0 0 10px;
+  color: var(--q-muted);
+  font-size: 0.8rem;
+  line-height: 1.65;
+}
+
+.quiz-stats-table {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.quiz-stats-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1.4fr 0.8fr 0.8fr;
+  gap: 8px;
+  color: var(--q-text);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.quiz-stats-row--head {
+  color: var(--q-muted);
+  font-size: 0.75rem;
+}
+
+.quiz-stats-reset {
+  color: var(--q-muted);
+}
+
+.quiz-home-note {
+  color: var(--q-muted);
+  font-size: 0.82rem;
+}
+
+/* ---------------------------- 顶部工具栏 ---------------------------- */
+
+.quiz-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--q-border);
+}
+
+.quiz-toolbar-left,
+.quiz-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.quiz-home-link {
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--q-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiz-home-link:hover {
+    color: var(--q-accent);
+  }
+}
+.quiz-timer {
+  padding: 2px 9px;
+  border: 1px solid var(--q-border);
+  border-radius: 999px;
+  color: var(--q-text);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 组卷进行中的提示条 */
+
+.quiz-paper-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--q-accent);
+  border-radius: 8px;
+  background-color: var(--q-accent-soft);
+  color: var(--q-accent);
+  font-size: 0.84rem;
+}
+
+.quiz-paper-exit {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.82rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.quiz-modes {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background-color: var(--q-soft);
+}
+
+.quiz-mode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 16px;
+  background: transparent;
+  color: var(--q-muted);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: color 0.2s var(--ease-out), background-color 0.2s var(--ease-out),
+    transform 0.15s var(--ease-out);
+}
+
+.quiz-mode:active {
+  transform: scale(0.97);
+}
+
+.quiz-mode.is-active {
+  background-color: var(--q-bg);
+  color: var(--q-text);
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.quiz-progress {
+  color: var(--q-muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------- 筛选 chips ---------------------------- */
+
+/* 筛选默认收起，只留一行「筛选」开关（右侧并排收藏/反馈），把屏幕高度让给题目 */
+.quiz-filters {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+/* 筛选开关与题级工具（收藏/反馈）同一行，工具贴右 */
+.quiz-filters-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 30px;
+}
+
+.quiz-filter-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.quiz-filters.has-filter {
+  margin-bottom: 14px;
+}
+
+.quiz-filters-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 3px 12px;
+  border: 1px solid var(--q-border);
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--q-muted);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: color 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+}
+
+.quiz-filters.has-filter .quiz-filters-toggle {
+  border-color: var(--q-accent);
+  color: var(--q-accent);
+}
+
+.quiz-filters-caret {
+  display: inline-block;
+  width: 1em;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.quiz-filters-summary {
+  opacity: 0.9;
+}
+
+.quiz-filters-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.quiz-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quiz-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  border: 1px solid var(--q-border);
+  border-radius: 999px;
+  padding: 6px 13px;
+  background-color: transparent;
+  color: var(--q-muted);
+  font: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: color 0.2s var(--ease-out), border-color 0.2s var(--ease-out),
+    background-color 0.2s var(--ease-out), transform 0.15s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiz-chip:hover {
+    border-color: var(--q-accent);
+    color: var(--q-accent);
+  }
+}
+
+.quiz-chip:active {
+  transform: scale(0.97);
+}
+
+.quiz-chip.is-active {
+  border-color: var(--q-accent);
+  background-color: var(--q-accent-soft);
+  color: var(--q-accent);
+  font-weight: 500;
+}
+
+/* 章节 / 知识点筛选 */
+.quiz-chip-label {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--q-muted);
+  margin-right: 2px;
+}
+
+.quiz-chapter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quiz-point-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  color: var(--q-muted);
+}
+
+.quiz-point-row label { flex: none; }
+
+.quiz-point-select {
+  flex: 1 1 180px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 32px;
+  border: 1px solid var(--q-border);
+  border-radius: 8px;
+  padding: 5px 10px;
+  background-color: transparent;
+  color: var(--q-text);
+  font: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.quiz-point-select:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ---------------------------- 题卡 ---------------------------- */
+
+.quiz-card {
+  padding: 24px 26px;
+  border: 1px solid var(--q-border);
+  border-radius: var(--q-radius);
+  background-color: var(--q-bg);
+}
+
+.quiz-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--q-muted);
+  font-size: 0.8rem;
+}
+
+/* 同题干且题干图完全相同时，补在元信息行右侧的选项图缩略图 */
+.quiz-meta-thumb {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.quiz-meta-thumb .quiz-thumb-img {
+  width: 40px;
+  height: 40px;
+  max-height: 40px;
+  border-radius: 4px;
+  object-fit: contain;
+  background-color: #fff;
+}
+
+.quiz-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background-color: var(--q-soft);
+  color: var(--q-muted);
+  font-size: 0.76rem;
+}
+
+.quiz-badge--warn {
+  background-color: var(--q-bad-soft);
+  color: var(--q-bad);
+}
+
+/* 单选 / 多选：徽章先换色，多选的选项前面再挂一个方框（单选没有），
+   文案与形状双重区分，别让人点完第一个才发现这题要多选 */
+.quiz-badge--multi {
+  background-color: var(--q-accent-soft);
+  color: var(--q-accent);
+}
+
+/* 科目徽章：人工智能 vs 计算机基础，两色区分，扫一眼就知道题属哪一类 */
+.quiz-badge--subject-ai {
+  background-color: var(--q-accent-soft);
+  color: var(--q-accent);
+}
+.quiz-badge--cs {
+  background-color: var(--q-ok-soft);
+  color: var(--q-ok);
+}
+
+/* AI 解析标注：放在详解末尾，胶囊包裹、小字弱化；
+   不与正文抢注意力，但读者能一眼看出这段解析是 AI 生成的。 */
+.quiz-badge--ai {
+  margin-top: 6px;
+  background-color: var(--q-soft);
+  color: var(--q-muted);
+  font-size: 0.72rem;
+  border: 1px dashed var(--q-border);
+}
+
+/* 选项前的标记：单选是圆圈、多选是方框（形状不同，扫一眼就知道要不要多选）。
+   单选选中 = 实心圆 + 内白点；多选选中 = 实心方块 + 对勾。全部用 CSS 画，
+   不引图标字体、不加背景图。 */
+.quiz-option-pick {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  margin-top: 3px;
+  border: 1.5px solid var(--q-border);
+  background-color: var(--q-bg);
+}
+
+.quiz-option-pick--radio {
+  border-radius: 50%;
+}
+
+.quiz-option-pick--check {
+  border-radius: 4px;
+}
+
+/* 单选：内部小白点（颜色跟卡片底色走，暗色下自动反色） */
+.quiz-option-pick--radio::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--q-bg);
+  opacity: 0;
+}
+
+/* 多选：对勾，两条边旋转 45° 画出来 */
+.quiz-option-pick--check::after {
+  content: "";
+  width: 4px;
+  height: 8px;
+  margin-top: -2px;
+  border: solid var(--q-bg);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  opacity: 0;
+}
+
+.quiz-option.is-selected .quiz-option-pick {
+  border-color: var(--q-accent);
+  background-color: var(--q-accent);
+}
+
+.quiz-option.is-selected .quiz-option-pick::after {
+  opacity: 1;
+}
+
+.quiz-multi-tip {
+  margin: 10px 0 0;
+  color: var(--q-muted);
+  font-size: 0.82rem;
+}
+
+.quiz-stem {
+  margin: 0 0 16px;
+  font-size: 1.05rem;
+  line-height: 1.85;
+}
+
+.quiz-imgs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0 16px;
+}
+
+.quiz-img {
+  max-width: 100%;
+  max-height: 320px;
+  border: 1px solid var(--q-border);
+  border-radius: 6px;
+  background-color: #fff;
+  cursor: zoom-in;
+}
+
+/* 图片渲染前的动画占位：骨架微光从左到右扫过，load 后由 app.js 摘掉
+   .quiz-img-loading。题干大图加载前没有固有高度，给最小高度让骨架可见；
+   缩略图框本身有固定尺寸，覆盖成 100% 铺满即可。 */
+@keyframes q-img-skeleton {
+  from { background-position: 150% 0; }
+  to   { background-position: -150% 0; }
+}
+.quiz-img.quiz-img-loading,
+.quiz-option-imgs img.quiz-img-loading {
+  background-color: var(--q-soft);
+  background-image: linear-gradient(100deg,
+    var(--q-soft) 30%, var(--q-border) 50%, var(--q-soft) 70%);
+  background-size: 220% 100%;
+  animation: q-img-skeleton 1.35s ease-in-out infinite;
+  min-height: 64px;
+  min-width: 96px;
+}
+.quiz-result-thumb .quiz-thumb-img.quiz-img-loading,
+.quiz-meta-thumb .quiz-thumb-img.quiz-img-loading {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .quiz-img.quiz-img-loading,
+  .quiz-option-imgs img.quiz-img-loading {
+    animation: none;
+  }
+}
+
+/* 暗色不反色：工程线稿靠黑白关系读图，反色会让细线发灰、彩色批注
+   变成互补色；保留白底「纸」，只轻微压亮度，减少刺眼。 */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .quiz-img,
+  html:not([data-theme="light"]) .quiz-option-imgs img,
+  html:not([data-theme="light"]) .quiz-thumb-img {
+    filter: brightness(0.92) contrast(1.02);
+  }
+}
+
+html[data-theme="dark"] .quiz-img,
+html[data-theme="dark"] .quiz-option-imgs img,
+html[data-theme="dark"] .quiz-thumb-img {
+  filter: brightness(0.92) contrast(1.02);
+}
+
+/* ---------------------------- 选项 ---------------------------- */
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quiz-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--q-border);
+  border-radius: 10px;
+  background-color: transparent;
+  color: var(--q-text);
+  font: inherit;
+  line-height: 1.65;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiz-option:hover:not(:disabled) {
+    border-color: var(--q-accent);
+    background-color: var(--q-accent-soft);
+  }
+}
+
+.quiz-option:disabled {
+  cursor: default;
+}
+
+.quiz-option-label {
+  flex: 0 0 auto;
+  min-width: 1.4em;
+  color: var(--q-muted);
+  font-weight: 600;
+}
+
+.quiz-option-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 图片是「点开看大图」，和选项的点击是两回事：光标先说清楚 */
+.quiz-app img.quiz-img {
+  cursor: zoom-in;
+}
+
+.quiz-option.is-selected {
+  border-color: var(--q-accent);
+  background-color: var(--q-accent-soft);
+}
+
+.quiz-option.is-correct {
+  border-color: var(--q-ok);
+  background-color: var(--q-ok-soft);
+}
+
+.quiz-option.is-wrong {
+  border-color: var(--q-bad);
+  background-color: var(--q-bad-soft);
+}
+
+.quiz-option-imgs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.quiz-option-imgs img {
+  max-height: 160px;
+  border: 1px solid var(--q-border);
+  border-radius: 5px;
+  background-color: #fff;
+  cursor: zoom-in;
+}
+
+/* ---------------------------- 数值输入 / 匹配 ---------------------------- */
+
+.quiz-input-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.quiz-input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--q-border);
+  border-radius: 8px;
+  background-color: var(--q-bg);
+  color: var(--q-text);
+  font: inherit;
+}
+
+.quiz-input:focus {
+  border-color: var(--q-accent);
+  outline: none;
+}
+
+.quiz-match-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 4px;
+  font-size: 0.9rem;
+}
+
+.quiz-match-table th,
+.quiz-match-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--q-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.quiz-match-table th {
+  color: var(--q-muted);
+  font-weight: 500;
+  font-size: 0.82rem;
+}
+
+.quiz-match-table tr.is-correct td {
+  background-color: var(--q-ok-soft);
+}
+
+.quiz-match-table tr.is-wrong td {
+  background-color: var(--q-bad-soft);
+}
+
+.quiz-select {
+  padding: 5px 8px;
+  border: 1px solid var(--q-border);
+  border-radius: 6px;
+  background-color: var(--q-bg);
+  color: var(--q-text);
+  font: inherit;
+  font-size: 0.86rem;
+}
+
+/* ---------------------------- 按钮与结果 ---------------------------- */
+
+.quiz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.quiz-btn {
+  border: 1px solid var(--q-border);
+  border-radius: 8px;
+  padding: 8px 18px;
+  background-color: var(--q-bg);
+  color: var(--q-text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out),
+    color 0.2s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiz-btn:hover {
+    border-color: var(--q-accent);
+    color: var(--q-accent);
+  }
+}
+
+.quiz-btn--primary {
+  border-color: var(--q-accent);
+  background-color: var(--q-accent);
+  color: var(--q-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiz-btn--primary:hover {
+    color: var(--q-bg);
+    filter: brightness(0.95);
+  }
+}
+
+.quiz-verdict {
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.quiz-verdict.is-correct {
+  background-color: var(--q-ok-soft);
+  color: var(--q-ok);
+}
+
+.quiz-verdict.is-wrong {
+  background-color: var(--q-bad-soft);
+  color: var(--q-bad);
+}
+
+.quiz-answer-block,
+.quiz-solution-block {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--q-accent);
+  border-radius: 0 8px 8px 0;
+  background-color: var(--q-soft);
+}
+
+.quiz-block-title {
+  margin: 0 0 4px;
+  color: var(--q-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.quiz-answer-text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.quiz-empty {
+  padding: 40px 0;
+  color: var(--q-muted);
+  text-align: center;
+}
+
+/* ---------------------------- 搜索 ---------------------------- */
+
+.quiz-search {
+  margin-top: 8px;
+}
+
+.quiz-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.quiz-search-icon {
+  position: absolute;
+  left: 15px;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: var(--q-muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.quiz-search-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 46px 11px 42px;
+  border: 1px solid var(--q-border);
+  border-radius: 999px;
+  background-color: var(--q-bg);
+  color: var(--q-text);
+  font: inherit;
+  /* iOS：输入框字号 < 16px 时聚焦会自动放大整个页面 */
+  font-size: 16px;
+  transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+
+.quiz-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.quiz-search-input:focus {
+  border-color: var(--q-accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--q-accent-soft);
+}
+
+.quiz-search-clear {
+  position: absolute;
+  right: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--q-muted);
+  font: inherit;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiz-search-clear:hover {
+    background-color: var(--q-soft);
+    color: var(--q-text);
+  }
+}
+
+.quiz-search-hint {
+  margin: 10px 6px 0;
+  color: var(--q-muted);
+  font-size: 0.82rem;
+}
+
+.quiz-search-results {
+  margin-top: 16px;
+}
+
+.quiz-result {
+  position: relative;
+  margin-bottom: 10px;
+  border: 1px solid var(--q-border);
+  border-radius: var(--q-radius);
+  background-color: var(--q-bg);
+  overflow: hidden;
+}
+
+/* 搜索结果卡右上角的收藏按钮：与题卡收藏同一套状态，图标常显、不挤正文 */
+.quiz-result-mark {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 1;
+  padding: 2px 7px;
+  border: 1px solid var(--q-border);
+  border-radius: 999px;
+  background-color: var(--q-bg);
+  color: var(--q-muted);
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.quiz-result-mark.is-on {
+  border-color: #d8a228;
+  color: #c8911a;
+}
+
+/* 搜索模式下的模糊 / 精准切换：与工具栏开关同一套胶囊样式 */
+.quiz-precise-toggle {
+  white-space: nowrap;
+}
+
+.quiz-precise-toggle.is-on {
+  border-color: var(--q-accent);
+  color: var(--q-accent);
+}
+
+.quiz-result-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* 列表行左侧缩略图：题干文字相同或极相似时，靠它一眼区分 */
+.quiz-result-thumb {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 58px;
+  overflow: hidden;
+  border: 1px solid var(--q-border);
+  border-radius: 6px;
+  background-color: #fff;
+}
+
+.quiz-result-thumb .quiz-thumb-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+}
+
+.quiz-result-body {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiz-result-head:hover {
+    background-color: var(--q-soft);
+  }
+}
+
+.quiz-result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: var(--q-muted);
+  font-size: 0.78rem;
+}
+
+.quiz-result-stem {
+  display: block;
+  line-height: 1.65;
+}
+
+.quiz-result-stem mark {
+  padding: 0 2px;
+  border-radius: 3px;
+  background-color: var(--q-accent-soft);
+  color: var(--q-accent);
+}
+
+/* 图相同、只能靠选项区分时的提示行 */
+.quiz-result-hint {
+  display: block;
+  margin-top: 4px;
+  color: var(--q-muted);
+  font-size: 0.78rem;
+}
+
+.quiz-preview {
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--q-border);
+}
+
+.quiz-preview-answer {
+  margin-top: 12px;
+}
+
+.quiz-preview-toggle {
+  border: 1px dashed var(--q-border);
+  border-radius: 8px;
+  padding: 7px 14px;
+  background: transparent;
+  color: var(--q-muted);
+  font: inherit;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiz-preview-toggle:hover {
+    border-color: var(--q-accent);
+    color: var(--q-accent);
+  }
+}
+
+/* ---------------------------- 图片放大 ---------------------------- */
+
+.quiz-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.82);
+  cursor: zoom-out;
+}
+
+.quiz-lightbox[hidden] {
+  display: none;
+}
+
+.quiz-lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 4px;
+  background: #fff;
+}
+
+/* 数据集元信息：题量 / 版本 / 来源，弱化处理，不抢内容 */
+.quiz-foot {
+  margin: 32px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--q-border);
+  color: var(--q-muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+/* ---------------------------- 响应式 ---------------------------- */
+
+@media screen and (max-width: 768px) {
+  .quiz-card {
+    padding: 16px 14px;
+  }
+
+  .quiz-toolbar {
+    align-items: flex-start;
+  }
+
+  .quiz-filters-body {
+    gap: 8px 12px;
+  }
+
+  .quiz-img {
+    max-height: 240px;
+  }
+
+  .quiz-match-table th,
+  .quiz-match-table td {
+    padding: 6px;
+    font-size: 0.84rem;
+  }
+
+  .quiz-option {
+    padding: 9px 11px;
+  }
+}
+
+@media screen and (max-width: 420px) {
+  .quiz-app {
+    font-size: 0.92rem;
+  }
+
+  .quiz-mode {
+    padding: 5px 12px;
+  }
+
+  .quiz-chip {
+    padding: 3px 9px;
+  }
+
+  .quiz-actions .quiz-btn {
+    flex: 1 1 auto;
+  }
+
+  .quiz-result-thumb {
+    width: 58px;
+    height: 46px;
+  }
+
+  .quiz-home-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .quiz-home-title {
+    font-size: 1.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-home-btn,
+  .quiz-chip,
+  .quiz-mode,
+  .quiz-option,
+  .quiz-btn,
+  .quiz-search-input,
+  .quiz-switch-track,
+  .quiz-switch-track::after {
+    transition: none;
+  }
+
+  .quiz-home-btn:active,
+  .quiz-chip:active,
+  .quiz-mode:active,
+  .quiz-btn:active,
+  .quiz-preview-toggle:active {
+    transform: none;
+  }
+}
+
+/* 触屏按压反馈：hover 被能力查询挡掉后，由 :active 承担即时反馈 */
+.quiz-option:active:not(:disabled),
+.quiz-result-head:active {
+  background-color: var(--q-soft);
+}
+
+.quiz-btn:active,
+.quiz-preview-toggle:active {
+  transform: scale(0.98);
+}
+
+/* ---------------------------- 桌面 / 移动端适配 ---------------------------- */
+
+@media screen and (min-width: 1024px) {
+  .quiz-card {
+    padding: 28px 32px;
+  }
+
+  .quiz-stem {
+    font-size: 1.08rem;
+  }
+
+  .quiz-result-head {
+    padding: 14px 18px;
+  }
+}
+
+/* 平板与手机：左右两组按内容宽度排，放得下就同一行；放不下才换行。
+   原来两组各占 100% 宽，硬生生把工具栏摁成两行，这里改回自适应。 */
+@media screen and (max-width: 768px) {
+  .quiz-toolbar {
+    align-items: center;
+    gap: 6px 8px;
+  }
+
+  .quiz-toolbar-left,
+  .quiz-toolbar-right {
+    width: auto;
+    gap: 6px;
+  }
+
+  .quiz-toolbar-right {
+    margin-left: auto;
+  }
+
+  /* 进度和底栏题号、题卡题号重复，窄屏藏掉省一整行；
+     正确率仍在首页「学习统计」里看。 */
+  .quiz-progress {
+    display: none;
+  }
+
+  .quiz-card {
+    padding: 18px 16px;
+  }
+
+  .quiz-stem {
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
+  .quiz-img {
+    max-height: 240px;
+  }
+
+  .quiz-result-head {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .quiz-result-thumb {
+    width: 64px;
+    height: 52px;
+  }
+}
+
+@media screen and (max-width: 560px) {
+  .quiz-home {
+    padding-top: 2px;
+  }
+
+  .quiz-home-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .quiz-paper-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .quiz-paper-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .quiz-paper-foot .quiz-home-btn {
+    width: 100%;
+  }
+
+  .quiz-result-thumb {
+    width: 54px;
+    height: 44px;
+  }
+
+  .quiz-search-hint {
+    margin-left: 2px;
+  }
+}
+
+/* 触屏：胶囊与按钮抬高到 40–44px，减少误触；按压反馈由 :active 承担 */
+@media (pointer: coarse) {
+  .quiz-chip,
+  .quiz-mode {
+    min-height: 40px;
+  }
+
+  .quiz-chip {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .quiz-option {
+    padding: 14px 15px;
+  }
+
+  .quiz-btn {
+    min-height: 44px;
+  }
+
+  .quiz-search-clear {
+    width: 38px;
+    height: 38px;
+  }
+
+  /* 计时的模式切换与分钟输入也按手指点按区抬到 36px */
+  .quiz-seg-btn {
+    min-height: 36px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .quiz-timer-limit input {
+    min-height: 36px;
+  }
+
+  /* 身份区的文字按钮也按手指点按区抬高 */
+  .quiz-link-btn {
+    min-height: 36px;
+  }
+}
+
+/* ---------------------------- 引导介绍 ---------------------------- */
+
+.quiz-intro {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: rgba(14, 17, 26, 0.55);
+}
+
+.quiz-intro-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 460px;
+  max-height: 82vh;
+  overflow-y: auto;
+  padding: 22px 24px;
+  border: 1px solid var(--q-border);
+  border-radius: 14px;
+  background-color: var(--q-bg);
+  color: var(--q-text);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+}
+
+.quiz-intro-kicker {
+  margin: 0 0 4px;
+  color: var(--q-accent);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+}
+
+.quiz-intro-title {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+}
+
+.quiz-intro-list {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  font-size: 0.88rem;
+  line-height: 1.8;
+}
+
+.quiz-intro-list li + li {
+  margin-top: 6px;
+}
+
+.quiz-intro-note {
+  margin: 0 0 16px;
+  color: var(--q-muted);
+  font-size: 0.78rem;
+}
+
+.quiz-intro-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+/* 底栏左侧：回主页 + 主题切换（题库页没有顶栏，主题钮只能落在这里） */
+.quiz-intro-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.quiz-intro-text {
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+  line-height: 1.8;
+}
+
+.quiz-intro-wish {
+  margin: 0 0 14px;
+  color: var(--q-accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.quiz-intro-sub {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+}
+
+/* 按 ID 直达失败的提示，落在首页四个入口下方 */
+.quiz-notice {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--q-accent);
+  border-radius: 6px;
+  background-color: var(--q-accent-soft);
+  color: var(--q-text);
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+/* 主页每日一言联动：小字落款，取不到就隐藏 */
+.quiz-quote {
+  margin: 6px 0 0;
+  color: var(--q-muted);
+  font-size: 0.78rem;
+  line-height: 1.7;
+  text-align: right;
+}
+
+@media screen and (max-width: 560px) {
+  .quiz-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .quiz-intro {
+    padding: 14px;
+  }
+
+  .quiz-intro-card {
+    padding: 18px 16px;
+    max-height: 86vh;
+  }
+}
+
+/* ==========================================================================
+   2026-12：答题卡 / 收藏 / 反馈 / 错题导出打印
+   ========================================================================== */
+
+/* ---- 工具栏：答题卡入口 ---- */
+.quiz-sheet-open {
+  padding: 5px 12px;
+  border: 1px solid var(--q-border);
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--q-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiz-sheet-open:hover,
+  .quiz-feedback:hover {
+    border-color: var(--q-accent);
+    color: var(--q-accent);
+  }
+}
+
+/* ---- 筛选行右侧的题级工具：收藏 + 反馈（原在题卡头部，为省窄屏宽度移来） ---- */
+.quiz-mark {
+  padding: 3px 9px;
+  border: 1px solid var(--q-border);
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--q-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.quiz-mark.is-on {
+  border-color: var(--q-accent);
+  background-color: var(--q-accent-soft);
+  color: var(--q-accent);
+}
+
+.quiz-feedback {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--q-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* ---- 学习统计：导出 / 打印 / 清空 ---- */
+.quiz-stats-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.quiz-stats-tools .quiz-link-btn[disabled] {
+  color: var(--q-muted);
+  opacity: 0.55;
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+/* 五个入口时最后一项占满整行，避免右边空一格 */
+.quiz-home-actions > .quiz-home-btn:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* ---- 答题卡 ---- */
+.quiz-sheet {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: rgba(14, 17, 26, 0.55);
+}
+
+.quiz-sheet-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  max-height: 82vh;
+  padding: 16px 18px;
+  border: 1px solid var(--q-border);
+  border-radius: 14px;
+  background-color: var(--q-bg);
+  color: var(--q-text);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+}
+
+.quiz-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.quiz-sheet-title {
+  font-size: 1rem;
+}
+
+.quiz-sheet-summary {
+  margin-left: auto;
+  color: var(--q-muted);
+  font-size: 0.78rem;
+}
+
+.quiz-sheet-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--q-muted);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.quiz-sheet-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 10px 0;
+  color: var(--q-muted);
+  font-size: 0.74rem;
+}
+
+.quiz-sheet-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.quiz-sheet-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--q-border);
+  border-radius: 3px;
+  background-color: var(--q-soft);
+}
+
+/* 图例与格子共用同一套状态色：已答/历史做过=中性，对=绿，错=红，待评=主题色 */
+.quiz-sheet-dot.is-done,
+.quiz-sheet-dot.is-ungraded {
+  border-color: var(--q-accent);
+  background-color: var(--q-accent-soft);
+}
+
+.quiz-sheet-dot.is-ok {
+  border-color: var(--q-ok);
+  background-color: var(--q-ok-soft);
+}
+
+.quiz-sheet-dot.is-bad,
+.quiz-sheet-dot.is-wrong {
+  border-color: var(--q-bad);
+  background-color: var(--q-bad-soft);
+}
+
+.quiz-sheet-dot.is-mark {
+  border-color: var(--q-accent);
+  background-color: var(--q-accent-soft);
+}
+
+/* 当前筛选摘要：让「这张答题卡属于哪一组题」一眼可见 */
+.quiz-sheet-filter {
+  margin: 0 0 8px;
+  color: var(--q-muted);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.quiz-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 6px;
+  /* 卡片是 flex 列：不加 min-height:0 的话网格会把卡片撑破，滚不动 */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 2px 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.quiz-sheet-cell {
+  position: relative;
+  min-height: 40px;
+  padding: 2px;
+  border: 1px solid var(--q-border);
+  border-radius: 6px;
+  background-color: var(--q-soft);
+  color: var(--q-muted);
+  font: inherit;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}
+
+.quiz-sheet-cell.is-ok {
+  border-color: var(--q-ok);
+  background-color: var(--q-ok-soft);
+  color: var(--q-ok);
+}
+
+.quiz-sheet-cell.is-bad,
+.quiz-sheet-cell.is-wrong {
+  border-color: var(--q-bad);
+  background-color: var(--q-bad-soft);
+  color: var(--q-bad);
+}
+
+.quiz-sheet-cell.is-done,
+.quiz-sheet-cell.is-ungraded {
+  border-color: var(--q-accent);
+  background-color: var(--q-accent-soft);
+  color: var(--q-accent);
+}
+
+/* 池内序号下方的小字：本轮当时选的答案，回看时不用点进去也能对 */
+.quiz-sheet-num {
+  font-size: 0.9em;
+}
+
+.quiz-sheet-ans {
+  font-size: 0.66em;
+  opacity: 0.85;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 底部快捷操作：借鉴 dajiba，开着答题卡就能继续/交卷 */
+.quiz-sheet-foot {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.quiz-sheet-grow {
+  flex: 1;
+  min-height: 38px;
+  border: 1px solid var(--q-border);
+  border-radius: 8px;
+  background: var(--q-soft);
+  color: var(--q-text);
+  font: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.quiz-sheet-grow:hover {
+  border-color: var(--q-accent);
+  color: var(--q-accent);
+}
+
+.quiz-sheet-grow.quiz-sheet-primary {
+  border-color: transparent;
+  background: var(--q-accent);
+  color: var(--q-bg);
+  font-weight: 600;
+}
+
+.quiz-sheet-cell.is-current {
+  outline: 2px solid var(--q-accent);
+  outline-offset: 1px;
+  font-weight: 600;
+}
+
+.quiz-sheet-cell.is-mark::after {
+  content: "★";
+  position: absolute;
+  top: -4px;
+  right: 1px;
+  font-size: 0.62em;
+  color: var(--q-accent);
+}
+
+/* ================= 沉浸模式：只留题目 =================
+   .is-immersive 挂在 #quiz-app 上。隐藏工具栏/筛选/底栏/每日一言/页脚，
+   题干铺满视口；退出入口是右上角悬浮按钮与 Esc（含浏览器全屏的 Esc）。 */
+.quiz-app.is-immersive .quiz-toolbar,
+.quiz-app.is-immersive .quiz-filters,
+.quiz-app.is-immersive .quiz-dock,
+.quiz-app.is-immersive .quiz-foot,
+.quiz-app.is-immersive .quiz-quote,
+.quiz-app.is-immersive .quiz-paper-banner {
+  display: none !important;
+}
+
+/* 沉浸时页面外壳贴边铺满，把宽度和高度都让给题卡 */
+body.quiz-body-immersive .quiz-page {
+  max-width: 960px;
+  padding-top: 18px;
+}
+
+.quiz-app.is-immersive .quiz-practice {
+  padding-bottom: 24px;
+}
+
+/* 题卡放大、上下留白，减掉常驻栏占位 */
+.quiz-app.is-immersive .quiz-card {
+  padding: clamp(20px, 4vw, 44px);
+  font-size: 1.06em;
+}
+
+/* 退出悬浮按钮：常驻右上角，半透明、hover 才明显，尽量不干扰阅读 */
+.quiz-immersive-exit {
+  position: fixed;
+  top: 12px;
+  right: 14px;
+  z-index: 95;
+  padding: 5px 12px;
+  border: 1px solid var(--q-border);
+  border-radius: 999px;
+  background: var(--q-bg);
+  color: var(--q-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  opacity: 0.55;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.quiz-immersive-exit:hover {
+  opacity: 1;
+  color: var(--q-accent);
+  border-color: var(--q-accent);
+}
+
+/* ================= 解析浮层：答案固定、详解可滚 =================
+   关键诉求：跳出来的答案与解析不需要滑动就能看到。做法是卡片 flex 纵向：
+   判定条与「正确答案」钉在顶部（flex-shrink:0），只有详解区可滚，
+   卡片总高不超过视口，因此弹出的瞬间答案必在视野内。 */
+.quiz-reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(16, 18, 24, 0.55);
+}
+
+.quiz-reveal-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 720px;
+  max-height: min(88vh, 860px);
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--q-bg);
+  border: 1px solid var(--q-border);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.28);
+}
+
+.quiz-reveal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--q-border);
+}
+
+.quiz-reveal-no {
+  color: var(--q-muted);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.quiz-reveal-close {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--q-muted);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.quiz-reveal-close:hover {
+  background: var(--q-soft);
+  color: var(--q-text);
+}
+
+.quiz-reveal-verdict {
+  flex: 0 0 auto;
+  padding: 6px 20px 0;
+}
+
+/* 判定条在浮层里去掉题卡那套外边距，紧贴顶部 */
+.quiz-reveal-verdict .quiz-verdict {
+  margin: 0;
+}
+
+/* 正确答案钉住：不参与滚动，一弹出就在视野里 */
+.quiz-reveal-answer {
+  flex: 0 0 auto;
+  max-height: 42vh;
+  overflow-y: auto;
+  padding: 4px 20px 12px;
+  border-bottom: 1px solid var(--q-border);
+}
+
+.quiz-reveal-answer .quiz-answer-block {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* 详解区独享剩余高度，超长时才在这里滚动 */
+.quiz-reveal-scroll {
+  flex: 1 1 auto;
+  min-height: 60px;
+  overflow-y: auto;
+  padding: 12px 20px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.quiz-reveal-scroll .quiz-solution-block {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.quiz-reveal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 0 0 auto;
+  padding: 12px 20px;
+  border-top: 1px solid var(--q-border);
+}
+
+.quiz-reveal-foot .quiz-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.quiz-reveal-hint {
+  color: var(--q-muted);
+  font-size: 0.74rem;
+  text-align: center;
+}
+
+@media screen and (max-width: 560px) {
+  .quiz-reveal {
+    padding: 8px;
+  }
+
+  .quiz-reveal-card {
+    max-height: 92vh;
+    border-radius: 12px;
+  }
+
+  .quiz-reveal-head,
+  .quiz-reveal-answer,
+  .quiz-reveal-scroll,
+  .quiz-reveal-foot {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .quiz-reveal-hint {
+    display: none;   /* 窄屏省空间，只留两个翻题按钮 */
+  }
+
+  .quiz-immersive-exit {
+    top: 8px;
+    right: 10px;
+  }
+}
+
+/* ---- 打印：只显示 JS 临时插入的错题本 ---- */
+.quiz-print {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body.quiz-printing {
+    background: #fff !important;
+  }
+
+  body.quiz-printing > *:not(.quiz-print) {
+    display: none !important;
+  }
+
+  body.quiz-printing .quiz-print {
+    display: block;
+    color: #000;
+    font-family: "Songti SC", "SimSun", "Noto Serif CJK SC", serif;
+    font-size: 11pt;
+    line-height: 1.65;
+  }
+
+  body.quiz-printing .quiz-print h1 {
+    margin: 0 0 6pt;
+    font-size: 16pt;
+  }
+
+  body.quiz-printing .quiz-print-meta {
+    margin: 0 0 14pt;
+    color: #555;
+    font-size: 9pt;
+  }
+
+  body.quiz-printing .quiz-print-item {
+    margin: 0 0 14pt;
+    padding-bottom: 10pt;
+    border-bottom: 1px solid #ddd;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.quiz-printing .quiz-print-item h2 {
+    margin: 0 0 4pt;
+    font-size: 12pt;
+  }
+
+  body.quiz-printing .quiz-print-stem {
+    margin: 0 0 4pt;
+    white-space: pre-wrap;
+  }
+
+  body.quiz-printing .quiz-print-options {
+    margin: 4pt 0;
+    padding-left: 16pt;
+  }
+
+  body.quiz-printing .quiz-print-answer,
+  body.quiz-printing .quiz-print-solution {
+    margin: 4pt 0 0;
+    white-space: pre-wrap;
+  }
+
+  body.quiz-printing .quiz-print-ai-note {
+    margin: 3pt 0 0;
+    color: #777;
+    font-size: 8pt;
+  }
+
+  body.quiz-printing .quiz-print .quiz-imgs,
+  body.quiz-printing .quiz-print-opt-imgs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6pt;
+    margin: 4pt 0;
+  }
+
+  body.quiz-printing .quiz-print img {
+    max-width: 55%;
+    max-height: 65mm;
+    object-fit: contain;
+  }
+}
+
+@media screen and (max-width: 560px) {
+  .quiz-sheet {
+    padding: 10px;
+  }
+
+  .quiz-sheet-card {
+    max-height: 88vh;
+    padding: 14px;
+  }
+
+  .quiz-sheet-grid {
+    grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  }
+
+  .quiz-filter-tools {
+    gap: 6px;
+  }
+}
+
+/* ---- 明暗切换：首页设置行与刷题工具栏各放一个，随时可切 ----
+   选择器要比 notes.css 的 html[data-theme] .theme-toggle 高，否则会被
+   刷成固定定位的实心圆钮 */
+.quiz-app .theme-toggle.theme-toggle--mini {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--q-border);
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--q-muted);
+  box-shadow: none;
+}
+
+.quiz-app .theme-toggle.theme-toggle--mini .theme-toggle__icon {
+  width: 16px;
+  height: 16px;
+}
+
+.quiz-app .theme-toggle.theme-toggle--mini:hover {
+  border-color: var(--q-accent);
+  color: var(--q-accent);
+}
+
+/* 评论区标题：Giscus 由布局插在正文之后，这里只负责把话说明白。
+   选择器带 .quiz-app 前缀是必要的：publications.css 里的
+   `html[data-theme="dark"] h2` 是 (0,1,2) 且带 !important，光靠
+   .quiz-comments-title 的 (0,1,0) 压不过，暗色下会变成一行蓝标题 */
+.quiz-app .quiz-comments-title {
+  margin: 32px 0 6px;
+  padding-top: 20px;
+  border-top: 1px solid var(--q-border);
+  color: var(--q-text) !important;
+  font-size: 1rem;
+}
+
+.quiz-comments-tip {
+  margin: 0 0 14px;
+  color: var(--q-muted);
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+/* 题库页的评论区紧跟在「讨论与反馈」标题后面，去掉 notes.css 里给文章用的
+   4rem 上间距与分隔线，避免出现两条横线 */
+.quiz-app ~ .giscus-container {
+  margin-top: 10px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* 反馈入口改成 mailto 链接（<a>），与题目右上角的其它小按钮对齐 */
+.quiz-feedback {
+  display: inline-block;
+}
+
+.quiz-email {
+  color: var(--q-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-all;
+}
+
+/* 反馈邮箱列表：两个邮箱上下排列，窄屏也不换行错乱 */
+.quiz-email-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.quiz-email-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.quiz-email-tag {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background-color: var(--q-soft);
+  color: var(--q-muted);
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+.quiz-email-tag--primary {
+  background-color: var(--q-accent-soft);
+  color: var(--q-accent);
+}
+
+.quiz-email-copy {
+  flex: 0 0 auto;
+  padding: 2px 9px;
+  border: 1px solid var(--q-border);
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--q-muted);
+  font: inherit;
+  font-size: 0.74rem;
+  line-height: 1.6;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiz-email-copy:hover {
+    border-color: var(--q-accent);
+    color: var(--q-accent);
+  }
+}
+
+/* ==========================================================================
+   底部常驻操作栏：只留翻题 / 题号 / 键盘提示（低频按钮一律不上底栏）
+   目的：PC 不必向下翻就能换题；键盘提示跟着按钮常驻，不必去简介里找。
+   ========================================================================== */
+
+/* 工具栏吸顶：滚动看长解析时模式 / 答题卡 / 主题 / 计时仍在手边。
+   上下留白压到 6px，和底栏一起把正文的可视高度让出来；再小就要贴着按钮了。 */
+.quiz-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding: 6px 2px;
+  background-color: var(--q-bg);
+  border-bottom: 1px solid var(--q-border);
+}
+
+.quiz-dock {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 60;
+  padding: 6px 16px calc(6px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--q-border);
+  background-color: var(--q-bg);
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.quiz-dock-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.quiz-dock-center {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  text-align: center;
+}
+
+.quiz-dock-meta {
+  color: var(--q-text);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.quiz-dock-keys {
+  color: var(--q-muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.quiz-dock-keys kbd {
+  display: inline-block;
+  min-width: 16px;
+  padding: 0 4px;
+  border: 1px solid var(--q-border);
+  border-radius: 4px;
+  background-color: var(--q-soft);
+  color: var(--q-muted);
+  font-family: inherit;
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+/* 底栏只剩翻题：按钮不参与伸缩、不换行，避免窄屏被挤成竖排把整栏撑高 */
+.quiz-dock .quiz-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* 常驻栏会盖住正文末尾，给刷题区留出高度（栏高压缩后同步收窄） */
+body.quiz-dock-visible .quiz-practice {
+  padding-bottom: 64px;
+}
+
+/* 返回顶部按钮上移，别压在常驻栏右下角 */
+body.quiz-dock-visible .back-to-top {
+  bottom: 64px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiz-dock .quiz-btn:hover {
+    border-color: var(--q-accent);
+    color: var(--q-accent);
+  }
+}
+
+/* 触屏没有键盘，提示藏掉；按钮保持大号好点 */
+@media (pointer: coarse), screen and (max-width: 700px) {
+  .quiz-dock-keys {
+    display: none;
+  }
+
+  .quiz-dock-inner {
+    gap: 8px;
+  }
+
+  /* 翻题按钮不换行：宁可中间题号缩短，也别让「上一题」竖排把栏高撑上去 */
+  .quiz-dock .quiz-btn {
+    flex: 0 1 auto;
+    min-height: 42px;
+    padding: 7px 12px;
+    white-space: nowrap;
+  }
+
+  /* 自动跳题已上移到工具栏，触控点按区仍需够大 */
+  .quiz-toolbar .quiz-dock-auto {
+    min-height: 34px;
+  }
+
+  .quiz-toolbar {
+    padding: 5px 2px;
+  }
+}
+
+/* ---- 刷题工具栏的计时开关：与首页 checkbox 双向同步 ---- */
+.quiz-timer-toggle {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--q-border);
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--q-muted);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.quiz-timer-toggle.is-on {
+  border-color: var(--q-accent);
+  background-color: var(--q-accent-soft);
+  color: var(--q-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiz-timer-toggle:hover {
+    border-color: var(--q-accent);
+    color: var(--q-accent);
+  }
+}
+
+/* 自动跳题开关已从底栏上移到工具栏，id 不变，setAutoNext() 照旧驱动 */
+.quiz-dock-auto {
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   训练与专练 / 做题记录 / 答卷回看 / 错题本与收藏清单
+   全部走 --q-* 色板，明暗跟随站点，不新增一套主题变量。
+   ========================================================================== */
+
+/* ------------------------------ 训练入口 ------------------------------ */
+
+.quiz-train {
+  margin: 0 0 24px;
+  padding: 14px 16px;
+  border: 1px solid var(--q-border);
+  border-radius: var(--q-radius);
+  background-color: var(--q-soft);
+}
+
+.quiz-train-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 10px;
+}
+
+.quiz-train-head strong {
+  font-size: 0.95rem;
+}
+
+.quiz-train-head span {
+  color: var(--q-muted);
+  font-size: 0.78rem;
+}
+
+.quiz-train-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.quiz-train-label {
+  color: var(--q-muted);
+  font-size: 0.82rem;
+}
+
+.quiz-train-tip {
+  flex: 1 1 220px;
+  color: var(--q-muted);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.quiz-train-types {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quiz-train-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--q-border);
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--q-text);
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.quiz-train-btn:hover {
+  border-color: var(--q-accent);
+  color: var(--q-accent);
+}
+
+.quiz-train-btn--ghost {
+  color: var(--q-muted);
+}
+
+.quiz-train-num {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background-color: var(--q-accent-soft);
+  color: var(--q-accent);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.quiz-train-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--q-muted);
+  font-size: 0.8rem;
+}
+
+.quiz-train-count input {
+  box-sizing: border-box;
+  width: 72px;
+  padding: 4px 8px;
+  border: 1px solid var(--q-border);
+  border-radius: 8px;
+  background-color: var(--q-bg);
+  color: var(--q-text);
+  font: inherit;
+  font-size: 16px;   /* iOS 不自动放大 */
+}
+
+/* 工具栏里的「交卷」：和「下一题」同排，但用描边，别抢主按钮的视线 */
+.quiz-submit {
+  flex: 0 0 auto;
+  padding: 6px 14px;
+  border-color: var(--q-accent);
+  background-color: transparent;
+  color: var(--q-accent);
+  font-size: 0.86rem;
+}
+
+/* --------------------------- 记录 / 回看通用 --------------------------- */
+
+.quiz-records,
+.quiz-session,
+.quiz-list {
+  color: var(--q-text);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.quiz-rec-head {
+  position: relative;
+  margin: 8px 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--q-border);
+}
+
+.quiz-rec-back {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--q-accent);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.quiz-rec-title {
+  margin: 8px 0 0;
+  color: var(--q-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+.quiz-rec-meta {
+  margin: 0 0 14px;
+  color: var(--q-muted);
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+.quiz-rec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quiz-rec-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--q-border);
+  border-radius: var(--q-radius);
+  background-color: var(--q-soft);
+  color: var(--q-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.quiz-rec-item:hover {
+  border-color: var(--q-accent);
+}
+
+.quiz-rec-label {
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.quiz-rec-line {
+  color: var(--q-muted);
+  font-size: 0.8rem;
+  line-height: 1.65;
+}
+
+.quiz-rec-go {
+  margin-top: 2px;
+  color: var(--q-accent);
+  font-size: 0.78rem;
+}
+
+.quiz-rec-tools {
+  margin-top: 14px;
+}
+
+/* ------------------------------ 答卷回看 ------------------------------ */
+
+.quiz-rec-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 18px;
+  margin-bottom: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--q-accent);
+  border-radius: var(--q-radius);
+  background-color: var(--q-accent-soft);
+}
+
+.quiz-rec-score {
+  color: var(--q-accent);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.quiz-rec-score em {
+  color: var(--q-muted);
+  font-size: 0.9rem;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.quiz-rec-acc {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.quiz-rec-skip {
+  color: var(--q-muted);
+  font-size: 0.78rem;
+}
+
+/* 历史答题卡：绿 = 对，红 = 错（含未答），灰 = 待自评 */
+.quiz-rec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+  gap: 6px;
+  margin: 14px 0 18px;
+}
+
+.quiz-rec-cell {
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 4px;
+  border: 1px solid var(--q-border);
+  border-radius: 7px;
+  background-color: var(--q-bg);
+  color: var(--q-text);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.quiz-rec-cell.is-ok {
+  border-color: var(--q-ok);
+  background-color: var(--q-ok-soft);
+  color: var(--q-ok);
+}
+
+.quiz-rec-cell.is-bad {
+  border-color: var(--q-bad);
+  background-color: var(--q-bad-soft);
+  color: var(--q-bad);
+}
+
+.quiz-rec-cell.is-skip {
+  border-color: var(--q-border);
+  background-color: var(--q-soft);
+  color: var(--q-muted);
+}
+
+.quiz-rec-cell.is-active {
+  outline: 2px solid var(--q-accent);
+  outline-offset: 1px;
+}
+
+.quiz-rec-card {
+  padding: 14px 16px;
+  border: 1px solid var(--q-border);
+  border-radius: var(--q-radius);
+  background-color: var(--q-soft);
+}
+
+.quiz-rec-card .quiz-options {
+  margin: 8px 0 12px;
+}
+
+.quiz-rec-mine {
+  margin-top: 12px;
+  border-left: 3px solid var(--q-border);
+}
+
+.quiz-answer-text.is-ok {
+  color: var(--q-ok);
+}
+
+.quiz-answer-text.is-bad {
+  color: var(--q-bad);
+}
+
+.quiz-badge--ok {
+  background-color: var(--q-ok-soft);
+  color: var(--q-ok);
+}
+
+.quiz-badge--bad {
+  background-color: var(--q-bad-soft);
+  color: var(--q-bad);
+}
+
+/* 错题本 / 收藏清单：每行 = 一条可打开的题 + 一个移除按钮 */
+.quiz-rec-item--row {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  background-color: transparent;
+  cursor: default;
+}
+
+.quiz-rec-item--row:hover {
+  border-color: var(--q-border);
+}
+
+.quiz-rec-open {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 0;
+  background: none;
+  color: var(--q-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.quiz-rec-del {
+  flex: 0 0 auto;
+  margin-right: 10px;
+  color: var(--q-bad);
+  font-size: 0.78rem;
+}
+
+@media screen and (max-width: 560px) {
+  .quiz-train {
+    padding: 12px;
+  }
+
+  .quiz-train-row {
+    gap: 6px;
+  }
+
+  .quiz-train-count {
+    margin-left: 0;
+  }
+
+  .quiz-rec-grid {
+    grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+    gap: 5px;
+  }
+
+  .quiz-rec-card {
+    padding: 12px;
+  }
+}
+
+/* 回看层的选项只是展示，不给「能点」的错觉；但里面的图片仍可点开放大 */
+.quiz-rec-card .quiz-option {
+  cursor: default;
+}
+
+.quiz-rec-card .quiz-option:hover {
+  border-color: var(--q-border);
+  background-color: transparent;
+}
+
+.quiz-rec-card .quiz-option.is-correct:hover {
+  border-color: var(--q-ok);
+  background-color: var(--q-ok-soft);
+}
+
+.quiz-rec-card .quiz-option.is-wrong:hover {
+  border-color: var(--q-bad);
+  background-color: var(--q-bad-soft);
+}
+
+/* ==========================================================================
+   手机端题面放大（2026-12-08）
+   860px 栏宽在手机上退化为整宽，但页面 14px + 卡片 16px 两层留白，加上偏小的
+   字号，题面看着只占屏幕中间一小条。这里收紧留白、放大题干和图片；
+   图片限高按屏高给（原来固定 240px，工程图在手机上根本看不清）。
+   ========================================================================== */
+@media screen and (max-width: 768px) {
+  .quiz-page {
+    padding: 14px 8px 40px;
+  }
+
+  .quiz-card {
+    padding: 14px 12px;
+    border-radius: 10px;
+  }
+
+  .quiz-stem {
+    font-size: 1.15rem;
+    line-height: 1.8;
+  }
+
+  .quiz-img {
+    max-height: 62vh;
+  }
+
+  .quiz-option {
+    padding: 11px 12px;
+  }
+
+  .quiz-answer-text {
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+
+  .quiz-input {
+    font-size: 16px;   /* iOS 聚焦不自动放大 */
+  }
+}
+
+@media screen and (max-width: 420px) {
+  .quiz-page {
+    padding: 12px 6px 36px;
+  }
+
+  .quiz-card {
+    padding: 12px 10px;
+  }
+
+  .quiz-stem {
+    font-size: 1.1rem;
+  }
+
+  .quiz-meta {
+    gap: 6px;
+  }
+}
+
+/* ==========================================================================
+   独立反馈页 /feedback/：刷题页不放反馈区，反馈集中到这里；
+   这里复用上面的 .quiz-comments-* / .quiz-email-*，只补本页专属的头部与题卡。
+   ========================================================================== */
+
+.feedback-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.feedback-back {
+  color: var(--q-accent);
+  font-size: 0.86rem;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .feedback-back:hover {
+    text-decoration: underline;
+  }
+}
+
+.feedback-title {
+  margin: 0 0 10px;
+  color: var(--q-text) !important;
+  font-size: 1.5rem;
+}
+
+/* 从刷题页跳来时回显的题目信息：让人一眼确认反馈的是哪道题 */
+.feedback-context {
+  margin: 18px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--q-border);
+  border-radius: var(--q-radius);
+  background-color: var(--q-soft);
+}
+
+.feedback-context-head {
+  margin-bottom: 4px;
+  color: var(--q-accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.feedback-context-line {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.feedback-context-stem {
+  margin: 4px 0 0;
+  color: var(--q-muted);
+  font-size: 0.84rem;
+  line-height: 1.6;
+  word-break: break-word;
+}

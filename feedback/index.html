@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>题目反馈 | TenCircle10</title>
+  <!-- 主题初始化：必须尽早执行（放在 <head> 里），
+     否则暗色模式下会先闪一下白屏再变暗 -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved === "dark" || saved === "light") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    } catch (error) {
+      /* 隐私模式下 localStorage 可能被禁用，忽略即可，回退到跟随系统 */
+    }
+
+    // 当前主题：优先手动切换写入的 data-theme，否则跟随系统偏好
+    function currentTheme() {
+      var attr = document.documentElement.getAttribute("data-theme");
+      if (attr === "dark" || attr === "light") return attr;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    }
+
+    // Giscus 主题名：暗色用 dark_dimmed（背景 #22272e），和站点 body 的 #20212b
+    // 基本同一档；giscus 的 dark 是 #0d1117，比页面暗一截，接在底部像一块黑斑。
+    // 全站只在这里映射，giscus.html 与所有切换入口都调它，避免三处各写一套。
+    function giscusThemeName(theme) {
+      return theme === "dark" ? "dark_dimmed" : "light";
+    }
+    window.giscusThemeName = giscusThemeName;
+
+    // 把主题推给 Giscus 的 iframe（跨域只能用 postMessage）
+    window.updateGiscusTheme = function (theme) {
+      var iframe = document.querySelector("iframe.giscus-frame");
+      if (!iframe || !iframe.contentWindow) return;
+      iframe.contentWindow.postMessage(
+        {
+          giscus: {
+            setConfig: {
+              theme: giscusThemeName(theme)
+            }
+          }
+        },
+        "https://giscus.app"
+      );
+    };
+
+    // Giscus 加载完成会发 discussion 事件；此时补发一次当前主题，
+    // 防止页面初始化时抢在 iframe 就绪之前调用而丢失
+    window.addEventListener("message", function (event) {
+      if (event.origin !== "https://giscus.app") return;
+      if (!event.data || !event.data.giscus || !event.data.giscus.discussion) return;
+      window.updateGiscusTheme(currentTheme());
+    });
+  })();
+</script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="题库题目反馈与讨论：报告答案错误、题干缺字、图片错位等问题。">
+  <link rel="icon" media="(prefers-color-scheme:dark)" href="/assets/img/favicon-dark.png" type="image/png" />
+  <link rel="icon" media="(prefers-color-scheme:light)" href="/assets/img/favicon.png" type="image/png" />
+  <script src="/assets/js/favicon-switcher.js" type="application/javascript"></script>
+  
+  <link rel="stylesheet" href="/assets/css/font.css">
+  
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/publications.css?v=1797397069">
+  <link rel="stylesheet" href="/assets/css/notes.css?v=1797397069">
+  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261216b">
+</head>
+<body>
+
+<main class="quiz-page">
+  <!-- .quiz-app 提供配色变量与 .quiz-email-* / .quiz-comments-* 样式；
+       Giscus 放在它后面（兄弟节点），.quiz-app ~ .giscus-container 才生效 -->
+  <div class="quiz-app" id="feedback-app">
+
+    <div class="feedback-head">
+      <a class="feedback-back" id="feedback-back" href="/mechanical-engineering-question-bank/">← 返回题库</a>
+      <button type="button" class="theme-toggle theme-toggle--mini" data-theme-toggle
+              aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
+        <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.1"></circle>
+          <path d="M12 2.7v2.1M12 19.2v2.1M2.7 12h2.1M19.2 12h2.1M5.45 5.45l1.5 1.5M17.05 17.05l1.5 1.5M18.55 5.45l-1.5 1.5M6.95 17.05l-1.5 1.5"></path>
+        </svg>
+        <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.3 14.7A8.5 8.5 0 0 1 9.3 3.7a8.5 8.5 0 1 0 11 11z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <h1 class="feedback-title">题目反馈</h1>
+    <p class="quiz-comments-tip">
+      刷题页只管刷题，反馈统一放在这里。答案有误、题干缺字、图片错位，
+      带上题号告诉我就行——发邮件或直接在下方讨论区留言都可以。
+    </p>
+
+    <!-- 从刷题页跳来时带上了题目信息，这里回显，方便定位；直接打开则隐藏 -->
+    <div class="feedback-context" id="feedback-context" hidden>
+      <div class="feedback-context-head">你正在反馈这道题</div>
+      <p class="feedback-context-line" id="feedback-line"></p>
+      <p class="feedback-context-stem" id="feedback-stem"></p>
+    </div>
+
+    <h2 class="quiz-comments-title">讨论与反馈</h2>
+    <p class="quiz-comments-tip">
+      点邮箱地址发信（主题与正文已自动填好题号、ID 和题干），或点「复制」手动粘贴——手机上 mailto 常常没反应。
+      也可以直接在下方讨论区公开留言。
+    </p>
+    <!-- 邮箱拆成用户名 / 域名两段，@ 由本页脚本用 \u0040 拼接；源码里没有完整地址，也没有 mailto -->
+    <div class="quiz-email-list">
+      <div class="quiz-email-item">
+        <span class="quiz-email-tag quiz-email-tag--primary">优先</span>
+        <a class="quiz-email" data-user="zhengyuanshi" data-domain="bit.edu.cn"></a>
+        <button type="button" class="quiz-email-copy" data-user="zhengyuanshi" data-domain="bit.edu.cn">复制</button>
+      </div>
+      <div class="quiz-email-item">
+        <span class="quiz-email-tag">备用</span>
+        <a class="quiz-email" data-user="tencircle10" data-domain="qq.com"></a>
+        <button type="button" class="quiz-email-copy" data-user="tencircle10" data-domain="qq.com">复制</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Giscus 评论区（主题跟随站点的手动切换，跨 iframe 用 postMessage 同步）
+
+     用法：在布局里 include 本文件
+       · 文章评论：只传 mapping="pathname"
+       · 主页留言：传 mapping="specific" 和 term="homepage-guestbook"
+
+     注意：本文件里绝不能写 Liquid 的 include 标签（连 HTML 注释里也不行），
+     因为 Jekyll 会执行注释里的 Liquid，导致 include 自己、触发
+     "Nesting too deep" 构建失败。 -->
+<div class="giscus-container">
+  <div class="giscus-thread"></div>
+</div>
+<noscript>
+  <p class="giscus-loading">评论需要启用 JavaScript 才会显示。</p>
+</noscript>
+
+<script>
+  (function () {
+    var container = document.querySelector(".giscus-thread");
+    if (!container || container.dataset.loaded === "1") return;
+    container.dataset.loaded = "1";
+
+    // 当前主题：优先看手动切换写入的 html[data-theme]，没有就跟随系统
+    function resolveTheme() {
+      var attr = document.documentElement.getAttribute("data-theme");
+      if (attr === "dark" || attr === "light") return attr;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    }
+
+    // 主题名只在 theme-head.html 里映射一次（暗色 = dark_dimmed），这里兜底
+    function giscusTheme(theme) {
+      if (typeof window.giscusThemeName === "function") return window.giscusThemeName(theme);
+      return theme === "dark" ? "dark_dimmed" : "light";
+    }
+
+    // 加载提示：放在容器里占住位置，也告一声「不是没反应」
+    var loading = document.createElement("p");
+    loading.className = "giscus-loading";
+    loading.textContent = "正在加载评论…";
+    container.appendChild(loading);
+
+    // iframe 的 load 完成后才撤掉提示；只等 iframe 元素出现是不够的，
+    // lazy 模式下元素早就插进来了，里面还是一片空白
+    function dropLoading() {
+      if (loading && loading.parentNode) loading.parentNode.removeChild(loading);
+    }
+    var watch = function () {
+      var iframe = container.querySelector("iframe.giscus-frame");
+      if (!iframe) return false;
+      iframe.addEventListener("load", dropLoading);
+      // 网络太差时也别让提示一直挂着；12 秒是「lazy 到真正加载完」的宽限
+      setTimeout(dropLoading, 12000);
+      return true;
+    };
+    if (watch() === false && window.MutationObserver) {
+      var mo = new MutationObserver(function () {
+        if (!watch()) return;
+        mo.disconnect();
+      });
+      mo.observe(container, { childList: true, subtree: true });
+    }
+
+    var script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.setAttribute("data-repo", "TenCircle10/tencircle10.github.io");
+    script.setAttribute("data-repo-id", "R_kgDOUnlf8Q");
+    script.setAttribute("data-category", "Announcements");
+    script.setAttribute("data-category-id", "DIC_kwDOUnlf8c4DIwnF");
+    script.setAttribute("data-mapping", "pathname");
+    if ("" !== "") {
+      script.setAttribute("data-term", "");
+    }
+    script.setAttribute("data-strict", "1");
+    script.setAttribute("data-reactions-enabled", "1");
+    script.setAttribute("data-emit-metadata", "0");
+    script.setAttribute("data-input-position", "top");
+    // 关键：这里不写 preferred_color_scheme，改为按当前站点主题计算
+    script.setAttribute("data-theme", giscusTheme(resolveTheme()));
+    script.setAttribute("data-lang", "zh-CN");
+    script.setAttribute("data-loading", "lazy");
+    script.crossOrigin = "anonymous";
+    script.async = true;
+
+    container.appendChild(script);
+  })();
+</script>
+
+</main>
+
+<script>
+  (function () {
+    function buildEmail(user, domain) {
+      return user && domain ? user + "\u0040" + domain : "";
+    }
+
+    // 刷题页跳转时带来的题目信息（题号 / ID / 题型 / 题干摘要 / 来源页）
+    var params = new URLSearchParams(location.search);
+    var no = params.get("no") || "";
+    var id = params.get("id") || "";
+    var type = params.get("type") || "";
+    var stem = params.get("stem") || "";
+    var from = params.get("from") || "";
+
+    // 返回链接只接受站内绝对路径，杜绝把 from 伪造成外链
+    var back = document.getElementById("feedback-back");
+    if (back && from.indexOf("/") === 0 && from.indexOf("//") !== 0) {
+      back.href = from;
+    }
+
+    var ctx = document.getElementById("feedback-context");
+    if (ctx && (no || id)) {
+      var line = document.getElementById("feedback-line");
+      var parts = [];
+      if (no) parts.push("第 " + no + " 题");
+      if (type) parts.push(type);
+      if (id) parts.push("ID " + id);
+      line.textContent = parts.join(" · ");
+      document.getElementById("feedback-stem").textContent = stem;
+      ctx.hidden = false;
+    }
+
+    // 主题与正文按题目信息预填，作者拿到邮件就能直接定位
+    var subject = "题目反馈：第 " + (no || "?") + " 题（ID " + (id || "?") + "）";
+    var body = "题目 ID：" + id +
+      "\n题号：第 " + no + " 题" +
+      "\n题型：" + type +
+      "\n题干：" + stem +
+      "\n\n我遇到的问题是：\n";
+
+    function fallbackCopy(text, cb) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); if (cb) cb(); } catch (err) { /* 忽略 */ }
+      document.body.removeChild(ta);
+    }
+
+    var items = document.querySelectorAll(".quiz-email-item");
+    for (var i = 0; i < items.length; i++) {
+      (function (item) {
+        var link = item.querySelector(".quiz-email[data-user]");
+        var copy = item.querySelector(".quiz-email-copy[data-user]");
+        var addr = buildEmail(link && link.getAttribute("data-user"),
+                              link && link.getAttribute("data-domain"));
+        if (!addr) return;
+        if (link) {
+          link.textContent = addr;
+          link.href = "mailto:" + addr +
+            "?subject=" + encodeURIComponent(subject) +
+            "&body=" + encodeURIComponent(body);
+          link.title = "发邮件到 " + addr;
+        }
+        if (copy) {
+          copy.addEventListener("click", function () {
+            var done = function () {
+              var old = copy.textContent;
+              copy.textContent = "已复制";
+              setTimeout(function () { copy.textContent = old; }, 1500);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(addr).then(done, function () { fallbackCopy(addr, done); });
+            } else {
+              fallbackCopy(addr, done);
+            }
+          });
+        }
+      })(items[i]);
+    }
+  })();
+</script>
+<!-- 主题切换的绑定逻辑：给页面上所有 [data-theme-toggle] 按钮挂事件。
+     单独抽成一个 include，是因为应用页（front matter 写 nav: false）不渲染
+     右上角圆钮，但页面正文里还放着别的入口，脚本必须照常加载。
+     放在 </body> 前引入；若提前引入，DOMContentLoaded 会兜住。 -->
+<script>
+  (function () {
+    function init() {
+      var buttons = document.querySelectorAll("[data-theme-toggle]");
+      if (!buttons.length) return;
+
+      function systemTheme() {
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+      }
+
+      function currentTheme() {
+        var attr = document.documentElement.getAttribute("data-theme");
+        return attr === "dark" || attr === "light" ? attr : systemTheme();
+      }
+
+      function syncPressed() {
+        var pressed = currentTheme() === "dark" ? "true" : "false";
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].setAttribute("aria-pressed", pressed);
+        }
+      }
+
+      function toggleTheme() {
+        var next = currentTheme() === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem("theme", next);
+        } catch (err) {
+          /* 写不进去也不影响本次切换 */
+        }
+        // 评论区在跨域 iframe 里，只能靠 postMessage 同步
+        if (typeof window.updateGiscusTheme === "function") {
+          window.updateGiscusTheme(next);
+        }
+        syncPressed();
+      }
+
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].addEventListener("click", toggleTheme);
+      }
+      syncPressed();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+  })();
+</script>
+
+<!-- ============ 站点统计（统一注入点）============
+     两类数据：
+       1) Cloudflare Web Analytics：beacon 只负责上报，后台逐页报表看 CF 面板，
+          或用 tools/daily_report.py 每天导出 MD。token 在 _config.yml 配。
+       2) 前台「今日访客」：读 /assets/stats/today.json（由每日报告脚本写入），
+          取不到就整块隐藏，不显示 0、不留占位 —— 避免误导。
+     所有页面都在 back-nav 后 include 本文件：note.html / homepage.html /
+     quiz.html / review/index.html / review/questions.html /
+     mechanical-courseware/index.html 共 6 处。 -->
+
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon='{"token": "d10790173daa467db1d27421ab5bb429"}'></script>
+
+
+
+<p class="site-today-visitors" id="site-today-visitors" hidden
+   title="今日访客数（每天更新）"
+   style="margin:18px auto 6px;text-align:center;font-size:.72rem;line-height:1.4;color:var(--text-muted,#888);opacity:.75;">今日访客 · <span id="site-today-count">—</span></p>
+<script>
+(function () {
+  var box = document.getElementById("site-today-visitors");
+  var num = document.getElementById("site-today-count");
+  if (!box || !num) return;
+  fetch("/assets/stats/today.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d || typeof d.today_visitors !== "number") return;
+      num.textContent = d.today_visitors;
+      box.hidden = false;
+    })
+    .catch(function () { /* 取不到就不显示，不留占位 */ });
+})();
+</script>
+
+
+</body>
+</html>

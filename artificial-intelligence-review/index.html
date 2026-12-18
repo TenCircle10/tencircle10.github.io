@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <!-- 站点名只要「TenCircle10」：site.title 是「TenCircle10 的主页」，
+       挂在应用页标题后面又长又别扭（笔记页仍用 site.title） -->
+  <title>人工智能与计算科学 · 复习与题库 | TenCircle10</title>
+
+  <!-- 主题初始化必须最早执行（暗色先闪白再变暗），与笔记页共用同一份 -->
+  <!-- 主题初始化：必须尽早执行（放在 <head> 里），
+     否则暗色模式下会先闪一下白屏再变暗 -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved === "dark" || saved === "light") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    } catch (error) {
+      /* 隐私模式下 localStorage 可能被禁用，忽略即可，回退到跟随系统 */
+    }
+
+    // 当前主题：优先手动切换写入的 data-theme，否则跟随系统偏好
+    function currentTheme() {
+      var attr = document.documentElement.getAttribute("data-theme");
+      if (attr === "dark" || attr === "light") return attr;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    }
+
+    // Giscus 主题名：暗色用 dark_dimmed（背景 #22272e），和站点 body 的 #20212b
+    // 基本同一档；giscus 的 dark 是 #0d1117，比页面暗一截，接在底部像一块黑斑。
+    // 全站只在这里映射，giscus.html 与所有切换入口都调它，避免三处各写一套。
+    function giscusThemeName(theme) {
+      return theme === "dark" ? "dark_dimmed" : "light";
+    }
+    window.giscusThemeName = giscusThemeName;
+
+    // 把主题推给 Giscus 的 iframe（跨域只能用 postMessage）
+    window.updateGiscusTheme = function (theme) {
+      var iframe = document.querySelector("iframe.giscus-frame");
+      if (!iframe || !iframe.contentWindow) return;
+      iframe.contentWindow.postMessage(
+        {
+          giscus: {
+            setConfig: {
+              theme: giscusThemeName(theme)
+            }
+          }
+        },
+        "https://giscus.app"
+      );
+    };
+
+    // Giscus 加载完成会发 discussion 事件；此时补发一次当前主题，
+    // 防止页面初始化时抢在 iframe 就绪之前调用而丢失
+    window.addEventListener("message", function (event) {
+      if (event.origin !== "https://giscus.app") return;
+      if (!event.data || !event.data.giscus || !event.data.giscus.discussion) return;
+      window.updateGiscusTheme(currentTheme());
+    });
+  })();
+</script>
+
+
+  <!-- 首屏「首次加载慢」提示只在第一次打开时说一句，之后就闭嘴。
+       键名 = #quiz-app 的 data-quiz-storage + "SlowLoadSeen"（改前缀要一起改），
+       这里在 <body> 解析前先给 <html> 打标记，靠 CSS 藏掉提示，不会先闪一下。 -->
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("ai_quizSlowLoadSeen") === "1") {
+          document.documentElement.setAttribute("data-quiz-slow-seen", "1");
+        }
+      } catch (err) { /* 隐私模式读不到，就照常提示一次 */ }
+    })();
+  </script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="人工智能与计算科学复习资料与在线题库：11 份复习材料、15 份课程课件、404 道可判分题，含真题回忆、试卷解析、复习笔记、课程课件与平台习题。">
+  <link rel="icon" media="(prefers-color-scheme:dark)" href="/assets/img/favicon-dark.png" type="image/png" />
+  <link rel="icon" media="(prefers-color-scheme:light)" href="/assets/img/favicon.png" type="image/png" />
+  <script src="/assets/js/favicon-switcher.js" type="application/javascript"></script>
+
+  
+  <link rel="stylesheet" href="/assets/css/font.css">
+  
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <!-- publications.css 不是"论文页样式"，主题那套暗色覆盖（html[data-theme="dark"]
+       body / h1~h6 / a）、Giscus iframe 底色与 --ease-out 都在里面。
+       少引它，点明暗开关只会换图标、页面底色不动 —— 三页必须都引。 -->
+  <link rel="stylesheet" href="/assets/css/publications.css?v=1796827847">
+  <!-- notes.css 只为页脚那颗 .theme-toggle 圆钮，笔记页的骨架一个都不用 -->
+  <link rel="stylesheet" href="/assets/css/notes.css?v=1796827847">
+  <link rel="stylesheet" href="/assets/review/review.css?v=20261207e">
+</head>
+<body>
+
+<!-- 本页与两个刷题页一致：独立文档（layout: null），没有顶栏、没有加载遮罩。
+     ⚠️ 全部用 <div class="review-*">：主题 _sass 里有
+     header{position:fixed;width:232px}、section{width:650px;float:right}、
+     footer{position:fixed;bottom:30px} 三条**元素选择器**，用 <header>/<section>/<footer>
+     会被就地改成侧边栏骨架，正文直接互相重叠（2026-12-07 踩过）。 -->
+<main class="review-page">
+<div class="review-app" id="review-app">
+
+  <div class="review-hero">
+    <p class="review-kicker">人工智能与计算科学</p>
+    <h2 class="review-title no-toc">复习与题库</h2>
+    <p class="review-desc">
+      11 份复习材料、15 份课程课件，404 道可判分题。题目整理自真题回忆、试卷 D 解析版、
+      复习课扩充版、复习笔记与 MOOC / 乐学平台习题；课程课件含九章课件、2025 串讲与考试大纲，
+      文字够的只出文字、打开更快。每份材料的来源与免责说明都在卡片上，
+      请与课程教材和课堂讲授核对。
+    </p>
+    <p class="review-source">
+      材料来源于北理工 bitshare 云盘共享文件夹，原样转换：
+      <a href="https://www.bitshare.com.cn/" target="_blank" rel="noopener">bitshare 导航页</a>
+      ·
+      <a href="https://app.bitshare.com.cn:10043/?folder=ff2e6981-9737-4f54-94c5-8f8a67d71710" target="_blank" rel="noopener">共享文件夹直达</a>
+      （需校内账号登录）。失效或被清空属于正常，本站已留副本。
+    </p>
+  </div>
+
+  <a class="review-practice" href="/artificial-intelligence-review/question-bank/">
+    <span class="review-practice-tag">在线刷题</span>
+    <strong class="review-practice-title">404 道题 · 选择 / 判断 / 填空</strong>
+    <span class="review-practice-desc">
+      组卷、搜索、错题重刷、收藏重刷、答题卡、学习统计。错题只存在本机，换设备可用导出 / 导入带走。
+      <span class="review-practice-tip">首次进入要把 404 道题下载到本地，会慢几秒；之后走浏览器缓存。</span>
+    </span>
+    <span class="review-practice-go">进入题库 →</span>
+  </a>
+
+  <div class="review-tools">
+    <label class="review-search">
+      <input type="search" id="review-filter" placeholder="筛选资料：真题 / 题库 / 笔记 / 试卷…"
+             autocomplete="off" spellcheck="false" aria-label="筛选复习资料">
+    </label>
+    <span class="review-count" id="review-count">26 份材料</span>
+  </div>
+
+  <!-- 真题 -->
+  <div class="review-group" data-group="真题">
+    <h3 class="review-group-title">真题 / 试卷</h3>
+    <div class="review-grid">
+
+      <a class="review-card" href="/artificial-intelligence-review/2025-exam-recall/"
+         data-text="真题 回忆版 2025 王思宇 非官方 考试">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">考生回忆 · 非官方</span>
+          <span class="review-badge">刷题 44</span>
+        </span>
+        <strong class="review-card-title">真题回忆版 2025</strong>
+        <span class="review-card-note">作者王思宇。题目中括号表示回忆不确定，括号内为答案；请与课程资料核对。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/exam-bank-recall/"
+         data-text="题库 考试 回忆版 同学 整合 不准确">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--warn">回忆版 · 可能不准确</span>
+          <span class="review-badge">仅阅读</span>
+        </span>
+        <strong class="review-card-title">考试题库 · 回忆版</strong>
+        <span class="review-card-note">由同学考试后回忆整合，原文件自述「可能不准确」。源材料未附答案，不做判分。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/paper-d/"
+         data-text="试卷 D 题目 清单 来源未标注">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--warn">来源未标注</span>
+          <span class="review-badge">仅阅读</span>
+        </span>
+        <strong class="review-card-title">试卷 D</strong>
+        <span class="review-card-note">题目清单，未标注命题来源与答案。带解析版见下一份。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/paper-d-explained/"
+         data-text="试卷 D 带解析 答案 解析 来源未标注">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--warn">解析作者不明</span>
+          <span class="review-badge">刷题 35</span>
+        </span>
+        <strong class="review-card-title">试卷 D · 带解析</strong>
+        <span class="review-card-note">与试卷 D 同源的带解析版，解析仅供自查。来源与作者均未标注。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- 题库 -->
+  <div class="review-group" data-group="题库">
+    <h3 class="review-group-title">题库 / 平台习题</h3>
+    <div class="review-grid">
+
+      <a class="review-card" href="/artificial-intelligence-review/question-bank-mooc/"
+         data-text="题库 MOOC 平台 课程习题">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">MOOC 平台</span>
+          <span class="review-badge">刷题 37</span>
+        </span>
+        <strong class="review-card-title">题库 · MOOC</strong>
+        <span class="review-card-note">来自 MOOC 平台的课程习题。答案串与题号对不上的组没有入库，可在原文查看。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/question-bank-lexue/"
+         data-text="题库 乐学 平台 习题 年份 作者未标注">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">乐学平台</span>
+          <span class="review-badge">刷题 32</span>
+        </span>
+        <strong class="review-card-title">题库 · 乐学</strong>
+        <span class="review-card-note">来自乐学平台的课程习题，原文件未注明年份与作者。括号内为原题答案。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- 笔记 -->
+  <div class="review-group" data-group="笔记">
+    <h3 class="review-group-title">复习笔记 / 参考资料</h3>
+    <div class="review-grid">
+
+      <a class="review-card" href="/artificial-intelligence-review/2025-key-points/"
+         data-text="划重点 粗记 2025 学生 笔记 非官方">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--warn">学生笔记 · 非官方重点</span>
+          <span class="review-badge">仅阅读</span>
+        </span>
+        <strong class="review-card-title">2025 划重点粗记</strong>
+        <span class="review-card-note">学生个人笔记，含一张试卷结构图。不是官方划重点。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/final-notes-a/"
+         data-text="期末 复习笔记 A BITFJH 水印 图片型 仅作参考">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--warn">来源未确认 · 仅作参考</span>
+          <span class="review-badge">整页图</span>
+        </span>
+        <strong class="review-card-title">A 期末复习笔记</strong>
+        <span class="review-card-note">原 PDF 带 BITFJH 水印，文字无法提取，正文以整页原图为准。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/final-review-lecture/"
+         data-text="期末 考点 复习课 扩充版 唐刚 2026 大纲 课件 解析">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">主讲唐刚 · 2026-11-23</span>
+          <span class="review-badge">刷题 88</span>
+        </span>
+        <strong class="review-card-title">期末考点复习课 · 扩充版</strong>
+        <span class="review-card-note">根据 2026 考试大纲和课件整理。每题附答案与逐步解析，本页题量最大的来源。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card review-card--license" href="/artificial-intelligence-review/review-reference-lamper/"
+         data-text="复习参考 lamper BirdT 学习社 手册 CC BY-SA 4.0 署名 协议">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--license">CC BY-SA 4.0</span>
+          <span class="review-badge">刷题 20</span>
+        </span>
+        <strong class="review-card-title">复习参考 · lamper</strong>
+        <span class="review-card-note">
+          BirdT 学习社《人工智能与计算科学 复习手册》2024 年版，采用
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>
+          协议；本站为格式转换版。
+        </span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/final-notes-reference-only/"
+         data-text="期末 复习笔记 仅作参考 并非题库 来源未标注">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--warn">仅作参考 · 并非题库</span>
+          <span class="review-badge">刷题 148</span>
+        </span>
+        <strong class="review-card-title">期末复习笔记 · 仅作参考</strong>
+        <span class="review-card-note">原文件名已声明「仅作参考并非题库」。后半段含两份带答案的练习题，已整理入题库。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- 课程课件：章节课件与串讲，纯文字的标注「文字版」便于预期加载更快 -->
+  <div class="review-group" data-group="课程课件">
+    <h3 class="review-group-title">课程课件</h3>
+    <div class="review-grid">
+
+      <a class="review-card" href="/artificial-intelligence-review/ai-courseware/ai-syllabus-2025/"
+         data-text="考试大纲 2025 题型 分值 重点 章节">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">考试信息</span>
+          <span class="review-badge">文字版 · 3 页</span>
+        </span>
+        <strong class="review-card-title">考试大纲 · 2025</strong>
+        <span class="review-card-note">2025 版考试大纲：题型分值、考试重点与章节范围。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/ai-courseware/ai-final-review-2025/"
+         data-text="期末串讲 2025 网络开拓者协会 周熙丁 九章 大纲">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">串讲</span>
+          <span class="review-badge">文字版 · 1128 页</span>
+        </span>
+        <strong class="review-card-title">期末串讲 · 2025</strong>
+        <span class="review-card-note">网络开拓者协会期末串讲，按 2025 考试大纲梳理九章知识点。纯文字，打开快。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/ai-courseware/ai-lab-1/"
+         data-text="第1次 上机 实验 安排">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">上机实验</span>
+          <span class="review-badge">文字版 · 1 页</span>
+        </span>
+        <strong class="review-card-title">第 1 次上机实验安排</strong>
+        <span class="review-card-note">第一次上机实验的内容与安排。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/ai-courseware/ai-lab-2/"
+         data-text="第2次 上机 安排">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">上机实验</span>
+          <span class="review-badge">文字版 · 1 页</span>
+        </span>
+        <strong class="review-card-title">第 2 次上机实验安排</strong>
+        <span class="review-card-note">第二次上机实验的内容与安排。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/ai-courseware/ai-lab-3/"
+         data-text="第3次 上机 安排">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">上机实验</span>
+          <span class="review-badge">文字版 · 1 页</span>
+        </span>
+        <strong class="review-card-title">第 3 次上机实验安排</strong>
+        <span class="review-card-note">第三次上机实验的内容与安排。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/ai-courseware/ai-preface/"
+         data-text="前言 课程 导览">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">图文版 · 10 页</span>
+        </span>
+        <strong class="review-card-title">前言</strong>
+        <span class="review-card-note">课程前言与内容导览。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/ai-courseware/ai-ch1-overview/"
+         data-text="第1章 概述 人工智能 基本概念 计算思维">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">图文版 · 73 页</span>
+        </span>
+        <strong class="review-card-title">第 1 章 · 概述</strong>
+        <span class="review-card-note">人工智能的基本概念、典型应用与计算思维。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/ai-courseware/ai-ch2-data/"
+         data-text="第2章 数据基础 数制 编码 二进制">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">图文版 · 117 页</span>
+        </span>
+        <strong class="review-card-title">第 2 章 · 人工智能的数据基础</strong>
+        <span class="review-card-note">数制、编码、二进制与数据表示。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/ai-courseware/ai-ch3-computing/"
+         data-text="第3章 计算基础 硬件 操作系统 算法">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">图文版 · 121 页</span>
+        </span>
+        <strong class="review-card-title">第 3 章 · 人工智能的计算基础</strong>
+        <span class="review-card-note">计算机硬件、操作系统与算法基础。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/ai-courseware/ai-ch4-symbolic/"
+         data-text="第4章 符号智能 知识 推理 专家系统">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">图文版 · 90 页</span>
+        </span>
+        <strong class="review-card-title">第 4 章 · 符号智能</strong>
+        <span class="review-card-note">符号表示、知识推理与专家系统。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/ai-courseware/ai-ch5-ml/"
+         data-text="第5章 机器学习 监督学习">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">图文版 · 103 页</span>
+        </span>
+        <strong class="review-card-title">第 5 章 · 机器学习基础</strong>
+        <span class="review-card-note">监督学习与典型机器学习方法。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/ai-courseware/ai-ch6-nn/"
+         data-text="第6章 神经网络 深度学习">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">图文版 · 97 页</span>
+        </span>
+        <strong class="review-card-title">第 6 章 · 神经网络与深度学习</strong>
+        <span class="review-card-note">神经网络结构与深度学习基础。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/ai-courseware/ai-ch7-genai/"
+         data-text="第7章 生成式人工智能 生成模型 智能体">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">图文版 · 115 页</span>
+        </span>
+        <strong class="review-card-title">第 7 章 · 生成式人工智能</strong>
+        <span class="review-card-note">生成模型与 AI 智能体。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/ai-courseware/ai-ch8-swarm/"
+         data-text="第8章 行为智能 群智能">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">图文版 · 84 页</span>
+        </span>
+        <strong class="review-card-title">第 8 章 · 行为智能与群智能</strong>
+        <span class="review-card-note">行为智能与群体智能方法。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+      <a class="review-card" href="/artificial-intelligence-review/ai-courseware/ai-ch9-system/"
+         data-text="第9章 人工智能系统 应用 社会">
+        <span class="review-card-top">
+          <span class="review-badge review-badge--source">课程课件</span>
+          <span class="review-badge">图文版 · 79 页</span>
+        </span>
+        <strong class="review-card-title">第 9 章 · 人工智能系统与应用</strong>
+        <span class="review-card-note">人工智能系统与社会应用。</span>
+        <span class="review-card-go">阅读全文 →</span>
+      </a>
+
+    </div>
+  </div>
+
+  <p class="review-empty" id="review-empty" hidden>没有匹配的资料，换个关键词试试。</p>
+
+  <div class="review-foot">
+    <p>资料来源各异，卡片上的标注即原文件的免责说明；<span id="review-total">404</span> 道题按题目来源分卷，答案与解析仅供参考。</p>
+    <p>明暗跟随站点设置，在这里也能直接切：<button type="button" class="theme-toggle theme-toggle--mini" data-theme-toggle
+              aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
+        <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.1"></circle>
+          <path d="M12 2.7v2.1M12 19.2v2.1M2.7 12h2.1M19.2 12h2.1M5.45 5.45l1.5 1.5M17.05 17.05l1.5 1.5M18.55 5.45l-1.5 1.5M6.95 17.05l-1.5 1.5"></path>
+        </svg>
+        <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.3 14.7A8.5 8.5 0 0 1 9.3 3.7a8.5 8.5 0 1 0 11 11z"></path>
+        </svg>
+      </button></p>
+  </div>
+
+</div>
+
+<!-- 讨论区：与两个刷题页同一份 Giscus（pathname 映射），原来由 note 布局插在正文后，
+     改成独立文档后要自己 include；必须留在 <main class="review-page"> 里才有栏宽 -->
+<!-- Giscus 评论区（主题跟随站点的手动切换，跨 iframe 用 postMessage 同步）
+
+     用法：在布局里 include 本文件
+       · 文章评论：只传 mapping="pathname"
+       · 主页留言：传 mapping="specific" 和 term="homepage-guestbook"
+
+     注意：本文件里绝不能写 Liquid 的 include 标签（连 HTML 注释里也不行），
+     因为 Jekyll 会执行注释里的 Liquid，导致 include 自己、触发
+     "Nesting too deep" 构建失败。 -->
+<div class="giscus-container">
+  <div class="giscus-thread"></div>
+</div>
+<noscript>
+  <p class="giscus-loading">评论需要启用 JavaScript 才会显示。</p>
+</noscript>
+
+<script>
+  (function () {
+    var container = document.querySelector(".giscus-thread");
+    if (!container || container.dataset.loaded === "1") return;
+    container.dataset.loaded = "1";
+
+    // 当前主题：优先看手动切换写入的 html[data-theme]，没有就跟随系统
+    function resolveTheme() {
+      var attr = document.documentElement.getAttribute("data-theme");
+      if (attr === "dark" || attr === "light") return attr;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    }
+
+    // 主题名只在 theme-head.html 里映射一次（暗色 = dark_dimmed），这里兜底
+    function giscusTheme(theme) {
+      if (typeof window.giscusThemeName === "function") return window.giscusThemeName(theme);
+      return theme === "dark" ? "dark_dimmed" : "light";
+    }
+
+    // 加载提示：放在容器里占住位置，也告一声「不是没反应」
+    var loading = document.createElement("p");
+    loading.className = "giscus-loading";
+    loading.textContent = "正在加载评论…";
+    container.appendChild(loading);
+
+    // iframe 的 load 完成后才撤掉提示；只等 iframe 元素出现是不够的，
+    // lazy 模式下元素早就插进来了，里面还是一片空白
+    function dropLoading() {
+      if (loading && loading.parentNode) loading.parentNode.removeChild(loading);
+    }
+    var watch = function () {
+      var iframe = container.querySelector("iframe.giscus-frame");
+      if (!iframe) return false;
+      iframe.addEventListener("load", dropLoading);
+      // 网络太差时也别让提示一直挂着；12 秒是「lazy 到真正加载完」的宽限
+      setTimeout(dropLoading, 12000);
+      return true;
+    };
+    if (watch() === false && window.MutationObserver) {
+      var mo = new MutationObserver(function () {
+        if (!watch()) return;
+        mo.disconnect();
+      });
+      mo.observe(container, { childList: true, subtree: true });
+    }
+
+    var script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.setAttribute("data-repo", "TenCircle10/tencircle10.github.io");
+    script.setAttribute("data-repo-id", "R_kgDOUnlf8Q");
+    script.setAttribute("data-category", "Announcements");
+    script.setAttribute("data-category-id", "DIC_kwDOUnlf8c4DIwnF");
+    script.setAttribute("data-mapping", "pathname");
+    if ("" !== "") {
+      script.setAttribute("data-term", "");
+    }
+    script.setAttribute("data-strict", "1");
+    script.setAttribute("data-reactions-enabled", "1");
+    script.setAttribute("data-emit-metadata", "0");
+    script.setAttribute("data-input-position", "top");
+    // 关键：这里不写 preferred_color_scheme，改为按当前站点主题计算
+    script.setAttribute("data-theme", giscusTheme(resolveTheme()));
+    script.setAttribute("data-lang", "zh-CN");
+    script.setAttribute("data-loading", "lazy");
+    script.crossOrigin = "anonymous";
+    script.async = true;
+
+    container.appendChild(script);
+  })();
+</script>
+
+
+</main>
+
+<script>
+  (function () {
+    var input = document.getElementById("review-filter");
+    var count = document.getElementById("review-count");
+    var empty = document.getElementById("review-empty");
+    if (!input) return;
+
+    var cards = [].slice.call(document.querySelectorAll(".review-card"));
+    var groups = [].slice.call(document.querySelectorAll(".review-group"));
+
+    function apply() {
+      var q = input.value.trim().toLowerCase();
+      var shown = 0;
+      cards.forEach(function (card) {
+        var text = ((card.getAttribute("data-text") || "") + " " +
+                    (card.textContent || "")).toLowerCase();
+        var ok = !q || text.indexOf(q) >= 0;
+        card.hidden = !ok;
+        if (ok) shown++;
+      });
+      groups.forEach(function (g) {
+        var any = [].slice.call(g.querySelectorAll(".review-card"))
+          .some(function (c) { return !c.hidden; });
+        g.hidden = !any;
+      });
+      if (count) count.textContent = "显示 " + shown + " / " + cards.length + " 份";
+      if (empty) empty.hidden = shown !== 0;
+    }
+
+    input.addEventListener("input", apply);
+    apply();
+  })();
+</script>
+
+<!-- 主题切换的绑定逻辑：给页面上所有 [data-theme-toggle] 按钮挂事件。
+     单独抽成一个 include，是因为应用页（front matter 写 nav: false）不渲染
+     右上角圆钮，但页面正文里还放着别的入口，脚本必须照常加载。
+     放在 </body> 前引入；若提前引入，DOMContentLoaded 会兜住。 -->
+<script>
+  (function () {
+    function init() {
+      var buttons = document.querySelectorAll("[data-theme-toggle]");
+      if (!buttons.length) return;
+
+      function systemTheme() {
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+      }
+
+      function currentTheme() {
+        var attr = document.documentElement.getAttribute("data-theme");
+        return attr === "dark" || attr === "light" ? attr : systemTheme();
+      }
+
+      function syncPressed() {
+        var pressed = currentTheme() === "dark" ? "true" : "false";
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].setAttribute("aria-pressed", pressed);
+        }
+      }
+
+      function toggleTheme() {
+        var next = currentTheme() === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem("theme", next);
+        } catch (err) {
+          /* 写不进去也不影响本次切换 */
+        }
+        // 评论区在跨域 iframe 里，只能靠 postMessage 同步
+        if (typeof window.updateGiscusTheme === "function") {
+          window.updateGiscusTheme(next);
+        }
+        syncPressed();
+      }
+
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].addEventListener("click", toggleTheme);
+      }
+      syncPressed();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+  })();
+</script>
+
+<!-- ============ 站内跳转的「返回」能力 ============
+     统一用 sessionStorage 记一个栈：点站内链接之前，把「当前页面 + 滚动位置」
+     压进去。笔记页导航栏的「返回」按钮消费栈顶：
+       · 跨页（from ≠ 当前页）→ 跳回来源页，并恢复当时的滚动位置
+       · 页内锚点（from = 当前页，点目录 / 脚注 / 引用）→ 不重新加载，直接滚回去
+     首页只引入这段脚本、不渲染按钮：这样从首页点进笔记后，笔记页的「返回」
+     能落回首页原来的位置；首页本身不出现一个多余按钮。
+     按钮由 _layouts/note.html 写在导航栏里，脚本按栈空与否控制显隐。 -->
+<script>
+  (function () {
+    var STACK_KEY = "siteBackStack";
+    var RESTORE_KEY = "siteBackRestore";
+    var MAX = 20;   // 栈上限，防止长会话里无限增长
+
+    function readStack() {
+      try {
+        var raw = sessionStorage.getItem(STACK_KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Object.prototype.toString.call(arr) === "[object Array]" ? arr : [];
+      } catch (err) { return []; }
+    }
+
+    function writeStack(arr) {
+      try {
+        sessionStorage.setItem(STACK_KEY, JSON.stringify(arr.slice(-MAX)));
+      } catch (err) { /* 隐私模式下写不进去也不影响跳转 */ }
+    }
+
+    function currentPath() {
+      return location.pathname + location.search;
+    }
+
+    function currentFull() {
+      return currentPath() + location.hash;
+    }
+
+    function scrollTop() {
+      return Math.round(window.scrollY || window.pageYOffset || 0);
+    }
+
+    var btn = document.getElementById("note-back-btn");
+
+    // 按钮只在确实发生过站内跳转时出现：栈空就 hidden。
+    // 返回一次会 pop 掉当前记录，栈空后按钮随之消失，不预留常驻入口。
+    function updateButton() {
+      if (!btn) return;
+      btn.hidden = readStack().length === 0;
+    }
+
+    // 1) 初始化：若栈顶的「来源页」正是当前页（且是跨页记录），说明用户是用
+    //    浏览器后退自己回来的，这条记录已经消费过，弹掉，免得按钮又把人送回去。
+    //    页内记录的 from 与 to 相同，不参与这个判断。
+    (function consumeIfBackedInto() {
+      var s = readStack();
+      var last = s[s.length - 1];
+      if (last && last.from !== last.to && last.from === currentPath()) {
+        s.pop();
+        writeStack(s);
+      }
+    })();
+
+    // 2) 点击站内链接：跳转前压栈。capture 阶段保证在页面卸载前执行；
+    //    不 preventDefault，跳转行为完全不变（外链、新窗口、下载一律跳过）。
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+      var target = e.target;
+      if (!target || typeof target.closest !== "function") return;
+      var a = target.closest("a[href]");
+      if (!a) return;
+      if (a.target && a.target !== "_self") return;
+      if (a.hasAttribute("download")) return;
+
+      var rawHref = a.getAttribute("href");
+      if (!rawHref || rawHref === "#") return;   // 占位链接
+
+      // 用 <a> 自身解析绝对地址，兼容不提供 URL 构造函数的旧内核
+      var probe = document.createElement("a");
+      probe.href = rawHref;
+      if (!probe.host || probe.host !== location.host) return;   // 外站不记
+      if (probe.protocol !== location.protocol) return;
+
+      var to = probe.pathname + probe.search;
+      var toFull = to + probe.hash;
+      if (toFull === currentFull()) return;   // 点自己
+
+      var s = readStack();
+      var entry = { from: currentPath(), to: to, y: scrollTop() };
+      var last = s[s.length - 1];
+      if (last && last.from === entry.from && last.to === entry.to) {
+        s[s.length - 1] = entry;   // 连续点同一个目标，覆盖而不是堆栈
+      } else {
+        s.push(entry);
+      }
+      writeStack(s);
+      updateButton();
+    }, true);
+
+    // 3) 点「返回」：消费栈顶
+    function scrollBack(y) {
+      var behavior = typeof window.siteScrollBehavior === "function"
+        ? window.siteScrollBehavior()
+        : "smooth";
+      if ("scrollBehavior" in document.documentElement.style) {
+        window.scrollTo({ top: y, behavior: behavior });
+      } else {
+        window.scrollTo(0, y);
+      }
+    }
+
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var s = readStack();
+        var entry = s.pop();
+        writeStack(s);
+        updateButton();
+        if (!entry) return;   // 防御：正常情况下栈空时按钮已经隐藏，走不到这里
+
+        if (entry.from === currentPath()) {
+          // 页内锚点：不重新加载，直接滚回点击前的位置
+          scrollBack(entry.y);
+          return;
+        }
+
+        // 跨页：把要恢复的位置交给来源页，再跳回去
+        try {
+          sessionStorage.setItem(RESTORE_KEY, JSON.stringify({
+            path: entry.from, y: entry.y
+          }));
+        } catch (err) { /* 恢复不了位置也不影响跳转 */ }
+        location.href = entry.from;
+      });
+    }
+
+    // 4) 跨页返回后恢复滚动位置。
+    //    load 时定位一次，再用两帧 rAF 校正 —— MathJax 排版与图片加载会改变
+    //    页面高度，第一帧算出来的滚动上限可能还不完整。
+    (function restorePosition() {
+      var raw;
+      try { raw = sessionStorage.getItem(RESTORE_KEY); } catch (err) { return; }
+      if (!raw) return;
+
+      var data;
+      try { data = JSON.parse(raw); } catch (err) {
+        try { sessionStorage.removeItem(RESTORE_KEY); } catch (e2) {}
+        return;
+      }
+      if (!data || data.path !== currentPath()) return;
+      try { sessionStorage.removeItem(RESTORE_KEY); } catch (err) {}
+
+      function apply() {
+        // notes.css 里有 html { scroll-behavior: smooth }，它会作用到
+        // scrollTo 的默认 behavior —— 返回时看着页面自己从顶部滑下来很别扭。
+        // 临时把根元素切成 auto，这一次定位瞬时完成，随后立刻还原。
+        var root = document.documentElement;
+        var prev = root.style.scrollBehavior;
+        root.style.scrollBehavior = "auto";
+        window.scrollTo(0, data.y);
+        root.style.scrollBehavior = prev;
+      }
+
+      if (document.readyState === "complete") {
+        apply();
+      } else {
+        window.addEventListener("load", apply);
+      }
+
+      // 等两帧：把同步排版（含 MathJax 已就绪的情况）造成的位移补掉。
+      // 旧内核没有 rAF 时直接跳过，load 那一次定位已经生效。
+      var raf = window.requestAnimationFrame || window.webkitRequestAnimationFrame;
+      if (raf) {
+        raf(function () { raf(apply); });
+      }
+    })();
+
+    updateButton();
+  })();
+</script>
+
+<!-- ============ 站点统计（统一注入点）============
+     两类数据：
+       1) Cloudflare Web Analytics：beacon 只负责上报，后台逐页报表看 CF 面板，
+          或用 tools/daily_report.py 每天导出 MD。token 在 _config.yml 配。
+       2) 前台「今日访客」：读 /assets/stats/today.json（由每日报告脚本写入），
+          取不到就整块隐藏，不显示 0、不留占位 —— 避免误导。
+     所有页面都在 back-nav 后 include 本文件：note.html / homepage.html /
+     quiz.html / review/index.html / review/questions.html /
+     mechanical-courseware/index.html 共 6 处。 -->
+
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon='{"token": "d10790173daa467db1d27421ab5bb429"}'></script>
+
+
+
+<p class="site-today-visitors" id="site-today-visitors" hidden
+   title="今日访客数（每天更新）"
+   style="margin:18px auto 6px;text-align:center;font-size:.72rem;line-height:1.4;color:var(--text-muted,#888);opacity:.75;">今日访客 · <span id="site-today-count">—</span></p>
+<script>
+(function () {
+  var box = document.getElementById("site-today-visitors");
+  var num = document.getElementById("site-today-count");
+  if (!box || !num) return;
+  fetch("/assets/stats/today.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d || typeof d.today_visitors !== "number") return;
+      num.textContent = d.today_visitors;
+      box.hidden = false;
+    })
+    .catch(function () { /* 取不到就不显示，不留占位 */ });
+})();
+</script>
+
+
+</body>
+</html>
