@@ -1,8 +1,10 @@
 # 个人网站技术指南 / TECH_GUIDE
 
-> 本站 = **Jekyll + Minimal Light 主题**，部署在 GitHub Pages。
+> 本站 = **Hugo 静态站**（Goldmark + MathJax 3），由 `.github/workflows/deploy-hugo.yml` 构建并部署到 `gh-pages` 分支，GitHub Pages 从该分支提供服务。
 > 这份文档是"施工图"：架构、发布流、脚本能力、前端交互、排雷清单。
-> 它本身已加入 `_config.yml` 的 `exclude`，不会被发布成网页。
+> 它本身不发布成网页（Hugo 只发布 `public/`，本文件不在 `static/` 下）。
+>
+> **2026-12-19 切流说明**：Jekyll 引擎与 `_config.yml` / `_layouts` / `_includes` / `_sass` 等旧文件已从本仓库移除；下方标注「历史档案」的章节记录 Jekyll 时代的踩坑与结论，其中 LaTeX / kramdown / MathJax 边界条件与前端交互约定**仍然有效**，部署与目录相关描述以 1.1.1 节为准。回退存档：`D:/szy/Personal-Website_重构前快照_20261218.7z`、目录副本 `D:/szy/Personal-Website_重构前全量备份_20261218/`、git tag `pre-refactor-20261218`。
 >
 > **文档分工**：`README.md` 只写给访客看（站点是什么、有什么、怎么访问、许可证）；
 > 技术内容一律放这里，不要写进 README。
@@ -16,12 +18,14 @@
 
 ### 1.1 主页与笔记的分离架构
 
-三类页面各自成篇：主页与笔记页**各有一整套整页布局**，题库页**不用布局**、自己写文档骨架（都不继承主题的默认布局）：
+切流后三类页面在 Hugo 里各自成篇；下表左列是历史 Jekyll 对应物，右列是**当前 Hugo 实际文件**（历史档案，现状以 1.1.1 为准）：
 
-| 主页（新） | `home.html`（`layout: null`，自包含） | 无 —— 内联全页 HTML/CSS/JS | `/` |
-| 主页（旧，保留） | `index.md`（`layout: homepage`） | `_layouts/homepage.html` | `/home-old/` |
-| 笔记 | `notes/*.md`（脚本生成，`layout: note`） | `_layouts/note.html` | `/notes/<slug>/` |
-| 题库 | `quiz.html`、`review/index.html`、`review/questions.html`（`layout: null`） | 自带 `<!DOCTYPE>` / `<head>` / `<main class="quiz-page">`，**不套任何布局** | `/mechanical-engineering-question-bank/` 等 |
+| 页面 | 历史 Jekyll 文件 | 当前 Hugo 文件 | URL |
+|---|---|---|---|
+| 主页（新） | `home.html`（`layout: null`，自包含） | `static/index.html`（纯 HTML，由迁移脚本展开生成） | `/` |
+| 主页（旧，保留） | `index.md`（`layout: homepage`） | `static/home-old/index.html` | `/home-old/` |
+| 笔记 | `notes/*.md`（脚本生成，`layout: note`） | `content/notes/*.md` + `layouts/_default/single.html` | `/notes/<slug>/` |
+| 题库 | `quiz.html`、`review/index.html`、`review/questions.html`（`layout: null`） | `static/` 下同名纯 HTML + `static/assets/` 原样资源 | `/mechanical-engineering-question-bank/` 等 |
 
 - **主页（新 `home.html`，2026-12-18）**：模仿 Hugo 的 hugo-theme-stack（Jimmy 作品）视觉，绿色系。自包含单文件（`layout: null` + `permalink: /`），不套任何布局、不依赖主题 CSS：
   - 左侧固定侧栏（圆形头像 + 😊 角标、站名/slogan「「在互联网的洪流中 / 有我一叶扁舟」」两行交错、霞鹜文楷、图标导航、社交、每日一言、明暗切换、邮箱），右侧是「四分区卡片 + 笔记/随笔文章列表 + 工具卡片」三块，年轻化卡片流取代旧的纯文字列表。
@@ -43,36 +47,34 @@
 
 > ⚠️ 布局里刻意用 `<nav>` / `<main>` 而不是 `<header>` / `<section>`：主题 `_sass` 里有 `header{position:fixed;width:232px}`、`section{width:650px;float:right}` 这类**元素选择器**，用 `<section>` 会被那套侧边栏布局命中。
 
-### 1.1.1 Hugo 迁移骨架（2026-12-19，独立目录，未切流）
+### 1.1.1 Hugo 正式架构与部署（2026-12-19 切流上线）
 
-**位置与状态**：`D:/szy/Personal-Website-Hugo/`，独立目录，**不 push、不切流**。线上仍跑 Jekyll，直到全部验证通过才切。归档回退点：`D:/szy/Personal-Website_重构前快照_20261218.7z` 与 git tag `pre-refactor-20261218`。
+**状态**：本仓库即 Hugo 站点源码根目录，Jekyll 文件已清理；线上由 `.github/workflows/deploy-hugo.yml` 安装 Hugo `0.172.4` → `hugo --minify --cleanDestinationDir` → 推 `public/` 到 `gh-pages` 分支（附 `.nojekyll`）。**一次性设置**：GitHub 仓库 Settings → Pages → Source 选 `gh-pages` 分支（切流后首次需手动改，改完自动随 push 更新）。回退存档见文档开头。
 
-**核心决策：静态优先，绕开 Go 模板**。除笔记外，所有 `layout: null` 自包含页（首页、两个刷题页、反馈页、旧主页、统计页、复习/课件入口）都由 `tools/migrate_app_pages.py` 把 Jekyll 的 Liquid 展开成**纯 HTML**，落到 `static/` 对应 permalink 路径。理由：
+**核心决策：静态优先，绕开 Go 模板**。除笔记外，所有原 `layout: null` 自包含页（新首页、两个刷题页、反馈页、旧主页、统计页）都是 `static/` 下的**纯 HTML**，permalink 由目录结构天然对齐；题库 JS/CSS/数据 435M 逐字放在 `static/assets/`，彻底避开模板里 `{{` 字面量冲突。
 
-- 题库是纯前端（JS/CSS/数据 435M、零 Liquid），逐字搬到 `static/assets/`，彻底避开 Go template 的 `{{` 字面量坑（同 Jekyll 那次 `u.indexOf("{{")` 事故）；
-- `static/` 文件 Hugo 原样拷贝，permalink 由目录结构天然对齐，`static/index.html` 会覆盖 Hugo 默认首页（已实测）；
-- 题库页面壳子里的 Liquid 只有 `include` / `if` / `{{ page.title }}` 等，展开器已覆盖；note layout 的 `assign/unless/relative_url` 太多，统计页因此不套 layout，用最简壳直接内联零 Liquid 的 `stats-unlock.html` / `stats-view.html`。
+**日常内容来源**：
 
-**两套内容来源**：
+- 笔记：`python sync_notes.py --src origin --dest content/notes --for-hugo`，复用转换逻辑，只在 Hugo 模式把块公式内独占的 `=` 合并到上一行（Goldmark 会把 `=` 当 Setext 标题拆散 `$$` 块，无配置可关）。`origin/public/note/` 与 `origin/public/essay/` 决定 front matter 的 `kind: note|essay|test`，输出仍扁平落在 `content/notes/<slug>.md`，`/notes/<slug>/` 与 Giscus 绑定不变（红线）。
+- 阅读页/课件 md：`content/review/`（含 `ai-courseware/` 15 篇）与 `content/mechanical-courseware/`，front matter 用 Hugo 的 `url:` 指定 permalink，不再用 `permalink:`。
 
-- 笔记：`python sync_notes.py --src origin --dest <Hugo>/content/notes --for-hugo`，复用 Jekyll 的转换逻辑，只在 Hugo 模式把块公式内独占的 `=` 合并到上一行（Goldmark 会把 `=` 当 Setext 标题拆散 `$$` 块，无配置可关；默认 Jekyll 模式不启用，`notes/` 产物 MD5 不变）。`origin/public/note/` 与 `origin/public/essay/` 只决定 front matter 的 `kind: note|essay`，输出仍扁平落在 `content/notes/<slug>.md`，`/notes/<slug>/` 与 Giscus 绑定不变。
-- 复习资料/课件 md：`migrate_app_pages.py` 复制到 `content/{review,mechanical-courseware}/`，front matter 的 `permalink:` 改成 Hugo 的 `url:`。
+**Hugo 笔记布局 `layouts/_default/single.html`**：视觉与新首页同一套绿色系变量（明暗双主题），功能保留左侧 Tocbot 目录（高亮跟随、空目录自动隐藏、移动端抽屉 + 遮罩 + Esc 关闭）、返回顶部、Callout 展开动画（grid 行插值）、公式加载三球遮罩、主题按钮、返回上一页、Giscus、Mermaid、X5 fixed 兜底与统计。所有含花括号的运行时 JS 以静态文件落在 `static/assets/js/note/{head,partials,page-runtime}.js`，Go 模板只输出 front matter 开关与 HTML 骨架。
 
-**Hugo 笔记布局 `layouts/_default/single.html`**：功能按 Jekyll `_layouts/note.html` 完整移植，视觉换成新首页的绿色系变量与线性语言（明暗双主题）。保留左侧 Tocbot 目录（高亮跟随、空目录自动隐藏、移动端抽屉 + 遮罩 + Esc 关闭）、返回顶部、Callout 展开动画（grid 行插值）、公式加载三球遮罩、主题按钮、返回上一页、Giscus、Mermaid、X5 fixed 兜底与统计。所有含花括号的运行时 JS 由 `migrate_app_pages.py` 从 Jekyll 布局/include 抽成三份静态脚本落到 `static/assets/js/note/{head,partials,page-runtime}.js`，Go 模板只输出 front matter 开关与 HTML 骨架。
+**关键配置 `hugo.toml`**：Goldmark `renderer.unsafe=true`（原始 HTML/callout 透传）、`typographer.disable=true`（保住 `f'(x)` 直引号）、passthrough 开 `$$`/`$`/`\[`/`\(`（MathJax 3 在浏览器端渲染）、`[permalinks] notes="/notes/:slug/"`；`[params]` 含 `canonical` / `avatar` / Cloudflare token / 今日访客 / 页脚开关。
 
-**关键配置 `hugo.toml`**：Goldmark `renderer.unsafe=true`（原始 HTML/callout 透传）、`typographer.disable=true`（保住 `f'(x)` 直引号）、passthrough 开 `$$`/`$`/`\[`/`\(`（MathJax 3 在浏览器端渲染）、`[permalinks] notes="/notes/:slug/"`；`[params]` 对齐旧站 `canonical` / `avatar` / Cloudflare token / 今日访客 / 页脚开关。
+**访问统计路径**：统计脚本 `tools/daily_report.py`、`tools/encrypt_stats.js`、`tools/decrypt_stats.js` 与 `.github/workflows/collect-daily-stats.yml` 均读写 `static/assets/stats/`（前台 `/assets/stats/today.json`、`vault.enc` 的真实落点）；明文 `stats/YYYY-MM-DD.md` 与 `static/assets/stats/history.json` 不入库。`stats/index.md` 仅作留档，Hugo 的 `/stats/` 由 `static/stats/index.html` 提供。
 
 **验证开关（长期复用）**：
 
 - `python tools/hugo_check.py --check`：26 篇笔记公式逐字比对（问题数须为 0）；
-- `python tools/migrate_app_pages.py --check`：10 个静态页、22 篇阅读页与 3 份笔记静态脚本的存在性/公告注入正确；
-- `hugo`：须产出 60 个 HTML 页面，旧站 permalink 全集全部落地（Giscus `mapping=pathname` 的红线）。
+- `hugo --cleanDestinationDir`：当前 75 个 HTML 页面，旧站 permalink 与内部链接 0 缺失（Giscus `mapping=pathname` 的红线）；
+- 题库页顶部可关闭的引擎升级公告：`localStorage.quizEngineNoticeDismissed_v1` 记住关闭态，只加在两个刷题页。
 
-**引擎升级公告**（跟随切流上线，Jekyll 源不动）：两个刷题页顶部可关闭 banner，`localStorage.quizEngineNoticeDismissed_v1` 记住关闭态；由 `migrate_app_pages.py` 的 `NOTICE_HTML` 注入，只加在 Hugo 侧的 `quiz.html` / `review/questions.html`。
+**踩坑留档**：迁移期曾出现两处隐蔽故障，均已修入脚本——① HTML 注释里的字面量 `<script src>` 被脚本抽取器吞进 `partials.js` 造成整份 JS 语法错误，故抽取前必须先删注释，`--check` 已并入 `node --check` 语法校验；② 阅读页只 `glob("*.md")` 扫顶层漏掉 `review/ai-courseware/` 15 篇导致死链，故改 `rglob` 并保留相对目录。
 
-**切流前待办**：构建部署 Actions（Hugo 不是 Pages 原生，需装 Hugo→build→部署 `public/`）；双站并行比对；DNS/CNAME 切换。切流过程中题库 JS/数据、URL、Giscus 绑定不得变化。
+### 1.2 核心配置文件（历史档案：Jekyll 已停用）
 
-### 1.2 核心配置文件
+当前生效配置是根目录 `hugo.toml`（见 1.1.1）。以下 `_config.yml` / `Gemfile` 内容仅留作历史参考。
 
 **`_config.yml`**
 
@@ -123,24 +125,20 @@ gem "webrick", "~> 1.8"
 
 ## 2. 日常写作与发布流（最重要）
 
-### 2.1 标准流程
+### 2.1 标准流程（Hugo 切流后）
 
 1. **在 Obsidian 里写笔记**，文件名直接用中文（如 `泛函分析.md`），**不需要手写任何 front matter**
-2. 把文件放进 **`origin/public/`**（出现在主页列表）或 **`origin/hidden/`**（不出现，但 URL 仍可直接访问）——`origin/` 整个目录被 `.gitignore` 忽略，原始笔记不会上传 GitHub
-3. 运行一键发布：
-   ```powershell
-   .\deploy.ps1
+2. 把文件放进 **`origin/public/note/`**（笔记）、**`origin/public/essay/`**（随笔）或 **`origin/hidden/`**（隐藏，不进任何列表但 URL 可访问）——`origin/` 整个目录被 `.gitignore` 忽略，原始笔记不会上传 GitHub；测试稿留 `origin/public/` 根目录
+3. 运行转换与校验：
+   ```bash
+   python sync_notes.py --src origin --dest content/notes --for-hugo
+   python tools/hugo_check.py --check
    ```
-   或者**双击 `发布博客.bat`**（它是纯 ASCII 启动壳，内部调用 `deploy.ps1`）
-   > 这两个脚本连同 `view-stats-report.bat`、`tools/decrypt_stats.js` 都是
-   > **纯本地工具，不入库**（`.gitignore` 已排除）——只在 szy 本机保留，
-   > clone 仓库不会拿到。换机器需要重新放一份，仓库仅存站点内容。
-4. 脚本自动完成：
-   - 运行 `python sync_notes.py`，把 `origin/{public,hidden}/` 的笔记转换到 `notes/`
-     （**生成前会先清掉上一轮的旧产物**，所以换仓 / 改名 / 删源文件都不会在 `notes/` 里留残余）
-   - 检测到改动 → `git add .` + `git commit`（信息形如 `auto: sync notes and deploy 2026-10-18 23:30`）
-   - 尝试 `git push origin main`
-5. **实际推送由站长本人手动执行**
+   （生成前会先清掉 `content/notes/` 里上一轮脚本产物，所以换仓 / 改名 / 删源文件都不会留残余）
+4. `git add -A` + 中文 `git commit`，再 push 到 `main`；`.github/workflows/deploy-hugo.yml` 自动用 Hugo 构建并推 `gh-pages`，Pages 随之更新
+5. **实际推送由站长本人手动执行**（除非当次明确授权代 push）
+
+> Jekyll 时代的 `deploy.ps1` / `发布博客.bat` / `view-stats-report.bat` 已停用，仅作本地历史工具保留（不入库）。
 
 ### 2.2 推送约定（重要）
 
@@ -156,9 +154,10 @@ gem "webrick", "~> 1.8"
 ### 2.3 不想用脚本时
 
 ```bash
-python sync_notes.py          # 只做转换
+python sync_notes.py --src origin --dest content/notes --for-hugo   # 只做转换
+python tools/hugo_check.py --check                                  # 公式逐字比对
 git add -A
-git commit -m "你的信息"
+git commit -m "中文提交信息"
 # push 自己来
 ```
 
@@ -1822,7 +1821,10 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   新内容无明文邮箱。本机无 Jekyll，按 2.4 不做渲染验证。
 
 ### 4.11.3 访问统计（Cloudflare Web Analytics + 每日 MD 报告）
-- **注入点只有一个 include**：`_includes/site-analytics.html`，在 **6 个页面**
+
+> **Hugo 切流后口径**：注入点不再是 include，而是 `layouts/_default/single.html` 与 `static/` 各页内联的 CF beacon；脚本读写路径统一改为 **`static/assets/stats/`**（前台 URL 仍是 `/assets/stats/today.json`），详见 1.1.1。下列 include / `_config.yml` 描述属历史档案。
+
+- **注入点只有一个 include（历史）**：`_includes/site-analytics.html`，在 **6 个页面**
   的 `{% include back-nav.html %}` 之后引入：`_layouts/note.html`、`_layouts/homepage.html`、
   `quiz.html`、`review/index.html`、`review/questions.html`、`mechanical-courseware/index.html`。
   后 4 个是 `layout: null` 独立页、不走布局——**只改布局会漏掉一半**。

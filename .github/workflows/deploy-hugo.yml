@@ -1,0 +1,47 @@
+name: 构建并部署 Hugo 站点
+
+# 切流后本仓库只保留 Hugo 源码；GitHub Pages 的 Source 需设为 gh-pages 分支。
+# 每次 push 到 main（或手动触发）都用 Hugo 构建 static/content/layouts，
+# 再把 public/ 推到 gh-pages，由 Pages 直接提供静态文件，不再跑 Jekyll。
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'README*.md'
+      - 'TECH_GUIDE.md'
+      - 'AI题库怪题清单.docx'
+      - 'LICENSE'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-hugo
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.172.4'
+          extended: false
+
+      - name: 构建静态站
+        run: hugo --minify --cleanDestinationDir
+
+      - name: 部署到 gh-pages 分支
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./public
+          # 默认 enable_jekyll: false，会自动写入 .nojekyll，避免 Pages 再走 Jekyll
+          enable_jekyll: false
+          commit_message: 'chore(deploy): 发布 Hugo 静态产物'

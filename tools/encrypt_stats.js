@@ -25,7 +25,8 @@ const crypto = require("crypto");
 
 const ROOT = path.resolve(__dirname, "..");
 const STATS_DIR = path.join(ROOT, "stats");
-const ASSET_DIR = path.join(ROOT, "assets", "stats");
+// Hugo 迁移后静态资源统一在 static/assets/，前台 /assets/stats/vault.enc 由这里产出
+const ASSET_DIR = path.join(ROOT, "static", "assets", "stats");
 const VAULT = path.join(ASSET_DIR, "vault.enc");
 const ITERATIONS = 200000;
 

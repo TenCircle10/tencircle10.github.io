@@ -2048,11 +2048,19 @@ def main(argv: list[str] | None = None) -> int:
     # 所以跨仓双链（public 指向 hidden）依然能正确解析成 /notes/<拼音>/。
     slug_map = build_slug_map(sources)
 
-    # permalink 前缀跟随输出目录在仓库里的位置（默认 dest 是仓库根的 notes/ -> /notes/）
+    # permalink 前缀跟随输出目录在仓库里的位置：
+    #   notes/          -> /notes/
+    #   content/notes/  -> /notes/（Hugo 的 content/ 是内容根，不进入 URL）
+    #   仓库外 .../content/notes -> /notes/
     try:
-        url_prefix = "/" + dest.relative_to(ROOT).as_posix().strip("/") + "/"
+        rel_url = dest.relative_to(ROOT).as_posix().strip("/")
     except ValueError:
-        url_prefix = "/" + dest.name + "/"
+        rel_url = dest.name
+    if rel_url.startswith("content/"):
+        rel_url = rel_url[len("content/"):]
+    elif rel_url == "content":
+        rel_url = ""
+    url_prefix = ("/" + rel_url + "/") if rel_url else "/"
 
     # 第一遍：算出每篇的 slug / permalink / 所属仓 / 分类，并检查 slug 冲突
     # plans 的每一项是 (源相对路径, 输出相对路径, slug, permalink, 原文, 是否公开, kind)

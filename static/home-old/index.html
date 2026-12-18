@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <title>TenCircle10 的主页 | Beijing Institute of Technology(BIT)</title>
+
+    <!-- 主题初始化：必须尽早执行（放在 <head> 里），
+     否则暗色模式下会先闪一下白屏再变暗 -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved === "dark" || saved === "light") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    } catch (error) {
+      /* 隐私模式下 localStorage 可能被禁用，忽略即可，回退到跟随系统 */
+    }
+
+    // 当前主题：优先手动切换写入的 data-theme，否则跟随系统偏好
+    function currentTheme() {
+      var attr = document.documentElement.getAttribute("data-theme");
+      if (attr === "dark" || attr === "light") return attr;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    }
+
+    // Giscus 主题名：暗色用 dark_dimmed（背景 #22272e），和站点 body 的 #20212b
+    // 基本同一档；giscus 的 dark 是 #0d1117，比页面暗一截，接在底部像一块黑斑。
+    // 全站只在这里映射，giscus.html 与所有切换入口都调它，避免三处各写一套。
+    function giscusThemeName(theme) {
+      return theme === "dark" ? "dark_dimmed" : "light";
+    }
+    window.giscusThemeName = giscusThemeName;
+
+    // 把主题推给 Giscus 的 iframe（跨域只能用 postMessage）
+    window.updateGiscusTheme = function (theme) {
+      var iframe = document.querySelector("iframe.giscus-frame");
+      if (!iframe || !iframe.contentWindow) return;
+      iframe.contentWindow.postMessage(
+        {
+          giscus: {
+            setConfig: {
+              theme: giscusThemeName(theme)
+            }
+          }
+        },
+        "https://giscus.app"
+      );
+    };
+
+    // Giscus 加载完成会发 discussion 事件；此时补发一次当前主题，
+    // 防止页面初始化时抢在 iframe 就绪之前调用而丢失
+    window.addEventListener("message", function (event) {
+      if (event.origin !== "https://giscus.app") return;
+      if (!event.data || !event.data.giscus || !event.data.giscus.discussion) return;
+      window.updateGiscusTheme(currentTheme());
+    });
+  })();
+</script>
+
+
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="TenCircle10 的个人主页">
+    
+    <meta name="keywords" content="TenCircle10, BIT, Student">
+    
+    
+    <link rel="canonical" href="https://tencircle10.github.io/"/>
+    
+
+    <link rel="icon" media="(prefers-color-scheme:dark)" href="./assets/img/favicon-dark.png" type="image/png" />
+    <link rel="icon" media="(prefers-color-scheme:light)" href="./assets/img/favicon.png" type="image/png" />
+    <script src="./assets/js/favicon-switcher.js" type="application/javascript"></script>
+
+    <link rel=stylesheet href=https://cdnjs.cloudflare.com/ajax/libs/academicons/1.8.6/css/academicons.min.css integrity="sha256-uFVgMKfistnJAfoCUQigIl+JfUaP47GrRKjf6CTPVmw=" crossorigin=anonymous>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    
+    <link rel="stylesheet" href="./assets/css/font.css">
+    
+    
+    <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="stylesheet" href="./assets/css/publications.css?v=1797526453">
+    
+
+    <!-- Obsidian Callout 样式（主页的 index.md 里也可能有 callout） -->
+    <link rel="stylesheet" href="./assets/css/obsidian-callouts.css?v=1797526453">
+
+  </head>
+  <body>
+
+    <!-- 日夜切换开关：内容区顶部右侧，随页面正常滚动（不再固定在视口上） -->
+    <div class="page-topbar">
+      <!-- 日夜切换开关（From Uiverse.io by mamyapro123，纯 CSS + 原生 JS，无 Tailwind） -->
+<!-- 日夜切换开关（From Uiverse.io by mamyapro123）
+     只用于主页：放在 .page-topbar 里，随页面滚动。
+     笔记页改用简洁版 _includes/theme-toggle.html，两边共用 localStorage.theme。
+     样式全部在 assets/css/publications.css 的 .theme-switch 区块里，
+     该文件带 ?v= 时间戳版本号，不受 CDN 缓存影响。 -->
+
+<label class="theme-switch" title="切换深色 / 浅色主题">
+  <input
+    type="checkbox"
+    id="theme-switch-input"
+    class="theme-switch__checkbox"
+    aria-label="切换深色 / 浅色主题"
+  />
+  <div class="theme-switch__container">
+    <!-- 夜空星星簇（只在暗色时显示） -->
+    <div class="theme-switch__stars-cluster">
+      <span class="star"></span>
+      <span class="star"></span>
+      <span class="star"></span>
+      <span class="star"></span>
+      <span class="star"></span>
+    </div>
+
+    <!-- 星星带（暗色时从顶部滑入） -->
+    <div class="theme-switch__stars-container"></div>
+
+    <!-- 云朵 -->
+    <div class="theme-switch__clouds"></div>
+
+    <!-- 太阳 / 月亮圆盘 -->
+    <div class="theme-switch__circle-container">
+      <div class="theme-switch__sun-moon-container">
+        <div class="theme-switch__moon">
+          <div class="theme-switch__spot"></div>
+          <div class="theme-switch__spot"></div>
+          <div class="theme-switch__spot"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 极光 -->
+    <div class="theme-switch__aurora"></div>
+
+    <!-- 彗星 -->
+    <div class="theme-switch__comets">
+      <span class="comet"></span>
+      <span class="comet"></span>
+    </div>
+
+    <!-- 流星 / 陨石 -->
+    <span class="theme-switch__shooting-star"></span>
+    <span class="theme-switch__shooting-star-2"></span>
+    <span class="theme-switch__meteor"></span>
+  </div>
+</label>
+
+<!-- 手绘质感滤镜：CSS 里的 filter: url(#sketchy) / url(#sketchy-sm) 依赖这两个定义 -->
+<svg class="theme-switch__filters" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="sketchy" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="7" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.6" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <filter id="sketchy-sm" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.1" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </defs>
+</svg>
+
+<script>
+  (function () {
+    var input = document.getElementById("theme-switch-input");
+    if (!input) return;
+
+    function systemTheme() {
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    }
+
+    function currentTheme() {
+      var attr = document.documentElement.getAttribute("data-theme");
+      return attr === "dark" || attr === "light" ? attr : systemTheme();
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      try {
+        localStorage.setItem("theme", theme);
+      } catch (error) {
+        /* 存不进去也不影响本次切换 */
+      }
+      // 同步 Giscus 评论框（它在跨域 iframe 里，只能靠 postMessage）
+      if (typeof window.updateGiscusTheme === "function") {
+        window.updateGiscusTheme(theme);
+      }
+    }
+
+    // 让开关的初始位置和当前实际主题一致
+    input.checked = currentTheme() === "dark";
+
+    input.addEventListener("change", function () {
+      applyTheme(input.checked ? "dark" : "light");
+    });
+  })();
+</script>
+
+    </div>
+
+    <div class="wrapper">
+      <header>
+        
+        
+        <!-- 头像点进统计页：热区只留图片本身（含 padding 的圆形），不再用整块 <a>；
+             不加 href 是为了让悬浮变手型、图片外空白也可点的范围一起消失。 -->
+        <a class="image avatar"><img src="./assets/img/szy.jpg" alt="avatar" id="avatar-stats-link" style="cursor:default;" /></a>
+        <script>
+        (function () {
+          var img = document.getElementById("avatar-stats-link");
+          if (!img) return;
+          img.addEventListener("click", function () { location.href = "/stats/"; });
+        })();
+        </script>
+        
+
+        <h1>TenCircle10 的主页</h1>
+
+        
+        <span class="position" style="font-size:1.10rem;">Student</span>
+        <br>
+        
+        
+        <a href="" rel="noopener"><autocolor>Beijing Institute of Technology(BIT)</autocolor></a>
+        <br>
+        
+        <!-- 邮箱拆成两段存在 _config.yml，@ 用 JS 转义拼接，源码里搜不到完整地址 -->
+        
+
+        <br>
+        <br>
+
+        <!-- ===== 侧边栏社交面板：默认显示每日一言，鼠标悬停展开 2x2 社交卡片 ===== -->
+        <div class="social-hover-panel">
+
+          <!-- 背后的渐变色块（原组件的视觉效果，悬停时淡出） -->
+          <div class="social-hover-back"></div>
+
+          <!-- 默认态：每日一言（取到句子后由 JS 用 textContent 整体替换加载动画） -->
+          <div class="social-hover-quote">
+            <div id="quote-content">
+              <div class="loader-balls-wrapper" role="status" aria-label="加载中">
+                <div class="loader-balls-circle"></div>
+                <div class="loader-balls-circle"></div>
+                <div class="loader-balls-circle"></div>
+                <div class="loader-balls-shadow"></div>
+                <div class="loader-balls-shadow"></div>
+                <div class="loader-balls-shadow"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 悬停态：2x2 社交卡片（品牌色见 publications.css 的 .social-hover-card） -->
+          <div class="social-hover-cards">
+
+            <!-- 1. GitHub -->
+            <a class="social-hover-card" href="https://github.com/TenCircle10" target="_blank" rel="noopener" aria-label="GitHub">
+              <svg class="social-hover-icon social-hover-icon--github" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+            </a>
+
+            <!-- 2. 哔哩哔哩 -->
+            <a class="social-hover-card" href="https://space.bilibili.com/1167332342" target="_blank" rel="noopener" aria-label="哔哩哔哩">
+              <svg class="social-hover-icon social-hover-icon--bilibili" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true"><path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76.996-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z"/></svg>
+            </a>
+
+            <!-- 3. 知乎 -->
+            <a class="social-hover-card" href="https://www.zhihu.com/people/63-48-52-78-8" target="_blank" rel="noopener" aria-label="知乎">
+              <svg class="social-hover-icon social-hover-icon--zhihu" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true"><path d="M5.721 0C2.251 0 0 2.25 0 5.719V18.28C0 21.751 2.252 24 5.721 24h12.56C21.751 24 24 21.75 24 18.281V5.72C24 2.249 21.75 0 18.281 0zm1.964 4.078c-.271.73-.5 1.434-.68 2.11h4.587c.545-.006.445 1.168.445 1.171H9.384a58.104 58.104 0 01-.112 3.797h2.712c.388.023.393 1.251.393 1.266H9.183a9.223 9.223 0 01-.408 2.102l.757-.604c.452.456 1.512 1.712 1.906 2.177.473.681.063 2.081.063 2.081l-2.794-3.382c-.653 2.518-1.845 3.607-1.845 3.607-.523.468-1.58.82-2.64.516 2.218-1.73 3.44-3.917 3.667-6.497H4.491c0-.015.197-1.243.806-1.266h2.71c.024-.32.086-3.254.086-3.797H6.598c-.136.406-.158.447-.268.753-.594 1.095-1.603 1.122-1.907 1.155.906-1.821 1.416-3.6 1.591-4.064.425-1.124 1.671-1.125 1.671-1.125zM13.078 6h6.377v11.33h-2.573l-2.184 1.373-.401-1.373h-1.219zm1.313 1.219v8.86h.623l.263.937 1.455-.938h1.456v-8.86z"/></svg>
+            </a>
+
+            <!-- 4. X（暂无账号，用 span 占位，不可点击） -->
+            <span class="social-hover-card social-hover-card--soon" aria-label="X（暂无链接）" title="X（暂无）">
+              <svg class="social-hover-icon social-hover-icon--x" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>
+            </span>
+
+          </div>
+        </div>
+
+      </header>
+      <section>
+
+      
+
+      <br>
+
+      <!-- ======= 留言板（Giscus，specific + term 映射，与文章评论完全隔离） ======= -->
+      <div class="homepage-guestbook">
+        <h2 style="margin-top: 3rem; border-bottom: 1px solid #eaeaea; padding-bottom: 0.5rem;">📝 留言板 / Guestbook</h2>
+        <!-- Giscus 评论区（主题跟随站点的手动切换，跨 iframe 用 postMessage 同步）
+
+     用法：在布局里 include 本文件
+       · 文章评论：只传 mapping="pathname"
+       · 主页留言：传 mapping="specific" 和 term="homepage-guestbook"
+
+     注意：本文件里绝不能写 Liquid 的 include 标签（连 HTML 注释里也不行），
+     因为 Jekyll 会执行注释里的 Liquid，导致 include 自己、触发
+     "Nesting too deep" 构建失败。 -->
+<div class="giscus-container">
+  <div class="giscus-thread"></div>
+</div>
+<noscript>
+  <p class="giscus-loading">评论需要启用 JavaScript 才会显示。</p>
+</noscript>
+
+<script>
+  (function () {
+    var container = document.querySelector(".giscus-thread");
+    if (!container || container.dataset.loaded === "1") return;
+    container.dataset.loaded = "1";
+
+    // 当前主题：优先看手动切换写入的 html[data-theme]，没有就跟随系统
+    function resolveTheme() {
+      var attr = document.documentElement.getAttribute("data-theme");
+      if (attr === "dark" || attr === "light") return attr;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    }
+
+    // 主题名只在 theme-head.html 里映射一次（暗色 = dark_dimmed），这里兜底
+    function giscusTheme(theme) {
+      if (typeof window.giscusThemeName === "function") return window.giscusThemeName(theme);
+      return theme === "dark" ? "dark_dimmed" : "light";
+    }
+
+    // 加载提示：放在容器里占住位置，也告一声「不是没反应」
+    var loading = document.createElement("p");
+    loading.className = "giscus-loading";
+    loading.textContent = "正在加载评论…";
+    container.appendChild(loading);
+
+    // iframe 的 load 完成后才撤掉提示；只等 iframe 元素出现是不够的，
+    // lazy 模式下元素早就插进来了，里面还是一片空白
+    function dropLoading() {
+      if (loading && loading.parentNode) loading.parentNode.removeChild(loading);
+    }
+    var watch = function () {
+      var iframe = container.querySelector("iframe.giscus-frame");
+      if (!iframe) return false;
+      iframe.addEventListener("load", dropLoading);
+      // 网络太差时也别让提示一直挂着；12 秒是「lazy 到真正加载完」的宽限
+      setTimeout(dropLoading, 12000);
+      return true;
+    };
+    if (watch() === false && window.MutationObserver) {
+      var mo = new MutationObserver(function () {
+        if (!watch()) return;
+        mo.disconnect();
+      });
+      mo.observe(container, { childList: true, subtree: true });
+    }
+
+    var script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.setAttribute("data-repo", "TenCircle10/tencircle10.github.io");
+    script.setAttribute("data-repo-id", "R_kgDOUnlf8Q");
+    script.setAttribute("data-category", "Announcements");
+    script.setAttribute("data-category-id", "DIC_kwDOUnlf8c4DIwnF");
+    script.setAttribute("data-mapping", "specific");
+    if ("homepage-guestbook" !== "") {
+      script.setAttribute("data-term", "homepage-guestbook");
+    }
+    script.setAttribute("data-strict", "1");
+    script.setAttribute("data-reactions-enabled", "1");
+    script.setAttribute("data-emit-metadata", "0");
+    script.setAttribute("data-input-position", "top");
+    // 关键：这里不写 preferred_color_scheme，改为按当前站点主题计算
+    script.setAttribute("data-theme", giscusTheme(resolveTheme()));
+    script.setAttribute("data-lang", "zh-CN");
+    script.setAttribute("data-loading", "lazy");
+    script.crossOrigin = "anonymous";
+    script.async = true;
+
+    container.appendChild(script);
+  })();
+</script>
+
+      </div>
+      <!-- ========================================================================== -->
+
+      
+      <p><small>Powered by Jekyll and <a href="https://github.com/yaoyao-liu/minimal-light" target="_blank" rel="noopener">Minimal Light</a> theme.</small></p>
+      
+
+      </section>
+      <footer>
+        
+      </footer>
+    </div>
+
+    <!-- ============ 每日一言：按「今天」从本地文本里固定挑一句（零点自动切换） ============ -->
+    <script>
+      (function () {
+        var fallback = "所有的伟大，都源于一个勇敢的开始。";
+        var target = document.getElementById("quote-content");
+        if (!target) return;
+        fetch("/assets/data/quotes.md")
+          .then(function (response) {
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            return response.text();
+          })
+          .then(function (text) {
+            var quotes = text
+              .split("\n")
+              // 兼容 Markdown 列表（"- 句子"）和纯文本（一行一句），并跳过 # 标题、<!-- --> 注释
+              .map(function (line) { return line.replace(/^\s*(?:[-*+]|\d+\.)\s+/, "").trim(); })
+              .filter(function (q) {
+                return q.length > 0 && q.charAt(0) !== "#" && q.indexOf("<!--") !== 0;
+              });
+            if (!quotes.length) throw new Error("quotes.md 里没有可用的句子");
+            var daysSinceEpoch = Math.floor(Date.now() / (1000 * 60 * 60 * 24));
+            target.textContent = quotes[daysSinceEpoch % quotes.length];
+          })
+          .catch(function (error) {
+            console.warn("每日一言加载失败，已使用兜底句子：", error);
+            target.textContent = fallback;
+          });
+      })();
+    </script>
+
+    
+
+    <!-- ============ 站内跳转的「返回」能力 ============
+     统一用 sessionStorage 记一个栈：点站内链接之前，把「当前页面 + 滚动位置」
+     压进去。笔记页导航栏的「返回」按钮消费栈顶：
+       · 跨页（from ≠ 当前页）→ 跳回来源页，并恢复当时的滚动位置
+       · 页内锚点（from = 当前页，点目录 / 脚注 / 引用）→ 不重新加载，直接滚回去
+     首页只引入这段脚本、不渲染按钮：这样从首页点进笔记后，笔记页的「返回」
+     能落回首页原来的位置；首页本身不出现一个多余按钮。
+     按钮由 _layouts/note.html 写在导航栏里，脚本按栈空与否控制显隐。 -->
+<script>
+  (function () {
+    var STACK_KEY = "siteBackStack";
+    var RESTORE_KEY = "siteBackRestore";
+    var MAX = 20;   // 栈上限，防止长会话里无限增长
+
+    function readStack() {
+      try {
+        var raw = sessionStorage.getItem(STACK_KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Object.prototype.toString.call(arr) === "[object Array]" ? arr : [];
+      } catch (err) { return []; }
+    }
+
+    function writeStack(arr) {
+      try {
+        sessionStorage.setItem(STACK_KEY, JSON.stringify(arr.slice(-MAX)));
+      } catch (err) { /* 隐私模式下写不进去也不影响跳转 */ }
+    }
+
+    function currentPath() {
+      return location.pathname + location.search;
+    }
+
+    function currentFull() {
+      return currentPath() + location.hash;
+    }
+
+    function scrollTop() {
+      return Math.round(window.scrollY || window.pageYOffset || 0);
+    }
+
+    var btn = document.getElementById("note-back-btn");
+
+    // 按钮只在确实发生过站内跳转时出现：栈空就 hidden。
+    // 返回一次会 pop 掉当前记录，栈空后按钮随之消失，不预留常驻入口。
+    function updateButton() {
+      if (!btn) return;
+      btn.hidden = readStack().length === 0;
+    }
+
+    // 1) 初始化：若栈顶的「来源页」正是当前页（且是跨页记录），说明用户是用
+    //    浏览器后退自己回来的，这条记录已经消费过，弹掉，免得按钮又把人送回去。
+    //    页内记录的 from 与 to 相同，不参与这个判断。
+    (function consumeIfBackedInto() {
+      var s = readStack();
+      var last = s[s.length - 1];
+      if (last && last.from !== last.to && last.from === currentPath()) {
+        s.pop();
+        writeStack(s);
+      }
+    })();
+
+    // 2) 点击站内链接：跳转前压栈。capture 阶段保证在页面卸载前执行；
+    //    不 preventDefault，跳转行为完全不变（外链、新窗口、下载一律跳过）。
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+      var target = e.target;
+      if (!target || typeof target.closest !== "function") return;
+      var a = target.closest("a[href]");
+      if (!a) return;
+      if (a.target && a.target !== "_self") return;
+      if (a.hasAttribute("download")) return;
+
+      var rawHref = a.getAttribute("href");
+      if (!rawHref || rawHref === "#") return;   // 占位链接
+
+      // 用 <a> 自身解析绝对地址，兼容不提供 URL 构造函数的旧内核
+      var probe = document.createElement("a");
+      probe.href = rawHref;
+      if (!probe.host || probe.host !== location.host) return;   // 外站不记
+      if (probe.protocol !== location.protocol) return;
+
+      var to = probe.pathname + probe.search;
+      var toFull = to + probe.hash;
+      if (toFull === currentFull()) return;   // 点自己
+
+      var s = readStack();
+      var entry = { from: currentPath(), to: to, y: scrollTop() };
+      var last = s[s.length - 1];
+      if (last && last.from === entry.from && last.to === entry.to) {
+        s[s.length - 1] = entry;   // 连续点同一个目标，覆盖而不是堆栈
+      } else {
+        s.push(entry);
+      }
+      writeStack(s);
+      updateButton();
+    }, true);
+
+    // 3) 点「返回」：消费栈顶
+    function scrollBack(y) {
+      var behavior = typeof window.siteScrollBehavior === "function"
+        ? window.siteScrollBehavior()
+        : "smooth";
+      if ("scrollBehavior" in document.documentElement.style) {
+        window.scrollTo({ top: y, behavior: behavior });
+      } else {
+        window.scrollTo(0, y);
+      }
+    }
+
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var s = readStack();
+        var entry = s.pop();
+        writeStack(s);
+        updateButton();
+        if (!entry) return;   // 防御：正常情况下栈空时按钮已经隐藏，走不到这里
+
+        if (entry.from === currentPath()) {
+          // 页内锚点：不重新加载，直接滚回点击前的位置
+          scrollBack(entry.y);
+          return;
+        }
+
+        // 跨页：把要恢复的位置交给来源页，再跳回去
+        try {
+          sessionStorage.setItem(RESTORE_KEY, JSON.stringify({
+            path: entry.from, y: entry.y
+          }));
+        } catch (err) { /* 恢复不了位置也不影响跳转 */ }
+        location.href = entry.from;
+      });
+    }
+
+    // 4) 跨页返回后恢复滚动位置。
+    //    load 时定位一次，再用两帧 rAF 校正 —— MathJax 排版与图片加载会改变
+    //    页面高度，第一帧算出来的滚动上限可能还不完整。
+    (function restorePosition() {
+      var raw;
+      try { raw = sessionStorage.getItem(RESTORE_KEY); } catch (err) { return; }
+      if (!raw) return;
+
+      var data;
+      try { data = JSON.parse(raw); } catch (err) {
+        try { sessionStorage.removeItem(RESTORE_KEY); } catch (e2) {}
+        return;
+      }
+      if (!data || data.path !== currentPath()) return;
+      try { sessionStorage.removeItem(RESTORE_KEY); } catch (err) {}
+
+      function apply() {
+        // notes.css 里有 html { scroll-behavior: smooth }，它会作用到
+        // scrollTo 的默认 behavior —— 返回时看着页面自己从顶部滑下来很别扭。
+        // 临时把根元素切成 auto，这一次定位瞬时完成，随后立刻还原。
+        var root = document.documentElement;
+        var prev = root.style.scrollBehavior;
+        root.style.scrollBehavior = "auto";
+        window.scrollTo(0, data.y);
+        root.style.scrollBehavior = prev;
+      }
+
+      if (document.readyState === "complete") {
+        apply();
+      } else {
+        window.addEventListener("load", apply);
+      }
+
+      // 等两帧：把同步排版（含 MathJax 已就绪的情况）造成的位移补掉。
+      // 旧内核没有 rAF 时直接跳过，load 那一次定位已经生效。
+      var raf = window.requestAnimationFrame || window.webkitRequestAnimationFrame;
+      if (raf) {
+        raf(function () { raf(apply); });
+      }
+    })();
+
+    updateButton();
+  })();
+</script>
+
+    <!-- ============ 站点统计（统一注入点）============
+     两类数据：
+       1) Cloudflare Web Analytics：beacon 只负责上报，后台逐页报表看 CF 面板，
+          或用 tools/daily_report.py 每天导出 MD。token 在 _config.yml 配。
+       2) 前台「今日访客」：读 /assets/stats/today.json（由每日报告脚本写入），
+          取不到就整块隐藏，不显示 0、不留占位 —— 避免误导。
+     所有页面都在 back-nav 后 include 本文件：note.html / homepage.html /
+     quiz.html / review/index.html / review/questions.html /
+     mechanical-courseware/index.html 共 6 处。 -->
+
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon='{"token": "d10790173daa467db1d27421ab5bb429"}'></script>
+
+
+
+<p class="site-today-visitors" id="site-today-visitors" hidden
+   title="今日访客数（每天更新）"
+   style="margin:18px auto 6px;text-align:center;font-size:.72rem;line-height:1.4;color:var(--text-muted,#888);opacity:.75;">今日访客 · <span id="site-today-count">—</span></p>
+<script>
+(function () {
+  var box = document.getElementById("site-today-visitors");
+  var num = document.getElementById("site-today-count");
+  if (!box || !num) return;
+  fetch("/assets/stats/today.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d || typeof d.today_visitors !== "number") return;
+      num.textContent = d.today_visitors;
+      box.hidden = false;
+    })
+    .catch(function () { /* 取不到就不显示，不留占位 */ });
+})();
+</script>
+
+
+  </body>
+</html>

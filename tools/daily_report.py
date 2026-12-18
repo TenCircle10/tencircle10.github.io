@@ -32,7 +32,8 @@ API = "https://api.cloudflare.com/client/v4/graphql"
 SITE_HOST = "tencircle10.github.io"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATS_DIR = os.path.join(ROOT, "stats")
-ASSET_DIR = os.path.join(ROOT, "assets", "stats")
+# Hugo 迁移后静态资源统一在 static/assets/，前台 /assets/stats/today.json 由这里产出
+ASSET_DIR = os.path.join(ROOT, "static", "assets", "stats")
 HISTORY_FILE = os.path.join(ASSET_DIR, "history.json")
 HISTORY_KEEP = 90   # history.json 最多留 90 天，够看趋势又不让文件无限涨
 

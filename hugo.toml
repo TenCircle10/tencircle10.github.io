@@ -1,0 +1,39 @@
+# Hugo 迁移骨架（独立目录，未切流；详见 Jekyll 站 TECH_GUIDE 1.1.1）
+# 笔记走 content/ + Goldmark 原样透传；其余页面由 migrate_app_pages.py 展开成 static/ 纯 HTML。
+baseURL = "https://tencircle10.github.io/"
+locale = "zh-CN"
+title = "TenCircle10 的主页"
+enableGitInfo = false
+
+[markup]
+  [markup.goldmark]
+    # 笔记里有 callout 的 <details>/<div markdown="block"> 等原始 HTML，
+    # Goldmark 默认会转义，必须开 unsafe 原样透传。
+    [markup.goldmark.renderer]
+      unsafe = true
+    # typographer 会把直引号 ' 转成弯引号 &rsquo;，破坏 f'(x) 这类导数记号。
+    # 原站 kramdown 不做此转换，必须关闭以保持一致。
+    [markup.goldmark.extensions.typographer]
+      disable = true
+    # 公式走浏览器端 MathJax 3：Goldmark 只做 passthrough，不改写一个字符。
+    # 这是整个迁移的红线——原站 kramdown 已关 math_engine，全靠 MathJax 3 在浏览器端渲染。
+    [markup.goldmark.extensions.passthrough]
+      enable = true
+      [markup.goldmark.extensions.passthrough.delimiters]
+        block = [['\[', '\]'], ['$$', '$$']]
+        inline = [['\(', '\)'], ['$', '$']]
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 4
+
+# 对齐旧站 permalink：/notes/<slug>/
+[permalinks]
+  notes = "/notes/:slug/"
+
+[params]
+  description = "TenCircle10 的个人主页"
+  canonical = "https://tencircle10.github.io/"
+  avatar = "/assets/img/szy.jpg"
+  cf_analytics_token = "d10790173daa467db1d27421ab5bb429"
+  show_today_visitors = true
+  enable_footnote = true

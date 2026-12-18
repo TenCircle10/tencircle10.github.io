@@ -65,7 +65,7 @@ jobs:
             exit 0
           fi
           target=$(python -c 'import datetime as d; print((d.datetime.now(d.timezone(d.timedelta(hours=8))).date()-d.timedelta(days=1)).isoformat())')
-          done_date=$(python -c 'import json;print(json.load(open("assets/stats/today.json")).get("date",""))' 2>/dev/null || true)
+          done_date=$(python -c 'import json;print(json.load(open("static/assets/stats/today.json")).get("date",""))' 2>/dev/null || true)
           echo "目标日期=$target 已生成日期=${done_date:-无}"
           if [ "$done_date" = "$target" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -99,8 +99,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # 明文 stats/YYYY-MM-DD.md 与 history.json 被 .gitignore 排除，
-          # 只提交密文 vault.enc、解锁页、解密脚本与首页公开今日访客数。
-          git add stats/index.md assets/stats/vault.enc assets/stats/unlock.js assets/stats/today.json
+          # 只提交 Hugo 静态资源里的密文 vault.enc 与首页公开今日访客数。
+          git add static/assets/stats/vault.enc static/assets/stats/today.json
           if git diff --cached --quiet; then
             echo "统计产物无变化，跳过提交。"
           else
