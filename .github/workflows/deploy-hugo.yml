@@ -1,8 +1,8 @@
 name: 构建并部署 Hugo 站点
 
-# 切流后本仓库只保留 Hugo 源码；GitHub Pages 的 Source 需设为 gh-pages 分支。
+# 切流后本仓库只保留 Hugo 源码；GitHub Pages 的构建源为 GitHub Actions。
 # 每次 push 到 main（或手动触发）都用 Hugo 构建 static/content/layouts，
-# 再把 public/ 推到 gh-pages，由 Pages 直接提供静态文件，不再跑 Jekyll。
+# 再通过 actions/deploy-pages 发布；同时保留 gh-pages 分支作为回退产物。
 on:
   push:
     branches: [main]
@@ -15,13 +15,15 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: deploy-hugo
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: 检出仓库
@@ -36,12 +38,30 @@ jobs:
       - name: 构建静态站
         run: hugo --minify --cleanDestinationDir
 
-      - name: 部署到 gh-pages 分支
+      - name: 配置 Pages
+        uses: actions/configure-pages@v5
+
+      - name: 上传 Pages 产物
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./public
+
+      - name: 同步到 gh-pages 分支（回退点）
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
           publish_dir: ./public
-          # 默认 enable_jekyll: false，会自动写入 .nojekyll，避免 Pages 再走 Jekyll
           enable_jekyll: false
           commit_message: 'chore(deploy): 发布 Hugo 静态产物'
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: 部署到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
