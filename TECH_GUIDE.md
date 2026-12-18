@@ -1,6 +1,6 @@
 # 个人网站技术指南 / TECH_GUIDE
 
-> 本站 = **Hugo 静态站**（Goldmark + MathJax 3），由 `.github/workflows/deploy-hugo.yml` 构建并部署到 `gh-pages` 分支，GitHub Pages 从该分支提供服务。
+> 本站 = **Hugo 静态站**（Goldmark + MathJax 3），由 `.github/workflows/deploy-hugo.yml` 构建并通过 GitHub Actions 部署到 Pages，`gh-pages` 分支保留为回退产物。
 > 这份文档是"施工图"：架构、发布流、脚本能力、前端交互、排雷清单。
 > 它本身不发布成网页（Hugo 只发布 `public/`，本文件不在 `static/` 下）。
 >
@@ -49,7 +49,7 @@
 
 ### 1.1.1 Hugo 正式架构与部署（2026-12-19 切流上线）
 
-**状态**：本仓库即 Hugo 站点源码根目录，Jekyll 文件已清理；线上由 `.github/workflows/deploy-hugo.yml` 安装 Hugo `0.172.4` → `hugo --minify --cleanDestinationDir` → 推 `public/` 到 `gh-pages` 分支（附 `.nojekyll`）。**Pages Source**：已切换为 `gh-pages` 分支（`/` 根目录，附 `.nojekyll`，不再走 Jekyll 构建）；此后 push 到 `main` 由部署工作流自动更新 `gh-pages`，Pages 随之发布。若未来迁移仓库需重设，入口是 Settings → Pages → Build and deployment → Source。回退存档见文档开头。
+**状态**：本仓库即 Hugo 站点源码根目录，Jekyll 文件已清理；线上由 `.github/workflows/deploy-hugo.yml` 安装 Hugo `0.172.4` → `hugo --minify --cleanDestinationDir` → `configure-pages` / `upload-pages-artifact` / `deploy-pages` 发布，并同步推 `public/` 到 `gh-pages` 分支作回退点。**Pages 构建源**：`build_type: workflow`（Settings → Pages → Build and deployment → Source 选 GitHub Actions）。切流时曾先把 Source 指到 `gh-pages` 走 legacy 构建，但该构建持续卡在 `building`（产物已推上去却始终不发布），故改为 Actions 直发。此后 push 到 `main` 自动重新构建发布。回退存档见文档开头。
 
 **核心决策：静态优先，绕开 Go 模板**。除笔记外，所有原 `layout: null` 自包含页（新首页、两个刷题页、反馈页、旧主页、统计页）都是 `static/` 下的**纯 HTML**，permalink 由目录结构天然对齐；题库 JS/CSS/数据 435M 逐字放在 `static/assets/`，彻底避开模板里 `{{` 字面量冲突。
 
@@ -135,7 +135,7 @@ gem "webrick", "~> 1.8"
    python tools/hugo_check.py --check
    ```
    （生成前会先清掉 `content/notes/` 里上一轮脚本产物，所以换仓 / 改名 / 删源文件都不会留残余）
-4. `git add -A` + 中文 `git commit`，再 push 到 `main`；`.github/workflows/deploy-hugo.yml` 自动用 Hugo 构建并推 `gh-pages`，Pages 随之更新
+4. `git add -A` + 中文 `git commit`，再 push 到 `main`；`.github/workflows/deploy-hugo.yml` 自动用 Hugo 构建并通过 Actions 发布到 Pages（同步更新 `gh-pages` 分支）
 5. **实际推送由站长本人手动执行**（除非当次明确授权代 push）
 
 > Jekyll 时代的 `deploy.ps1` / `发布博客.bat` / `view-stats-report.bat` 已停用，仅作本地历史工具保留（不入库）。
