@@ -202,6 +202,33 @@ def protect_code_blocks(
     return text, blocks, mermaid_blocks
 
 
+def fix_setext_in_math(text: str) -> str:
+    """仅用于 Hugo 输出：合并块公式里独占一行的 '='，避开 Goldmark 的 setext 误判。
+
+    原站用 kramdown，块公式 $$...$$ 里允许 '=' 独占一行（MathJax 不关心换行）；
+    但 Goldmark 基于 CommonMark，会把「上一行 + 独占的 =」识别成 Setext 一级标题，
+    导致 $$ 块被拆散、公式渲染失败（迁移阶段 1 实测 13 处）。
+
+    只处理 '='：'-' 可能是独立负号，合并会改变公式语义，绝不碰。
+    必须在 restore_math 之后调用（此时公式已还原成正文，占位符不在了）。
+    """
+    lines = text.split("\n")
+    out: list[str] = []
+    in_block = False
+    changed = False
+    for line in lines:
+        if line.strip() == "$$":
+            in_block = not in_block
+            out.append(line)
+            continue
+        if in_block and line.strip() == "=" and out and out[-1].strip():
+            out[-1] = out[-1].rstrip() + " ="
+            changed = True
+            continue
+        out.append(line)
+    return "\n".join(out) if changed else text
+
+
 def restore_code_blocks(
     text: str, blocks: list[str], mermaid_blocks: list[str]
 ) -> str:
@@ -1757,6 +1784,7 @@ def convert_document(
     slug_map: dict[str, str],
     url_prefix: str,
     is_public: bool = True,
+    for_hugo: bool = False,
 ) -> tuple[str, dict[str, int], bool]:
     """转换单个笔记，返回 (结果文本, 各类替换计数, 是否新插入 front matter)。"""
     counts = {
@@ -1812,6 +1840,10 @@ def convert_document(
     # 所以不会影响 $$ 块内部原有的空行）
     body = re.sub(r"\n{3,}", "\n\n", body)
     body = restore_math(body, formulas)
+    # Hugo 模式：合并块公式里独占的 '='，避开 Goldmark 的 setext 标题误判。
+    # Jekyll 模式（默认）不调用，notes/ 产物保持原样。
+    if for_hugo:
+        body = fix_setext_in_math(body)
     # mermaid 块在第一步就被整块抽走了，双链转换（convert_links 等）根本碰不到它，
     # 所以要在还原之前把块内的 [[...]] 单独改写成 mermaid 语法，否则整张图 parse error。
     prepared_mermaid: list[str] = []
@@ -1925,6 +1957,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="生成后按 MathJax 的规则校验全站定界符（不通过则返回非 0）",
     )
+    parser.add_argument(
+        "--for-hugo",
+        action="store_true",
+        help="Hugo/Goldmark 模式：合并块公式内独占的 '=' 行，避开 setext 标题误判。"
+        "需配合 --dest 指向 Hugo 的 content 目录；默认 Jekyll 模式不受影响。",
+    )
     args = parser.parse_args(argv)
 
     src = Path(args.src).resolve()
@@ -2022,7 +2060,14 @@ def main(argv: list[str] | None = None) -> int:
         target = dest / inner.parent / (slug + ".md")
         try:
             converted, counts, added = convert_document(
-                text, inner.stem, slug, permalink, slug_map, url_prefix, is_public
+                text,
+                inner.stem,
+                slug,
+                permalink,
+                slug_map,
+                url_prefix,
+                is_public,
+                for_hugo=args.for_hugo,
             )
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(converted, encoding="utf-8", newline="\n")
