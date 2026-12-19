@@ -12,8 +12,8 @@
 > **2026-12-19 人工智能课程归档**：课程已结课，本站 AI 相关内容全部移除——题库数据
 > `assets/review/questions.js`（1432 题）、`/artificial-intelligence-review/`、
 > `/ai-sprint/`、`/ai-exam-2025/`、`content/review/`、AI 图片目录与生成脚本 `build_review.py`
-> 均已删除；首页工具区改为指向独立归档库的链接（占位符 `__AI_ARCHIVE_REPO_URL__`，
-> 待库地址确定后替换）。归档库在 `C:/Users/35032/WorkBuddy/workbuddy1/AI-Course-Archive/`，
+> 均已删除；首页工具区改为指向独立归档库 `https://github.com/TenCircle10/AICS-BIT` 的链接。
+> 归档库在 `C:/Users/35032/WorkBuddy/workbuddy1/AI-Course-Archive/`，
 > 内含课程资料与 `题库/index.html`（1432 题单文件离线可作答版）。下方 4.11、4.11.2、4.11.4、
 > 4.12 的 AI 章节为**历史档案**，记录当时的实现方式，相关文件已不在本仓库，勿按此处路径找文件。
 > 机械题库与机械课件（含 `assets/review/mechanical/`、`assets/review/review.css`）保留不动。
