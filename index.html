@@ -193,6 +193,24 @@
     .tool-name { font-weight: 600; font-size: .94rem; }
     .tool-desc { font-size: .76rem; color: var(--muted); margin-top: 3px; }
 
+    .about-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      padding: 22px 24px; border: 1px solid var(--border); border-radius: 14px;
+      background: var(--card); box-shadow: var(--shadow);
+    }
+    .about-text { font-size: .96rem; line-height: 1.8; }
+    .about-link {
+      display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto;
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--soft); color: var(--accent); font-size: .84rem;
+      transition: border-color .18s, transform .18s;
+    }
+    .about-link:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .about-link svg { width: 16px; height: 16px; }
+    @media (max-width: 620px) {
+      .about-card { flex-direction: column; align-items: flex-start; }
+    }
+
     .foot { text-align: center; color: var(--faint); font-size: .74rem; padding: 18px 0 6px; }
     .site-today-visitors { text-align: center; color: var(--muted); font-size: .74rem; margin: 4px 0 0; }
 
@@ -236,13 +254,13 @@
       <nav class="nav">
         <a href="/" class="active">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>首页</a>
-        <a href="/home-old/#news">
+        <a href="#notes">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>归档</a>
         <a href="#categories">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>分类</a>
-        <a href="/home-old/#notes">
+        <a href="#essays">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>标签</a>
-        <a href="/home-old/">
+        <a href="#about">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>关于</a>
         <a href="#tools">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg>工具</a>
@@ -304,7 +322,7 @@
             </svg></span>
             <span class="cat-foot"><span class="cat-title">工具导航<span class="cat-sub">题库 · 课件 · 统计</span></span><svg class="cat-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
           </a>
-          <a class="cat-card c-about" href="/home-old/">
+          <a class="cat-card c-about" href="#about">
             <span class="cat-sketch" aria-hidden="true"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
             <g transform="translate(8.37 6.76) scale(0.878)">
             <path d="M31.6 52.8 C32.2 57.4 31.1 70.1 33.4 91.7 M29.9 53.4 C29.6 64.2 32.6 76 35.4 91 M34 92 C34.7 100 41.6 98.4 53.9 99.2 M32.8 90.4 C30.4 96.2 43.5 102.2 55 99.4 M56 102 C67.1 105.4 77.5 97.8 74.9 89.3 M59.2 98.4 C71 99.4 79.8 100.4 78.5 94.2 M75.1 90.8 C78.3 80.4 79.9 71.3 81.3 51.1 M79.2 93.7 C80.1 76.3 79.7 63 82 53.4 M78.4 49.1 C65.1 51.3 54.4 50.6 33.1 55.3 M80.7 52.3 C67.2 51.1 53.7 52.6 28.2 50.8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
@@ -313,7 +331,7 @@
             <path d="M48 36 C43 32.6 54.4 24 44.4 18.5 M48.1 37 C41 33.3 52.4 30.9 52.1 18.5 M62 36 C55.3 27.2 63.8 23.6 65.6 22.1 M62.2 38.6 C56.5 29.4 67.1 25.6 61.8 23.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
             </g>
             </svg></span>
-            <span class="cat-foot"><span class="cat-title">关于我<span class="cat-sub">归档与留言</span></span><svg class="cat-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            <span class="cat-foot"><span class="cat-title">关于我<span class="cat-sub">自我介绍 · 留言</span></span><svg class="cat-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
           </a>
         </div>
       </section>
@@ -369,6 +387,14 @@
             <div class="tool-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></div>
             <div><div class="tool-name">访问统计</div><div class="tool-desc">站点每日访问数据</div></div>
           </a>
+        </div>
+      </section>
+
+      <section class="section" id="about">
+        <h2 class="section-title">关于我</h2>
+        <div class="about-card">
+          <p class="about-text">我是TenCircle10，一名北京理工大学在读学生，喜欢研究数学、写写随笔，欢迎交流</p>
+          <a class="about-link" href="/feedback/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg>给我留言</a>
         </div>
       </section>
 
