@@ -32,55 +32,81 @@ h1{font-size:1.7rem;margin:0 0 6px;letter-spacing:.02em}
 .math{font-family:"Times New Roman",serif;font-style:italic}
 .math sup,.math sub{font-style:normal;font-size:.72em}
 .foot{color:var(--muted);font-size:.78rem;margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+
+/* ---- 作答交互 ---- */
+.qstat{margin-left:auto;font-size:.75rem;font-weight:600;white-space:nowrap}
+.qstat.ok{color:#1b7f47}.qstat.no{color:#b83232}
+.opt{display:block;width:100%;text-align:left;cursor:pointer;border:1px solid transparent;background:transparent;color:inherit;font:inherit;font-size:.92rem;border-radius:8px;padding:3px 9px;margin:2px 0;line-height:1.55}
+.opt:not(.locked):hover{background:var(--accent-soft)}
+.opt.sel{background:var(--accent-soft);border-color:var(--accent)}
+.opt.right{background:#e7f5ec;border-color:var(--accent);color:#176b3a}
+.opt.wrong{background:#fdeaea;border-color:#c0392b;color:#a02525}
+.opt.locked{cursor:default}
+.opt .mk{float:right;font-weight:700;margin-left:8px}
+.write{margin:10px 0 4px}
+.write textarea{display:block;width:100%;min-height:58px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;color:var(--ink);background:var(--card);resize:vertical}
+.selfrow{display:flex;gap:8px;margin-top:7px;flex-wrap:wrap}
+.selfrow button,.subbtn{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:14px;padding:3px 12px;font:inherit;font-size:.8rem;cursor:pointer}
+.selfrow button:hover,.subbtn:hover{border-color:var(--accent);color:var(--accent)}
+.subbtn{margin-top:7px;border-color:var(--accent);color:var(--accent)}
+.subbtn:disabled{opacity:.5;cursor:default}
+.qstem{cursor:pointer}
+.prog{margin-left:auto;font-size:.8rem;color:var(--accent);font-weight:600;white-space:nowrap}
+.bar .btn{margin-left:0}
+.bar .subtle{border-color:var(--line);color:var(--muted)}
+.q.show .ans,.q.peek .ans{display:block}
+@media print{.opt,.write,.selfrow,.subbtn,.qstat,.prog{display:none!important}.qstem{cursor:auto}}
 @media(max-width:600px){body{font-size:14px}.wrap{padding:20px 12px 60px}}
 @media print{.bar{display:none}.ans{display:block!important}.q{break-inside:avoid;box-shadow:none}body{background:#fff}}
 </style></head><body><div class="wrap">
 <h1>人工智能 A · 考前冲刺精选卷</h1>
-<div class="sub">共 98 题 · 按考试大纲九章编排 · 全部为难度 3–5 的偏难题 · 覆盖大纲知识点、剔除偏门冷点。先自测，再展开答案与解析。</div>
-<nav class="bar"><a href="#c1">第一章</a><a href="#c2">第二章</a><a href="#c3">第三章</a><a href="#c4">第四章</a><a href="#c5">第五章</a><a href="#c6">第六章</a><a href="#c7">第七章</a><a href="#c8">第八章</a><a href="#c9">第九章</a><button class="btn" id="toggle">展开全部答案</button></nav>
-<section class="chap" id="c1"><h2>第一章 · 概述 <span class="cnt">7 题</span></h2><article class="q" data-ch="c1" data-id="ai15-dj-q737">
-<div class="qhead"><span class="qn">1</span><span class="qmeta">判断 · 存储程序思想 <span class="diff">难度4★</span></span></div>
-<div class="qstem">ENIAC 采用了“存储程序”方式，程序和数据都存放在存储器中并由控制器自动顺序执行。</div><div class="opts"><div class="opt"><span class="ol">对.</span> </div><div class="opt"><span class="ol">错.</span> </div></div>
+<div class="sub">共 98 题 · 按考试大纲九章编排 · 全部为难度 3–5 的偏难题 · 覆盖大纲知识点、剔除偏门冷点。点选项即时判分，多选选完点「判分」，简答/计算写思路后自评；进度自动存本机，刷新可续。</div>
+<nav class="bar"><a href="#c1">第一章</a><a href="#c2">第二章</a><a href="#c3">第三章</a><a href="#c4">第四章</a><a href="#c5">第五章</a><a href="#c6">第六章</a><a href="#c7">第七章</a><a href="#c8">第八章</a><a href="#c9">第九章</a><span id="progress" class="prog">已答 0/98</span><button class="btn" id="toggle">展开全部答案</button><button class="btn subtle" id="reset">清空作答</button></nav>
+<section class="chap" id="c1"><h2>第一章 · 概述 <span class="cnt">7 题</span></h2><article class="q" data-type="judge" data-ch="c1" data-id="ai15-dj-q737">
+<div class="qhead"><span class="qn">1</span><span class="qmeta">判断 · 存储程序思想 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
+<div class="qstem">ENIAC 采用了“存储程序”方式，程序和数据都存放在存储器中并由控制器自动顺序执行。</div><div class="opts"><button type="button" class="opt" data-k="对"><span class="ol">对.</span> </button><button type="button" class="opt" data-k="错" data-correct="1"><span class="ol">错.</span> </button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>错</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>关键在于“程序是否与数据一起存入存储器并自动顺序执行”。ENIAC 靠大量开关和插线编排运算过程，改程序就要重新接线，并没有把程序作为指令序列存进存储器。存储程序思想是冯·诺依曼在 EDVAC 方案中提出的，EDVAC 才体现了“程序与数据同存、控制器自动逐条取指执行”的方式。</div></div></div>
-</article><article class="q" data-ch="c1" data-id="ai15-dj-q747">
-<div class="qhead"><span class="qn">2</span><span class="qmeta">单选 · 人工智能定义的四个维度 <span class="diff">难度4★</span></span></div>
-<div class="qstem">在“像人一样/理性地”与“思考/行动”交叉构成的四种人工智能定义中，现代人工智能工程实践最常采用的是（ ）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 像人一样思考</div><div class="opt"><span class="ol">b.</span> 理性地思考</div><div class="opt"><span class="ol">c.</span> 理性地行动</div><div class="opt"><span class="ol">d.</span> 像人一样行动</div></div>
+</article><article class="q" data-type="single" data-ch="c1" data-id="ai15-dj-q747">
+<div class="qhead"><span class="qn">2</span><span class="qmeta">单选 · 人工智能定义的四个维度 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
+<div class="qstem">在“像人一样/理性地”与“思考/行动”交叉构成的四种人工智能定义中，现代人工智能工程实践最常采用的是（ ）。</div><div class="opts"><button type="button" class="opt" data-k="a"><span class="ol">a.</span> 像人一样思考</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> 理性地思考</button><button type="button" class="opt" data-k="c" data-correct="1"><span class="ol">c.</span> 理性地行动</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 像人一样行动</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>理性地行动</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>四种定义按“像人／理性”与“思考／行动”交叉划分，现代人工智能工程实践主流是“理性地行动”，即构造能感知环境并选择能最大化预期收益之行动的智能体。与之相对，“像人一样思考”偏认知建模，“理性地思考”偏形式逻辑推理，“像人一样行动”对应图灵测试，三者或难以实现、或难以客观检验，不是工程系统的主要范式。</div></div></div>
-</article><article class="q" data-ch="c1" data-id="ai15-dj-q754">
-<div class="qhead"><span class="qn">3</span><span class="qmeta">简答/计算 · 问题求解中的抽象与建模 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c1" data-id="ai15-dj-q754">
+<div class="qhead"><span class="qn">3</span><span class="qmeta">简答/计算 · 问题求解中的抽象与建模 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">基于计算机的问题求解过程常被概括为：描述问题、____、____、计算机求解结果。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>抽象//建模//建立模型</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>基于计算机的问题求解通常概括为：描述问题、抽象、建模、计算机求解结果。第一个空是抽象，要回答“保留什么、舍弃什么”，抽取问题的本质特征；第二个空是建模，要回答“用什么结构无歧义地描述问题”，形成可计算的形式化表示。先抽象后建模，顺序不能颠倒。</div></div></div>
-</article><article class="q" data-ch="c1" data-id="ai15-dj-q757">
-<div class="qhead"><span class="qn">4</span><span class="qmeta">判断 · 人工智能的典型应用辨析 <span class="diff">难度3</span></span></div>
-<div class="qstem">小红在手机上得知明天可能突然降温，于是拿出羽绒服准备御寒，这说明天气预报技术使用了人工智能技术。</div><div class="opts"><div class="opt"><span class="ol">对.</span> </div><div class="opt"><span class="ol">错.</span> </div></div>
+</article><article class="q" data-type="judge" data-ch="c1" data-id="ai15-dj-q757">
+<div class="qhead"><span class="qn">4</span><span class="qmeta">判断 · 人工智能的典型应用辨析 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">小红在手机上得知明天可能突然降温，于是拿出羽绒服准备御寒，这说明天气预报技术使用了人工智能技术。</div><div class="opts"><button type="button" class="opt" data-k="对"><span class="ol">对.</span> </button><button type="button" class="opt" data-k="错" data-correct="1"><span class="ol">错.</span> </button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>错</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>常规天气预报是把大气运动的物理规律写成方程，用巨型计算机做数值求解，属于“科学计算＋高性能计算”的典型应用，整个过程中没有从数据中训练模型的学习环节；手机上收到降温提醒，也只是把预报结果按程序推送给用户，属于信息推送。题干中“拿出羽绒服”是用户的个人行动，不能反推技术本身使用了人工智能，故判错。需要说明的是，近年确有以神经网络做预报的 AI 气象大模型，但那不属于本题所指的常规天气预报技术。</div></div></div>
-</article><article class="q" data-ch="c1" data-id="ai15-dj-q759">
-<div class="qhead"><span class="qn">5</span><span class="qmeta">判断 · 人工智能应用辨析 <span class="diff">难度3</span></span></div>
-<div class="qstem">小明在无人自动售货柜上点了一件商品，用微信扫码完成支付后取走商品，这一过程说明该技术使用了人工智能技术。</div><div class="opts"><div class="opt"><span class="ol">对.</span> </div><div class="opt"><span class="ol">错.</span> </div></div>
+</article><article class="q" data-type="judge" data-ch="c1" data-id="ai15-dj-q759">
+<div class="qhead"><span class="qn">5</span><span class="qmeta">判断 · 人工智能应用辨析 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">小明在无人自动售货柜上点了一件商品，用微信扫码完成支付后取走商品，这一过程说明该技术使用了人工智能技术。</div><div class="opts"><button type="button" class="opt" data-k="对"><span class="ol">对.</span> </button><button type="button" class="opt" data-k="错" data-correct="1"><span class="ol">错.</span> </button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>错</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>选商品、生成订单、二维码扫码、支付校验、开锁出货，每一步都是确定性程序流程：二维码是编码解码，支付是网络通信加数据库校验，“无人”只说明无人值守，并不等于智能。这些环节里没有感知、学习或自主决策，因此不能说明该技术使用了人工智能；如果货柜用摄像头识别拿了什么、是否放回，那一段才属于 AI，而题干描述的操作中没有这一环。</div></div></div>
-</article><article class="q" data-ch="c1" data-id="ai15-dj-q743">
-<div class="qhead"><span class="qn">6</span><span class="qmeta">单选 · 图灵机与图灵测试 <span class="diff">难度3</span></span></div>
-<div class="qstem">关于图灵机与图灵测试，下列说法正确的是（ ）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 图灵测试已经从数学上证明了机器具有意识</div><div class="opt"><span class="ol">b.</span> 两者都是用来判断机器是否具有意识的工具</div><div class="opt"><span class="ol">c.</span> 图灵机是一种硬件设备，图灵测试是一种软件程序</div><div class="opt"><span class="ol">d.</span> 图灵机是刻画计算能力的抽象模型，图灵测试是判断机器行为是否像人的操作判据</div></div>
+</article><article class="q" data-type="single" data-ch="c1" data-id="ai15-dj-q743">
+<div class="qhead"><span class="qn">6</span><span class="qmeta">单选 · 图灵机与图灵测试 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">关于图灵机与图灵测试，下列说法正确的是（ ）。</div><div class="opts"><button type="button" class="opt" data-k="a"><span class="ol">a.</span> 图灵测试已经从数学上证明了机器具有意识</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> 两者都是用来判断机器是否具有意识的工具</button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> 图灵机是一种硬件设备，图灵测试是一种软件程序</button><button type="button" class="opt" data-k="d" data-correct="1"><span class="ol">d.</span> 图灵机是刻画计算能力的抽象模型，图灵测试是判断机器行为是否像人的操作判据</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>图灵机是刻画计算能力的抽象模型，图灵测试是判断机器行为是否像人的操作判据</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>图灵机与图灵测试回答的是两个不同问题：前者是刻画“什么可计算”的抽象数学模型，后者是判断机器行为“像不像人”的操作判据，故 D 成立。图灵测试只比较外部对话表现，既不能从数学上证明机器有意识，也不是用来检测意识的工具，A、B 均属过度推断；图灵机是纸带加状态转移的抽象模型，并非具体硬件或软件，C 也错。</div></div></div>
-</article><article class="q" data-ch="c1" data-id="ai15-dj-q730">
-<div class="qhead"><span class="qn">7</span><span class="qmeta">单选 · 停机问题 <span class="diff">难度3</span></span></div>
-<div class="qstem">下列问题中，已被证明是图灵机不可计算问题的是（ ）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 求两个整数的和</div><div class="opt"><span class="ol">b.</span> 把一组整数按升序排序</div><div class="opt"><span class="ol">c.</span> 判断任意程序是否会在有限时间内停止运行</div><div class="opt"><span class="ol">d.</span> 求一元二次方程的实根</div></div>
+</article><article class="q" data-type="single" data-ch="c1" data-id="ai15-dj-q730">
+<div class="qhead"><span class="qn">7</span><span class="qmeta">单选 · 停机问题 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">下列问题中，已被证明是图灵机不可计算问题的是（ ）。</div><div class="opts"><button type="button" class="opt" data-k="a"><span class="ol">a.</span> 求两个整数的和</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> 把一组整数按升序排序</button><button type="button" class="opt" data-k="c" data-correct="1"><span class="ol">c.</span> 判断任意程序是否会在有限时间内停止运行</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 求一元二次方程的实根</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>判断任意程序是否会在有限时间内停止运行</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>停机问题要求判断任意程序在任意输入下是否会在有限步内停止，图灵已证明不存在能对所有程序都给出正确回答的通用算法，故它不可计算。求和、排序、求一元二次方程都有确定且必定终止的算法，属可计算问题；停机问题之所以不可解，是因为若它可解，就能构造一个“预测自己会停机就故意不停机”的程序从而导出矛盾。</div></div></div>
-</article></section><section class="chap" id="c2"><h2>第二章 · 信息数字化基础 <span class="cnt">10 题</span></h2><article class="q" data-ch="c2" data-id="ai15-dj-q942">
-<div class="qhead"><span class="qn">8</span><span class="qmeta">单选 · 区位码转国标码与机内码 <span class="diff">难度4★</span></span></div>
-<div class="qstem">某汉字的区位码为 1601（十进制），其国标码和机内码分别是（ ）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 1001H、9081H</div><div class="opt"><span class="ol">b.</span> 3021H、B0A1H</div><div class="opt"><span class="ol">c.</span> 3021H、A0A1H</div><div class="opt"><span class="ol">d.</span> 2020H、B0A1H</div></div>
+</article></section><section class="chap" id="c2"><h2>第二章 · 信息数字化基础 <span class="cnt">10 题</span></h2><article class="q" data-type="single" data-ch="c2" data-id="ai15-dj-q942">
+<div class="qhead"><span class="qn">8</span><span class="qmeta">单选 · 区位码转国标码与机内码 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
+<div class="qstem">某汉字的区位码为 1601（十进制），其国标码和机内码分别是（ ）。</div><div class="opts"><button type="button" class="opt" data-k="a"><span class="ol">a.</span> 1001H、9081H</button><button type="button" class="opt" data-k="b" data-correct="1"><span class="ol">b.</span> 3021H、B0A1H</button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> 3021H、A0A1H</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 2020H、B0A1H</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>3021H、B0A1H</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>区位码以十进制给出，先拆成区号 16、位号 01，写成十六进制即 1001H；国标码要在其上加 2020H 得 3021H，机内码再把国标码两个字节的最高位都置 1（即加 8080H），得到 B0A1H。A 只做了十进制转十六进制，漏掉了两次偏移；C 的机内码与国标码关系记混；D 则把偏移量 2020H 当成了国标码本身。</div></div></div>
-</article><article class="q" data-ch="c2" data-id="ai15-dj-q958">
-<div class="qhead"><span class="qn">9</span><span class="qmeta">简答/计算 · 补码与真值互算 <span class="diff">难度4★</span></span></div>
+</article><article class="q" data-type="short" data-ch="c2" data-id="ai15-dj-q958">
+<div class="qhead"><span class="qn">9</span><span class="qmeta">简答/计算 · 补码与真值互算 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
 <div class="qstem">(1) 求十进制数 -45 的 8 位补码（用二进制表示）；(2) 已知某 8 位补码为 11010110，求它表示的真值。要求写出计算过程。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>（1）-45 的 8 位补码是 11010011，即 D3H。
 公式：负数补码 = 2^8 − |X|（X 为负数），或“原码除符号位取反再加 1”。
 代入：|-45| = 45 = (00101101)_2，原码为 (10101101)_2；除符号位取反得 (11010010)_2，加 1 得 (11010011)_2。
@@ -92,9 +118,10 @@ h1{font-size:1.7rem;margin:0 0 6px;letter-spacing:.02em}
 
 常见错误：把 -45 写成原码 10101101（忘记取反加 1）；把 11010110 当作无符号数读成 214；或取反后忘记加 1，错答 -41。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>求负数补码可先取绝对值 45 = 00101101，写出原码 10101101，符号位不变、其余位取反得 11010010，末位加 1 得 11010011，即 D3H；也可直接用 2⁸ − 45 = 211 = 11010011 验证。反过来由补码求真值：11010110 符号位为 1 说明是负数，其余位取反加 1 得 00101010 = 42，故真值为 -42，也可按 214 − 256 = -42 计算。评分点在于写清“取反加 1”或 2ⁿ − |X| 的依据，并留意 -128 这类特殊值；易错处是漏加 1、连符号位一起取反，或把补码当作无符号数读成 214。</div></div></div>
-</article><article class="q" data-ch="c2" data-id="ai15-dj-q959">
-<div class="qhead"><span class="qn">10</span><span class="qmeta">简答/计算 · 音频存储容量 <span class="diff">难度4★</span></span></div>
+</article><article class="q" data-type="short" data-ch="c2" data-id="ai15-dj-q959">
+<div class="qhead"><span class="qn">10</span><span class="qmeta">简答/计算 · 音频存储容量 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
 <div class="qstem">以 44.1 kHz 采样、16 位量化、双声道录制一段 1 分钟的音乐：(1) 每秒未压缩数据量是多少字节？(2) 1 分钟未压缩数据量约为多少 MB？（1 MB = 1024×1024 B）</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>（1）每秒 176400 B。
 公式：每秒字节数 = 采样频率 × 量化位数 × 声道数 ÷ 8。
 代入：44100 × 16 × 2 ÷ 8 = 176400 B。
@@ -105,14 +132,15 @@ h1{font-size:1.7rem;margin:0 0 6px;letter-spacing:.02em}
 
 常见错误：忘记除以 8，得到 1411200 B/s；按单声道计算，得到 88200 B/s、约 5.05 MB；只算 1 秒而忘记乘 60。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>每秒未压缩字节数 = 采样频率 × 量化位数 × 声道数 ÷ 8 = 44100 × 16 × 2 ÷ 8 = 176400 B；再乘时长 60 s 得 10584000 B，除以 1024×1024 约为 10.09 MB。两个得分点分别是换算公式与单位换算：漏掉除以 8 会把结果放大 8 倍，按单声道算会减半，只算一秒则会漏乘时长。</div></div></div>
-</article><article class="q" data-ch="c2" data-id="ai15-dj-q979">
-<div class="qhead"><span class="qn">11</span><span class="qmeta">判断 · 浮点数的上溢与下溢 <span class="diff">难度4★</span></span></div>
-<div class="qstem">当浮点数的绝对值小于该格式能表示的最小正数时，机器通常将其处理为 0，这种情况称为下溢。</div><div class="opts"><div class="opt"><span class="ol">对.</span> </div><div class="opt"><span class="ol">错.</span> </div></div>
+</article><article class="q" data-type="judge" data-ch="c2" data-id="ai15-dj-q979">
+<div class="qhead"><span class="qn">11</span><span class="qmeta">判断 · 浮点数的上溢与下溢 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
+<div class="qstem">当浮点数的绝对值小于该格式能表示的最小正数时，机器通常将其处理为 0，这种情况称为下溢。</div><div class="opts"><button type="button" class="opt" data-k="对" data-correct="1"><span class="ol">对.</span> </button><button type="button" class="opt" data-k="错"><span class="ol">错.</span> </button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>对</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>浮点数能表示的绝对值有上下界：当运算结果的绝对值小于规格化能表示的最小正数时，尾数无法再左移，机器一般直接按 0 处理，这一现象叫下溢；反之绝对值超过最大可表示数时叫上溢，通常作为错误报出。题干对“绝对值过小按 0 处理称为下溢”的描述准确，判断为正确。</div></div></div>
-</article><article class="q" data-ch="c2" data-id="ai15-dj-q986">
-<div class="qhead"><span class="qn">12</span><span class="qmeta">简答/计算 · 自信息量与信息熵 <span class="diff">难度4★</span></span></div>
+</article><article class="q" data-type="short" data-ch="c2" data-id="ai15-dj-q986">
+<div class="qhead"><span class="qn">12</span><span class="qmeta">简答/计算 · 自信息量与信息熵 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
 <div class="qstem">某信源有 A、B、C、D 四个符号，概率分别为 1/2、1/4、1/8、1/8 且相互独立。(1) 求各符号的自信息量；(2) 求该信源的熵；(3) 用定长码编码这 4 个符号时每个符号需多少位，熵比定长码少多少？</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>（1）自信息量分别为 1 bit、2 bit、3 bit、3 bit。
 公式：I(x) = −log₂ P(x)。
 代入：I(A) = −log₂(1/2) = 1 bit；I(B) = −log₂(1/4) = 2 bit；I(C) = I(D) = −log₂(1/8) = 3 bit。
@@ -126,9 +154,10 @@ h1{font-size:1.7rem;margin:0 0 6px;letter-spacing:.02em}
 
 常见错误：把自信息量直接算术平均得到 (1+2+3+3)/4 = 2.25 bit；忘记乘概率；用自然对数 ln 代替 log₂ 导致单位变成 nat。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>先按 I(x) = −log₂P(x) 逐个求自信息量：概率 1/2、1/4、1/8、1/8 分别对应 1、2、3、3 bit，说明概率越小，出现时提供的消息量越大。再按 H = ΣP(x)·I(x) 做加权平均：1/2×1 + 1/4×2 + 1/8×3 + 1/8×3 = 1.75 bit/符号，这就是该信源的熵。4 个符号用定长码需 ⌈log₂4⌉ = 2 位，熵 1.75 比它少 0.25 bit/符号。得分点在写出公式、代入概率并标注单位；典型失分是把四个自信息量直接算术平均成 2.25，或漏乘概率。</div></div></div>
-</article><article class="q" data-ch="c2" data-id="ai15-dj-q987">
-<div class="qhead"><span class="qn">13</span><span class="qmeta">简答/计算 · 汉字点阵字库容量 <span class="diff">难度4★</span></span></div>
+</article><article class="q" data-type="short" data-ch="c2" data-id="ai15-dj-q987">
+<div class="qhead"><span class="qn">13</span><span class="qmeta">简答/计算 · 汉字点阵字库容量 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
 <div class="qstem">某汉字库采用 32×32 点阵存放字形，现有 1 MB 存储空间（1 MB = 1024×1024 B），最多可存放多少个汉字的字形？要求写出公式与计算过程。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>最多可存放 8192 个汉字的字形。
 公式：单个字形字节数 = 点阵行数 × 点阵列数 ÷ 8；可存个数 = 字库容量 ÷ 单个字形字节数。
 代入：单个字形 = 32 × 32 ÷ 8 = 128 B。
@@ -137,29 +166,32 @@ h1{font-size:1.7rem;margin:0 0 6px;letter-spacing:.02em}
 
 常见错误：忘记除以 8，把 32×32 = 1024 当成字节数，得到 1 048 576 ÷ 1024 = 1024 个；或按 1 MB = 1000×1000 B 计算，得到约 7812 个。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>每个 32×32 点阵汉字按位存储、按字节计容，单个字形占 32 × 32 ÷ 8 = 128 B；1 MB 按 1024×1024 = 1048576 B 计，最多存放 1048576 ÷ 128 = 8192 个。解题框架是先算单元大小、再算总量相除，两处都易错：漏掉除以 8 会把 1024 位当作 1024 字节，把 1 MB 当成 1000×1000 B 则会得到约 7812 个。</div></div></div>
-</article><article class="q" data-ch="c2" data-id="ai15-dj-q957">
-<div class="qhead"><span class="qn">14</span><span class="qmeta">简答/计算 · 颜色深度与视频容量 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c2" data-id="ai15-dj-q957">
+<div class="qhead"><span class="qn">14</span><span class="qmeta">简答/计算 · 颜色深度与视频容量 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">24 位真彩色可以表示 ____ 种颜色；一段 25 帧/秒、1024×768、24 位色的视频，1 秒未压缩数据量约为 ____ MB。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>16777216//2^24//56.25</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>颜色深度为 n 位时可表示 2ⁿ 种颜色，24 位即 2²⁴ = 16777216 种。一帧未压缩数据量为 1024 × 768 × 24 ÷ 8 = 2.25 MB，每秒 25 帧共 2.25 × 25 = 56.25 MB。计算时既要乘以帧率，也不能漏掉“位数除以 8”这一步。</div></div></div>
-</article><article class="q" data-ch="c2" data-id="ai15-dj-q988">
-<div class="qhead"><span class="qn">15</span><span class="qmeta">单选 · 数制转换与比较 <span class="diff">难度3</span></span></div>
-<div class="qstem">下列不同进制的数中，数值最大的是（　）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> (BC)₁₆</div><div class="opt"><span class="ol">b.</span> (272)₈</div><div class="opt"><span class="ol">c.</span> (1011 1101)₂</div><div class="opt"><span class="ol">d.</span> (226)₉</div></div>
+</article><article class="q" data-type="single" data-ch="c2" data-id="ai15-dj-q988">
+<div class="qhead"><span class="qn">15</span><span class="qmeta">单选 · 数制转换与比较 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">下列不同进制的数中，数值最大的是（　）。</div><div class="opts"><button type="button" class="opt" data-k="a"><span class="ol">a.</span> (BC)₁₆</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> (272)₈</button><button type="button" class="opt" data-k="c" data-correct="1"><span class="ol">c.</span> (1011 1101)₂</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> (226)₉</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>(1011 1101)₂</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>比较不同进制的数，统一换算成十进制最稳妥：(BC)₁₆ = 11×16 + 12 = 188，(272)₈ = 2×64 + 7×8 + 2 = 186，(1011 1101)₂ = 128 + 32 + 16 + 8 + 4 + 1 = 189，(226)₉ = 2×81 + 2×9 + 6 = 186，最大的是 189 对应的二进制选项。换算时要注意每位数字乘的是基数的相应次幂；另外九进制只允许 0～8，不要因为不熟悉就主观排除它。</div></div></div>
-</article><article class="q" data-ch="c2" data-id="ai15-dj-q989">
-<div class="qhead"><span class="qn">16</span><span class="qmeta">单选 · 补码运算 <span class="diff">难度3</span></span></div>
-<div class="qstem">十进制数 -45 的 8 位补码是（　）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 1101 1001</div><div class="opt"><span class="ol">b.</span> 1011 1011</div><div class="opt"><span class="ol">c.</span> 1011 0001</div><div class="opt"><span class="ol">d.</span> 1101 0011</div></div>
+</article><article class="q" data-type="single" data-ch="c2" data-id="ai15-dj-q989">
+<div class="qhead"><span class="qn">16</span><span class="qmeta">单选 · 补码运算 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">十进制数 -45 的 8 位补码是（　）。</div><div class="opts"><button type="button" class="opt" data-k="a"><span class="ol">a.</span> 1101 1001</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> 1011 1011</button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> 1011 0001</button><button type="button" class="opt" data-k="d" data-correct="1"><span class="ol">d.</span> 1101 0011</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>1101 0011</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>-45 的绝对值 45 = 0010 1101，写成原码是 1010 1101；符号位不动、其余位取反得反码 1101 0010，末位加 1 得补码 1101 0011，用 2⁸ − 45 = 211 也能验算出同一结果。1011 1011、1011 0001 与 1101 1001 分别对应真值 -69、-79、-39，都不是 -45，说明取反或加 1 的环节出了错；最常见的失分是停在反码 1101 0010 而忘记加 1。</div></div></div>
-</article><article class="q" data-ch="c2" data-id="ai15-dj-q948">
-<div class="qhead"><span class="qn">17</span><span class="qmeta">单选 · 数据压缩 <span class="diff">难度3</span></span></div>
-<div class="qstem">关于数据压缩的方式与特点，下列说法正确的有（ ）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 文本压缩通常采用无损压缩</div><div class="opt"><span class="ol">b.</span> 音频和视频可以采用有损压缩</div><div class="opt"><span class="ol">c.</span> 行程编码（RLE）属于无损压缩</div><div class="opt"><span class="ol">d.</span> 有损压缩解压后能完全恢复原始数据</div><div class="opt"><span class="ol">e.</span> 霍夫曼编码是一种变长编码</div></div>
+</article><article class="q" data-type="multi" data-ch="c2" data-id="ai15-dj-q948">
+<div class="qhead"><span class="qn">17</span><span class="qmeta">多选 · 数据压缩 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">关于数据压缩的方式与特点，下列说法正确的有（ ）。</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> 文本压缩通常采用无损压缩</button><button type="button" class="opt" data-k="b" data-correct="1"><span class="ol">b.</span> 音频和视频可以采用有损压缩</button><button type="button" class="opt" data-k="c" data-correct="1"><span class="ol">c.</span> 行程编码（RLE）属于无损压缩</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 有损压缩解压后能完全恢复原始数据</button><button type="button" class="opt" data-k="e" data-correct="1"><span class="ol">e.</span> 霍夫曼编码是一种变长编码</button></div>
+<button type="button" class="subbtn">判分</button>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>文本压缩通常采用无损压缩；音频和视频可以采用有损压缩；行程编码（RLE）属于无损压缩；霍夫曼编码是一种变长编码</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>文本一旦丢失字节就会改变内容，因此常用无损压缩；音频、视频可容忍人眼人耳不易察觉的细节损失，故可用有损压缩；行程编码和霍夫曼编码都只是重新组织编码、不丢弃信息，属于无损压缩，且霍夫曼按概率分配长短码，是典型的变长编码。有损压缩解压后无法完全复原原始数据，所以 D 不能选。</div></div></div>
-</article></section><section class="chap" id="c3"><h2>第三章 · 人工智能的计算基础 <span class="cnt">12 题</span></h2><article class="q" data-ch="c3" data-id="ai15-dj-q1017">
-<div class="qhead"><span class="qn">18</span><span class="qmeta">简答/计算 · Cache 命中率 <span class="diff">难度4★</span></span></div>
+</article></section><section class="chap" id="c3"><h2>第三章 · 人工智能的计算基础 <span class="cnt">12 题</span></h2><article class="q" data-type="short" data-ch="c3" data-id="ai15-dj-q1017">
+<div class="qhead"><span class="qn">18</span><span class="qmeta">简答/计算 · Cache 命中率 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
 <div class="qstem">某计算机 Cache 存取时间为 1 ns，主存存取时间为 21 ns，Cache 命中率为 90%。(1) 平均访问时间是多少 ns？(2) 若要求平均访问时间不超过 2 ns，命中率至少应达到多少？</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>（1）平均访问时间为 3 ns。
 公式：T = h × Tc + (1 − h) × Tm，其中 h 为命中率，Tc 为 Cache 存取时间，Tm 为主存存取时间。
 代入：T = 0.9 × 1 + 0.1 × 21 = 0.9 + 2.1 = 3 ns。
@@ -170,9 +202,10 @@ h1{font-size:1.7rem;margin:0 0 6px;letter-spacing:.02em}
 
 常见错误：把两个时间直接平均，得到 (1 + 21) ÷ 2 = 11 ns；或忘记乘未命中率 (1 − h)；第（2）问把不等号方向写反。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>平均访问时间按命中与未命中加权：T = h·Tc + (1−h)·Tm，代入 0.9×1 + 0.1×21 = 3 ns。第（2）问反解不等式：令 h×1 + (1−h)×21 ≤ 2，化简为 21 − 20h ≤ 2，得 h ≥ 0.95，即命中率至少要 95%。答题时要写清加权公式并说明未命中的部分必须去访问主存；把两个时间直接平均得到 11 ns、漏乘 (1−h)，或解不等式时把方向写反，都是常见失分点。</div></div></div>
-</article><article class="q" data-ch="c3" data-id="ai15-dj-q1044">
-<div class="qhead"><span class="qn">19</span><span class="qmeta">简答/计算 · 文件分配表容量 <span class="diff">难度4★</span></span></div>
+</article><article class="q" data-type="short" data-ch="c3" data-id="ai15-dj-q1044">
+<div class="qhead"><span class="qn">19</span><span class="qmeta">简答/计算 · 文件分配表容量 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
 <div class="qstem">某磁盘容量为 256 GB，簇（磁盘块）大小为 64 KB，按 1 GB = 2^30 字节、1 MB = 2^20 字节、1 KB = 2^10 字节计算。(1) 磁盘块总数是多少？(2) 课件中 FAT 每个表项取多少位，占多少字节？(3) 一份 FAT 表占多少空间？保存两份共占多少？</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>（1）磁盘块总数为 2^22 个，即 4194304 个。
 公式：块数 = 磁盘容量 ÷ 块大小。
 代入：256 GB ÷ 64 KB = 2^38 B ÷ 2^16 B = 2^22。
@@ -185,9 +218,10 @@ h1{font-size:1.7rem;margin:0 0 6px;letter-spacing:.02em}
 
 常见错误：直接用 256 GB ÷ 64 KB 得 4 × 10^6 而不化成 2 的幂；只按 22 位计算得 11 MB，与课件取的 24 位不符；忘记 FAT 需要备份，只答 12 MB。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>先用容量除以块大小求块数：256 GB ÷ 64 KB = 2³⁸ B ÷ 2¹⁶ B = 2²² ≈ 4194304 块。给 2²² 个块编号至少需 22 位，课件为按字节对齐取 24 位，即每个表项 3 字节。一份 FAT 占 2²² × 3 B = 12582912 B = 12 MB，通常还要保留备份，两份合计 24 MB。易错点是容量与块大小不化成 2 的幂就直接相除、按 22 位算得 11 MB 而忽略课件的 24 位取值，以及漏掉 FAT 的备份。</div></div></div>
-</article><article class="q" data-ch="c3" data-id="ai15-dj-q1054">
-<div class="qhead"><span class="qn">20</span><span class="qmeta">简答/计算 · 嵌套循环打印图形 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c3" data-id="ai15-dj-q1054">
+<div class="qhead"><span class="qn">20</span><span class="qmeta">简答/计算 · 嵌套循环打印图形 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">用嵌套循环打印一个上底为 n、高为 n 的等腰梯形。例如 n = 3 时输出三行，每行依次为 3、5、7 个星号并居中对齐。请写出算法思路、伪代码（或 Python 代码），并说明循环变量与行数、空格数、星号数的关系。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>算法思路
 梯形共 n 行，第 i 行（i 从 0 开始）有 n + 2i 个星号，前面有 n-1-i 个空格，因此外层循环控制行数，内层用两个循环分别打印空格和星号。
 
@@ -228,9 +262,10 @@ n = 3 时的输出
 ③ 内层用"字符串乘数字"（如 "*" * stars）可以省掉最内层循环；若坚持用 for 打印单个星号，循环总次数是 O(n²)。
 ④ 边界：n = 1 时只输出一行 1 个星号，空格数为 0，算法不越界；n = 0 时应直接不输出。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>这类题的关键是找到行号 i 与每行各量的统一关系：梯形共 n 行，第 i 行（从 0 计）打印 n−1−i 个空格、n+2i 个星号，再换行。算法框架是外层循环控制 n 行、内层分别负责空格和星号，n = 3 时应输出 3、5、7 个星号并居中；星号数构成首项为 n、公差为 2 的等差数列，末行即下底 3n−2 个，空格数逐行减 1 保证居中。复杂度方面，两层循环的打印总量为 O(n²)，去掉居中空格时总次数也是 O(n²)。得分点在于用同一个 i 推出星号数与空格数、边界取到 n−1、能说明等差数列关系；易错处是星号写成 n+i 画成平行四边形、空格数递增方向写反、以及只针对 n = 3 硬编码而不写成通用循环。</div></div></div>
-</article><article class="q" data-ch="c3" data-id="ai15-dj-q1053">
-<div class="qhead"><span class="qn">21</span><span class="qmeta">简答/计算 · 冒泡排序 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c3" data-id="ai15-dj-q1053">
+<div class="qhead"><span class="qn">21</span><span class="qmeta">简答/计算 · 冒泡排序 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">输入 n 个整数，要求用冒泡排序把它们按从大到小（降序）的顺序排列。请写出算法思路、伪代码（或 Python 代码），说明时间复杂度，并指出易错点。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>算法思路
 反复比较相邻的两个元素，若前一个比后一个小（不满足"前大后小"）就交换，每完成一趟，当前未排序部分的最小值就被"沉"到末尾。n 个元素最多需要 n-1 趟。
 
@@ -278,9 +313,10 @@ print(a)
 ④ 相等元素不交换，所以冒泡排序是稳定排序；交换次数等于序列的逆序对数。
 ⑤ 时间复杂度：最好 O(n)，平均与最坏 O(n²)；空间复杂度 O(1)，是原地排序。冒泡、选择、插入三种简单排序的最坏情况都是 O(n²)。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>思路部分要讲清降序冒泡的规则：反复比较相邻两元素，前小后大就交换，每趟把当前未排序段的最小值沉到末尾，n 个元素最多 n−1 趟。伪代码/代码要体现四件事：外层控制趟数、内层边界逐趟收缩为 n−1−i、比较方向是“前小于后就交换”、用 swapped 标记在整趟无交换时提前退出。复杂度部分写清最坏与平均 O(n²)、最好 O(n)（输入已有序且用标记提前退出）、空间 O(1) 原地排序，并说明相等元素不交换因而稳定。评分点集中在比较方向、内层边界、提前退出与复杂度结论；常见失分是把降序写成升序、内层边界写成固定的 n−1 导致越界或重复比较、只写双重循环却说不清“每趟沉一个最小值”，以及漏掉稳定性说明。</div></div></div>
-</article><article class="q" data-ch="c3" data-id="ai15-dj-q1043">
-<div class="qhead"><span class="qn">22</span><span class="qmeta">简答/计算 · 总线带宽计算 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c3" data-id="ai15-dj-q1043">
+<div class="qhead"><span class="qn">22</span><span class="qmeta">简答/计算 · 总线带宽计算 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">某总线时钟频率为 200 MHz，总线位宽为 64 位（按 1 MB = 10^6 字节计算）。(1) 带宽是多少 MB/s？(2) 若改为 100 MHz、32 位，带宽是多少？(3) 用 (1) 的总线传输 8 MB 数据需要多少毫秒？</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>（1）总线带宽为 1600 MB/s。
 公式：总线带宽 = 总线频率 × 总线位宽 ÷ 8。
 代入：200 × 10^6 × 64 ÷ 8 = 1.6 × 10^9 B/s = 1600 MB/s。
@@ -293,9 +329,10 @@ print(a)
 
 常见错误：忘记除以 8，把位宽直接当字节数，得到 12800 MB/s；把 MB 按 1 MB = 2^20 字节换算，得到约 1526 MB/s；第（3）问误用 400 MB/s，得到 20 ms。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>总线带宽 = 总线频率 × 总线位宽 ÷ 8：200 MHz、64 位时 200×10⁶ × 64 ÷ 8 = 1.6×10⁹ B/s = 1600 MB/s；改成 100 MHz、32 位后带宽减为四分之一，即 400 MB/s；传输 8 MB 所需时间 = 8 ÷ 1600 s = 0.005 s = 5 ms。得分点是写清公式并注意题设要求按 1 MB = 10⁶ 字节换算；漏掉除以 8 会得到 12800 MB/s，按 2²⁰ 换算则约 1526 MB/s，第（3）问误用 400 MB/s 会算成 20 ms。</div></div></div>
-</article><article class="q" data-ch="c3" data-id="ai15-dj-q1016">
-<div class="qhead"><span class="qn">23</span><span class="qmeta">简答/计算 · 存储容量与地址线 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c3" data-id="ai15-dj-q1016">
+<div class="qhead"><span class="qn">23</span><span class="qmeta">简答/计算 · 存储容量与地址线 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">某计算机按字节编址。(1) 地址总线为 24 根时，最大寻址空间是多少 MB？(2) 若主存容量为 8 MB，至少需要多少根地址线？(3) 地址线为 20 根时，最大寻址空间是多少 KB？</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>（1）最大寻址空间为 16 MB。
 公式：可寻址单元数 = 2^n，按字节编址时容量 = 2^n B。
 代入：2^24 = 16777216 B。
@@ -309,49 +346,52 @@ print(a)
 
 常见错误：把地址线根数直接当成容量数（答 24 MB、20 KB）；用 10^6 而不是 2^20 换算；忽略“按字节编址”而按字编址计算。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>按字节编址时，每根地址线可区分两个地址，n 根地址线能给出 2ⁿ 个不同地址，也就对应 2ⁿ 个字节。24 根对应 2²⁴ B = 16 MB；8 MB = 8×1024×1024 B = 2²³ B，所以至少需要 23 根地址线；20 根对应 2²⁰ B = 1024 KB。得分点是写出 2ⁿ 的关系并正确换算单位，易错的是把地址线根数直接当成容量数，或用 10⁶ 代替 1024×1024 换算。</div></div></div>
-</article><article class="q" data-ch="c3" data-id="ai15-dj-q1049">
-<div class="qhead"><span class="qn">24</span><span class="qmeta">单选 · 算法与程序的关系 <span class="diff">难度3</span></span></div>
-<div class="qstem">下列关于算法与程序的说法，正确的是（　）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 冒泡排序在最坏情况下的时间复杂度要大于选择排序和插入排序</div><div class="opt"><span class="ol">b.</span> 程序 = 数据结构 + 算法</div><div class="opt"><span class="ol">c.</span> 可靠性是算法的基本特性之一</div><div class="opt"><span class="ol">d.</span> 算法就是程序</div></div>
+</article><article class="q" data-type="single" data-ch="c3" data-id="ai15-dj-q1049">
+<div class="qhead"><span class="qn">24</span><span class="qmeta">单选 · 算法与程序的关系 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">下列关于算法与程序的说法，正确的是（　）。</div><div class="opts"><button type="button" class="opt" data-k="a"><span class="ol">a.</span> 冒泡排序在最坏情况下的时间复杂度要大于选择排序和插入排序</button><button type="button" class="opt" data-k="b" data-correct="1"><span class="ol">b.</span> 程序 = 数据结构 + 算法</button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> 可靠性是算法的基本特性之一</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 算法就是程序</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>程序 = 数据结构 + 算法</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>“程序 = 数据结构 + 算法”是 Wirth 提出的经典公式：算法给出求解步骤，数据结构决定数据如何组织和存储，二者结合才构成可运行的程序。A 不成立，冒泡、选择、插入排序的最坏情况都是 O(n²)，没有谁更大的说法；C 不成立，算法的基本特性是有穷性、确定性、有效性以及输入输出要求，“可靠性”属于评价程序质量的指标而非算法特性；D 把“算法”与“程序”混为一谈，算法是抽象的求解步骤，程序是它在某种语言中的具体实现。</div></div></div>
-</article><article class="q" data-ch="c3" data-id="ai15-dj-q1046">
-<div class="qhead"><span class="qn">25</span><span class="qmeta">单选 · Cache 与程序局部性 <span class="diff">难度3</span></span></div>
-<div class="qstem">处理器中设计高速缓存（Cache）的主要原因是（　）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 为了解决内存容量不足</div><div class="opt"><span class="ol">b.</span> 利用了程序的局部性原理</div><div class="opt"><span class="ol">c.</span> 因为处理器比内存的速度慢</div><div class="opt"><span class="ol">d.</span> 为了使指令能够并行执行</div></div>
+</article><article class="q" data-type="single" data-ch="c3" data-id="ai15-dj-q1046">
+<div class="qhead"><span class="qn">25</span><span class="qmeta">单选 · Cache 与程序局部性 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">处理器中设计高速缓存（Cache）的主要原因是（　）。</div><div class="opts"><button type="button" class="opt" data-k="a"><span class="ol">a.</span> 为了解决内存容量不足</button><button type="button" class="opt" data-k="b" data-correct="1"><span class="ol">b.</span> 利用了程序的局部性原理</button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> 因为处理器比内存的速度慢</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 为了使指令能够并行执行</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>利用了程序的局部性原理</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>CPU 的运算速度比主存快得多，程序执行时又表现出时间局部性和空间局部性——刚用过的单元及其邻近单元很可能马上会被再次访问。于是把这一小块内容复制到容量小、速度接近 CPU 的 Cache 里，让绝大多数访问在 Cache 中命中，从而缓解速度不匹配。Cache 解决的是“快慢”矛盾而非“容量”不足（后者靠虚拟存储与外存）；选项说处理器比内存慢，正好说反了；指令并行则依赖流水线、多发射、多核等结构。</div></div></div>
-</article><article class="q" data-ch="c3" data-id="ai15-dj-q1026">
-<div class="qhead"><span class="qn">26</span><span class="qmeta">单选 · 插入排序 <span class="diff">难度3</span></span></div>
-<div class="qstem">当待排序数据规模较小或基本有序时，下列排序算法中效率相对较高的是（ ）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 冒泡排序</div><div class="opt"><span class="ol">b.</span> 选择排序</div><div class="opt"><span class="ol">c.</span> 插入排序</div><div class="opt"><span class="ol">d.</span> 快速排序</div></div>
+</article><article class="q" data-type="single" data-ch="c3" data-id="ai15-dj-q1026">
+<div class="qhead"><span class="qn">26</span><span class="qmeta">单选 · 插入排序 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">当待排序数据规模较小或基本有序时，下列排序算法中效率相对较高的是（ ）。</div><div class="opts"><button type="button" class="opt" data-k="a"><span class="ol">a.</span> 冒泡排序</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> 选择排序</button><button type="button" class="opt" data-k="c" data-correct="1"><span class="ol">c.</span> 插入排序</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 快速排序</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>插入排序</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>插入排序把每个待排序元素插入前面已排好序的序列中，当数据基本有序时，每次插入只需很少的比较和移动，效率接近线性；数据规模小时，其实现简单、常数开销小的优点也更明显，因此课件在小规模或基本有序的场合推荐插入排序。选择排序无论数据初始状态都要做完整的比较，冒泡排序在大规模数据上效率低，快速排序平均性能好但对小规模或已基本有序序列并不占优。</div></div></div>
-</article><article class="q" data-ch="c3" data-id="ai15-dj-q992">
-<div class="qhead"><span class="qn">27</span><span class="qmeta">单选 · 全加器 <span class="diff">难度3</span></span></div>
-<div class="qstem">与只处理两个加数的半加器相比，全加器还多了一个（ ）输入端。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 低位向本位的进位</div><div class="opt"><span class="ol">b.</span> 高位向本位的进位</div><div class="opt"><span class="ol">c.</span> 时钟信号</div><div class="opt"><span class="ol">d.</span> 片选信号</div></div>
+</article><article class="q" data-type="single" data-ch="c3" data-id="ai15-dj-q992">
+<div class="qhead"><span class="qn">27</span><span class="qmeta">单选 · 全加器 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">与只处理两个加数的半加器相比，全加器还多了一个（ ）输入端。</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> 低位向本位的进位</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> 高位向本位的进位</button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> 时钟信号</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 片选信号</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>低位向本位的进位</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>半加器只把两个同位的加数 A、B 相加，产生本位和 S 与向高位的进位 Cout，无法接收来自低位的进位。全加器正是在 A、B 之外增加了低位来的进位 Cin 作为第三个输入，输出仍是本位和与进位，因此才能级联成多位加法器。时钟是时序控制信号，片选用于选中存储或外设芯片，都不属于加法器的运算输入；进位方向是从低位到高位，不是相反。</div></div></div>
-</article><article class="q" data-ch="c3" data-id="ai15-dj-q1023">
-<div class="qhead"><span class="qn">28</span><span class="qmeta">单选 · 线程 <span class="diff">难度3</span></span></div>
-<div class="qstem">线程与进程、资源之间的关系，下列描述正确的是（ ）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 线程只能归属于一个进程，并只能访问该进程拥有的资源</div><div class="opt"><span class="ol">b.</span> 线程是资源分配的基本单位，进程是调度的基本单位</div><div class="opt"><span class="ol">c.</span> 一个进程只能包含一个线程</div><div class="opt"><span class="ol">d.</span> 线程切换的开销比进程切换更大</div></div>
+</article><article class="q" data-type="single" data-ch="c3" data-id="ai15-dj-q1023">
+<div class="qhead"><span class="qn">28</span><span class="qmeta">单选 · 线程 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">线程与进程、资源之间的关系，下列描述正确的是（ ）。</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> 线程只能归属于一个进程，并只能访问该进程拥有的资源</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> 线程是资源分配的基本单位，进程是调度的基本单位</button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> 一个进程只能包含一个线程</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 线程切换的开销比进程切换更大</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>线程只能归属于一个进程，并只能访问该进程拥有的资源</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>线程是进程内部的一条执行路径，只能归属于某个进程，并且只能访问该进程所拥有的资源，同一进程的多个线程共享该进程的资源，这使得线程切换比进程切换开销更小。B 把资源分配与调度两个基本单位说反了（资源分配的基本单位是进程，调度的基本单位是线程）；C 无视一个进程可含多个线程；D 与线程切换开销更小的事实相反。</div></div></div>
-</article><article class="q" data-ch="c3" data-id="ai15-dj-q1013">
-<div class="qhead"><span class="qn">29</span><span class="qmeta">简答/计算 · 指令周期 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c3" data-id="ai15-dj-q1013">
+<div class="qhead"><span class="qn">29</span><span class="qmeta">简答/计算 · 指令周期 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">一个指令周期通常包括 ____、____ 和 ____ 三个阶段。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>取指令//取指//分析指令//指令分析//译码//执行指令//执行</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>一个指令周期通常划分为三个阶段：取指阶段按 PC 给出的地址把指令读入指令寄存器 IR；分析阶段由译码器识别操作码、产生相应的控制信号并形成操作数地址；执行阶段完成该指令规定的运算或传送，同时把 PC 更新为下一条指令的地址。三个空依次填取指令、分析指令、执行指令，分析阶段也常写作译码。</div></div></div>
-</article></section><section class="chap" id="c4"><h2>第四章 · 符号智能 <span class="cnt">9 题</span></h2><article class="q" data-ch="c4" data-id="ai15-dj-q1060">
-<div class="qhead"><span class="qn">30</span><span class="qmeta">单选 · A*算法 <span class="diff">难度4★</span></span></div>
-<div class="qstem">在 A 算法中，启发函数满足什么条件时该算法称为 A* 算法（ ）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> <span class="math">h(n)</span> 不大于 <span class="math">h*(n)</span></div><div class="opt"><span class="ol">b.</span> <span class="math">h(n)</span> 不小于 <span class="math">h*(n)</span></div><div class="opt"><span class="ol">c.</span> <span class="math">h(n)</span> 恒等于 0</div><div class="opt"><span class="ol">d.</span> <span class="math">h(n)</span> 恒等于 <span class="math">g(n)</span></div></div>
+</article></section><section class="chap" id="c4"><h2>第四章 · 符号智能 <span class="cnt">9 题</span></h2><article class="q" data-type="single" data-ch="c4" data-id="ai15-dj-q1060">
+<div class="qhead"><span class="qn">30</span><span class="qmeta">单选 · A*算法 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
+<div class="qstem">在 A 算法中，启发函数满足什么条件时该算法称为 A* 算法（ ）。</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> <span class="math">h(n)</span> 不大于 <span class="math">h*(n)</span></button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> <span class="math">h(n)</span> 不小于 <span class="math">h*(n)</span></button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> <span class="math">h(n)</span> 恒等于 0</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> <span class="math">h(n)</span> 恒等于 <span class="math">g(n)</span></button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div><span class="math">h(n)</span> 不大于 <span class="math">h*(n)</span></div></div>
 <div class="ans-row"><span class="tag">解析</span><div>A* 算法是满足 h(n) ≤ h*(n) 的 A 算法，即启发函数不高估从 n 到目标的真实最优代价；在这种可采纳性条件下，问题有解时 A* 保证得到耗散值（代价）最小的解。若 h(n) 反而大于 h*(n)，搜索虽然更快，却可能把更优路径剪掉而失去最优性；h(n) = 0 时退化为盲目搜索，只是 A* 的一个极端情形；h(n) = g(n) 没有任何依据，也不是 A* 的定义条件。</div></div></div>
-</article><article class="q" data-ch="c4" data-id="ai15-dj-q1066">
-<div class="qhead"><span class="qn">31</span><span class="qmeta">单选 · 启发式搜索 <span class="diff">难度4★</span></span></div>
-<div class="qstem">关于启发式搜索与估价函数，下列说法正确的有（ ）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 启发式搜索通过重排 OPEN 表，选择最有希望的节点加以扩展</div><div class="opt"><span class="ol">b.</span> <span class="math">h(n)</span> 比重大会降低搜索工作量，但可能导致找不到最优解</div><div class="opt"><span class="ol">c.</span> <span class="math">h(n)</span> 比重小一般导致工作量加大，极限情况下变为盲目搜索</div><div class="opt"><span class="ol">d.</span> <span class="math">h(n)</span> 越精确，搜索扩展的节点数一定越多</div></div>
+</article><article class="q" data-type="multi" data-ch="c4" data-id="ai15-dj-q1066">
+<div class="qhead"><span class="qn">31</span><span class="qmeta">多选 · 启发式搜索 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
+<div class="qstem">关于启发式搜索与估价函数，下列说法正确的有（ ）。</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> 启发式搜索通过重排 OPEN 表，选择最有希望的节点加以扩展</button><button type="button" class="opt" data-k="b" data-correct="1"><span class="ol">b.</span> <span class="math">h(n)</span> 比重大会降低搜索工作量，但可能导致找不到最优解</button><button type="button" class="opt" data-k="c" data-correct="1"><span class="ol">c.</span> <span class="math">h(n)</span> 比重小一般导致工作量加大，极限情况下变为盲目搜索</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> <span class="math">h(n)</span> 越精确，搜索扩展的节点数一定越多</button></div>
+<button type="button" class="subbtn">判分</button>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>启发式搜索通过重排 OPEN 表，选择最有希望的节点加以扩展；<span class="math">h(n)</span> 比重大会降低搜索工作量，但可能导致找不到最优解；<span class="math">h(n)</span> 比重小一般导致工作量加大，极限情况下变为盲目搜索</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>启发式搜索的本质是用启发信息对 OPEN 表重新排序，优先扩展最有希望的节点，故第一项正确。课件对 h(n) 的权重给出两条权衡：h 比重大可以少扩展节点、降低工作量，但可能丢掉最优解；h 比重小则搜索接近穷举、工作量上升，极端情况下退化为盲目搜索，故第二、三项正确。h(n) 越精确说明估计越贴近真实代价，搜索方向越明确，一般反而扩展更少节点，第四项的“一定越多”把关系说反了。</div></div></div>
-</article><article class="q" data-ch="c4" data-id="ai15-dj-q1094">
-<div class="qhead"><span class="qn">32</span><span class="qmeta">简答/计算 · A* 估价与扩展顺序 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c4" data-id="ai15-dj-q1094">
+<div class="qhead"><span class="qn">32</span><span class="qmeta">简答/计算 · A* 估价与扩展顺序 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">某搜索图中，S 到 A 的代价为 1，A 到目标 G 的代价为 5；S 到 B 的代价为 2，B 到 G 的代价为 6。启发函数为 h(S)=6、h(A)=5、h(B)=1、h(G)=0。按 f(n)=g(n)+h(n) 计算各节点 f 值，写出 A* 的扩展顺序和最优路径代价。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>f(S)=6，f(A)=6，f(B)=3；A* 依次扩展 S、B、A、G，最优路径为 S→A→G，代价为 6。
 计算：
 - g(S)=0，f(S)=0+6=6；
@@ -362,9 +402,10 @@ print(a)
 两条路径的代价分别为 1+5=6 与 2+6=8，故最优路径是 S→A→G，代价 6。
 常见错误：先扩展 f 最小的 B 后，直接把经 B 的代价 8 当作最优解；忘记累计 g 而把 f 算成 h；把 h(B)=1 当成 B 到 G 的真实代价 6。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>答题时先按 f(n) = g(n) + h(n) 逐个算值：g(S)=0 得 f(S)=6；g(A)=1 得 f(A)=6；g(B)=2 得 f(B)=3。然后写清扩展过程：从 S 出发生成 A、B，按 f 最小先扩展 B，经 B 到 G 的代价是 2+6=8，此时 G 的 f=8 暂时留在 OPEN 表；接着扩展 A，经 A 到 G 的代价是 1+5=6，把 G 的 f 更新为 6；最后扩展 G，得到解。关键结论是扩展顺序为 S→B→A→G，但最优路径是 S→A→G，代价 6，因为经 B 的路径代价为 8。易漏点有三个：以为先扩展的 B 所在路径就是最优；只算 h 忘了累计 g；把 h(B)=1 误当成 B 到 G 的真实代价 6。</div></div></div>
-</article><article class="q" data-ch="c4" data-id="ai15-dj-q1093">
-<div class="qhead"><span class="qn">33</span><span class="qmeta">简答/计算 · 八数码启发函数 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c4" data-id="ai15-dj-q1093">
+<div class="qhead"><span class="qn">33</span><span class="qmeta">简答/计算 · 八数码启发函数 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">八数码初始布局为：第一行 2 8 3，第二行 1 6 4，第三行 7 空 5；目标布局为：第一行 1 2 3，第二行 8 空 4，第三行 7 6 5。分别用“错位棋子数”和“曼哈顿距离”作启发函数，求初始状态的 h1 与 h2，并说明哪一个通常更精确。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>错位棋子数 h1 = 4，曼哈顿距离 h2 = 5。
 初始布局与目标布局逐格比较：
 - 位置不符的棋子是 2、8、1、6，共 4 个，所以 h1 = 4。
@@ -379,34 +420,38 @@ print(a)
 两个启发函数都不大于真实代价，都是可采纳的；曼哈顿距离把移动距离累加，不小于错位棋子数，通常比错位棋子数更精确。
 常见错误：把空格也算作错位棋子；把曼哈顿距离按欧氏距离计算或只算横向距离；把 h1 与 h2 的数值写反。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>这道计算题按两步作答即可得分。第一步算错位棋子数：把初始布局与目标布局逐格对照，位置不同的棋子是 2、8、1、6 共 4 个，空格一般不计入错位棋子，故 h1 = 4，这是最常见的失分点。第二步算曼哈顿距离：对每个未归位棋子分别求它当前所在行列与目标行列的横向、纵向距离之和，2 为 1、8 为 2、1 为 1、6 为 1，已在目标位的棋子贡献 0，累加得 h2 = 5。最后要指出两个函数都满足 h(n) ≤ h*(n) 即可采纳，而曼哈顿距离把每步移动的距离都计入，信息更细，通常比只数错位棋子的 h1 更精确、扩展节点更少。</div></div></div>
-</article><article class="q" data-ch="c4" data-id="ai15-dj-q1071">
-<div class="qhead"><span class="qn">34</span><span class="qmeta">简答/计算 · 估价函数 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c4" data-id="ai15-dj-q1071">
+<div class="qhead"><span class="qn">34</span><span class="qmeta">简答/计算 · 估价函数 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">估价函数的一般形式为 <span class="math">f(n) = g(n) + h(n)</span>，其中 <span class="math">g(n)</span> 是从初始节点到节点 n 的____代价，<span class="math">h(n)</span> 称为____函数。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>实际//真实//启发//启发式</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>第一个空填实际（真实）：g(n) 是从初始节点走到节点 n 已经付出的代价，是确定且已知的。第二个空填启发：h(n) 是启发函数，用来估计从 n 到目标节点最优路径还要付出的代价，属于带猜测性质的估计值。两者相加得到经过 n 到达目标的整体代价估计 f(n)，A 算法就是按 f(n) 从小到大重排 OPEN 表来选择扩展节点。</div></div></div>
-</article><article class="q" data-ch="c4" data-id="ai15-dj-q1091">
-<div class="qhead"><span class="qn">35</span><span class="qmeta">简答/计算 · 归结演绎推理 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c4" data-id="ai15-dj-q1091">
+<div class="qhead"><span class="qn">35</span><span class="qmeta">简答/计算 · 归结演绎推理 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">归结演绎推理先把公式化为____，再通过消去互补文字不断归结，最终推出____，从而反证结论成立。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>子句集//空子句</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>第一个空填子句集：归结演绎推理先把谓词公式化成标准形，再消去存在量词、把公式拆成若干子句，得到子句集。第二个空填空子句：以结论的否定加入前提子句集后反复做归结，消去互补文字，若能导出空子句（矛盾），就说明结论的否定不可满足，从而反证原结论成立。这条路线规整、机械，比自然演绎更适合机器实现。</div></div></div>
-</article><article class="q" data-ch="c4" data-id="ai15-dj-q1058">
-<div class="qhead"><span class="qn">36</span><span class="qmeta">单选 · 宽度优先搜索 <span class="diff">难度3</span></span></div>
-<div class="qstem">关于宽度优先搜索，下列描述正确的是（ ）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 是一种高价搜索，但若有解存在则必能找到它</div><div class="opt"><span class="ol">b.</span> 是一种低价搜索，而且总能找到代价最小的解</div><div class="opt"><span class="ol">c.</span> 占用的存储空间小于深度优先搜索</div><div class="opt"><span class="ol">d.</span> 不需要保存已生成和已扩展状态的表</div></div>
+</article><article class="q" data-type="single" data-ch="c4" data-id="ai15-dj-q1058">
+<div class="qhead"><span class="qn">36</span><span class="qmeta">单选 · 宽度优先搜索 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">关于宽度优先搜索，下列描述正确的是（ ）。</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> 是一种高价搜索，但若有解存在则必能找到它</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> 是一种低价搜索，而且总能找到代价最小的解</button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> 占用的存储空间小于深度优先搜索</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 不需要保存已生成和已扩展状态的表</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>是一种高价搜索，但若有解存在则必能找到它</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>课件对宽度优先搜索的评价是“一种高价搜索，但若有解存在则必能找到它”：它要逐层保存并扩展大量节点，时间和空间开销都大，所以称为高价，但只要解存在，逐层搜索最终必定覆盖到。B 说“低价”“总能找到代价最小的解”都不对，代价最小要靠按路径代价排序的最优搜索来保证；C 说反了，宽度优先占用的空间通常大于深度优先，因为它要保存整层节点；D 也错，它必须用 open 表保存已生成但未扩展的状态、用 closed 表记录已扩展状态。</div></div></div>
-</article><article class="q" data-ch="c4" data-id="ai15-dj-q1096">
-<div class="qhead"><span class="qn">37</span><span class="qmeta">单选 · 一阶谓词逻辑的特点 <span class="diff">难度3</span></span></div>
-<div class="qstem">一阶谓词逻辑的特点之一是（　）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 不容易转换为计算机内部形式，实现困难</div><div class="opt"><span class="ol">b.</span> 表达接近自然语言，但因此不够精确</div><div class="opt"><span class="ol">c.</span> 适合表示模糊性、不确定性知识，可用于模糊推理</div><div class="opt"><span class="ol">d.</span> 推理过程冗长，推理效率较低</div></div>
+</article><article class="q" data-type="single" data-ch="c4" data-id="ai15-dj-q1096">
+<div class="qhead"><span class="qn">37</span><span class="qmeta">单选 · 一阶谓词逻辑的特点 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">一阶谓词逻辑的特点之一是（　）。</div><div class="opts"><button type="button" class="opt" data-k="a"><span class="ol">a.</span> 不容易转换为计算机内部形式，实现困难</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> 表达接近自然语言，但因此不够精确</button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> 适合表示模糊性、不确定性知识，可用于模糊推理</button><button type="button" class="opt" data-k="d" data-correct="1"><span class="ol">d.</span> 推理过程冗长，推理效率较低</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>推理过程冗长，推理效率较低</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>一阶谓词逻辑用公式表达知识虽自然严密，但推理时规则数目一多，推理链条冗长、计算量大，效率较低，这是它的缺点之一，与 D 相符。它还被称为实现容易（能较方便地转成计算机内部形式），A 说“实现困难”不成立；它只有真假二值，精确但不适合表达模糊和不确定知识，B 的“不够精确”和 C 的“可用于模糊推理”都说反了。课件的四字评价是自然性、精确性、易实现和严密性，本题问的是缺点。</div></div></div>
-</article><article class="q" data-ch="c4" data-id="ai15-dj-q1083">
-<div class="qhead"><span class="qn">38</span><span class="qmeta">单选 · 知识表示方法 <span class="diff">难度3</span></span></div>
-<div class="qstem">下列对常见知识表示方法的描述，正确的有（ ）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 一阶谓词逻辑用谓词、个体和连接词把知识写成谓词公式</div><div class="opt"><span class="ol">b.</span> 产生式规则的基本形式是 IF 条件 THEN 结论</div><div class="opt"><span class="ol">c.</span> 语义网络用带标记的有向图表示概念及语义关系</div><div class="opt"><span class="ol">d.</span> 框架表示法用框架名、槽和值组织知识</div><div class="opt"><span class="ol">e.</span> 这些方法都只能表示确定性的知识</div></div>
+</article><article class="q" data-type="multi" data-ch="c4" data-id="ai15-dj-q1083">
+<div class="qhead"><span class="qn">38</span><span class="qmeta">多选 · 知识表示方法 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">下列对常见知识表示方法的描述，正确的有（ ）。</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> 一阶谓词逻辑用谓词、个体和连接词把知识写成谓词公式</button><button type="button" class="opt" data-k="b" data-correct="1"><span class="ol">b.</span> 产生式规则的基本形式是 IF 条件 THEN 结论</button><button type="button" class="opt" data-k="c" data-correct="1"><span class="ol">c.</span> 语义网络用带标记的有向图表示概念及语义关系</button><button type="button" class="opt" data-k="d" data-correct="1"><span class="ol">d.</span> 框架表示法用框架名、槽和值组织知识</button><button type="button" class="opt" data-k="e"><span class="ol">e.</span> 这些方法都只能表示确定性的知识</button></div>
+<button type="button" class="subbtn">判分</button>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>一阶谓词逻辑用谓词、个体和连接词把知识写成谓词公式；产生式规则的基本形式是 IF 条件 THEN 结论；语义网络用带标记的有向图表示概念及语义关系；框架表示法用框架名、槽和值组织知识</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>一阶谓词逻辑用谓词、个体常元/变元和连接词构成谓词公式；产生式规则的基本形式是 IF 条件 THEN 结论；语义网络用带标记的有向图表示概念及语义关系；框架表示法用框架名、槽和值组织知识，这四项分别道出了四种方法的核心结构。第五项错在“都只能”这一绝对化说法：现实知识大量是不确定或模糊的，课件专门为此讨论了可信度方法、证据理论和模糊推理。</div></div></div>
-</article></section><section class="chap" id="c5"><h2>第五章 · 机器学习基础 <span class="cnt">13 题</span></h2><article class="q" data-ch="c5" data-id="ai15-dj-q1120">
-<div class="qhead"><span class="qn">39</span><span class="qmeta">简答/计算 · 线性回归梯度下降 <span class="diff">难度4★</span></span></div>
+</article></section><section class="chap" id="c5"><h2>第五章 · 机器学习基础 <span class="cnt">13 题</span></h2><article class="q" data-type="short" data-ch="c5" data-id="ai15-dj-q1120">
+<div class="qhead"><span class="qn">39</span><span class="qmeta">简答/计算 · 线性回归梯度下降 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
 <div class="qstem">对单个样本 (x, y) = (2, 5)，模型为 ŷ = β0 + β1·x，当前 β0 = 1、β1 = 1，学习率 η = 0.05，损失取残差平方 L = (y - ŷ)²。求一步梯度下降后的 β0、β1，并说明损失如何变化。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>公式：预测 ŷ = β0 + β1·x，损失 L = (y - ŷ)²，梯度下降更新 β ← β - η·∂L/∂β。
 
 ① 前向计算（代入）
@@ -431,9 +476,10 @@ print(a)
 ③ 忘记残差平方求导的系数 2，得 β0 = 1.1、β1 = 1.2；
 ④ 把学习率 0.05 当成 0.5，更新后参数越过最优值。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>先代公式：ŷ = 1 + 1×2 = 3，残差 y − ŷ = 2，损失 L = 2² = 4。再求偏导：∂L/∂β0 = −2(y − ŷ) = −4，∂L/∂β1 = −2(y − ŷ)·x = −8，注意对 β1 求导要再乘一个 x。然后按 β ← β − η·∂L/∂β 更新：β0 = 1 − 0.05×(−4) = 1.2，β1 = 1 − 0.05×(−8) = 1.4。最后回代检验，新预测为 1.2 + 1.4×2 = 4，损失降到 (5−4)² = 1，说明确在下降。得分点集中在偏导表达式、带符号更新和回代验证；漏乘 x、漏掉系数 2、把更新写成加号，是最常见的错误。</div></div></div>
-</article><article class="q" data-ch="c5" data-id="ai15-dj-q1151">
-<div class="qhead"><span class="qn">40</span><span class="qmeta">简答/计算 · 残差平方和计算 <span class="diff">难度4★</span></span></div>
+</article><article class="q" data-type="short" data-ch="c5" data-id="ai15-dj-q1151">
+<div class="qhead"><span class="qn">40</span><span class="qmeta">简答/计算 · 残差平方和计算 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
 <div class="qstem">样本为 (1, 2)、(2, 4)、(3, 5)。模型 A 为 ŷ = 1 + 2x，模型 B 为 ŷ = 1 + 1.5x，损失取残差平方和 RSS。分别求两个模型的 RSS，并判断哪个拟合更好。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>公式：残差平方和 RSS = Σ(yi - ŷi)²，RSS 越小表示直线与数据点的误差平方和越小。
 
 ① 模型 A：ŷ = 1 + 2x（代入）
@@ -460,9 +506,10 @@ RSS(B) = 0.5 小于 RSS(A) = 6，故模型 B 的拟合更好。
 ③ 模型 B 的预测值算成 2、3.5、5，导致 RSS 变成 0 + 0.25 + 0 = 0.25；
 ④ 只比较某个点的残差，而不是比较整个 RSS。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>分别代入求每个样本的残差再平方求和。模型 A：预测为 3、5、7，残差为 −1、−1、−2，RSS = 1 + 1 + 4 = 6。模型 B：预测为 2.5、4、5.5，残差为 −0.5、0、−0.5，RSS = 0.25 + 0 + 0.25 = 0.5。因为 0.5 ＜ 6，所以模型 B 拟合得更好。得分点在于写出 RSS 公式、逐点列残差、平方后求和并作比较；忘记平方或只比较某一点的残差都会失分。</div></div></div>
-</article><article class="q" data-ch="c5" data-id="ai15-dj-q1152">
-<div class="qhead"><span class="qn">41</span><span class="qmeta">简答/计算 · 岭回归损失计算 <span class="diff">难度4★</span></span></div>
+</article><article class="q" data-type="short" data-ch="c5" data-id="ai15-dj-q1152">
+<div class="qhead"><span class="qn">41</span><span class="qmeta">简答/计算 · 岭回归损失计算 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
 <div class="qstem">线性回归模型 ŷ = β0 + β1·x，取 β0 = 1、β1 = 2；样本为 (1, 2)、(2, 4)、(3, 6)；岭回归损失 L = Σ(y - ŷ)² + λ·β1²，λ = 0.5。求 L，并说明 λ 增大时惩罚项如何变化。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>公式：岭回归损失 = 残差平方和 + L2 惩罚项，即 L = Σ(yi - ŷi)² + λ·β1²。
 
 ① 前向计算（代入）
@@ -486,9 +533,10 @@ L = 3 + 2 = 5
 ③ 把 L2 惩罚写成 λ·|β1|，得 3 + 1 = 4；
 ④ 把截距 β0 也计入惩罚，得 3 + 0.5 × 1 + 2 = 5.5。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>先算残差平方和：三个样本预测值分别是 3、5、7，残差均为 −1，RSS = 1 + 1 + 1 = 3。再算惩罚项：λβ1² = 0.5 × 2² = 2，注意只惩罚权重 β1，截距 β0 不参与。总损失 L = 3 + 2 = 5。关于 λ：它控制正则化的强弱，λ 越大惩罚项越大，优化时就越倾向于把 β1 压小，模型复杂度下降；λ 为 0 时岭回归退化为普通最小二乘。常见错误是只报 RSS=3、漏乘 λ 或是把 L2 写成绝对值。</div></div></div>
-</article><article class="q" data-ch="c5" data-id="ai15-dj-q1159">
-<div class="qhead"><span class="qn">42</span><span class="qmeta">简答/计算 · KNN 分类与 k 值选择 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c5" data-id="ai15-dj-q1159">
+<div class="qhead"><span class="qn">42</span><span class="qmeta">简答/计算 · KNN 分类与 k 值选择 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">用 KNN 算法对测试点 (1, 0) 分类。训练数据为 P1(2, 0)→A、P2(8, 0)→A、P3(7, 3)→A、P4(1, 2)→B、P5(0, 1)→B（A、B 为两个类别）。① 简述 KNN 的分类过程；② 用欧氏距离分别求 k = 1 与 k = 3 时的分类结果，写出距离计算与投票过程。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>① KNN 的分类过程（四步）
 数据准备：把每个样本整理成特征向量并带标签；
 计算距离：求测试点到所有训练点的欧氏距离 d = √((x₁-x₂)² + (y₁-y₂)²)；
@@ -518,9 +566,10 @@ P5(0, 1)：√((1-0)² + (0-1)²) = √2 ≈ 1.41，类别 B
 ③ k = 1 只看一个近邻，对噪声和离群点非常敏感；k 增大到 3，两个 B 类近邻压过一个 A 类近邻，结果发生翻转，说明 k 的取值直接影响分类结果，实际中要用验证集选 k。
 ④ 若出现票数相同（如 k = 2 时 A、B 各一票），需要约定规则（取距离更近者的类别或加权投票）。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>先交代 KNN 流程：把样本整理成特征向量，计算测试点到各训练点的欧式距离，按距离升序取前 k 个近邻，再由这些近邻投票、多数类即为测试点类别。再算距离：测试点 (1, 0) 到 P1 为 1、到 P5 为 √2 ≈ 1.41、到 P4 为 2、到 P3 为 √45 ≈ 6.71、到 P2 为 7，排序是 P1、P5、P4、P3、P2。于是 k = 1 只取 P1，判为 A；k = 3 取 P1(A)、P5(B)、P4(B)，B 以 2:1 胜出，判为 B。得分点是五个距离及其排序、两次投票的票数，结论为 k = 1 得 A、k = 3 得 B；最易错处是把 P3 的 6.71 当成近邻，或漏掉 P5。</div></div></div>
-</article><article class="q" data-ch="c5" data-id="ai15-dj-q1153">
-<div class="qhead"><span class="qn">43</span><span class="qmeta">简答/计算 · PCA降维步骤 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c5" data-id="ai15-dj-q1153">
+<div class="qhead"><span class="qn">43</span><span class="qmeta">简答/计算 · PCA降维步骤 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">简述 PCA 降维的目标，并写出它的主要计算步骤。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>1. 目标：寻找一个投影方向，把高维数据映射到低维，并使投影后数据的方差最大；这样能用较少维度保留较多原数据特性，使降维前后差别最小。方差最大的方向对应协方差矩阵最大特征值及其特征向量，即第一主成分。
 
 2. 主要步骤
@@ -531,9 +580,10 @@ P5(0, 1)：√((1-0)² + (0-1)²) = √2 ≈ 1.41，类别 B
 
 3. 补充：第一主成分对应最大特征值；需要第二主成分时取次大特征值对应的特征向量，依次类推。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>先点明目标：找一个投影方向，把高维数据压到低维，同时使投影后数据的方差最大，从而用较少维度保留尽量多的原数据特性，第一主成分对应协方差矩阵最大特征值的特征向量。再写四步流程：①数据中心化，各维度减去均值；②在中心化数据上计算协方差矩阵；③对协方差矩阵做特征值分解，把特征值从大到小排序，取前 k 个特征值对应的特征向量组成变换矩阵 W；④用 Xcentered·W 完成投影，得到降维后的数据。得分点是“方差最大”这一目标与四步计算，尤其不能漏中心化和取前 k 个特征向量；只写“降维并保留信息”会丢掉过程分，还需点明方差最大的方向就是第一主成分。</div></div></div>
-</article><article class="q" data-ch="c5" data-id="ai15-dj-q1122">
-<div class="qhead"><span class="qn">44</span><span class="qmeta">简答/计算 · K均值算法流程 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c5" data-id="ai15-dj-q1122">
+<div class="qhead"><span class="qn">44</span><span class="qmeta">简答/计算 · K均值算法流程 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">简述 K 均值（K-means）算法的 5 个步骤，并写出质心更新公式。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>1. 选择 K 值：先确定要划分的簇的数量 K。K 需要人为给定，算法本身不会自动产生簇数。
 2. 初始化质心：常用两种方式——随机选择位置初始化，或随机选择 K 个数据点作为初始质心。
 3. 分配数据点：计算每个数据点到各质心的距离，把它分配到最近质心所代表的簇。
@@ -542,9 +592,10 @@ P5(0, 1)：√((1-0)² + (0-1)²) = √2 ≈ 1.41，类别 B
 
 补充（可作第 6 点）：算法目标是使每个样本与其所属簇中心的距离之和最小；它属于无监督学习，处理的是无标签数据，结果依赖初始质心的选择。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>按“选 K—初始化—分配—更新—迭代”五步搭框架：①人为确定簇数 K，算法不会自动定簇数；②初始化质心，可随机取位置或随机选 K 个数据点；③计算每个数据点到各质心的距离，把它分给最近质心所在的簇；④用簇内所有点坐标的均值重算质心，μk = (1/|Ck|)·Σx，|Ck| 是簇内样本个数；⑤重复分配与更新，直到质心变化很小或不变，或达到预设迭代次数。得分点就是这五步与质心公式，停止条件要写全两个；只笼统写“不断迭代至收敛”会丢掉步骤分。还可补充目标是使样本到所属簇中心的距离之和最小、算法属无监督学习、结果依赖初始质心。</div></div></div>
-</article><article class="q" data-ch="c5" data-id="ai15-dj-q1154">
-<div class="qhead"><span class="qn">45</span><span class="qmeta">简答/计算 · 监督学习与强化学习对比 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c5" data-id="ai15-dj-q1154">
+<div class="qhead"><span class="qn">45</span><span class="qmeta">简答/计算 · 监督学习与强化学习对比 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">简述监督学习与强化学习在监督信号、学习方式和学习对象上的主要区别。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>1. 监督学习：训练数据带标签 (xi, yi)，模型把预测值 ŷi = f(xi) 与标签 yi 比较，再根据误差不断修正；本质是“有正确答案的指导学习”，典型任务是回归与分类。
 
 2. 强化学习：没有现成的正确答案标签，智能体与环境持续交互，环境用奖励或惩罚反馈行为效果，智能体据此调整策略，目标是使累积奖励最大化。五要素是环境、智能体、状态、动作和奖励。
@@ -554,9 +605,10 @@ P5(0, 1)：√((1-0)² + (0-1)²) = √2 ≈ 1.41，类别 B
 ② 学习方式不同：监督学习对照答案修正，强化学习靠与环境交互、试错探索；
 ③ 学习对象不同：监督学习学输入到输出的映射，强化学习学给定状态下选择动作的策略。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>从三个维度对照作答。监督信号：监督学习用带标签的 (xi, yi)，模型把预测值 ŷi 与标签 yi 比较；强化学习没有标准答案标签，只从环境得到奖励或惩罚。学习方式：监督学习对照答案一次性修正模型，属于有指导的学习；强化学习靠智能体与环境交互、试错探索，边行动边获得反馈。学习对象：监督学习学输入到输出的映射，典型任务是回归和分类；强化学习学在给定状态下选择动作的策略，目标是最大化累积奖励，其五要素是环境、智能体、状态、动作和奖励。答题时三条都要写到，只答“一个用标签一个用奖励”内容太单薄，容易丢过程分。</div></div></div>
-</article><article class="q" data-ch="c5" data-id="ai15-dj-q1121">
-<div class="qhead"><span class="qn">46</span><span class="qmeta">简答/计算 · KNN距离与分类 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c5" data-id="ai15-dj-q1121">
+<div class="qhead"><span class="qn">46</span><span class="qmeta">简答/计算 · KNN距离与分类 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">训练样本 A(1, 0) 属类别乙，B(0, 3) 属类别甲，C(2, 1) 属类别甲，D(4, 3) 属类别乙。用欧式距离对测试样本 T(0, 0) 分别取 k = 1 与 k = 3 做 KNN 分类，结果各是什么？</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>公式：二维欧式距离 d = √((x2 - x1)² + (y2 - y1)²)。
 
 ① 代入计算距离
@@ -579,18 +631,20 @@ d(T, D) = √(4² + 3²) = √(16 + 9) = 5.00
 ③ k = 3 时只统计最近的两个邻居，误报 1:1 平票；
 ④ 改用曼哈顿距离后 C 的距离变为 3，与 B 并列，排序不唯一。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>按欧式距离逐个算：d(T,A) = 1，d(T,C) = √5 ≈ 2.24，d(T,B) = 3，d(T,D) = 5，由近到远排序为 A、C、B、D。k = 1 时只取最近的 A，A 属类别乙，故判为乙；k = 3 时取 A、C、B，其中 B 和 C 属类别甲、A 属类别乙，甲以 2:1 多数胜出，故判为甲。答案要点是两组距离与两次投票，结论为 k = 1 得乙、k = 3 得甲；易错处是忘记对 √5 开方导致排序错、把 k 当成类别数，以及 k = 3 时只取到两个邻居。</div></div></div>
-</article><article class="q" data-ch="c5" data-id="ai15-dj-q1160">
-<div class="qhead"><span class="qn">47</span><span class="qmeta">简答/计算 · Q-Learning 更新 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c5" data-id="ai15-dj-q1160">
+<div class="qhead"><span class="qn">47</span><span class="qmeta">简答/计算 · Q-Learning 更新 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">在状态 <span class="math">s</span> 执行动作 <span class="math">a</span> 后获得即时奖励 <span class="math">r=2</span>，转移到状态 <span class="math">s'</span>；在 <span class="math">s'</span> 下所有动作的最大 Q 值为 <span class="math">max<sub>a&#x27;</sub> Q(s',a')=10</span>，折扣因子 <span class="math">γ=0.8</span>。按 <span class="math">Q(s,a)=r+γmax<sub>a&#x27;</sub>Q(s',a')</span> 计算 <span class="math">Q(s,a)</span>。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>代入公式：<span class="math">Q(s,a) = 2 + 0.8 × 10 = 2 + 8 = 10</span>。
 
 含义：这个 Q 值由“即时奖励 2”和“未来最大收益折算 8”两部分组成；折扣因子越大，越看重长远收益。
 
 常见错误：把 <span class="math">γ</span> 乘到奖励上（<span class="math">0.8×2+10</span>）；或忘记取 <span class="math">s'</span> 下的最大值。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>把给出的量直接代入 Q(s, a) = r + γ·max Q(s', a')：即时奖励 r = 2，下一状态的最优 Q 值为 10，折扣因子 γ = 0.8，于是 Q(s, a) = 2 + 0.8×10 = 2 + 8 = 10。结果可拆成两部分理解：2 是即时奖励，8 是打折后的未来最大收益，γ 越大越看重长远收益。最常见的错误是把 γ 乘到即时奖励上、算成 0.8×2 + 10，或者在取下一状态价值时忘了取最大值。</div></div></div>
-</article><article class="q" data-ch="c5" data-id="ai15-dj-q1150">
-<div class="qhead"><span class="qn">48</span><span class="qmeta">简答/计算 · K均值一轮迭代 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c5" data-id="ai15-dj-q1150">
+<div class="qhead"><span class="qn">48</span><span class="qmeta">简答/计算 · K均值一轮迭代 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">平面上有 4 个样本 A(1, 1)、B(2, 1)、C(4, 3)、D(5, 4)，取 K = 2，初始质心 μ1 = (1, 1)、μ2 = (5, 4)。按 K 均值完成一轮“分配数据点—更新质心”，写出各样本所属簇与两个新质心。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>公式：样本到质心的距离用欧式距离 d = √((x - μx)² + (y - μy)²)，比较时可只比平方 d²；新质心取簇内所有点坐标的均值 μk = (1/|Ck|)·Σx。
 
 ① 分配数据点（代入 d²）
@@ -613,24 +667,25 @@ D(5, 4)：到 μ1 为 4² + 3² = 25，到 μ2 为 0² + 0² = 0，归簇 2。
 ③ 更新质心时除以样本总数 4，得到 (3, 2.25) 之类的错误中心；
 ④ 把 K = 2 理解成每个簇最多 2 个点，强行均分。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>先分配：比较到两质心的距离平方即可，A 到 μ1 为 0、到 μ2 为 25，B 为 1 与 18，故 A、B 归簇 1；C 为 13 与 2，D 为 25 与 0，故 C、D 归簇 2。再更新：簇 1 两点坐标取均值得 (1.5, 1)，簇 2 两点取均值得 (4.5, 3.5)。答题要点是“先分配后更新”的顺序和分母用簇内点数（这里各为 2）而不是样本总数 4；若先更新再分配，或除以 4，结果都会错。</div></div></div>
-</article><article class="q" data-ch="c5" data-id="ai15-dj-q1157">
-<div class="qhead"><span class="qn">49</span><span class="qmeta">单选 · 机器学习范式 <span class="diff">难度3</span></span></div>
-<div class="qstem">下列关于机器学习的说法，错误的是（　）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 对于某类任务 T 和性能度量 P，如果一个计算机程序在 T 上以 P 衡量的性能随经验 E 而自我完善，则称该程序从 E 中学习</div><div class="opt"><span class="ol">b.</span> 回归和分类都是典型的监督学习任务</div><div class="opt"><span class="ol">c.</span> 强化学习因为不需要用到数据的标签，所以是无监督学习的一种</div><div class="opt"><span class="ol">d.</span> 监督学习的主要特点是需要数据的标签</div></div>
+</article><article class="q" data-type="single" data-ch="c5" data-id="ai15-dj-q1157">
+<div class="qhead"><span class="qn">49</span><span class="qmeta">单选 · 机器学习范式 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">下列关于机器学习的说法，错误的是（　）。</div><div class="opts"><button type="button" class="opt" data-k="a"><span class="ol">a.</span> 对于某类任务 T 和性能度量 P，如果一个计算机程序在 T 上以 P 衡量的性能随经验 E 而自我完善，则称该程序从 E 中学习</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> 回归和分类都是典型的监督学习任务</button><button type="button" class="opt" data-k="c" data-correct="1"><span class="ol">c.</span> 强化学习因为不需要用到数据的标签，所以是无监督学习的一种</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 监督学习的主要特点是需要数据的标签</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>强化学习因为不需要用到数据的标签，所以是无监督学习的一种</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>C 项错误：强化学习是与监督学习、无监督学习并列的第三种范式，不是无监督学习的一种。它确实不使用“标准答案式”的标签，但智能体要靠与环境交互得到的奖励信号来学习策略，奖励是一种评价性反馈；无监督学习追求的是在无标签数据中发现结构，如聚类和降维。A 是机器学习的形式化定义（任务 T、性能度量 P、经验 E），B 指出回归与分类都是典型的监督学习任务，D 指出监督学习的主要特点是需要标签，三句都正确。</div></div></div>
-</article><article class="q" data-ch="c5" data-id="ai15-dj-q1116">
-<div class="qhead"><span class="qn">50</span><span class="qmeta">判断 · Q学习 <span class="diff">难度3</span></span></div>
-<div class="qstem">Q-learning 必须事先知道环境的转移概率模型才能更新 Q 值。</div><div class="opts"><div class="opt"><span class="ol">对.</span> </div><div class="opt"><span class="ol">错.</span> </div></div>
+</article><article class="q" data-type="judge" data-ch="c5" data-id="ai15-dj-q1116">
+<div class="qhead"><span class="qn">50</span><span class="qmeta">判断 · Q学习 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">Q-learning 必须事先知道环境的转移概率模型才能更新 Q 值。</div><div class="opts"><button type="button" class="opt" data-k="对"><span class="ol">对.</span> </button><button type="button" class="opt" data-k="错" data-correct="1"><span class="ol">错.</span> </button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>错</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>判断错误。Q-learning 的一大特点就是不需要环境先验知识，即不需要事先知道状态转移概率模型，它通过与环境的交互获得奖励和下一个状态，直接按 Q(s, a) ← r(s, a) + γ·max Q(s', a') 迭代更新 Q 值，其中折扣因子 γ 是超参数，常见取值 0.8。题干中“必须事先知道转移概率模型”正是 Q-learning 所回避的前提。</div></div></div>
-</article><article class="q" data-ch="c5" data-id="ai15-dj-q1131">
-<div class="qhead"><span class="qn">51</span><span class="qmeta">单选 · 决策树 <span class="diff">难度3</span></span></div>
-<div class="qstem">决策树进行分类时，从根节点到叶节点的过程是（ ）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 依据不同特征逐层递归划分数据</div><div class="opt"><span class="ol">b.</span> 把所有特征一次性加权求和</div><div class="opt"><span class="ol">c.</span> 随机挑选样本组成若干个簇</div><div class="opt"><span class="ol">d.</span> 反复计算样本之间的欧式距离</div></div>
+</article><article class="q" data-type="single" data-ch="c5" data-id="ai15-dj-q1131">
+<div class="qhead"><span class="qn">51</span><span class="qmeta">单选 · 决策树 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">决策树进行分类时，从根节点到叶节点的过程是（ ）。</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> 依据不同特征逐层递归划分数据</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> 把所有特征一次性加权求和</button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> 随机挑选样本组成若干个簇</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 反复计算样本之间的欧式距离</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>依据不同特征逐层递归划分数据</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>决策树从根节点出发，每次按一个特征的取值把数据分成几支，再在子节点上换用其他特征继续划分，如此递归，直到到达叶节点并给出类别或回归值；整条从根到叶的路径就是一串“是不是、有没有”的判断。一次性加权求和是人工神经元的做法，随机组簇是聚类，反复算样本间欧式距离是 KNN，都不是决策树的判别方式。</div></div></div>
-</article></section><section class="chap" id="c6"><h2>第六章 · 神经网络与深度学习 <span class="cnt">14 题</span></h2><article class="q" data-ch="c6" data-id="ai15-dj-q1182">
-<div class="qhead"><span class="qn">52</span><span class="qmeta">简答/计算 · 卷积输出尺寸与参数量 <span class="diff">难度4★</span></span></div>
+</article></section><section class="chap" id="c6"><h2>第六章 · 神经网络与深度学习 <span class="cnt">14 题</span></h2><article class="q" data-type="short" data-ch="c6" data-id="ai15-dj-q1182">
+<div class="qhead"><span class="qn">52</span><span class="qmeta">简答/计算 · 卷积输出尺寸与参数量 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
 <div class="qstem">输入特征图为 32×32×3，用 16 个 3×3 的卷积核做卷积，填充 P = 1、步幅 S = 1，每个卷积核带一个偏置。求输出特征图的尺寸和该卷积层的参数量。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>公式：输出尺寸 W' = (W - K + 2P)/S + 1，H' = (H - K + 2P)/S + 1；卷积层参数量 = (K×K×输入通道数 + 1) × 卷积核个数。
 
 ① 输出尺寸（代入）
@@ -652,9 +707,10 @@ H' = (32 - 3 + 2×1)/1 + 1 = 32
 ③ 用无填充公式 W - K + 1 = 30，或把 2P 写成 P，得到 31×31 之类的错误尺寸；
 ④ 把输出通道数写成 3（误把输入通道当输出通道）。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>先算空间尺寸：W' = (32 − 3 + 2×1)/1 + 1 = 32，H' 同样为 32，输出通道数等于卷积核个数 16，所以输出特征图是 32×32×16，填充为 1 恰好保证尺寸不变。再算参数量：单个卷积核的权重数是 3×3×输入通道 3 = 27，加上 1 个偏置为 28，乘以 16 个卷积核得 448。两个得分点是尺寸公式和“核尺寸×输入通道+1 再乘核个数”这一结构；漏加偏置、漏乘输入通道是最常见的错误。</div></div></div>
-</article><article class="q" data-ch="c6" data-id="ai15-dj-q1183">
-<div class="qhead"><span class="qn">53</span><span class="qmeta">简答/计算 · 池化与全连接参数量 <span class="diff">难度5★</span></span></div>
+</article><article class="q" data-type="short" data-ch="c6" data-id="ai15-dj-q1183">
+<div class="qhead"><span class="qn">53</span><span class="qmeta">简答/计算 · 池化与全连接参数量 <span class="diff">难度5★</span></span><span class="qstat"></span></div>
 <div class="qstem">一张 32×32×16 的特征图经过 2×2、步幅为 2 的最大池化，再展平接入一个含 10 个神经元且带偏置的全连接输出层。求池化后的特征图尺寸和该全连接层的参数量。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>公式：池化输出边长 = (输入边长 - 窗口)/步幅 + 1；全连接层参数量 = 输入维度 × 输出神经元数 + 输出神经元数（偏置）。
 
 ① 池化（代入）
@@ -678,9 +734,10 @@ H' = (32 - 3 + 2×1)/1 + 1 = 32
 ③ 把池化后的边长算成 15（漏加 1）；
 ④ 只乘通道数或只乘高宽，把展平维度算成 256 或 4096 之外的数。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>先算池化：边长 = (32 − 2)/2 + 1 = 16，通道数保持 16 不变，故池化后为 16×16×16。再展平：16×16×16 = 4096 维。最后算全连接层参数：权重为 4096×10 = 40960，每个输出神经元各带一个偏置共 10 个，合计 40970。关键点是池化只压缩空间尺寸、不改通道数，展平维度要把高×宽×通道三者相乘，且全连接层别漏掉偏置。</div></div></div>
-</article><article class="q" data-ch="c6" data-id="ai15-dj-q1211">
-<div class="qhead"><span class="qn">54</span><span class="qmeta">简答/计算 · 神经元前向计算 <span class="diff">难度4★</span></span></div>
+</article><article class="q" data-type="short" data-ch="c6" data-id="ai15-dj-q1211">
+<div class="qhead"><span class="qn">54</span><span class="qmeta">简答/计算 · 神经元前向计算 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
 <div class="qstem">某人工神经元输入 x1 = 2、x2 = -1，权重 w1 = 3、w2 = 2，偏置 b = -1。求 net = Σw·x + b，再求 ReLU 与 sigmoid 输出（sigmoid 保留两位小数，e ≈ 2.718）。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>公式：net = Σwj·xj + b，输出 y = f(net)；ReLU(net) = max(0, net)，sigmoid(net) = 1/(1+e^(-net))。
 
 ① 加权求和并加偏置（代入）
@@ -704,9 +761,10 @@ sigmoid(3) = 1/(1+e^(-3)) = 1/(1+0.0498) ≈ 1/1.0498 ≈ 0.9526，保留两位�
 ③ 把偏置当成 +1，得 net = 5；
 ④ 直接算 sigmoid(-3) ≈ 0.05，把 net 的符号弄反。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>按 net=Σw·x+b 代入：3×2+2×(-1)+(-1)=6-2-1=3，注意 x2 是负数、偏置是 -1，两者都要如实带入。ReLU 只保留正部，max(0,3)=3；sigmoid 把 3 映射到 1/(1+e^-3)≈1/1.0498≈0.95。同一个 net 经过不同激活函数得到完全不同的输出，这正是激活函数的意义所在。</div></div></div>
-</article><article class="q" data-ch="c6" data-id="ai15-dj-q1216">
-<div class="qhead"><span class="qn">55</span><span class="qmeta">简答/计算 · 前馈神经网络的前向计算 <span class="diff">难度4★</span></span></div>
+</article><article class="q" data-type="short" data-ch="c6" data-id="ai15-dj-q1216">
+<div class="qhead"><span class="qn">55</span><span class="qmeta">简答/计算 · 前馈神经网络的前向计算 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
 <div class="qstem">一个前馈神经网络的输入为 2 维，含 1 个隐藏层（2 个神经元，激活函数为 ReLU）和 1 个输出神经元（线性，不加激活函数），模型为 y = wᵀ·ReLU(Wᵀx + c) + b。已知 W = [[-1, 0], [1, -1]]（W 的每一列是一个隐藏神经元的权重向量），c = (1, 1)ᵀ，w = (-1, 1)ᵀ，b = 0，输入 x = (1, 0)ᵀ。① 写出 ReLU 函数的公式；② 计算隐藏层的输出与网络的最终输出 y。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>① ReLU 的公式
 ReLU(z) = max(0, z)，逐元素作用：输入大于 0 时原样输出，否则输出 0。
 
@@ -727,9 +785,10 @@ y = wᵀh + b = (-1)×0 + 1×1 + 0 = 1
 ③ 输出层是线性的，算出 1 就是最终结果，不要再套一次 ReLU 或 sigmoid。
 ④ 隐藏层两个神经元的分工：第 1 个（权重 (-1, 1)，偏置 1）输出 0，第 2 个（权重 (0, -1)，偏置 1）输出 1，只有第 2 个被"激活"。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>先明确 ReLU 逐元素作用：ReLU(z)=max(0,z)，正数原样通过、负数截成 0。隐藏层按 Wᵀx+c 计算：Wᵀx=(-1×1+1×0, 0×1+(-1)×0)=(-1,0)，加偏置 (1,1) 得 (0,1)，第一维被截成 0、第二维保留 1，即 h=(0,1)。输出层是线性的，y=wᵀh+b=(-1)×0+1×1+0=1。三个易错点：ReLU 不能取绝对值；线性变换是 Wᵀx 而不是 Wx，弄错会算出 2；输出层不再套激活函数。</div></div></div>
-</article><article class="q" data-ch="c6" data-id="ai15-dj-q1212">
-<div class="qhead"><span class="qn">56</span><span class="qmeta">简答/计算 · 神经网络训练过程 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c6" data-id="ai15-dj-q1212">
+<div class="qhead"><span class="qn">56</span><span class="qmeta">简答/计算 · 神经网络训练过程 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">简述人工神经网络一次完整训练的主要步骤，并说明各步的作用。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>1. 前向传播：输入数据逐层做加权求和并通过激活函数，最终得到网络的预测输出。作用是完成一次“答题”，把输入映射为预测值。
 
 2. 损失函数评分：用损失函数（如二分类交叉熵 CE = -(y·log p + (1-y)·log(1-p))）衡量预测值与真实标签的差异。作用是给出模型当前好坏的量化指标，训练目标就是最小化它。
@@ -740,9 +799,10 @@ y = wᵀh + b = (-1)×0 + 1×1 + 0 = 1
 
 5. 迭代：重复前向传播、损失评分、反向传播和参数更新，直到损失收敛或达到预设的迭代次数。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>答题按五个环节展开：前向传播是逐层加权求和加激活、得到预测输出；损失函数评分用交叉熵等指标衡量预测与标签的差距，训练目标就是最小化它；反向传播用链式法则从输出层回推，求出每个参数的梯度；梯度下降按 θ←θ-η∇L 更新，负号表示沿梯度反方向走，η 是学习率；最后迭代到损失收敛或达到预设轮数。每个环节都要写清“做什么”和“起什么作用”，只答“不断训练使损失最小”拿不到过程分。易漏点是梯度下降公式中的负号、学习率 η 的含义，以及前向与反向的先后顺序。</div></div></div>
-</article><article class="q" data-ch="c6" data-id="ai15-dj-q1209">
-<div class="qhead"><span class="qn">57</span><span class="qmeta">简答/计算 · 两层卷积尺寸与参数量 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c6" data-id="ai15-dj-q1209">
+<div class="qhead"><span class="qn">57</span><span class="qmeta">简答/计算 · 两层卷积尺寸与参数量 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">输入 32×32×3，先经 8 个 5×5、填充 2、步幅 1 的卷积，再经 16 个 3×3、填充 1、步幅 1 的卷积，每个卷积核带一个偏置。求第二层输出尺寸和两层总参数量。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>公式：输出尺寸 W' = (W - K + 2P)/S + 1；卷积层参数量 = (K×K×输入通道数 + 1) × 卷积核个数。
 
 ① 第一层（代入）
@@ -768,9 +828,10 @@ W2 = (32 - 3 + 2×1)/1 + 1 = 32
 ③ 忘记偏置，得 600 + 1152 = 1752；
 ④ 把第二层输出通道写成 8，误以为通道数保持不变。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>先按 W'=(W-K+2P)/S+1 逐层算尺寸：第一层 (32-5+4)/1+1=32，输出 32×32×8；第二层输入已是 8 通道，(32-3+2)/1+1=32，输出 32×32×16。参数量按 (K×K×输入通道+1)×核个数算：第一层 (5×5×3+1)×8=608，第二层 (3×3×8+1)×16=1168，两层合计 1776。最容易错的是第二层仍按 3 个输入通道算，或者漏掉每个核的偏置。</div></div></div>
-</article><article class="q" data-ch="c6" data-id="ai15-dj-q1210">
-<div class="qhead"><span class="qn">58</span><span class="qmeta">简答/计算 · 池化结果计算 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c6" data-id="ai15-dj-q1210">
+<div class="qhead"><span class="qn">58</span><span class="qmeta">简答/计算 · 池化结果计算 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">一个 4×4 的特征图如下：第一行 1、3、2、4；第二行 5、6、1、2；第三行 0、2、8、1；第四行 3、1、4、7。用 2×2 窗口、步幅 2 分别做最大池化和平均池化，写出池化后的 2×2 结果。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>公式：池化输出边长 = (输入边长 - 窗口大小)/步幅 + 1；最大池化取窗口内最大值，平均池化取窗口内所有元素的均值。
 
 ① 输出尺寸
@@ -794,69 +855,76 @@ W2 = (32 - 3 + 2×1)/1 + 1 = 32
 ③ 把四个窗口的最大值都取成全局最大值 8；
 ④ 把 4×4 直接展平成 16 维，忘记池化。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>4×4 特征图用 2×2、步幅 2 的窗口恰好切成四块互不重叠的子区域：左上 {1,3,5,6}、右上 {2,4,1,2}、左下 {0,2,3,1}、右下 {8,1,4,7}，各块独立统计。最大池化得到 6、4、3、8，平均池化得到 3.75、2.25、1.5、5，按原位置排成 2×2。若把步幅当成 1 让窗口重叠，就会错算成 3×3。</div></div></div>
-</article><article class="q" data-ch="c6" data-id="ai15-dj-q1180">
-<div class="qhead"><span class="qn">59</span><span class="qmeta">简答/计算 · 卷积输出尺寸公式 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c6" data-id="ai15-dj-q1180">
+<div class="qhead"><span class="qn">59</span><span class="qmeta">简答/计算 · 卷积输出尺寸公式 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">卷积层输出尺寸公式 W' = (W - K + 2P)/S + 1 中，P 表示____，S 表示____。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>填充//补零//padding//步幅//步长//stride</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>第一个空填填充（padding）：在输入图像边缘补一定数量的像素点，使卷积核也能以边缘像素为中心，从而控制输出尺寸不被卷积不断缩小、保留边缘信息。第二个空填步幅（stride）：卷积核每次滑动的距离，步幅越大输出特征图越小。公式中的 W 是输入宽（高）、K 是卷积核尺寸，它们与 P、S 共同决定输出边长。</div></div></div>
-</article><article class="q" data-ch="c6" data-id="ai15-dj-q1205">
-<div class="qhead"><span class="qn">60</span><span class="qmeta">简答/计算 · 卷积层的通道规律 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c6" data-id="ai15-dj-q1205">
+<div class="qhead"><span class="qn">60</span><span class="qmeta">简答/计算 · 卷积层的通道规律 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">多通道卷积层中，单个卷积核的通道数等于____，卷积层的输出通道数等于____。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>输入通道数//输入的通道数//卷积核个数//卷积核的数量//核个数</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>多通道卷积中，一个卷积核要同时在输入的每个通道上滑动，所以它的通道数必须等于输入的通道数，否则无法逐通道对齐相加。每个卷积核把所有通道的响应累加成一个输出通道，因此输出通道数就等于卷积核的个数。想提取更多种类的特征，靠增加卷积核数量实现，而不改变单个核的通道数。</div></div></div>
-</article><article class="q" data-ch="c6" data-id="ai15-dj-q1163">
-<div class="qhead"><span class="qn">61</span><span class="qmeta">单选 · 交叉熵损失 <span class="diff">难度3</span></span></div>
-<div class="qstem">二分类问题中常用的交叉熵损失函数是（ ）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> <span class="math">-(y·log(p) + (1-y)·log(1-p))</span></div><div class="opt"><span class="ol">b.</span> <span class="math">(y - p)<sup>2</sup></span></div><div class="opt"><span class="ol">c.</span> <span class="math">-log(1-p)</span></div><div class="opt"><span class="ol">d.</span> <span class="math">p·log(p) + (1-p)·log(1-p)</span></div></div>
+</article><article class="q" data-type="single" data-ch="c6" data-id="ai15-dj-q1163">
+<div class="qhead"><span class="qn">61</span><span class="qmeta">单选 · 交叉熵损失 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">二分类问题中常用的交叉熵损失函数是（ ）。</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> <span class="math">-(y·log(p) + (1-y)·log(1-p))</span></button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> <span class="math">(y - p)<sup>2</sup></span></button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> <span class="math">-log(1-p)</span></button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> <span class="math">p·log(p) + (1-p)·log(1-p)</span></button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div><span class="math">-(y·log(p) + (1-y)·log(1-p))</span></div></div>
 <div class="ans-row"><span class="tag">解析</span><div>二分类交叉熵写作 CE = −(y·log p + (1−y)·log(1−p))，其中 y 为取 0 或 1 的真实标签，p 为模型给出的正类概率。当 y = 1 时式子只留下 −log p，最小化它迫使 p 接近 1；当 y = 0 时只留下 −log(1−p)，迫使 p 接近 0。(y−p)² 是均方误差，−log(1−p) 只是 y = 0 时的一半，最后一项不含真实标签，无法承担“预测偏离标签就受罚”的作用。</div></div></div>
-</article><article class="q" data-ch="c6" data-id="ai15-dj-q1172">
-<div class="qhead"><span class="qn">62</span><span class="qmeta">单选 · ResNet残差结构 <span class="diff">难度3</span></span></div>
-<div class="qstem">ResNet 引入残差结构的作用是（ ）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 用一条支路把输入与处理后的特征图相加，优化梯度传播</div><div class="opt"><span class="ol">b.</span> 增加网络宽度以提高单层的特征数量</div><div class="opt"><span class="ol">c.</span> 用池化层替代卷积层以减少参数量</div><div class="opt"><span class="ol">d.</span> 把激活函数由 ReLU 改回 sigmoid</div></div>
+</article><article class="q" data-type="single" data-ch="c6" data-id="ai15-dj-q1172">
+<div class="qhead"><span class="qn">62</span><span class="qmeta">单选 · ResNet残差结构 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">ResNet 引入残差结构的作用是（ ）。</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> 用一条支路把输入与处理后的特征图相加，优化梯度传播</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> 增加网络宽度以提高单层的特征数量</button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> 用池化层替代卷积层以减少参数量</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 把激活函数由 ReLU 改回 sigmoid</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>用一条支路把输入与处理后的特征图相加，优化梯度传播</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>残差结构在网络中加入一条 shortcut 支路，把输入直接与卷积处理后的特征图相加，使网络学习目标变成残差 F(x) = H(x) − x，从而改善梯度的反向传播，让更深的网络也能训练起来。课件指出深层网络会出现退化：训练误差和测试误差都变高，根源是梯度消失或梯度爆炸导致难以收敛。加宽网络、用池化替代卷积都不是残差结构的做法；把激活函数从 ReLU 改回 sigmoid 恰恰与 AlexNet 的改进方向相反。</div></div></div>
-</article><article class="q" data-ch="c6" data-id="ai15-dj-q1174">
-<div class="qhead"><span class="qn">63</span><span class="qmeta">单选 · 深度学习 <span class="diff">难度3</span></span></div>
-<div class="qstem">关于深度学习与典型深度网络，下列说法正确的有（ ）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 深度学习是机器学习的子集，能自动从数据中学习特征</div><div class="opt"><span class="ol">b.</span> 深度学习的核心基础包括神经网络、反向传播和梯度下降</div><div class="opt"><span class="ol">c.</span> AlexNet 用 ReLU 替换了 sigmoid 激活函数</div><div class="opt"><span class="ol">d.</span> 网络层数越多，模型精度一定越高</div></div>
+</article><article class="q" data-type="multi" data-ch="c6" data-id="ai15-dj-q1174">
+<div class="qhead"><span class="qn">63</span><span class="qmeta">多选 · 深度学习 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">关于深度学习与典型深度网络，下列说法正确的有（ ）。</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> 深度学习是机器学习的子集，能自动从数据中学习特征</button><button type="button" class="opt" data-k="b" data-correct="1"><span class="ol">b.</span> 深度学习的核心基础包括神经网络、反向传播和梯度下降</button><button type="button" class="opt" data-k="c" data-correct="1"><span class="ol">c.</span> AlexNet 用 ReLU 替换了 sigmoid 激活函数</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 网络层数越多，模型精度一定越高</button></div>
+<button type="button" class="subbtn">判分</button>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>深度学习是机器学习的子集，能自动从数据中学习特征；深度学习的核心基础包括神经网络、反向传播和梯度下降；AlexNet 用 ReLU 替换了 sigmoid 激活函数</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>深度学习是机器学习的一个子集，其特点是能自动从图像、文本等原始数据中学习特征，而不需人工设计特征；它的核心基础是神经网络、反向传播和梯度下降；AlexNet 也确实用计算更简单的 ReLU 替换了 sigmoid，故前三项正确。网络层数并不是越多越好，课件明确指出加深网络后精度并不总提高，甚至训练误差也会上升，这种退化问题正是 ResNet 用残差结构要解决的，所以第四项错误。</div></div></div>
-</article><article class="q" data-ch="c6" data-id="ai15-dj-q1166">
-<div class="qhead"><span class="qn">64</span><span class="qmeta">单选 · 感知器的局限 <span class="diff">难度3</span></span></div>
-<div class="qstem">单层感知器无法解决异或（XOR）问题的根本原因是（ ）。</div><div class="opts"><div class="opt"><span class="ol">a.</span> 它的分类边界是线性的</div><div class="opt"><span class="ol">b.</span> 它没有偏置项</div><div class="opt"><span class="ol">c.</span> 它只能使用 sigmoid 激活函数</div><div class="opt"><span class="ol">d.</span> 它的输出不是概率值</div></div>
+</article><article class="q" data-type="single" data-ch="c6" data-id="ai15-dj-q1166">
+<div class="qhead"><span class="qn">64</span><span class="qmeta">单选 · 感知器的局限 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">单层感知器无法解决异或（XOR）问题的根本原因是（ ）。</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> 它的分类边界是线性的</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> 它没有偏置项</button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> 它只能使用 sigmoid 激活函数</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 它的输出不是概率值</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>它的分类边界是线性的</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>单层感知器的判别函数是输入的线性组合加阈值，分类边界只能是一条直线（超平面），而异或问题的两类样本在平面上呈对角分布，任何直线都无法把 A、B 两类分开，这就是它解决不了 XOR 的根本原因。增加层数后边界变成非线性，两层感知器就能学会异或。偏置项只平移边界、改变激活阈值，不能把直线变成曲线；与用哪种激活函数、输出是否可以解释为概率也无关。</div></div></div>
-</article><article class="q" data-ch="c6" data-id="ai15-dj-q1178">
-<div class="qhead"><span class="qn">65</span><span class="qmeta">判断 · Dropout <span class="diff">难度3</span></span></div>
-<div class="qstem">Dropout 在训练时以一定概率随机让部分神经元暂时停止工作，从而增强模型的泛化能力。</div><div class="opts"><div class="opt"><span class="ol">对.</span> </div><div class="opt"><span class="ol">错.</span> </div></div>
+</article><article class="q" data-type="judge" data-ch="c6" data-id="ai15-dj-q1178">
+<div class="qhead"><span class="qn">65</span><span class="qmeta">判断 · Dropout <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">Dropout 在训练时以一定概率随机让部分神经元暂时停止工作，从而增强模型的泛化能力。</div><div class="opts"><button type="button" class="opt" data-k="对" data-correct="1"><span class="ol">对.</span> </button><button type="button" class="opt" data-k="错"><span class="ol">错.</span> </button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>对</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>判断正确。Dropout 在前向传播时让部分神经元的激活值按概率 p 暂时停止工作，每次迭代相当于训练一个不同的子网络；这迫使模型不能过度依赖某些局部特征，从而提升泛化能力、缓解过拟合。AlexNet 为对抗过拟合，就在前两个全连接层后加入了随机失活层，可作为这一机制的实例。</div></div></div>
-</article></section><section class="chap" id="c7"><h2>第七章 · 生成式人工智能 <span class="cnt">12 题</span></h2><article class="q" data-ch="c7" data-id="ai15-dj-q1222">
-<div class="qhead"><span class="qn">66</span><span class="qmeta">单选 · 编码-解码注意力 <span class="diff">难度4★</span></span></div>
-<div class="qstem">Transformer 解码器的编码-解码注意力子层中，查询向量 q 与键、值向量 k、v 分别来自哪里？</div><div class="opts"><div class="opt"><span class="ol">a.</span> q 来自目标端隐层状态，k、v 来自源端隐层状态</div><div class="opt"><span class="ol">b.</span> q 来自源端隐层状态，k、v 来自目标端隐层状态</div><div class="opt"><span class="ol">c.</span> q、k、v 都来自目标端隐层状态</div><div class="opt"><span class="ol">d.</span> q、k、v 都来自源端隐层状态</div></div>
+</article></section><section class="chap" id="c7"><h2>第七章 · 生成式人工智能 <span class="cnt">12 题</span></h2><article class="q" data-type="single" data-ch="c7" data-id="ai15-dj-q1222">
+<div class="qhead"><span class="qn">66</span><span class="qmeta">单选 · 编码-解码注意力 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
+<div class="qstem">Transformer 解码器的编码-解码注意力子层中，查询向量 q 与键、值向量 k、v 分别来自哪里？</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> q 来自目标端隐层状态，k、v 来自源端隐层状态</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> q 来自源端隐层状态，k、v 来自目标端隐层状态</button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> q、k、v 都来自目标端隐层状态</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> q、k、v 都来自源端隐层状态</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>q 来自目标端隐层状态，k、v 来自源端隐层状态</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>编码—解码注意力子层负责让解码端在生成每个词时回看源端信息，因此查询 q 来自目标端的隐层状态（当前解码位置），键 k 和值 v 来自编码器输出的源端隐层状态。B 把两边来源颠倒；C 描述的是解码器的掩码多头自注意力，那里 q、k、v 都来自目标端；D 则丢掉了目标端查询的作用。</div></div></div>
-</article><article class="q" data-ch="c7" data-id="ai15-dj-q1228">
-<div class="qhead"><span class="qn">67</span><span class="qmeta">单选 · Transformer的结构与优点 <span class="diff">难度4★</span></span></div>
-<div class="qstem">关于 Transformer 的结构与优点，下列说法正确的有？</div><div class="opts"><div class="opt"><span class="ol">a.</span> 编码器每层包含多头自注意力子层和前馈网络子层</div><div class="opt"><span class="ol">b.</span> 自注意力必须逐词串行计算，因此无法并行</div><div class="opt"><span class="ol">c.</span> 解码器包含掩码多头自注意力、编码-解码注意力和前馈网络三个子层</div><div class="opt"><span class="ol">d.</span> 每个子层之间使用残差连接和层归一化</div><div class="opt"><span class="ol">e.</span> 位置向量与词向量相加后输入模型</div></div>
+</article><article class="q" data-type="multi" data-ch="c7" data-id="ai15-dj-q1228">
+<div class="qhead"><span class="qn">67</span><span class="qmeta">多选 · Transformer的结构与优点 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
+<div class="qstem">关于 Transformer 的结构与优点，下列说法正确的有？</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> 编码器每层包含多头自注意力子层和前馈网络子层</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> 自注意力必须逐词串行计算，因此无法并行</button><button type="button" class="opt" data-k="c" data-correct="1"><span class="ol">c.</span> 解码器包含掩码多头自注意力、编码-解码注意力和前馈网络三个子层</button><button type="button" class="opt" data-k="d" data-correct="1"><span class="ol">d.</span> 每个子层之间使用残差连接和层归一化</button><button type="button" class="opt" data-k="e" data-correct="1"><span class="ol">e.</span> 位置向量与词向量相加后输入模型</button></div>
+<button type="button" class="subbtn">判分</button>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>编码器每层包含多头自注意力子层和前馈网络子层；解码器包含掩码多头自注意力、编码-解码注意力和前馈网络三个子层；每个子层之间使用残差连接和层归一化；位置向量与词向量相加后输入模型</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>编码器每层由多头自注意力和前馈网络两个子层组成，解码器每层有三个子层：掩码多头自注意力、编码—解码注意力和前馈网络，每个子层都配残差连接与层归一化，输入则是词向量与位置向量相加。自注意力对序列所有位置并行计算，不存在逐词串行的限制，B 恰恰说反，而并行正是它相对 RNN 的优势。</div></div></div>
-</article><article class="q" data-ch="c7" data-id="ai15-dj-q1235">
-<div class="qhead"><span class="qn">68</span><span class="qmeta">简答/计算 · Agent记忆与规划 <span class="diff">难度4★</span></span></div>
+</article><article class="q" data-type="short" data-ch="c7" data-id="ai15-dj-q1235">
+<div class="qhead"><span class="qn">68</span><span class="qmeta">简答/计算 · Agent记忆与规划 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
 <div class="qstem">Agent 的长期记忆可分为____记忆（事件经历）和____记忆（事实概念）；其规划决策可以借助____，即利用一系列中间推理步骤求解复杂任务。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>情景//情景记忆//语义//语义记忆//思维链//CoT</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>课件把记忆分为感知记忆、短期记忆和长期记忆，长期记忆再分为情景记忆与语义记忆：情景记忆记录具体的事件经历，语义记忆记录事实与概念。规划决策可借助思维链，也就是用一系列中间推理步骤把复杂任务拆开求解。三个空依次是情景、语义、思维链。</div></div></div>
-</article><article class="q" data-ch="c7" data-id="ai15-dj-q1243">
-<div class="qhead"><span class="qn">69</span><span class="qmeta">单选 · 大模型的关键技术 <span class="diff">难度4★</span></span></div>
-<div class="qstem">课件把大模型进化到“通用且有能力的学习者”归因于若干关键技术，下列属于这些技术的有？</div><div class="opts"><div class="opt"><span class="ol">a.</span> 扩展：用更大的模型、数据规模和算力，并按扩展法则分配计算资源</div><div class="opt"><span class="ol">b.</span> 训练：用分布式算法、并行策略与优化技巧</div><div class="opt"><span class="ol">c.</span> 能力引导：设计任务指令或上下文学习、思维链等提示策略</div><div class="opt"><span class="ol">d.</span> 对齐微调：用基于人类反馈的强化学习产生高质量回答</div><div class="opt"><span class="ol">e.</span> 放弃预训练，改为每个任务从零训练专用小模型</div></div>
+</article><article class="q" data-type="multi" data-ch="c7" data-id="ai15-dj-q1243">
+<div class="qhead"><span class="qn">69</span><span class="qmeta">多选 · 大模型的关键技术 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
+<div class="qstem">课件把大模型进化到“通用且有能力的学习者”归因于若干关键技术，下列属于这些技术的有？</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> 扩展：用更大的模型、数据规模和算力，并按扩展法则分配计算资源</button><button type="button" class="opt" data-k="b" data-correct="1"><span class="ol">b.</span> 训练：用分布式算法、并行策略与优化技巧</button><button type="button" class="opt" data-k="c" data-correct="1"><span class="ol">c.</span> 能力引导：设计任务指令或上下文学习、思维链等提示策略</button><button type="button" class="opt" data-k="d" data-correct="1"><span class="ol">d.</span> 对齐微调：用基于人类反馈的强化学习产生高质量回答</button><button type="button" class="opt" data-k="e"><span class="ol">e.</span> 放弃预训练，改为每个任务从零训练专用小模型</button></div>
+<button type="button" class="subbtn">判分</button>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>扩展：用更大的模型、数据规模和算力，并按扩展法则分配计算资源；训练：用分布式算法、并行策略与优化技巧；能力引导：设计任务指令或上下文学习、思维链等提示策略；对齐微调：用基于人类反馈的强化学习产生高质量回答</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>课件把大模型进化为通用且有能力的学习者归因于扩展、训练、能力引导、对齐微调几条技术线。扩展靠更大的模型、数据规模与算力，并按扩展法则分配计算资源（如 Chinchilla）；训练靠分布式算法、并行策略与优化技巧（如 DeepSpeed、Megatron-LM）；能力引导靠任务指令、上下文学习和思维链等提示策略；对齐微调靠基于人类反馈的强化学习产生高质量回答（如 InstructGPT、ChatGPT）。E 主张放弃预训练、每个任务从零训练专用小模型，与大模型“预训练加精调”的开发范式相反。</div></div></div>
-</article><article class="q" data-ch="c7" data-id="ai15-dj-q1245">
-<div class="qhead"><span class="qn">70</span><span class="qmeta">判断 · 上下文学习 <span class="diff">难度4★</span></span></div>
-<div class="qstem">大模型的上下文学习（ICL）能力指：只需在提示中给出指令和少量示例，无需额外训练或更新参数，模型就能为新的测试实例生成预期输出。</div><div class="opts"><div class="opt"><span class="ol">对.</span> </div><div class="opt"><span class="ol">错.</span> </div></div>
+</article><article class="q" data-type="judge" data-ch="c7" data-id="ai15-dj-q1245">
+<div class="qhead"><span class="qn">70</span><span class="qmeta">判断 · 上下文学习 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
+<div class="qstem">大模型的上下文学习（ICL）能力指：只需在提示中给出指令和少量示例，无需额外训练或更新参数，模型就能为新的测试实例生成预期输出。</div><div class="opts"><button type="button" class="opt" data-k="对" data-correct="1"><span class="ol">对.</span> </button><button type="button" class="opt" data-k="错"><span class="ol">错.</span> </button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>对</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>上下文学习的关键在“不更新参数”：提示里给出指令和少量示例，模型在推理时凭上下文中的类比直接完成新的测试实例，不需要额外训练或调参。课件指出 ICL 由 GPT-3 正式引入，并以此解释 1750 亿参数的 GPT-3 具备该能力、而 15 亿参数的 GPT-2 不具备。题干对定义和前提条件的表述与课件一致。</div></div></div>
-</article><article class="q" data-ch="c7" data-id="ai15-dj-q1236">
-<div class="qhead"><span class="qn">71</span><span class="qmeta">简答/计算 · 大模型训练与对齐 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c7" data-id="ai15-dj-q1236">
+<div class="qhead"><span class="qn">71</span><span class="qmeta">简答/计算 · 大模型训练与对齐 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">简述大模型从预训练到对齐的通用训练过程，并说明每个阶段的主要作用。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>大模型训练通常分四步：预训练→有监督微调→训练奖励模型→强化学习优化。
 
 1. 预训练（第 0 步）：利用大量文本数据和代码数据，采用自回归语言模型或掩码语言模型训练基础大模型，使其获得语言生成能力和隐式的世界知识。
@@ -864,44 +932,48 @@ W2 = (32 - 3 + 2×1)/1 + 1 = 32
 3. 训练奖励模型（第 2 步）：让模型对同一问题采样多个回答，由人工排序，训练奖励模型学会给回答打分。
 4. 强化学习优化（第 3 步）：根据奖励模型的分数，用强化学习优化原模型参数，使回答更符合有用、诚实、无害的 3H 要求。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>按四步回答：预训练用海量文本与代码、以自回归或掩码语言模型训练基础模型，获得语言生成能力和隐式世界知识；有监督微调用人工书写的指令—答案对做指令微调，让模型学会按人类期望作答；训练奖励模型让模型对同一问题采样多个回答、由人排序，学会给回答打分；强化学习优化则依据奖励模型给出的分数调整参数，使输出更符合有用、诚实、无害的 3H 要求。得分点在四步的名称、先后与各自作用，还要点明奖励模型提供评价标准、强化学习负责按标准自我改进，只写“预训练加微调”会漏掉后两步。</div></div></div>
-</article><article class="q" data-ch="c7" data-id="ai15-dj-q1248">
-<div class="qhead"><span class="qn">72</span><span class="qmeta">简答/计算 · Agent 的未来发展方向 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c7" data-id="ai15-dj-q1248">
+<div class="qhead"><span class="qn">72</span><span class="qmeta">简答/计算 · Agent 的未来发展方向 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">课件列出的 Agent 未来发展方向包括中央执行机构、多模态输入、____、____和世界模型的构建。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>时间感知//运动控制</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>课件列出的 Agent 未来方向有中央执行机构、多模态输入、时间感知、运动控制和世界模型构建。时间感知指理解和处理与时间相关的信息，以便做出更准确的决策；运动控制指在物理环境中移动身体并执行任务；世界模型则是通过学习和经验构建环境的内部模型，用来预测未来状态。两个空依次是时间感知、运动控制。</div></div></div>
-</article><article class="q" data-ch="c7" data-id="ai15-dj-q1234">
-<div class="qhead"><span class="qn">73</span><span class="qmeta">简答/计算 · 大模型通用训练过程 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c7" data-id="ai15-dj-q1234">
+<div class="qhead"><span class="qn">73</span><span class="qmeta">简答/计算 · 大模型通用训练过程 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">one-hot 编码的两个主要缺陷是：一是____，二是无法计算出词语间的____。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>维数灾难//维度灾难//关联关系//关联//语义关联</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>one-hot 把每个词表示成维度等于词表大小的稀疏向量，只有一个位置为 1。第一个缺陷是维数灾难：词表一大，向量维度随之膨胀，存储和计算都不划算。第二个缺陷是任意两个词的向量彼此正交，无法体现词与词之间的关联关系，近义词、搭配词在向量空间里同样毫无关系，所以后来改用低维稠密的词嵌入。</div></div></div>
-</article><article class="q" data-ch="c7" data-id="ai15-dj-q1244">
-<div class="qhead"><span class="qn">74</span><span class="qmeta">单选 · 自然语言处理的困境 <span class="diff">难度3</span></span></div>
-<div class="qstem">课件列举的自然语言处理发展困境包括？</div><div class="opts"><div class="opt"><span class="ol">a.</span> 中文分词边界难以确定</div><div class="opt"><span class="ol">b.</span> 结构歧义、指代歧义和语义歧义</div><div class="opt"><span class="ol">c.</span> 新词、旧词新意等未知语言现象</div><div class="opt"><span class="ol">d.</span> 词向量的维度必须等于语料库大小，否则模型无法训练</div><div class="opt"><span class="ol">e.</span> 基于深度学习的方法流程比基于规则的方法更复杂，需要更多人工模块</div></div>
+</article><article class="q" data-type="multi" data-ch="c7" data-id="ai15-dj-q1244">
+<div class="qhead"><span class="qn">74</span><span class="qmeta">多选 · 自然语言处理的困境 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">课件列举的自然语言处理发展困境包括？</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> 中文分词边界难以确定</button><button type="button" class="opt" data-k="b" data-correct="1"><span class="ol">b.</span> 结构歧义、指代歧义和语义歧义</button><button type="button" class="opt" data-k="c" data-correct="1"><span class="ol">c.</span> 新词、旧词新意等未知语言现象</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 词向量的维度必须等于语料库大小，否则模型无法训练</button><button type="button" class="opt" data-k="e"><span class="ol">e.</span> 基于深度学习的方法流程比基于规则的方法更复杂，需要更多人工模块</button></div>
+<button type="button" class="subbtn">判分</button>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>中文分词边界难以确定；结构歧义、指代歧义和语义歧义；新词、旧词新意等未知语言现象</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>课件列举的困境有三类：中文分词边界难定，例如“我也想过过过儿过过的生活”；结构歧义、指代歧义和语义歧义，例如“吃馒头/吃食堂”“他太胖了”；以及新词、旧词新意等未知语言现象。D 说的“维度必须等于语料库大小”是 one-hot 的特点，词嵌入的维度可以自定义，与困境无关；E 说反了，课件指出基于深度学习的流程比基于规则简化很多，只需少量模块。</div></div></div>
-</article><article class="q" data-ch="c7" data-id="ai15-dj-q1237">
-<div class="qhead"><span class="qn">75</span><span class="qmeta">单选 · DCGAN 的做法 <span class="diff">难度3</span></span></div>
-<div class="qstem">DCGAN 的主要做法是把有监督学习的 CNN 与无监督学习的 GAN 整合，其结果是？</div><div class="opts"><div class="opt"><span class="ol">a.</span> 生成器和判别器分别学到对输入图像层次化的表示</div><div class="opt"><span class="ol">b.</span> 判别器被替换为多分类器，直接输出图像类别</div><div class="opt"><span class="ol">c.</span> 生成器不再接收随机噪声，改为接收真实图像</div><div class="opt"><span class="ol">d.</span> 训练过程不再需要判别器参与</div></div>
+</article><article class="q" data-type="single" data-ch="c7" data-id="ai15-dj-q1237">
+<div class="qhead"><span class="qn">75</span><span class="qmeta">单选 · DCGAN 的做法 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">DCGAN 的主要做法是把有监督学习的 CNN 与无监督学习的 GAN 整合，其结果是？</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> 生成器和判别器分别学到对输入图像层次化的表示</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> 判别器被替换为多分类器，直接输出图像类别</button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> 生成器不再接收随机噪声，改为接收真实图像</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 训练过程不再需要判别器参与</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>生成器和判别器分别学到对输入图像层次化的表示</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>DCGAN 把有监督学习中的 CNN 结构搬进无监督的 GAN：生成器和判别器都用卷积网络搭建，结果两者分别学到了对输入图像层次化的表示。课件还提到可用大量无标记数据初始化参数以稳定训练，并能通过对输入随机向量做代数运算来控制生成人脸的属性。B 把二分类判别器误当成多分类器，C 与生成器以随机噪声为输入相反，D 否定了对抗训练本身。</div></div></div>
-</article><article class="q" data-ch="c7" data-id="ai15-dj-q1246">
-<div class="qhead"><span class="qn">76</span><span class="qmeta">判断 · Sora 的模型架构 <span class="diff">难度3</span></span></div>
-<div class="qstem">Sora 只使用扩散模型，不包含 Transformer 结构。</div><div class="opts"><div class="opt"><span class="ol">对.</span> </div><div class="opt"><span class="ol">错.</span> </div></div>
+</article><article class="q" data-type="judge" data-ch="c7" data-id="ai15-dj-q1246">
+<div class="qhead"><span class="qn">76</span><span class="qmeta">判断 · Sora 的模型架构 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">Sora 只使用扩散模型，不包含 Transformer 结构。</div><div class="opts"><button type="button" class="opt" data-k="对"><span class="ol">对.</span> </button><button type="button" class="opt" data-k="错" data-correct="1"><span class="ol">错.</span> </button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>错</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>Sora 并不是纯扩散模型，而是融合 Transformer 与 Diffusion 的 Diffusion-Transformer：用 Transformer 的注意力机制结合提示词处理含噪的时空块，每一步预测当前应去除的噪声，使图像更清晰。题干说它只用扩散模型、不含 Transformer，与课件描述正好相反。</div></div></div>
-</article><article class="q" data-ch="c7" data-id="ai15-dj-q1223">
-<div class="qhead"><span class="qn">77</span><span class="qmeta">单选 · 扩散模型 <span class="diff">难度3</span></span></div>
-<div class="qstem">扩散模型在生成阶段是怎样从纯噪声得到图像的？</div><div class="opts"><div class="opt"><span class="ol">a.</span> 从真实图像开始，逐步添加高斯噪声</div><div class="opt"><span class="ol">b.</span> 用判别器不断挑选最真实的样本</div><div class="opt"><span class="ol">c.</span> 从纯噪声开始，逐步迭代去噪</div><div class="opt"><span class="ol">d.</span> 从模板库中检索并拼接相似图像</div></div>
+</article><article class="q" data-type="single" data-ch="c7" data-id="ai15-dj-q1223">
+<div class="qhead"><span class="qn">77</span><span class="qmeta">单选 · 扩散模型 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">扩散模型在生成阶段是怎样从纯噪声得到图像的？</div><div class="opts"><button type="button" class="opt" data-k="a"><span class="ol">a.</span> 从真实图像开始，逐步添加高斯噪声</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> 用判别器不断挑选最真实的样本</button><button type="button" class="opt" data-k="c" data-correct="1"><span class="ol">c.</span> 从纯噪声开始，逐步迭代去噪</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 从模板库中检索并拼接相似图像</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>从纯噪声开始，逐步迭代去噪</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>扩散模型训练时对真实图像逐步加噪、让网络学会还原；生成时反过来，从纯高斯噪声出发，用训练好的网络一遍遍迭代去噪，逐步逼近清晰图像。A 是训练阶段的加噪过程，B 是 GAN 的判别器思路，D 是早期基于模板与检索的生成方式。</div></div></div>
-</article></section><section class="chap" id="c8"><h2>第八章 · 行为智能与群智能 <span class="cnt">10 题</span></h2><article class="q" data-ch="c8" data-id="ai15-dj-q1261">
-<div class="qhead"><span class="qn">78</span><span class="qmeta">判断 · 遗传算法的解质量 <span class="diff">难度4★</span></span></div>
-<div class="qstem">遗传算法一定能够收敛到问题的全局最优解。</div><div class="opts"><div class="opt"><span class="ol">对.</span> </div><div class="opt"><span class="ol">错.</span> </div></div>
+</article></section><section class="chap" id="c8"><h2>第八章 · 行为智能与群智能 <span class="cnt">10 题</span></h2><article class="q" data-type="judge" data-ch="c8" data-id="ai15-dj-q1261">
+<div class="qhead"><span class="qn">78</span><span class="qmeta">判断 · 遗传算法的解质量 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
+<div class="qstem">遗传算法一定能够收敛到问题的全局最优解。</div><div class="opts"><button type="button" class="opt" data-k="对"><span class="ol">对.</span> </button><button type="button" class="opt" data-k="错" data-correct="1"><span class="ol">错.</span> </button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>错</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>遗传算法的终止条件通常由人为设定，结果一般是次优解或满意解，不能保证收敛到全局最优解。课件举例说明，若没有变异操作，种群可能永远找不到最优解；选择、交叉也可能让优良基因丢失或陷入局部最优。因此“一定能够收敛到全局最优”这种绝对化说法是错的。</div></div></div>
-</article><article class="q" data-ch="c8" data-id="ai15-dj-q1264">
-<div class="qhead"><span class="qn">79</span><span class="qmeta">简答/计算 · 遗传算法比例选择计算 <span class="diff">难度4★</span></span></div>
+</article><article class="q" data-type="short" data-ch="c8" data-id="ai15-dj-q1264">
+<div class="qhead"><span class="qn">79</span><span class="qmeta">简答/计算 · 遗传算法比例选择计算 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
 <div class="qstem">设 <span class="math">f(x)=x<sup>2</sup></span>，<span class="math">x</span> 取 0 到 31 的整数，用 5 位二进制编码，初始群体为 01101、11000、01000、10011。请解码并计算适应度、总适应度、各选择概率与期望复制数（保留两位小数），指出哪个个体期望被复制最多。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>第一步：解码并计算适应度
 
 - 01101 → 13，<span class="math">f(13)=13<sup>2</sup>=169</span>
@@ -931,9 +1003,10 @@ W2 = (32 - 3 + 2×1)/1 + 1 = 32
 
 常见错误：直接用适应度当作选择概率，忘记除以总适应度 1170；5 位二进制解码出错，例如把 10011 误当成 18；用 4 乘概率后忘记说明一次轮盘赌抽样会有随机波动。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>先按 5 位二进制解码：01101=13、11000=24、01000=8、10011=19，再平方得适应度 169、576、64、361，总和 1170。各选择概率为 f_i/1170，约 0.14、0.49、0.06、0.31；期望复制数等于概率乘群体规模 4，约 0.58、1.97、0.22、1.23，因此 11000 期望被复制得最多。常见错误是直接拿适应度当选择概率、解码算错（例如把 10011 当成 18），以及漏掉轮盘赌抽样会带来的随机波动——课件示例中实际选中的就是 01101、11000、11000、10011。</div></div></div>
-</article><article class="q" data-ch="c8" data-id="ai15-dj-q1279">
-<div class="qhead"><span class="qn">80</span><span class="qmeta">简答/计算 · 蚁群路径选择的定性比较 <span class="diff">难度4★</span></span></div>
+</article><article class="q" data-type="short" data-ch="c8" data-id="ai15-dj-q1279">
+<div class="qhead"><span class="qn">80</span><span class="qmeta">简答/计算 · 蚁群路径选择的定性比较 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
 <div class="qstem">蚂蚁从巢到食物有甲、乙两条路径：甲长 2、乙长 6，初始时两条路径信息素浓度相等。请定性比较：(1) 初始时更可能选哪条，为什么；(2) 若迭代后甲的信息素浓度为 6、乙为 2，更可能选哪条；(3) 若随后挥发使甲降到 1、乙仍为 2，是否意味着蚂蚁一定改走乙。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>判断规则：蚂蚁根据信息素浓度和路径长度选择下一个节点，倾向于走信息素浓度高且路径短的路径。
 
 (1) 初始阶段：更可能选甲。 初始时两条路径信息素浓度相等，浓度因素相同，此时路径长度起作用，甲更短，因此被选中的可能性更大。
@@ -944,54 +1017,58 @@ W2 = (32 - 3 + 2×1)/1 + 1 = 32
 
 常见错误：只看信息素浓度而忽略路径长度；把“浓度变为 2 大于 1”直接等同于“必然切换路径”；认为挥发会删除信息素或禁止蚂蚁释放新信息素。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>第一问两条路径初始浓度相同，此时起决定作用的是路径长度，甲更短，所以更可能被选。第二问甲既浓度更高又路径更短，两个因素同向叠加，甲的优势明显，信息素正反馈还会进一步强化——走甲往返更快、留下的信息素更多。第三问不能断言一定改走乙：挥发只降低旧路径浓度、改变选择概率，最终选择还取决于距离、方向、障碍物等启发式信息和转移概率中的随机性。易错点是把“乙浓度 2 大于甲浓度 1”直接等同于必然切换，或以为挥发会删除信息素、禁止蚂蚁释放新信息素。</div></div></div>
-</article><article class="q" data-ch="c8" data-id="ai15-dj-q1262">
-<div class="qhead"><span class="qn">81</span><span class="qmeta">简答/计算 · 蚁群算法的实现流程 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c8" data-id="ai15-dj-q1262">
+<div class="qhead"><span class="qn">81</span><span class="qmeta">简答/计算 · 蚁群算法的实现流程 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">蚁群算法的实现流程为：问题定义→____→初始化蚁群→____→输出最优解。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>参数设定//设定参数//迭代搜索//迭代//迭代搜索过程</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>蚁群算法按问题定义、参数设定、初始化蚁群、迭代搜索、输出最优解的顺序推进。参数设定包括蚂蚁数量、信息素重要程度、启发式因子、挥发系数等；初始化时各路径信息素浓度相等；迭代中蚂蚁按浓度和长度选择节点，走完一轮后更新信息素，直到达到最大迭代次数或精度要求。两个空依次是参数设定、迭代搜索。</div></div></div>
-</article><article class="q" data-ch="c8" data-id="ai15-dj-q1278">
-<div class="qhead"><span class="qn">82</span><span class="qmeta">简答/计算 · 具身环境的资产与任务 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c8" data-id="ai15-dj-q1278">
+<div class="qhead"><span class="qn">82</span><span class="qmeta">简答/计算 · 具身环境的资产与任务 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">具身智能环境的三类资产是物体资产、场景资产和____；典型任务包括定位、视觉导航和____。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>演示资产//示范资产//人类演示数据//具身问答//EQA</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>具身智能环境有三类资产：物体资产、场景资产和演示资产，演示资产以数据结构的形式记录人类指令或轨迹。典型任务包括定位、视觉导航和具身问答（EQA），用来检验智能体在环境中的感知与行动能力。两个空分别是演示资产、具身问答。</div></div></div>
-</article><article class="q" data-ch="c8" data-id="ai15-dj-q1271">
-<div class="qhead"><span class="qn">83</span><span class="qmeta">单选 · 具身假说 <span class="diff">难度3</span></span></div>
-<div class="qstem">2005 年琳达·史密斯提出的“具身假说”主张？</div><div class="opts"><div class="opt"><span class="ol">a.</span> 认知过程主要来自大脑内部的抽象符号运算</div><div class="opt"><span class="ol">b.</span> 认知过程更多通过身体与物理环境的直接互动实现</div><div class="opt"><span class="ol">c.</span> 智能必须先在头脑中建立完整的世界模型才能产生</div><div class="opt"><span class="ol">d.</span> 智能只能由遗传算法在群体进化中产生</div></div>
+</article><article class="q" data-type="single" data-ch="c8" data-id="ai15-dj-q1271">
+<div class="qhead"><span class="qn">83</span><span class="qmeta">单选 · 具身假说 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">2005 年琳达·史密斯提出的“具身假说”主张？</div><div class="opts"><button type="button" class="opt" data-k="a"><span class="ol">a.</span> 认知过程主要来自大脑内部的抽象符号运算</button><button type="button" class="opt" data-k="b" data-correct="1"><span class="ol">b.</span> 认知过程更多通过身体与物理环境的直接互动实现</button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> 智能必须先在头脑中建立完整的世界模型才能产生</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 智能只能由遗传算法在群体进化中产生</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>认知过程更多通过身体与物理环境的直接互动实现</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>2005 年琳达·史密斯提出的具身假说认为，人类认知不只是大脑内部的抽象符号运算，更多通过身体与物理环境的直接互动实现；课件以婴儿反复试错学会堆积木、靠视觉与运动协调理解空间关系为例。A、C 都主张认知源于大脑内部的抽象运算或内部世界模型，与具身假说相反；D 把智能归于遗传算法的群体进化，与具身假说无关。</div></div></div>
-</article><article class="q" data-ch="c8" data-id="ai15-dj-q1281">
-<div class="qhead"><span class="qn">84</span><span class="qmeta">判断 · 蚁群算法的信息素更新 <span class="diff">难度3</span></span></div>
-<div class="qstem">蚁群算法的迭代搜索过程中，需要根据每只蚂蚁的实时位置动态更新各条路径上的信息素浓度。</div><div class="opts"><div class="opt"><span class="ol">对.</span> </div><div class="opt"><span class="ol">错.</span> </div></div>
+</article><article class="q" data-type="judge" data-ch="c8" data-id="ai15-dj-q1281">
+<div class="qhead"><span class="qn">84</span><span class="qmeta">判断 · 蚁群算法的信息素更新 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">蚁群算法的迭代搜索过程中，需要根据每只蚂蚁的实时位置动态更新各条路径上的信息素浓度。</div><div class="opts"><button type="button" class="opt" data-k="对" data-correct="1"><span class="ol">对.</span> </button><button type="button" class="opt" data-k="错"><span class="ol">错.</span> </button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>对</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>蚁群算法中，蚂蚁在移动过程中会在经过的路径上释放信息素，同时信息素随时间挥发，两者共同作用使各条路径的浓度被动态更新，而不是只在某一轮结束后改一次。浓度高且路径短的路线会被后续蚂蚁以更大概率选中，形成正反馈，最终收敛到较短路径。判断时抓住“动态更新等于边走边释放加上随时间挥发”这条机制。</div></div></div>
-</article><article class="q" data-ch="c8" data-id="ai15-dj-q1269">
-<div class="qhead"><span class="qn">85</span><span class="qmeta">单选 · 蚁群的启发式信息 <span class="diff">难度3</span></span></div>
-<div class="qstem">蚁群算法引入距离、方向、障碍物等启发式信息，其主要作用是？</div><div class="opts"><div class="opt"><span class="ol">a.</span> 替代信息素，使算法不再需要正反馈机制</div><div class="opt"><span class="ol">b.</span> 指导蚂蚁的移动方向，提高搜索效率</div><div class="opt"><span class="ol">c.</span> 保证算法一定收敛到全局最优解</div><div class="opt"><span class="ol">d.</span> 让所有蚂蚁沿同一条路径移动</div></div>
+</article><article class="q" data-type="single" data-ch="c8" data-id="ai15-dj-q1269">
+<div class="qhead"><span class="qn">85</span><span class="qmeta">单选 · 蚁群的启发式信息 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">蚁群算法引入距离、方向、障碍物等启发式信息，其主要作用是？</div><div class="opts"><button type="button" class="opt" data-k="a"><span class="ol">a.</span> 替代信息素，使算法不再需要正反馈机制</button><button type="button" class="opt" data-k="b" data-correct="1"><span class="ol">b.</span> 指导蚂蚁的移动方向，提高搜索效率</button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> 保证算法一定收敛到全局最优解</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 让所有蚂蚁沿同一条路径移动</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>指导蚂蚁的移动方向，提高搜索效率</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>启发式信息（距离、方向、障碍物等）直接指导蚂蚁该往哪个方向走，让搜索更有针对性、效率更高；给信息素和启发式信息设不同权重，还能在全局探索与局部利用之间取得平衡。它和信息素机制并存而不是替代信息素；蚁群算法通常只得到近似最优解，不能保证全局最优；让所有蚂蚁沿同一条路径走会破坏搜索多样性。</div></div></div>
-</article><article class="q" data-ch="c8" data-id="ai15-dj-q1254">
-<div class="qhead"><span class="qn">86</span><span class="qmeta">单选 · 信息素挥发 <span class="diff">难度3</span></span></div>
-<div class="qstem">蚁群算法中，信息素挥发的主要作用是什么？</div><div class="opts"><div class="opt"><span class="ol">a.</span> 让所有路径的信息素浓度始终保持相等</div><div class="opt"><span class="ol">b.</span> 直接把最优路径输出为最终解</div><div class="opt"><span class="ol">c.</span> 使旧路径信息素浓度逐渐降低，影响后续蚂蚁的选择概率</div><div class="opt"><span class="ol">d.</span> 阻止蚂蚁释放新的信息素</div></div>
+</article><article class="q" data-type="single" data-ch="c8" data-id="ai15-dj-q1254">
+<div class="qhead"><span class="qn">86</span><span class="qmeta">单选 · 信息素挥发 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">蚁群算法中，信息素挥发的主要作用是什么？</div><div class="opts"><button type="button" class="opt" data-k="a"><span class="ol">a.</span> 让所有路径的信息素浓度始终保持相等</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> 直接把最优路径输出为最终解</button><button type="button" class="opt" data-k="c" data-correct="1"><span class="ol">c.</span> 使旧路径信息素浓度逐渐降低，影响后续蚂蚁的选择概率</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 阻止蚂蚁释放新的信息素</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>使旧路径信息素浓度逐渐降低，影响后续蚂蚁的选择概率</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>信息素会随时间挥发，旧路径上的浓度逐渐降低，后续蚂蚁选择它的概率也随之下降，这样算法才不会一直锁死在早期找到的路径上。挥发与更新是两个并列动作：挥发削弱旧信息，蚂蚁边走边释放新的信息素。让浓度始终保持相等是初始化时的状态，输出最优解和阻止释放新信息素都不是挥发的作用。</div></div></div>
-</article><article class="q" data-ch="c8" data-id="ai15-dj-q1276">
-<div class="qhead"><span class="qn">87</span><span class="qmeta">判断 · 遗传算法的运行参数 <span class="diff">难度3</span></span></div>
-<div class="qstem">基本遗传算法中变异概率 <span class="math">P_m</span> 一般取 0.4～0.99，以保证种群多样性。</div><div class="opts"><div class="opt"><span class="ol">对.</span> </div><div class="opt"><span class="ol">错.</span> </div></div>
+</article><article class="q" data-type="judge" data-ch="c8" data-id="ai15-dj-q1276">
+<div class="qhead"><span class="qn">87</span><span class="qmeta">判断 · 遗传算法的运行参数 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">基本遗传算法中变异概率 <span class="math">P_m</span> 一般取 0.4～0.99，以保证种群多样性。</div><div class="opts"><button type="button" class="opt" data-k="对"><span class="ol">对.</span> </button><button type="button" class="opt" data-k="错" data-correct="1"><span class="ol">错.</span> </button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>错</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>0.4～0.99 是交叉概率 Pc 的常用范围，用来保证较多父代参与交叉、不断产生新个体；变异概率 Pm 一般只取 0.0001～0.1，因为变异只是辅助算子，概率过大会破坏已经积累的优良基因、退化成随机搜索。题干把两个参数的取值范围弄反了，所以错误。</div></div></div>
-</article></section><section class="chap" id="c9"><h2>第九章 · 人工智能系统与应用 <span class="cnt">11 题</span></h2><article class="q" data-ch="c9" data-id="ai15-dj-q1286">
-<div class="qhead"><span class="qn">88</span><span class="qmeta">单选 · AlphaGo Zero的改进 <span class="diff">难度4★</span></span></div>
-<div class="qstem">与 AlphaGo 相比，AlphaGo Zero 的主要变化是？</div><div class="opts"><div class="opt"><span class="ol">a.</span> 整合策略网络与价值网络，舍弃快速走子网络，引入残差结构</div><div class="opt"><span class="ol">b.</span> 完全放弃神经网络，只使用蒙特卡洛树搜索</div><div class="opt"><span class="ol">c.</span> 只使用人类棋谱监督学习，不再自我对弈</div><div class="opt"><span class="ol">d.</span> 把围棋棋盘缩小后再进行对弈</div></div>
+</article></section><section class="chap" id="c9"><h2>第九章 · 人工智能系统与应用 <span class="cnt">11 题</span></h2><article class="q" data-type="single" data-ch="c9" data-id="ai15-dj-q1286">
+<div class="qhead"><span class="qn">88</span><span class="qmeta">单选 · AlphaGo Zero的改进 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
+<div class="qstem">与 AlphaGo 相比，AlphaGo Zero 的主要变化是？</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> 整合策略网络与价值网络，舍弃快速走子网络，引入残差结构</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> 完全放弃神经网络，只使用蒙特卡洛树搜索</button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> 只使用人类棋谱监督学习，不再自我对弈</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> 把围棋棋盘缩小后再进行对弈</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>整合策略网络与价值网络，舍弃快速走子网络，引入残差结构</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>AlphaGo Zero 把策略网络与价值网络整合为一个网络，舍弃快速走子网络、不再做随机模拟，引入残差结构以支撑更深的网络，并从随机初始化开始、只用自我对弈的深度强化学习训练，不再依赖人类棋谱。B 与它大量使用神经网络和强化学习相反；C 说反了，它强调自我对弈而非只靠人类棋谱；缩小棋盘在课件中没有依据。</div></div></div>
-</article><article class="q" data-ch="c9" data-id="ai15-dj-q1290">
-<div class="qhead"><span class="qn">89</span><span class="qmeta">单选 · AI伦理与安全风险 <span class="diff">难度4★</span></span></div>
-<div class="qstem">关于人工智能的伦理与安全风险，下列符合课件表述的有？</div><div class="opts"><div class="opt"><span class="ol">a.</span> 训练数据偏差可能使招聘、贷款审批或司法评估产生歧视</div><div class="opt"><span class="ol">b.</span> 模型参数足够多时，算法黑箱问题会自动消失</div><div class="opt"><span class="ol">c.</span> 自动驾驶事故的责任归属复杂，涉及制造商、软件开发者和使用者</div><div class="opt"><span class="ol">d.</span> 对抗性攻击可通过篡改交通标志图像误导自动驾驶车辆</div><div class="opt"><span class="ol">e.</span> 深度伪造技术可用于制造虚假信息、诽谤和诈骗</div></div>
+</article><article class="q" data-type="multi" data-ch="c9" data-id="ai15-dj-q1290">
+<div class="qhead"><span class="qn">89</span><span class="qmeta">多选 · AI伦理与安全风险 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
+<div class="qstem">关于人工智能的伦理与安全风险，下列符合课件表述的有？</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> 训练数据偏差可能使招聘、贷款审批或司法评估产生歧视</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> 模型参数足够多时，算法黑箱问题会自动消失</button><button type="button" class="opt" data-k="c" data-correct="1"><span class="ol">c.</span> 自动驾驶事故的责任归属复杂，涉及制造商、软件开发者和使用者</button><button type="button" class="opt" data-k="d" data-correct="1"><span class="ol">d.</span> 对抗性攻击可通过篡改交通标志图像误导自动驾驶车辆</button><button type="button" class="opt" data-k="e" data-correct="1"><span class="ol">e.</span> 深度伪造技术可用于制造虚假信息、诽谤和诈骗</button></div>
+<button type="button" class="subbtn">判分</button>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>训练数据偏差可能使招聘、贷款审批或司法评估产生歧视；自动驾驶事故的责任归属复杂，涉及制造商、软件开发者和使用者；对抗性攻击可通过篡改交通标志图像误导自动驾驶车辆；深度伪造技术可用于制造虚假信息、诽谤和诈骗</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>训练数据中的偏差会被模型放大，可能在招聘、贷款审批、司法评估中造成歧视；自动驾驶事故的责任要在制造商、软件开发者与使用者之间界定，归属复杂；对抗性攻击可通过篡改交通标志图像误导车辆，深度伪造可用来制造虚假信息、诽谤和诈骗，这些都与课件表述一致。课件还把透明度与可解释性列为伦理困境，说明黑箱问题不会因为参数变多而自动消失，B 错。</div></div></div>
-</article><article class="q" data-ch="c9" data-id="ai15-dj-q1295">
-<div class="qhead"><span class="qn">90</span><span class="qmeta">简答/计算 · AlphaGo与机器博弈 <span class="diff">难度4★</span></span></div>
+</article><article class="q" data-type="short" data-ch="c9" data-id="ai15-dj-q1295">
+<div class="qhead"><span class="qn">90</span><span class="qmeta">简答/计算 · AlphaGo与机器博弈 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
 <div class="qstem">结合 AlphaGo 与 AlphaGo Zero，说明机器博弈系统如何应对围棋这类复杂博弈，并指出 Zero 的关键改进。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>核心思路：用深度神经网络缩小搜索范围，再用蒙特卡洛树搜索提升决策质量。
 
 1. 围棋难在搜索空间与评估：状态空间复杂度极高，局势评估极难，且目标需要棋手自建；国际象棋可靠博弈树遍历加剪枝，围棋则行不通。
@@ -999,9 +1076,10 @@ W2 = (32 - 3 + 2×1)/1 + 1 = 32
 3. 工程支撑：采用异步分布式并行算法，使系统可运行在 CPU/GPU 集群上。
 4. AlphaGo Zero 的改进：把策略网络和价值网络整合，舍弃快速走子网络、不再做随机模拟，引入残差结构以使用更深的网络，并从随机初始化开始用纯深度强化学习自我对弈。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>答案围绕三条主线组织：先说明围棋的难点——状态空间复杂度极高、局势评估困难，国际象棋可用的博弈树遍历加剪枝在围棋上行不通；再说 AlphaGo 的应对——用 16 万局人类高手棋谱中的 3000 万手盘面做监督学习和强化学习，策略网络负责落子、估值网络负责评估局势，再与蒙特卡洛树搜索结合提升决策质量，工程上用异步分布式并行把系统跑在 CPU/GPU 集群上；最后写 AlphaGo Zero 的改进——整合策略网络与价值网络、舍弃快速走子网络和随机模拟、引入残差结构以加深网络，并从随机初始化开始用纯自我对弈的深度强化学习。得分点在“神经网络缩小搜索范围、蒙特卡洛树搜索提升决策”这一核心思路，以及 Zero 去掉人类棋谱、走向自我对弈，只罗列名词而不讲清二者如何配合会被扣分。</div></div></div>
-</article><article class="q" data-ch="c9" data-id="ai15-dj-q1312">
-<div class="qhead"><span class="qn">91</span><span class="qmeta">简答/计算 · AI 辅助编程的流程与局限 <span class="diff">难度4★</span></span></div>
+</article><article class="q" data-type="short" data-ch="c9" data-id="ai15-dj-q1312">
+<div class="qhead"><span class="qn">91</span><span class="qmeta">简答/计算 · AI 辅助编程的流程与局限 <span class="diff">难度4★</span></span><span class="qstat"></span></div>
 <div class="qstem">简述 AI 辅助编程的典型工作流程、主要局限，以及程序员不可替代的核心能力。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>AI 辅助编程按“需求描述→AI 辅助实现→AI 辅助调试→AI 安全审计→最终优化版本”推进，但它只是提效工具，需求工程、架构设计与安全伦理审查仍需程序员负责。
 
 1. 需求描述：明确功能，并分析文件大小、内存占用等性能参数。
@@ -1014,9 +1092,10 @@ W2 = (32 - 3 + 2×1)/1 + 1 = 32
 
 程序员不可替代的核心能力：需求工程（理解真实业务中的模糊需求）、宏观系统架构设计、安全与伦理审查。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>按五步流程回答：需求描述（明确功能并分析文件大小、内存占用等性能参数）、AI 辅助实现（用 Copilot 等交互生成基础框架与代码）、AI 辅助调试（借 DeepSeek、Claude 等对照测试代码发现问题并提问修复）、AI 安全审计（用 Bandit、Semgrep 等扫描漏洞）、最终优化版本。局限要写全三条：训练数据有时效性、学不到未发布的新技术；上下文窗口有限、可能丢失全局架构；算法黑箱导致复杂 Bug 难调试。不可替代能力落在需求工程（把模糊的真实业务需求理清）、宏观系统架构设计、安全与伦理审查。得分点是流程顺序、三类局限，以及对“AI 提效但责任在人”的定位，只写工具名称而不写作用会丢分。</div></div></div>
-</article><article class="q" data-ch="c9" data-id="ai15-dj-q1313">
-<div class="qhead"><span class="qn">92</span><span class="qmeta">简答/计算 · 专家系统的组成与地位 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c9" data-id="ai15-dj-q1313">
+<div class="qhead"><span class="qn">92</span><span class="qmeta">简答/计算 · 专家系统的组成与地位 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">简述专家系统的基本组成及各部分的作用，并说明它在人工智能发展史上的地位。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>专家系统由知识库、推理机和用户界面组成，是模拟人类专家推理与决策过程的智能程序系统。
 
 1. 知识库：存储特定领域的专家知识，包括事实、规则和操作规范。
@@ -1025,48 +1104,128 @@ W2 = (32 - 3 + 2×1)/1 + 1 = 32
 
 历史地位：概念最早可追溯到 20 世纪 60 年代，第一个专家系统 DENDRAL 在美国斯坦福大学问世；20 世纪 80 年代中期取得广泛应用，在医疗诊断、金融分析、工程设计等领域成效显著，至今仍被称为“21 世纪知识管理和决策的技术”。</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>先写三部分及作用：知识库存储领域专家的事实、规则和操作规范；推理机记忆规则与控制策略，依据知识库中的知识进行推理并导出结论；用户界面让用户输入数据、提出问题，并查看推理过程与结果。再写历史地位：概念可追溯到 20 世纪 60 年代，第一个专家系统 DENDRAL 在美国斯坦福大学问世，20 世纪 80 年代中期取得广泛应用，在医疗诊断、金融分析、工程设计等领域成效显著，至今仍被称为“21 世纪知识管理和决策的技术”。得分点在三部件的名称与分工对应，以及 DENDRAL、斯坦福、80 年代中期广泛应用这几个史实，易漏点是把知识库与推理机的职责写混。</div></div></div>
-</article><article class="q" data-ch="c9" data-id="ai15-dj-q1293">
-<div class="qhead"><span class="qn">93</span><span class="qmeta">简答/计算 · 人工智能伦理风险维度 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c9" data-id="ai15-dj-q1293">
+<div class="qhead"><span class="qn">93</span><span class="qmeta">简答/计算 · 人工智能伦理风险维度 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">人工智能伦理风险可从侵权性风险、____风险、社会性风险、____风险和失控性风险五个维度分析。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>歧视性//责任性</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>课件把 AI 伦理风险分为侵权性、歧视性、社会性、责任性和失控性五个维度：侵权性指对个人权益的直接侵犯，歧视性指对特定群体做出不公正决策，社会性指冲击公共秩序，责任性指责任界定难题，失控性指行为超出人类预设与可控范围。两个空依次是歧视性、责任性。</div></div></div>
-</article><article class="q" data-ch="c9" data-id="ai15-dj-q1311">
-<div class="qhead"><span class="qn">94</span><span class="qmeta">简答/计算 · 隐私保护技术 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c9" data-id="ai15-dj-q1311">
+<div class="qhead"><span class="qn">94</span><span class="qmeta">简答/计算 · 隐私保护技术 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">课件列出的隐私保护技术包括同态加密、____、匿名化与去标识化，以及差分隐私和____。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>零知识证明//零知识证明技术//联邦学习//联邦学习技术</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>课件列出的隐私保护技术包括同态加密、零知识证明、匿名化与去标识化，以及差分隐私和联邦学习。零知识证明能在不泄露数据内容的前提下证明信息的真实性；联邦学习让各方本地训练、只上传参数或梯度，使原始数据不出域。两个空依次是零知识证明、联邦学习。</div></div></div>
-</article><article class="q" data-ch="c9" data-id="ai15-dj-q1310">
-<div class="qhead"><span class="qn">95</span><span class="qmeta">简答/计算 · 机器博弈的常用数据结构 <span class="diff">难度3</span></span></div>
+</article><article class="q" data-type="short" data-ch="c9" data-id="ai15-dj-q1310">
+<div class="qhead"><span class="qn">95</span><span class="qmeta">简答/计算 · 机器博弈的常用数据结构 <span class="diff">难度3</span></span><span class="qstat"></span></div>
 <div class="qstem">机器博弈中，常用____存储棋盘状态，用____检查棋步的合法性，用邻接表存储图与博弈树。</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评（不参与自动判分）"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>数组//布尔矩阵//布尔矩阵（Boolean Matrix）</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>机器博弈中常用数组存储棋盘状态，用布尔矩阵检查棋步的合法性——矩阵中每个位置标记该格是否被占用或该走法是否允许，再用邻接表存储图与博弈树。搜索层面常用蒙特卡洛树搜索和虚拟遗憾最小化算法。两个空依次是数组、布尔矩阵。</div></div></div>
-</article><article class="q" data-ch="c9" data-id="ai15-dj-q1305">
-<div class="qhead"><span class="qn">96</span><span class="qmeta">单选 · 自动驾驶分级的责任边界 <span class="diff">难度3</span></span></div>
-<div class="qstem">关于 L0～L5 自动驾驶分级，下列说法正确的有？</div><div class="opts"><div class="opt"><span class="ol">a.</span> L0 为完全手动驾驶，驾驶员完成所有操控</div><div class="opt"><span class="ol">b.</span> L2 可同时控制车速和方向，但驾驶员仍需监控周围环境</div><div class="opt"><span class="ol">c.</span> L3 在特定条件下实现自动驾驶，驾驶员需随时接管</div><div class="opt"><span class="ol">d.</span> L4 在特定区域或环境下实现完全自动驾驶，无需人工接管</div><div class="opt"><span class="ol">e.</span> L5 只在白天和良好天气下才能完全自动驾驶</div></div>
+</article><article class="q" data-type="multi" data-ch="c9" data-id="ai15-dj-q1305">
+<div class="qhead"><span class="qn">96</span><span class="qmeta">多选 · 自动驾驶分级的责任边界 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">关于 L0～L5 自动驾驶分级，下列说法正确的有？</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> L0 为完全手动驾驶，驾驶员完成所有操控</button><button type="button" class="opt" data-k="b" data-correct="1"><span class="ol">b.</span> L2 可同时控制车速和方向，但驾驶员仍需监控周围环境</button><button type="button" class="opt" data-k="c" data-correct="1"><span class="ol">c.</span> L3 在特定条件下实现自动驾驶，驾驶员需随时接管</button><button type="button" class="opt" data-k="d" data-correct="1"><span class="ol">d.</span> L4 在特定区域或环境下实现完全自动驾驶，无需人工接管</button><button type="button" class="opt" data-k="e"><span class="ol">e.</span> L5 只在白天和良好天气下才能完全自动驾驶</button></div>
+<button type="button" class="subbtn">判分</button>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>L0 为完全手动驾驶，驾驶员完成所有操控；L2 可同时控制车速和方向，但驾驶员仍需监控周围环境；L3 在特定条件下实现自动驾驶，驾驶员需随时接管；L4 在特定区域或环境下实现完全自动驾驶，无需人工接管</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>分级从低到高是 L0 完全手动、L1 辅助、L2 部分自动、L3 有条件自动、L4 高度自动、L5 完全自动。L0 由驾驶员完成所有操控；L2 能同时控制车速和方向，但驾驶员仍需监控环境；L3 在特定条件下自动驾驶、驾驶员需随时接管；L4 在特定区域或环境下完全自动驾驶、无需人工接管，A 至 D 都对。L5 是全天候全场景的完全自动驾驶，整个行车过程由车辆完成、无需任何人工干预，E 把它限定在白天和良好天气，与分级定义相反。</div></div></div>
-</article><article class="q" data-ch="c9" data-id="ai15-dj-q1298">
-<div class="qhead"><span class="qn">97</span><span class="qmeta">单选 · BERT 的双向训练 <span class="diff">难度3</span></span></div>
-<div class="qstem">在课件列举的著名 AI 大模型中，通过双向训练改善对上下文理解的预训练语言模型是？</div><div class="opts"><div class="opt"><span class="ol">a.</span> BERT</div><div class="opt"><span class="ol">b.</span> GPT</div><div class="opt"><span class="ol">c.</span> T5</div><div class="opt"><span class="ol">d.</span> ERNIE</div></div>
+</article><article class="q" data-type="single" data-ch="c9" data-id="ai15-dj-q1298">
+<div class="qhead"><span class="qn">97</span><span class="qmeta">单选 · BERT 的双向训练 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">在课件列举的著名 AI 大模型中，通过双向训练改善对上下文理解的预训练语言模型是？</div><div class="opts"><button type="button" class="opt" data-k="a" data-correct="1"><span class="ol">a.</span> BERT</button><button type="button" class="opt" data-k="b"><span class="ol">b.</span> GPT</button><button type="button" class="opt" data-k="c"><span class="ol">c.</span> T5</button><button type="button" class="opt" data-k="d"><span class="ol">d.</span> ERNIE</button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>BERT</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>BERT 由 Google 提出，用掩码语言模型做双向训练，同时看左右两侧的上下文来预测被遮住的词，因而对上下文的理解更好。GPT 是 OpenAI 的生成式预训练 Transformer，采用单向自回归；T5 把一切任务统一成文本到文本；ERNIE 是百度结合知识图谱的预训练模型。三者都不是课件所说“双向训练”的代表。</div></div></div>
-</article><article class="q" data-ch="c9" data-id="ai15-dj-q1315">
-<div class="qhead"><span class="qn">98</span><span class="qmeta">判断 · 自动驾驶的深度估计 <span class="diff">难度3</span></span></div>
-<div class="qstem">自动驾驶中的深度估计利用视差原理来计算物体的距离。</div><div class="opts"><div class="opt"><span class="ol">对.</span> </div><div class="opt"><span class="ol">错.</span> </div></div>
+</article><article class="q" data-type="judge" data-ch="c9" data-id="ai15-dj-q1315">
+<div class="qhead"><span class="qn">98</span><span class="qmeta">判断 · 自动驾驶的深度估计 <span class="diff">难度3</span></span><span class="qstat"></span></div>
+<div class="qstem">自动驾驶中的深度估计利用视差原理来计算物体的距离。</div><div class="opts"><button type="button" class="opt" data-k="对" data-correct="1"><span class="ol">对.</span> </button><button type="button" class="opt" data-k="错"><span class="ol">错.</span> </button></div>
 <div class="ans"><div class="ans-row"><span class="tag">答案</span><div>对</div></div>
 <div class="ans-row"><span class="tag">解析</span><div>双目（或多目）相机从不同位置拍摄同一物体，物体在左右图像上的成像位置存在视差，距离越近视差越大，由距离与“焦距×基线/视差”的关系即可反推深度，这就是立体视觉测距的原理，也是自动驾驶感知判断障碍物远近的基本手段。只用一个相机时要靠几何先验或学习方法估计深度，不再是纯视差法。题干对视差原理的表述正确。</div></div></div>
 </article></section>
-<div class="foot">题目与解析取自本站人工智能题库，难度分级参考 dajiba 标注（已剔除超纲与过偏题）。可离线打开；点击卡片答案区或「展开全部答案」查看解析，Ctrl+P 可打印。</div>
+<div class="foot">题目与解析取自本站人工智能题库，难度分级参考 dajiba 标注（已剔除超纲与过偏题）。可离线打开；点击题干或答案区可展开解析，「展开全部答案」通览，Ctrl+P 可打印。</div>
 </div>
-<script>
-document.addEventListener('click',function(e){
-  var q=e.target.closest('.q');
-  if(q && !e.target.closest('a')) q.classList.toggle('show');
+<script>(function(){
+var KEY="ai-sprint-ans-v1",store={},all=false;
+try{store=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){store={};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+function n(s){return String(s||"").replace(/\s+/g,"");}
+function keys(q){return [].map.call(q.querySelectorAll(".opt[data-correct]"),function(o){return o.getAttribute("data-k");});}
+function judge(q,resp){
+  var t=q.getAttribute("data-type"),ck=keys(q);
+  if(t==="multi")return resp.length===ck.length&&ck.every(function(k){return resp.indexOf(k)>=0;});
+  if(t==="short")return resp.self===true;
+  return ck.length>0&&resp.length===1&&ck.indexOf(resp[0])>=0;
+}
+function render(){
+  var qs=[].slice.call(document.querySelectorAll(".q")),done=0,ok=0;
+  qs.forEach(function(q){
+    var id=q.getAttribute("data-id"),rec=store[id]||{},picked=rec.picked||[];
+    [].slice.call(q.querySelectorAll(".opt")).forEach(function(o){
+      var k=o.getAttribute("data-k"),mk=o.querySelector(".mk");
+      o.classList.remove("sel","right","wrong","locked");
+      if(mk)mk.parentNode.removeChild(mk);
+      if(picked.indexOf(k)>=0)o.classList.add("sel");
+      if(rec.done){
+        o.classList.add("locked");
+        if(keys(q).indexOf(k)>=0){o.classList.add("right");o.insertAdjacentHTML("beforeend",'<span class="mk">\u2713</span>');}
+        else if(picked.indexOf(k)>=0){o.classList.add("wrong");o.insertAdjacentHTML("beforeend",'<span class="mk">\u2717</span>');}
+      }
+    });
+    var ta=q.querySelector(".draft");if(ta)ta.value=rec.text||"";
+    var st=q.querySelector(".qstat");
+    if(st){
+      if(rec.done){st.className="qstat "+(rec.ok?"ok":"no");st.textContent=rec.ok?"\u2713 \u5df2\u7b54\u5bf9":"\u2717 \u5df2\u7b54\u9519";done++;if(rec.ok)ok++;}
+      else if(picked.length){st.className="qstat";st.textContent="\u5df2\u9009";}
+      else{st.className="qstat";st.textContent="";}
+    }
+    q.classList.toggle("show",!!rec.done);
+    var sb=q.querySelector(".subbtn");if(sb)sb.disabled=!!rec.done||!picked.length;
+  });
+  var pg=document.getElementById("progress");
+  if(pg)pg.textContent="\u5df2\u7b54 "+done+"/"+qs.length+(done?(" \u00b7 \u6b63\u786e "+ok):"");
+}
+function write(q,rec){store[q.getAttribute("data-id")]=rec;save();render();}
+document.addEventListener("click",function(e){
+  var t=e.target,opt=t.closest(".opt");
+  if(opt){
+    var q=opt.closest(".q"),id=q.getAttribute("data-id"),rec=store[id]||{},typ=q.getAttribute("data-type");
+    if(rec.done)return;
+    var k=opt.getAttribute("data-k");
+    if(typ==="multi"){
+      var p=rec.picked||[],i=p.indexOf(k);
+      if(i>=0)p.splice(i,1);else p.push(k);
+      rec.picked=p;write(q,rec);
+    }else{rec.picked=[k];rec.done=true;rec.ok=judge(q,[k]);write(q,rec);}
+    return;
+  }
+  var sb=t.closest(".subbtn");
+  if(sb){
+    var q=sb.closest(".q"),id=q.getAttribute("data-id"),rec=store[id]||{},p=rec.picked||[];
+    if(rec.done||!p.length)return;
+    rec.done=true;rec.ok=judge(q,p);write(q,rec);return;
+  }
+  var sf=t.closest("[data-self]");
+  if(sf){
+    var q=sf.closest(".q"),id=q.getAttribute("data-id"),rec=store[id]||{},ta=q.querySelector(".draft");
+    if(rec.done)return;
+    rec.text=ta?ta.value:"";rec.done=true;rec.ok=sf.getAttribute("data-self")==="1";write(q,rec);return;
+  }
+  if(t.closest("#toggle")){
+    var qs=[].slice.call(document.querySelectorAll(".q"));
+    all=!all;qs.forEach(function(q){q.classList.toggle("show",all);});
+    document.getElementById("toggle").textContent=all?"\u6536\u8d77\u5168\u90e8\u7b54\u6848":"\u5c55\u5f00\u5168\u90e8\u7b54\u6848";return;
+  }
+  if(t.closest("#reset")){
+    if(!window.confirm("\u786e\u5b9a\u6e05\u7a7a\u5168\u90e8\u4f5c\u7b54\u8bb0\u5f55\uff1f"))return;
+    store={};save();render();return;
+  }
+  var stem=t.closest(".qstem");
+  if(stem){var q=stem.closest(".q");if(q)q.classList.toggle("peek");return;}
+  var ans=t.closest(".ans");
+  if(ans){var q=ans.closest(".q");if(q)q.classList.toggle("peek");return;}
 });
-var all=false;
-document.getElementById('toggle').addEventListener('click',function(){
-  all=!all;
-  document.querySelectorAll('.q').forEach(function(q){q.classList.toggle('show',all);});
-  this.textContent=all?'收起全部答案':'展开全部答案';
+document.addEventListener("input",function(e){
+  if(e.target.classList&&e.target.classList.contains("draft")){
+    var q=e.target.closest(".q"),id=q.getAttribute("data-id"),rec=store[id]||{};
+    rec.text=e.target.value;store[id]=rec;save();
+  }
 });
-</script></body></html>
+render();
+})();</script></body></html>
