@@ -183,18 +183,22 @@ git commit -m "中文提交信息"
 ### 3.1 用法
 
 ```powershell
-python sync_notes.py                           # origin/{public,hidden}/ -> notes/
-python sync_notes.py --src other --dest out    # 自定义目录
+python sync_notes.py --src origin --dest content/notes --for-hugo  # 常规用法（Hugo 站唯一正确口径）
+python sync_notes.py                           # 旧 Jekyll 默认：-> ./notes/，Hugo 站禁止使用
 python sync_notes.py --no-clean                # 跳过清理（调试用，正常跑不要加）
 ```
 
+> 2026-12-19 教训：`deploy.ps1` 曾仍调用无参数的 `python sync_notes.py` 并 `git add .`，
+> 导致 26 个旧 Jekyll 产物 `notes/*.md` 被重新生成并推上远端（已用新提交删除）。
+> 现已固定为上面的 Hugo 参数，且发布脚本只精确暂存已跟踪改动与 `content/notes`。
+
 ### 3.1.1 输出目录清理（每次生成前自动执行）
 
-笔记换仓、改名或删除之后，它在 `notes/` 下的旧文件**不会自己消失**。旧文件里还写着
-`public: true`，主页的 Liquid 只认 `public` 字段，于是照样把它列出来 —— 表现就是
+笔记换仓、改名或删除之后，它在 `content/notes/` 下的旧文件**不会自己消失**。旧文件里还写着
+`public: true`，于是照样可能被列出来 —— 表现就是
 「明明已经移到隐藏仓了，主页上还是出现」，同时还留下一堆死链。
 
-所以每次生成前，脚本会先清掉「上一轮的产物」，保证 `notes/` 与 `origin/` 一一对应。
+所以每次生成前，脚本会先清掉「上一轮的产物」，保证 `content/notes/` 与 `origin/` 一一对应。
 清理规则（自上而下）：
 
 | 情况 | 处理 |
@@ -2284,7 +2288,7 @@ console.log(s.position, s.top, s.right);
 
 ```powershell
 $env:SYNC_DEBUG = '1'
-python sync_notes.py
+python sync_notes.py --src origin --dest content/notes --for-hugo
 $env:SYNC_DEBUG = ''
 ```
 
@@ -2292,7 +2296,7 @@ $env:SYNC_DEBUG = ''
 
 ```powershell
 # ① 行内公式里是否还有裸 |（先挖掉 $$ 块，避免误判块级和表格行）
-foreach ($f in Get-ChildItem notes/*.md) {
+foreach ($f in Get-ChildItem content/notes/*.md) {
   $x = [System.IO.File]::ReadAllText($f.FullName, [System.Text.Encoding]::UTF8)
   $noDisp = [regex]::Replace($x, '(?s)\$\$.+?\$\$', '<DISP>')
   foreach ($m in [regex]::Matches($noDisp, '\$[^$\n]+\$')) {
@@ -2302,7 +2306,7 @@ foreach ($f in Get-ChildItem notes/*.md) {
 }
 
 # ② 块级公式里是否有 HTML 实体（有就说明误用了 escape_math_body）
-foreach ($f in Get-ChildItem notes/*.md) {
+foreach ($f in Get-ChildItem content/notes/*.md) {
   $x = [System.IO.File]::ReadAllText($f.FullName, [System.Text.Encoding]::UTF8)
   foreach ($m in [regex]::Matches($x, '(?s)\$\$(.+?)\$\$')) {
     if ($m.Groups[1].Value -match '&#') { Write-Output ('块级公式里有实体: ' + $f.Name) }
