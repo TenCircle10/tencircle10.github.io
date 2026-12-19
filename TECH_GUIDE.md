@@ -24,7 +24,7 @@
 |---|---|---|---|
 | 主页（新） | `home.html`（`layout: null`，自包含） | `static/index.html`（纯 HTML，由迁移脚本展开生成） | `/` |
 | 主页（旧，保留） | `index.md`（`layout: homepage`） | `static/home-old/index.html` | `/home-old/` |
-| 笔记 | `notes/*.md`（脚本生成，`layout: note`） | `content/notes/*.md` + `layouts/_default/single.html` | `/notes/<slug>/` |
+| 笔记 | `content/notes/*.md`（脚本生成，`layout: note`） | `content/notes/*.md` + `layouts/_default/single.html` | `/notes/<slug>/` |
 | 题库 | `quiz.html`、`review/index.html`、`review/questions.html`（`layout: null`） | `static/` 下同名纯 HTML + `static/assets/` 原样资源 | `/mechanical-engineering-question-bank/` 等 |
 
 - **主页（新 `home.html`，2026-12-18）**：模仿 Hugo 的 hugo-theme-stack（Jimmy 作品）视觉，绿色系。自包含单文件（`layout: null` + `permalink: /`），不套任何布局、不依赖主题 CSS：
@@ -34,6 +34,7 @@
   - 明暗用独立键 `localStorage.homeColorScheme`（首次跟随系统），**不共享**笔记页的 `localStorage.theme`；新增导航/工具入口只需改这个文件。
   - 邮箱源码无明文：用户名/域名来自 `site.email_user`/`site.email_domain`，JS 用 `\u0040` 拼接。访问统计（Cloudflare beacon + 今日访客）与 `back-nav` 压栈脚本沿用旧主页口径，已内联。
   - 文章列表按 `origin/public/note/` 与 `origin/public/essay/` 拆成「笔记」和「我的随笔」两组，链接写死在 HTML 里（**不是** Liquid 遍历）——以后新增公开笔记需手动在对应分组加一行；分类标签按内容写（如「AI 与数学」「学习方法」「学习认知」），不再一律标「数学漫谈」。
+  - 「关于我」是新站自带区块 `#about`（自我介绍 + `/feedback/` 留言入口），侧栏「关于」与四分区「关于我」卡片均指向它，不再跳 `/home-old/`；侧栏「归档」「标签」仍暂指旧主页锚点。
 - **主页（旧 `index.md`）**：经典 Minimal Light 结构 —— 左侧固定侧边栏（头像、社交图标、日夜开关、每日一言）+ 右侧正文
 - **笔记页**：后来重做的「顶部导航栏 + 居中阅读区」结构，**没有侧边栏**
   - 顶栏：左=头像+昵称（点击回主页）+「返回」按钮，中=笔记标题（`flex: 1` 撑满并居中、省略号）；右侧不再放「返回主页」
