@@ -1036,8 +1036,15 @@ tocbot.init({
 > 菜单 JS；外层用 `<div class="main">` 包住原有 `<main class="quiz-page">`
 > （**不要**再套一层 `<main>`，原页自带一对）；侧栏主题按钮用 `data-theme-toggle`
 > 让题库页已有的绑定逻辑接管，不另写主题 JS；`data-scheme` 双写补上。
-> 顶部 `engine-notice` 公告位可关闭、状态存 `localStorage`，当前文案为「界面更新」——
-> 改文案只改这一处，键名 `quizEngineNoticeDismissed_v1` 决定旧公告是否重现。
+> 顶部 `engine-notice` 公告位可关闭、状态存 `localStorage`，当前文案为「题库更新」——
+> 改文案只改这一处，键名 `quizEngineNoticeDismissed_v2` 决定旧公告是否重现（本次从 v1 升到 v2，让已关过旧公告的人也能看到）。
+
+> **2026-12-19 特性补齐**：与离线题库（归档库 `AI-Course-Archive/题库/`）口径对齐，
+> `app.js` 补两项：① `onlyUndone`「只刷未做」筛选（筛选条 `data-filter="undone"` chip，
+> 过滤 `state.records[id].a`）；② 错题连对 3 次自动移出——独立 key `WrongStreak`
+> 存 `{id: n}`，**不动** `state.wrong` 的 `{id:1}` 结构（它十几处读写，改结构风险高），
+> 答对 +1、答错清零、到 3 次从错题本删除；手动移出 / 导入 / 清空数据三处都同步清 streak。
+> 离线题库是同一套口径的独立实现，参考了 dajiba 的模式与判分模型。
 
 **文件**
 
