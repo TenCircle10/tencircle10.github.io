@@ -430,6 +430,58 @@ python sync_notes.py --no-clean                # 跳过清理（调试用，正�
 `_sass/minimal-light-no-dark-mode.scss` 里被注释掉的 `.social-icons a:after` 死代码
 （模板遗留的下划线 hover 效果，早已不生效），纯注释删除，不影响编译。
 
+### 4.4.1 图标规范（Lucide 1.61.0 / 1.8px）
+
+**统一库**：Lucide 1.61.0（MIT），官方 SVG 全量缓存在 `_icon-src/lucide/icons/`（被
+`.gitignore` 忽略，不入库）。站点不引图标 CDN，直接内联官方 `<path>`，保证离线可用。
+
+**统一属性**：`viewBox="0 0 24 24"`、`fill="none"`、`stroke="currentColor"`、
+`stroke-width="1.8"`、`stroke-linecap="round"`、`stroke-linejoin="round"`。
+尺寸档位 16 / 18 / 20px，颜色一律 `currentColor` 跟随主题。注意 `notes.css` 的
+`.theme-toggle__icon--sun` / `--moon` 与 `.back-to-top__icon path` 里也写了描边与
+`fill`，CSS 优先级高于 SVG 属性，改图标时这两处必须同步维护，否则月亮会变实心、
+箭头会被填实。
+
+**语义映射表（一义一图，图标绑定语义而非文章标题）**
+
+| 语义 | Lucide | 适用 |
+|---|---|---|
+| 数学 | `sigma` | 数学分析、高数、概率统计等数学课程笔记 |
+| 矩阵 / 线代 | `grid-2x2` | 线性代数、矩阵论 |
+| 机械 / 工程 | `cog` | 机械、制图、工程类 |
+| AI / 计算机 | `brain-circuit` | 人工智能、机器学习、计算机课程笔记 |
+| 通用阅读材料 | `book-open` | 未细分的课程笔记、课件 |
+| 数学随笔 | `lightbulb` | 标题或分类含「数学」「证明」等数学关键词的随笔 |
+| 普通随笔 | `feather` | 其余随笔 |
+| 题库 / 练习 | `clipboard-check` | 题库入口、刷题工具 |
+| 访问统计 | `bar-chart-3` | 统计入口 |
+| 兜底 | `file-text` | 以上均不匹配 |
+
+**判定顺序（自上而下首个命中，不临场发挥）**
+
+1. 工具区：按工具类型直接查（题库 `clipboard-check` / 课件 `book-open` / 统计 `bar-chart-3`），不读标题。
+2. 笔记区：按学科关键词细分，**具体优先于宽泛**——「线性代数 / 矩阵」→ `grid-2x2`；
+   「机械 / 制图 / 工程」→ `cog`；「AI / 机器学习 / 计算机」→ `brain-circuit`；
+   「数学 / 分析 / 概率 / 统计 / 实变 / 拓扑 / 方程」→ `sigma`；全不命中 → `book-open`。
+3. 随笔区：只分两类——数学随笔 `lightbulb`，普通随笔 `feather`。
+4. 兜底 `file-text`。
+
+**防重复与维护规则**
+
+- 同类内容显示同一图标是**刻意的归类信号**，不是撞车；要杜绝的是「同图不同义」，
+  靠上面的语义表保证。新增条目只走判定顺序，不允许逐篇另挑图标。
+- 某个新语义稳定出现 **≥ 3 篇**才考虑扩充映射表，且新图标不得与现有语义撞车。
+- 文章列表超过约 **15 条**时把右侧图标淡化或缩小，以分类文字为主；图标保留给
+  一级导航与工具栏。
+
+**豁免清单（不参与统一，保持原样）**
+
+- `obsidian-callouts.css` 的 25 枚 Base64 callout 图标（四库混用，szy 明确要求不动）
+- 首页四张 120×120 Rough.js 手绘简笔插画（插画层，非图标）
+- GitHub / 哔哩哔哩 / 知乎 / X 等平台官方实心品牌 SVG
+- `☰` `◐` `😊` `⛶` `✕` `★☆` 等字符 / emoji（后续单独讨论）
+- 统计页的柱状、折线、环形图等数据可视化 SVG
+
 ### 4.5 Obsidian Callout 渲染
 
 **数据来源**：`TenCircle10/.obsidian/plugins/callout-studio/data.json`（`PaperBell` 库已弃用，不再同步）
