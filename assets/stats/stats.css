@@ -1,82 +1,100 @@
 /* ==========================================================================
    /stats/ 统计页专属样式
-   只在解锁页 include（_includes/stats-unlock.html）里引入，不污染其他页面。
-   配色遵循两套暗色判定：系统 prefers-color-scheme + 手动 data-theme；
-   手动选择写在媒体查询之后，保证优先级高于系统偏好。
+   解锁页 /stats/ 与显示页 /stats/view/ 只引这一份 CSS，不引主题 style.css，
+   因此自带与首页/笔记页同一套绿色系基础排版与明暗变量。
+   配色遵循两套暗色判定：系统 prefers-color-scheme + 手动 data-theme（与笔记页
+   共享 localStorage.theme）；手动选择写在媒体查询之后，优先级高于系统偏好。
    ========================================================================== */
 
 :root {
+  --bg: #f5f8f5;
+  --text: #23302a;
+  --muted: #6b7d73;
   --stats-card: #ffffff;
-  --stats-card-2: #f6f8fb;
-  --stats-border: #e3e8ef;
-  --stats-text: #2b3138;
-  --stats-muted: #6b7280;
-  --stats-accent: #2b6cb0;
-  --stats-accent-soft: #e8f1fb;
-  --stats-grid-line: #e9edf3;
-  --stats-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 10px 28px rgba(16, 24, 40, .06);
-  --stats-s1: #3b82f6;
-  --stats-s2: #10b981;
-  --stats-s3: #f59e0b;
-  --stats-s4: #8b5cf6;
-  --stats-s5: #ef4444;
-  --stats-s6: #06b6d4;
+  --stats-card-2: #eef7f0;
+  --stats-border: #e3ebe5;
+  --stats-accent: #2f855a;
+  --stats-accent-soft: #eef7f0;
+  --stats-grid-line: #e3ebe5;
+  --stats-shadow: 0 6px 24px rgba(47, 133, 90, .08);
+  --stats-s1: #2f855a;
+  --stats-s2: #48bb78;
+  --stats-s3: #d69e2e;
+  --stats-s4: #805ad5;
+  --stats-s5: #e53e3e;
+  --stats-s6: #319795;
 }
+
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 16px;
+  line-height: 1.8;
+  padding: 32px 20px 64px;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--stats-accent); }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --stats-card: #262834;
-    --stats-card-2: #2e303d;
-    --stats-border: #3a3d4b;
-    --stats-text: #dadbdf;
-    --stats-muted: #9aa1ad;
-    --stats-accent: #7cc4ff;
-    --stats-accent-soft: #243b55;
-    --stats-grid-line: #393c49;
-    --stats-shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 10px 28px rgba(0, 0, 0, .22);
-    --stats-s1: #60a5fa;
-    --stats-s2: #34d399;
-    --stats-s3: #fbbf24;
-    --stats-s4: #a78bfa;
-    --stats-s5: #f87171;
-    --stats-s6: #22d3ee;
+    --bg: #121613;
+    --text: #e3ece5;
+    --muted: #9db0a4;
+    --stats-card: #1c221d;
+    --stats-card-2: #1b2b20;
+    --stats-border: #2b352e;
+    --stats-accent: #68d391;
+    --stats-accent-soft: #1b2b20;
+    --stats-grid-line: #2b352e;
+    --stats-shadow: 0 6px 24px rgba(0, 0, 0, .3);
+    --stats-s1: #68d391;
+    --stats-s2: #48bb78;
+    --stats-s3: #d69e2e;
+    --stats-s4: #b794f4;
+    --stats-s5: #fc8181;
+    --stats-s6: #4fd1c5;
   }
 }
 
 html[data-theme="dark"] {
-  --stats-card: #262834;
-  --stats-card-2: #2e303d;
-  --stats-border: #3a3d4b;
-  --stats-text: #dadbdf;
-  --stats-muted: #9aa1ad;
-  --stats-accent: #7cc4ff;
-  --stats-accent-soft: #243b55;
-  --stats-grid-line: #393c49;
-  --stats-shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 10px 28px rgba(0, 0, 0, .22);
-  --stats-s1: #60a5fa;
-  --stats-s2: #34d399;
-  --stats-s3: #fbbf24;
-  --stats-s4: #a78bfa;
-  --stats-s5: #f87171;
-  --stats-s6: #22d3ee;
+  --bg: #121613;
+  --text: #e3ece5;
+  --muted: #9db0a4;
+  --stats-card: #1c221d;
+  --stats-card-2: #1b2b20;
+  --stats-border: #2b352e;
+  --stats-accent: #68d391;
+  --stats-accent-soft: #1b2b20;
+  --stats-grid-line: #2b352e;
+  --stats-shadow: 0 6px 24px rgba(0, 0, 0, .3);
+  --stats-s1: #68d391;
+  --stats-s2: #48bb78;
+  --stats-s3: #d69e2e;
+  --stats-s4: #b794f4;
+  --stats-s5: #fc8181;
+  --stats-s6: #4fd1c5;
 }
 
 html[data-theme="light"] {
+  --bg: #f5f8f5;
+  --text: #23302a;
+  --muted: #6b7d73;
   --stats-card: #ffffff;
-  --stats-card-2: #f6f8fb;
-  --stats-border: #e3e8ef;
-  --stats-text: #2b3138;
-  --stats-muted: #6b7280;
-  --stats-accent: #2b6cb0;
-  --stats-accent-soft: #e8f1fb;
-  --stats-grid-line: #e9edf3;
-  --stats-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 10px 28px rgba(16, 24, 40, .06);
-  --stats-s1: #3b82f6;
-  --stats-s2: #10b981;
-  --stats-s3: #f59e0b;
-  --stats-s4: #8b5cf6;
-  --stats-s5: #ef4444;
-  --stats-s6: #06b6d4;
+  --stats-card-2: #eef7f0;
+  --stats-border: #e3ebe5;
+  --stats-accent: #2f855a;
+  --stats-accent-soft: #eef7f0;
+  --stats-grid-line: #e3ebe5;
+  --stats-shadow: 0 6px 24px rgba(47, 133, 90, .08);
+  --stats-s1: #2f855a;
+  --stats-s2: #48bb78;
+  --stats-s3: #d69e2e;
+  --stats-s4: #805ad5;
+  --stats-s5: #e53e3e;
+  --stats-s6: #319795;
 }
 
 .stats-shell {
@@ -84,12 +102,8 @@ html[data-theme="light"] {
   margin: 0 auto;
 }
 
-/* 关键：主题 minimal-light 对 <section> 有全局规则
-   `section { width:650px; float:right; padding-top:4em; ... }`（>960px 生效）。
-   本页所有面板与等待卡片都是 <section>，若不抵消就会全部右浮动、钉成 650px
-   宽而互相重叠。这里在 .stats-shell 作用域内显式归位。
-   只覆盖 float/width：padding / border / margin 由 .stats-panel 等类自身简写负责，
-   且那些类的特异性已高于裸 section，无需在此重复。 */
+/* 兜底：若报表内容里出现 <section>，统一归位，避免被任何全局元素选择器
+   拉成固定宽度或浮动。本页自身面板均用 div，不依赖此规则。 */
 .stats-shell section {
   float: none;
   width: auto;
@@ -131,19 +145,19 @@ html[data-theme="light"] {
   display: grid;
   place-items: center;
   color: #ffffff;
-  background: linear-gradient(135deg, #3b82f6, #2b6cb0);
+  background: linear-gradient(135deg, #48bb78, #2f855a);
 }
 
 @media (prefers-color-scheme: dark) {
-  .stats-hero__badge { background: linear-gradient(135deg, #60a5fa, #2563eb); }
+  .stats-hero__badge { background: linear-gradient(135deg, #68d391, #2f855a); }
 }
 
 html[data-theme="dark"] .stats-hero__badge {
-  background: linear-gradient(135deg, #60a5fa, #2563eb);
+  background: linear-gradient(135deg, #68d391, #2f855a);
 }
 
 html[data-theme="light"] .stats-hero__badge {
-  background: linear-gradient(135deg, #3b82f6, #2b6cb0);
+  background: linear-gradient(135deg, #48bb78, #2f855a);
 }
 
 .stats-hero__title {
@@ -192,12 +206,12 @@ html[data-theme="light"] .stats-hero__badge {
   cursor: pointer;
 }
 
-/* 亮色主题是深蓝底白字；暗色主题按钮变成浅蓝底，字迹要改深色才看得清 */
+/* 亮色主题是深绿底白字；暗色主题按钮变成浅绿底，字迹要改深色才看得清 */
 @media (prefers-color-scheme: dark) {
-  .stats-unlock-form button { color: #10131a; }
+  .stats-unlock-form button { color: #121613; }
 }
 
-html[data-theme="dark"] .stats-unlock-form button { color: #10131a; }
+html[data-theme="dark"] .stats-unlock-form button { color: #121613; }
 html[data-theme="light"] .stats-unlock-form button { color: #ffffff; }
 
 .stats-unlock-form input:focus-visible,
