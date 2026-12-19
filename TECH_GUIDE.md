@@ -8,6 +8,15 @@
 >
 > **文档分工**：`README.md` 只写给访客看（站点是什么、有什么、怎么访问、许可证）；
 > 技术内容一律放这里，不要写进 README。
+>
+> **2026-12-19 人工智能课程归档**：课程已结课，本站 AI 相关内容全部移除——题库数据
+> `assets/review/questions.js`（1432 题）、`/artificial-intelligence-review/`、
+> `/ai-sprint/`、`/ai-exam-2025/`、`content/review/`、AI 图片目录与生成脚本 `build_review.py`
+> 均已删除；首页工具区改为指向独立归档库的链接（占位符 `__AI_ARCHIVE_REPO_URL__`，
+> 待库地址确定后替换）。归档库在 `C:/Users/35032/WorkBuddy/workbuddy1/AI-Course-Archive/`，
+> 内含课程资料与 `题库/index.html`（1432 题单文件离线可作答版）。下方 4.11、4.11.2、4.11.4、
+> 4.12 的 AI 章节为**历史档案**，记录当时的实现方式，相关文件已不在本仓库，勿按此处路径找文件。
+> 机械题库与机械课件（含 `assets/review/mechanical/`、`assets/review/review.css`）保留不动。
 
 **站点**：https://tencircle10.github.io/
 **仓库**：https://github.com/TenCircle10/tencircle10.github.io
@@ -1558,7 +1567,9 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   洋红尺寸线打成虚线，无损重压只能省约 12%，而 git 历史会再存一份全量图片。
   收益不抵代价，维持原图。
 
-### 4.11 人工智能与计算科学「复习与题库」
+### 4.11 人工智能与计算科学「复习与题库」（已归档，历史档案）
+
+> ⚠️ 本节所述文件已从本仓库移除，详见文档开头的 2026-12-19 归档说明。
 
 三个地址，共用一套色板与主题：
 
@@ -1858,7 +1869,7 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   permalink 一一对应。本机无 Jekyll，按 2.4 约定不做渲染验证。
 - 首页 `index.md` 的「工具 / Tools」里加了课件入口那一行。
 
-### 4.11.2 人工智能课程课件（并入 4.11 入口页）
+### 4.11.2 人工智能课程课件（并入 4.11 入口页）（已归档）
 - 源：`D:\szy\TemporarySend\人工智能课件\人工智能课件\`，15 份 PDF 转成
   `review/ai-courseware/*.md`，permalink 前缀 `/artificial-intelligence-review/ai-courseware/<slug>/`；
   图片在 `assets/review/ai-courseware/<slug>/extracted/`。**不新建入口页**，
@@ -2127,7 +2138,7 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 
 ---
 
-### 4.11.4 人工智能 A 考前冲刺精选卷（`/ai-sprint/`）
+### 4.11.4 人工智能 A 考前冲刺精选卷（`/ai-sprint/`）（已归档）
 
 独立单文件 `static/ai-sprint/index.html`，98 题、九章分组、CSS/JS 全内联，零外部依赖，可离线打开、可打印。题目从本站人工智能题库抽取，难度分级参考 dajiba 标注，剔除超纲与过偏题。
 
@@ -2142,7 +2153,7 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 
 ---
 
-### 4.12 题库源覆盖审计（源文件里的题是不是都入库了）
+### 4.12 题库源覆盖审计（源文件里的题是不是都入库了）（AI 部分已归档）
 
 工具：`source_audit.py`（只读，排除出构建）。跑一次就能对账：
 
