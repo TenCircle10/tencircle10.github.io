@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>站点访问统计 | TenCircle10</title></head><body>
+<title>站点访问统计 | TenCircle10</title>
+<!-- 与笔记页共享 localStorage.theme，保证手动明暗选择跨页一致 -->
+<script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+</head><body>
 <!-- /stats/ 解锁页 UI。
      本页只负责输入密码并解密，成功后打开 /stats/view/ 显示页，用 postMessage
      把明文交给它渲染。显示页是独立网址，布局与登录态彻底分离。
      stats/index.md 由每日脚本 write_index() 重写 front matter + 这一行 include，
      不会覆盖本文件，改 UI 不会被自动化回滚。本文件不含任何数字。 -->
-<link rel="stylesheet" href="/assets/stats/stats.css?v=9">
+<link rel="stylesheet" href="/assets/stats/stats.css?v=10">
 
 <div class="stats-shell">
   <div class="stats-hero">
