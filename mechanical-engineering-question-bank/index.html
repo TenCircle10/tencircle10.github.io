@@ -305,13 +305,8 @@ html[data-theme="dark"] .engine-notice .engine-notice-tag{color:#93c5fd;}
       </label>
       <button type="button" class="theme-toggle theme-toggle--mini" data-theme-toggle
               aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
-        <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="4.1"></circle>
-          <path d="M12 2.7v2.1M12 19.2v2.1M2.7 12h2.1M19.2 12h2.1M5.45 5.45l1.5 1.5M17.05 17.05l1.5 1.5M18.55 5.45l-1.5 1.5M6.95 17.05l-1.5 1.5"></path>
-        </svg>
-        <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20.3 14.7A8.5 8.5 0 0 1 9.3 3.7a8.5 8.5 0 1 0 11 11z"></path>
-        </svg>
+        <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
       </button>
 
       <div class="quiz-timer-config" id="quiz-timer-config" hidden>
@@ -365,13 +360,8 @@ html[data-theme="dark"] .engine-notice .engine-notice-tag{color:#93c5fd;}
     <div class="quiz-toolbar-right">
       <button type="button" class="theme-toggle theme-toggle--mini" data-theme-toggle
               aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
-        <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="4.1"></circle>
-          <path d="M12 2.7v2.1M12 19.2v2.1M2.7 12h2.1M19.2 12h2.1M5.45 5.45l1.5 1.5M17.05 17.05l1.5 1.5M18.55 5.45l-1.5 1.5M6.95 17.05l-1.5 1.5"></path>
-        </svg>
-        <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20.3 14.7A8.5 8.5 0 0 1 9.3 3.7a8.5 8.5 0 1 0 11 11z"></path>
-        </svg>
+        <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
       </button>
       <button type="button" class="quiz-timer-toggle" id="quiz-timer-toggle-btn"
               aria-label="开启 / 关闭计时" aria-pressed="false" title="点击开启计时">⏱</button>
@@ -464,10 +454,7 @@ html[data-theme="dark"] .engine-notice .engine-notice-tag{color:#93c5fd;}
   <!-- 搜索区 -->
   <div class="quiz-search" id="quiz-search" hidden>
     <div class="quiz-search-box">
-      <svg class="quiz-search-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="11" cy="11" r="6.4"></circle>
-        <path d="M15.8 15.8L20 20"></path>
-      </svg>
+      <svg class="quiz-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
       <input type="search" id="quiz-search-input" class="quiz-search-input"
              placeholder="搜索题干 / 选项 / 答案 / 详解…" autocomplete="off" spellcheck="false"
              autocapitalize="off" enterkeyhint="search" aria-label="搜索题目">
@@ -478,9 +465,7 @@ html[data-theme="dark"] .engine-notice .engine-notice-tag{color:#93c5fd;}
     <div class="quiz-search-results" id="quiz-search-results"></div>
     <!-- 搜索结果一键回顶：复用 notes.css 的 .back-to-top，滚动超过阈值才出现；由 app.js 控制显隐 -->
     <button class="back-to-top" id="quiz-search-top" type="button" aria-label="返回顶部" title="返回顶部">
-      <svg class="back-to-top__icon" viewBox="0 0 384 512" aria-hidden="true">
-        <path d="M214.6 41.4c-12.5-12.5-32.8-12.5-45.3 0l-160 160c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L160 141.2V448c0 17.7 14.3 32 32 32s32-14.3 32-32V141.2l105.4 105.4c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-160-160z"/>
-      </svg>
+      <svg class="back-to-top__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
     </button>
   </div>
 

@@ -295,13 +295,17 @@ html[data-theme="light"] .note-back-btn:hover {
 .theme-toggle__icon--sun {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.6;
+  stroke-width: 1.8;
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .theme-toggle__icon--moon {
-  fill: currentColor;
-  stroke: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* 图标显隐交给 CSS，首屏不会先画错再换 */
@@ -591,9 +595,13 @@ h1, h2, h3, h4, h5, h6 {
   transition: transform 0.25s var(--ease-out);
 }
 
-/* 图标跟随按钮文字色（原来写死了 fill: white，亮色模式下会看不见） */
+/* 图标与全站 Lucide 1.8px 线性风格一致，跟随按钮文字色 */
 .back-to-top__icon path {
-  fill: currentColor;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* 悬停：横向展开 + 换色 */
