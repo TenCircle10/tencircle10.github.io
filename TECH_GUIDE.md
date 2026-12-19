@@ -1030,6 +1030,15 @@ tocbot.init({
 
 ### 4.10 题库页面（`/mechanical-engineering-question-bank/`）与复用范式
 
+> **2026-12-19 外壳统一**：题库页已套用新主页外壳（左侧栏导航、绿色主题变量、
+> 顶部公告位），与反馈页 / 机械课件页一致；刷题功能与 `quiz.css` 业务样式未动。
+> 实现要点：从 `feedback/index.html` 复制 `:root` 变量 + 侧栏 CSS + 侧栏 HTML +
+> 菜单 JS；外层用 `<div class="main">` 包住原有 `<main class="quiz-page">`
+> （**不要**再套一层 `<main>`，原页自带一对）；侧栏主题按钮用 `data-theme-toggle`
+> 让题库页已有的绑定逻辑接管，不另写主题 JS；`data-scheme` 双写补上。
+> 顶部 `engine-notice` 公告位可关闭、状态存 `localStorage`，当前文案为「界面更新」——
+> 改文案只改这一处，键名 `quizEngineNoticeDismissed_v1` 决定旧公告是否重现。
+
 **文件**
 
 | 文件 | 作用 |
