@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人工智能与计算科学 · 2025 真题回忆卷</title>
+<style>
+:root{--ink:#1f2a24;--muted:#5b6b62;--line:#dfe8e2;--bg:#f7faf8;--card:#fff;--accent:#2f855a;--accent-soft:#e8f4ed;--warn:#b7791f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"LXGW WenKai","霞鹜文楷",-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.7;font-size:15px}
+.wrap{max-width:860px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:1.7rem;margin:0 0 6px;letter-spacing:.02em}
+.sub{color:var(--muted);font-size:.9rem;margin-bottom:18px}
+.bar{position:sticky;top:0;z-index:5;background:rgba(247,250,248,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar a{display:inline-block;padding:4px 10px;border:1px solid var(--line);border-radius:16px;color:var(--muted);text-decoration:none;font-size:.8rem;background:var(--card)}
+.bar a:hover{border-color:var(--accent);color:var(--accent)}
+.btn{margin-left:auto;border:1px solid var(--accent);color:var(--accent);background:var(--card);border-radius:16px;padding:4px 12px;font-size:.8rem;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--accent-soft)}
+.chap{margin-bottom:34px}
+.chap h2{font-size:1.15rem;border-left:4px solid var(--accent);padding-left:10px;margin:0 0 14px}
+.cnt{font-size:.75rem;color:var(--muted);font-weight:400}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 17px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.02)}
+.qhead{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}
+.qn{display:inline-flex;min-width:26px;height:26px;align-items:center;justify-content:center;background:var(--accent);color:#fff;border-radius:7px;font-size:.8rem;font-weight:600}
+.qmeta{color:var(--muted);font-size:.78rem}
+.qstem{margin:4px 0 8px}
+.opts{margin:6px 0 2px;padding-left:4px}
+.ans{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;display:none}
+.ans-row{display:flex;gap:10px;margin:5px 0;font-size:.9rem}
+.tag{flex:0 0 34px;color:var(--accent);font-weight:600;font-size:.8rem;padding-top:2px}
+.foot{color:var(--muted);font-size:.78rem;margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+/* 作答 */
+.qstat{margin-left:auto;font-size:.75rem;font-weight:600;white-space:nowrap}
+.qstat.ok{color:#1b7f47}.qstat.no{color:#b83232}
+.opt{display:inline-block;cursor:pointer;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:.9rem;border-radius:8px;padding:4px 20px;margin:2px 10px 2px 0}
+.opt:not(.locked):hover{background:var(--accent-soft)}
+.opt.sel{background:var(--accent-soft);border-color:var(--accent)}
+.opt.right{background:#e7f5ec;border-color:var(--accent);color:#176b3a}
+.opt.wrong{background:#fdeaea;border-color:#c0392b;color:#a02525}
+.opt.locked{cursor:default}
+.opt .mk{margin-left:6px;font-weight:700}
+.write{margin:10px 0 4px}
+.fillin,.write textarea{display:inline-block;vertical-align:middle;width:min(100%,420px);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;color:var(--ink);background:var(--card)}
+.write textarea{display:block;width:100%;min-height:58px;resize:vertical}
+.fillin:focus,.write textarea:focus{outline:none;border-color:var(--accent)}
+.selfrow{display:flex;gap:8px;margin-top:7px;flex-wrap:wrap}
+.selfrow button,.subbtn{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:14px;padding:3px 12px;font:inherit;font-size:.8rem;cursor:pointer}
+.selfrow button:hover,.subbtn:hover{border-color:var(--accent);color:var(--accent)}
+.subbtn{margin-left:6px;border-color:var(--accent);color:var(--accent)}
+.prog{margin-left:auto;font-size:.8rem;color:var(--accent);font-weight:600;white-space:nowrap}
+.bar .btn{margin-left:0}.bar .subtle{border-color:var(--line);color:var(--muted)}
+.q.show .ans{display:block}
+.qstem{cursor:pointer}
+@media(max-width:600px){body{font-size:14px}.wrap{padding:20px 12px 60px}.fillin{width:100%;margin-bottom:6px}}
+@media print{.bar,.write,.qstat,.prog{display:none!important}.ans{display:block!important}.q{break-inside:avoid;box-shadow:none}body{background:#fff}}
+.q.peek .ans{display:block}
+</style></head><body><div class="wrap">
+<h1>人工智能与计算科学 · 2025 真题回忆卷</h1>
+<div class="sub">共 46 题 · 按原卷「选择 / 判断 / 主观」三部分编排。题干与答案来自回忆版原文，答案存疑处已在解析中注明。填空/判断题即时判分，主观题写思路后自评；进度自动存本机，刷新可续。</div>
+<nav class="bar"><a href="#c1">选择填空</a><a href="#c2">判断题</a><a href="#c3">主观题</a><span id="progress" class="prog">已答 0/46</span><button class="btn" id="toggle">展开全部答案</button><button class="btn subtle" id="reset">清空作答</button></nav>
+<section class="chap" id="c1"><h2>一、选择与填空 <span class="cnt">29 题</span></h2>
+<article class="q" data-type="fill" data-terms="["8"]" data-no="1">
+<div class="qhead"><span class="qn">1</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">ascll 用几位二进制码？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>8</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>答案要点：8</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["编码器", "解码器", "自注意力"]" data-no="2">
+<div class="qhead"><span class="qn">2</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">Transformer 的三个核心组件是？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>编码器，解码器，自注意力</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>答案要点：编码器，解码器，自注意力</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["查询", "键", "值"]" data-no="3">
+<div class="qhead"><span class="qn">3</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">Transformer 的三个核心向量是？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>查询向量，键向量，值向量</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>答案要点：查询向量，键向量，值向量</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["具身智能"]" data-no="4">
+<div class="qhead"><span class="qn">4</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">需要在与环境交互中学习的模型是？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>具身智能</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>具身智能强调智能体通过物理身体与环境交互，在交互与学习中获得能力，而不是只做静态数据处理。</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["运算器", "控制器", "存储器", "输入", "输出"]" data-no="5">
+<div class="qhead"><span class="qn">5</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">冯诺依曼计算机五大组成部分？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>运算器，控制器，存储器，输入设备，输出设备</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>答案要点：运算器，控制器，存储器，输入设备，输出设备</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["指令数", "基本操作"]" data-no="6">
+<div class="qhead"><span class="qn">6</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">算法时间复杂度评判标准？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>算法需要运行的指令数</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>时间复杂度衡量算法运行时间随输入规模增长的量级，通常按基本操作的执行次数估算，而不是程序代码行数。</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["写起来比十进制短", "二进制"]" data-no="7">
+<div class="qhead"><span class="qn">7</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">计算机采用二进制的理由是？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>二进制写起来比十进制短</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>答案要点：二进制写起来比十进制短</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["训练集", "测试集", "不好"]" data-no="8">
+<div class="qhead"><span class="qn">8</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">欠拟合表现为？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>在训练集和测试集中表现均不好</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>欠拟合指模型容量或训练不足，连训练集上的规律都没学好，因此训练集与测试集表现都差。</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["高速缓冲", "Cache", "cache"]" data-no="9">
+<div class="qhead"><span class="qn">9</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">最贵、最快、最小的存储器是？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>高速缓冲器</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>高速缓冲存储器（Cache）速度最快、每位成本最高、容量最小，位于 CPU 与主存之间缓解速度差。</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["估计", "终点", "h"]" data-no="10">
+<div class="qhead"><span class="qn">10</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">A* 中 h(n) 意思是？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>节点 n 到终点距离的估计值</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>A* 算法的估值函数 f(n)=g(n)+h(n)，其中 h(n) 是从节点 n 到目标节点的估计代价，即可采纳的启发函数。</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["社会", "关系"]" data-no="11">
+<div class="qhead"><span class="qn">11</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">全社会都在研究人工智能体现？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>人工智能与社会的关系</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>全社会关注人工智能，反映它与伦理、就业、教育、法律等社会问题的联系，属于人工智能与社会的关系议题。</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["损失函数", "最小化"]" data-no="12">
+<div class="qhead"><span class="qn">12</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">深度学习的目的是？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>损失函数最小化</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>深度学习训练的目标通常是最小化损失函数：通过反向传播调整参数，使模型输出与真实标签的差距不断减小。</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["接口", "硬件"]" data-no="13">
+<div class="qhead"><span class="qn">13</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">操作系统提供了？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>通过程序统一调用硬件的接口</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>操作系统向下管理硬件、向上提供接口，使用户和程序不必直接操作硬件，而是通过统一的系统调用来使用资源。</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["强化学习"]" data-no="14">
+<div class="qhead"><span class="qn">14</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">深度学习核心方法是？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>强化学习</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>题源（2025 回忆版）答案为「强化学习」，本卷按回忆版保留。需要注意：严格意义上深度学习的核心是多层神经网络的反向传播与梯度下降，强化学习是另一类「与环境交互、按奖励学习」的范式，二者有交集但不等同，考试请以课堂口径为准。</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["过拟合"]" data-no="15">
+<div class="qhead"><span class="qn">15</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">训练集表现好、测试集不好的现象？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>过拟合</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>训练集表现好而测试集差，说明模型记住了训练样本的噪声，泛化能力不足，这就是过拟合。</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["奖励"]" data-no="16">
+<div class="qhead"><span class="qn">16</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">强化学习每一步后获得的东西？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>奖励</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>强化学习中智能体每执行一步动作，环境会反馈一个标量奖励信号，用于评价该动作的好坏并指导后续策略。</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["卷积核"]" data-no="17">
+<div class="qhead"><span class="qn">17</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">CNN 用来提取特征的东西？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>卷积核</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>卷积神经网络用卷积核（滤波器）在输入上滑动，提取局部特征；不同卷积核可学到边缘、纹理等不同模式。</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["生成", "文本", "图像"]" data-no="18">
+<div class="qhead"><span class="qn">18</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">生成式人工智能的功能？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>生成类似训练集的文本或图像</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>生成式模型学习训练数据的分布，从而生成与训练集相似但并非简单复制的文本、图像等内容。</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["不失真", "数学公式"]" data-no="19">
+<div class="qhead"><span class="qn">19</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">矢量图特点？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>放大后不失真，记录的是数学公式</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>矢量图用数学公式记录点、线、曲线等几何对象，放大时重新计算渲染，因此不会失真，且文件通常较小。</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["距离", "平方和", "簇心"]" data-no="20">
+<div class="qhead"><span class="qn">20</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">Kmeans 算法目标是最小化？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>数据点与簇心的距离的平方和</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>K-means 以簇内平方误差为目标，迭代地把样本分配给最近质心、再更新质心，直到目标函数不再明显下降。</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["图灵机"]" data-no="21">
+<div class="qhead"><span class="qn">21</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">一切可计算的问题都可由什么计算？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>图灵机</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>答案要点：图灵机</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["确切", "二义性"]" data-no="22">
+<div class="qhead"><span class="qn">22</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">表现算法确定性特征的是？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>算法中每一步的含义必须是确切的，不可出现任何二义性</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>算法的确定性要求每一步的含义唯一明确，同样输入必得同样结果，不能产生二义性。</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["模糊推理"]" data-no="23">
+<div class="qhead"><span class="qn">23</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">用 IF...THEN 规则处理词语模糊边界、把推理规则转成变量间模糊关系的推理是？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>模糊推理</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>答案要点：模糊推理</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["一阶谓词", "谓词"]" data-no="24">
+<div class="qhead"><span class="qn">24</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">最常用的知识描述方法？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>一阶谓词</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>答案要点：一阶谓词</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["上下文"]" data-no="25">
+<div class="qhead"><span class="qn">25</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">大模型无需训练、通过提示示例类比完成的涌现能力是？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>上下文学习</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>答案要点：上下文学习</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["直觉"]" data-no="26">
+<div class="qhead"><span class="qn">26</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">非典型科学思维？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>直觉思维</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>直觉思维不经过严格的逻辑推演而直接把握对象，与理论思维、实验思维并列，属于非典型科学思维。</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["量化"]" data-no="27">
+<div class="qhead"><span class="qn">27</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">模电转换中把电压转化为数字的过程称为？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>量化</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>题源（2025 回忆版）答案为「量化」，本卷按回忆版保留。严格说模拟信号转数字信号要经历采样→量化→编码三步，完整过程叫 A/D（模数）转换，「量化」专指把连续幅值映射到有限离散等级这一步，考试请以课堂口径为准。</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["生成器", "判别器"]" data-no="28">
+<div class="qhead"><span class="qn">28</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">生成式对抗网络由什么组成？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>生成器，判别器</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>答案要点：生成器，判别器</div></div></div>
+</article>
+<article class="q" data-type="fill" data-terms="["类别", "投票", "平均"]" data-no="29">
+<div class="qhead"><span class="qn">29</span><span class="qmeta">填空<span class="qstat"></span></span></div>
+<div class="qstem">KNN 的输出结果是？</div>
+<div class="write"><input class="fillin" type="text" placeholder="输入你的答案，回车判分" autocomplete="off"><button type="button" class="subbtn">判分</button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>分类任务输出最近邻中票数最多的类别；回归任务输出邻居值的平均</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>答案要点：分类任务输出最近邻中票数最多的类别；回归任务输出邻居值的平均</div></div></div>
+</article>
+</section>
+<section class="chap" id="c2"><h2>二、判断题 <span class="cnt">7 题</span></h2>
+<article class="q" data-type="judge" data-no="30">
+<div class="qhead"><span class="qn">30</span><span class="qmeta">判断<span class="qstat"></span></span></div>
+<div class="qstem">AlphaGo 是典型机器博弈吗？</div>
+<div class="opts"><button type="button" class="opt" data-k="对" data-correct="1"><span class="ol">对</span></button><button type="button" class="opt" data-k="错" data-correct=""><span class="ol">错</span></button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>对</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>答案要点：对</div></div></div>
+</article>
+<article class="q" data-type="judge" data-no="31">
+<div class="qhead"><span class="qn">31</span><span class="qmeta">判断<span class="qstat"></span></span></div>
+<div class="qstem">无损压缩的文件解压后无损？</div>
+<div class="opts"><button type="button" class="opt" data-k="对" data-correct="1"><span class="ol">对</span></button><button type="button" class="opt" data-k="错" data-correct=""><span class="ol">错</span></button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>对</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>无损压缩改变数据的表示形式，但解压后可精确还原原始信息，不会丢失内容。</div></div></div>
+</article>
+<article class="q" data-type="judge" data-no="32">
+<div class="qhead"><span class="qn">32</span><span class="qmeta">判断<span class="qstat"></span></span></div>
+<div class="qstem">CNN 池化作用是缩小尺寸、保留特征？</div>
+<div class="opts"><button type="button" class="opt" data-k="对" data-correct="1"><span class="ol">对</span></button><button type="button" class="opt" data-k="错" data-correct=""><span class="ol">错</span></button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>对</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>池化层对局部区域做下采样（如最大池化），在缩小特征图尺寸的同时保留主要特征，并带来一定的平移不变性。</div></div></div>
+</article>
+<article class="q" data-type="judge" data-no="33">
+<div class="qhead"><span class="qn">33</span><span class="qmeta">判断<span class="qstat"></span></span></div>
+<div class="qstem">数据存在存储器中，程序存在控制器中？</div>
+<div class="opts"><button type="button" class="opt" data-k="对" data-correct=""><span class="ol">对</span></button><button type="button" class="opt" data-k="错" data-correct="1"><span class="ol">错</span></button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>错</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>程序和数据一样存放在存储器中，控制器只负责取指、译码与发出控制信号；『程序存在控制器中』的说法错误。</div></div></div>
+</article>
+<article class="q" data-type="judge" data-no="34">
+<div class="qhead"><span class="qn">34</span><span class="qmeta">判断<span class="qstat"></span></span></div>
+<div class="qstem">强化学习不是监督学习？</div>
+<div class="opts"><button type="button" class="opt" data-k="对" data-correct="1"><span class="ol">对</span></button><button type="button" class="opt" data-k="错" data-correct=""><span class="ol">错</span></button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>对</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>强化学习依据环境奖励信号学习，无需人工标注的输入—输出对，因此不属于监督学习。</div></div></div>
+</article>
+<article class="q" data-type="judge" data-no="35">
+<div class="qhead"><span class="qn">35</span><span class="qmeta">判断<span class="qstat"></span></span></div>
+<div class="qstem">程序从执行状态可直接转为阻塞状态？</div>
+<div class="opts"><button type="button" class="opt" data-k="对" data-correct="1"><span class="ol">对</span></button><button type="button" class="opt" data-k="错" data-correct=""><span class="ol">错</span></button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>对</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>进程在运行态因等待某事件（如 I/O）可主动转入阻塞态；阻塞态不能直接转回运行态，须先进入就绪态。</div></div></div>
+</article>
+<article class="q" data-type="judge" data-no="36">
+<div class="qhead"><span class="qn">36</span><span class="qmeta">判断<span class="qstat"></span></span></div>
+<div class="qstem">遗传算法中交叉计算作用是增加多样性？</div>
+<div class="opts"><button type="button" class="opt" data-k="对" data-correct="1"><span class="ol">对</span></button><button type="button" class="opt" data-k="错" data-correct=""><span class="ol">错</span></button></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>对</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>遗传算法中交叉操作组合父代染色体片段生成新个体，主要作用是产生新解、维持种群多样性。</div></div></div>
+</article>
+</section>
+<section class="chap" id="c3"><h2>三、主观题（写思路后自评） <span class="cnt">10 题</span></h2>
+<article class="q" data-type="self" data-terms="["原码", "补码"]" data-no="37">
+<div class="qhead"><span class="qn">37</span><span class="qmeta">简答/计算<span class="qstat"></span></span></div>
+<div class="qstem">-100 的原码、补码？</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>11100100，10011100</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>-100 的原码把符号位设为 1、数值位保留 100 的二进制，得 11100100；补码在原码基础上除符号位取反加一，得 10011100。</div></div></div>
+</article>
+<article class="q" data-type="self" data-terms="["DA"]" data-no="38">
+<div class="qhead"><span class="qn">38</span><span class="qmeta">简答/计算<span class="qstat"></span></span></div>
+<div class="qstem">11011010 转十六进制？</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>DA</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>答案要点：DA</div></div></div>
+</article>
+<article class="q" data-type="self" data-terms="["62"]" data-no="39">
+<div class="qhead"><span class="qn">39</span><span class="qmeta">简答/计算<span class="qstat"></span></span></div>
+<div class="qstem">(76)₈ 转十进制？</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>62</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>答案要点：62</div></div></div>
+</article>
+<article class="q" data-type="self" data-terms="["1100", "01"]" data-no="40">
+<div class="qhead"><span class="qn">40</span><span class="qmeta">简答/计算<span class="qstat"></span></span></div>
+<div class="qstem">12.25 转二进制？</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>1100.01</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>整数部分 12 = 1100₂；小数部分 0.25×2 = 0.5 取整 0，0.5×2 = 1.0 取整 1，得 0.01₂，合并为 1100.01₂。</div></div></div>
+</article>
+<article class="q" data-type="self" data-terms="["-2"]" data-no="41">
+<div class="qhead"><span class="qn">41</span><span class="qmeta">简答/计算<span class="qstat"></span></span></div>
+<div class="qstem">补码 11111110 的真值？</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>-2</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>补码 11111110 的最高位为 1，是真值为负；按位取反加一得 00000010，故原数为 -2。</div></div></div>
+</article>
+<article class="q" data-type="self" data-terms="["32", "98"]" data-no="42">
+<div class="qhead"><span class="qn">42</span><span class="qmeta">简答/计算<span class="qstat"></span></span></div>
+<div class="qstem">图像 100×100，32 个 3×3 卷积核，S=1、P=0：通道数？卷积后尺寸？</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>32；98×98</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>答案要点：32；98×98</div></div></div>
+</article>
+<article class="q" data-type="self" data-terms="["ReLU", "Softmax"]" data-no="43">
+<div class="qhead"><span class="qn">43</span><span class="qmeta">简答/计算<span class="qstat"></span></span></div>
+<div class="qstem">最常用的激活函数？使概率和为一的激活函数？</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>ReLU；Softmax</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>答案要点：ReLU；Softmax</div></div></div>
+</article>
+<article class="q" data-type="self" data-terms="["49"]" data-no="44">
+<div class="qhead"><span class="qn">44</span><span class="qmeta">简答/计算<span class="qstat"></span></span></div>
+<div class="qstem">池化层 2×2、S=2，输出尺寸？</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>49×49</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>答案要点：49×49</div></div></div>
+</article>
+<article class="q" data-type="self" data-terms="["36"]" data-no="45">
+<div class="qhead"><span class="qn">45</span><span class="qmeta">简答/计算<span class="qstat"></span></span></div>
+<div class="qstem">最后全连接层的神经元节点数？</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>36（10 个数字 + 26 个字母）</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>答案要点：36（10 个数字 + 26 个字母）</div></div></div>
+</article>
+<article class="q" data-type="self" data-terms="["精确率", "召回率", "F1"]" data-no="46">
+<div class="qhead"><span class="qn">46</span><span class="qmeta">简答/计算<span class="qstat"></span></span></div>
+<div class="qstem">除准确率外，评判二分类的标准？</div>
+<div class="write"><textarea class="draft" placeholder="先写下你的思路，再对照参考答案自评"></textarea><div class="selfrow"><button type="button" data-self="1">✓ 我答对了</button><button type="button" data-self="0">✗ 我答错了</button></div></div>
+<div class="ans"><div class="ans-row"><span class="tag">答案</span><div>精确率，召回率，F1 分数</div></div>
+<div class="ans-row"><span class="tag">解析</span><div>答案要点：精确率，召回率，F1 分数</div></div></div>
+</article>
+</section>
+<div class="foot">题目与答案取自《人工智能与计算科学 2025 真题回忆版》（作者：王思宇），个别题干与答案含回忆不确定处，已按原文保留并在解析说明。部分题在本站题库有更完整的原题版本（如卷积大题）。可离线打开，Ctrl+P 可打印（打印时展开全部答案）。</div>
+</div>
+<script>
+(function(){
+var KEY="ai-exam-2025-v1",store={},all=false;
+try{store=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){store={};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+function norm(s){return String(s==null?"":s).toLowerCase()
+  .replace(/[\s\u3000]/g,"")
+  .replace(/[，,。．\.、；;：:！!？?（）()\[\]【】 "'“”‘’_—\-×*→]/g,"");}
+function fillOK(user,terms){
+  var u=norm(user); if(!u) return false;
+  for(var i=0;i<terms.length;i++){var t=norm(terms[i]);if(t&&u.indexOf(t)>=0)return true;}
+  return false;
+}
+function terms(q){try{return JSON.parse(q.getAttribute("data-terms")||"[]");}catch(e){return [];}}
+function render(){
+  var qs=[].slice.call(document.querySelectorAll(".q")),done=0,ok=0;
+  qs.forEach(function(q){
+    var id=q.getAttribute("data-no"),rec=store[id]||{},t=q.getAttribute("data-type");
+    var st=q.querySelector(".qstat");
+    if(st){
+      if(rec.done){st.className="qstat "+(rec.ok?"ok":"no");st.textContent=rec.ok?"✓ 已答对":"✗ 已答错";done++;if(rec.ok)ok++;}
+      else{st.className="qstat";st.textContent="";}
+    }
+    var fi=q.querySelector(".fillin");if(fi)fi.value=rec.text||"";
+    var ta=q.querySelector(".draft");if(ta)ta.value=rec.text||"";
+    [].slice.call(q.querySelectorAll(".opt")).forEach(function(o){
+      var k=o.getAttribute("data-k"),mk=o.querySelector(".mk");
+      o.classList.remove("sel","right","wrong","locked");if(mk)mk.parentNode.removeChild(mk);
+      if(rec.picked===k)o.classList.add("sel");
+      if(rec.done){
+        o.classList.add("locked");
+        if(o.getAttribute("data-correct")==="1"){o.classList.add("right");o.insertAdjacentHTML("beforeend",'<span class="mk">✓</span>');}
+        else if(rec.picked===k){o.classList.add("wrong");o.insertAdjacentHTML("beforeend",'<span class="mk">✗</span>');}
+      }
+    });
+    q.classList.toggle("show",!!rec.done);
+  });
+  var pg=document.getElementById("progress");
+  if(pg)pg.textContent="已答 "+done+"/"+qs.length+(done?" · 正确 "+ok:"");
+}
+function set(id,rec){store[id]=rec;save();render();}
+document.addEventListener("click",function(e){
+  var t=e.target,opt=t.closest(".opt");
+  if(opt){var q=opt.closest(".q"),id=q.getAttribute("data-no"),rec=store[id]||{};
+    if(rec.done)return;var k=opt.getAttribute("data-k");
+    rec.picked=k;rec.done=true;rec.ok=opt.getAttribute("data-correct")==="1";set(id,rec);return;}
+  var sb=t.closest(".subbtn");
+  if(sb){var q=sb.closest(".q"),id=q.getAttribute("data-no"),rec=store[id]||{},fi=q.querySelector(".fillin");
+    if(rec.done)return;var v=fi?fi.value.trim():"";if(!v){fi.focus();return;}
+    rec.text=v;rec.ok=fillOK(v,terms(q));rec.done=true;set(id,rec);return;}
+  var sf=t.closest("[data-self]");
+  if(sf){var q=sf.closest(".q"),id=q.getAttribute("data-no"),rec=store[id]||{},ta=q.querySelector(".draft");
+    if(rec.done)return;rec.text=ta?ta.value:"";rec.done=true;rec.ok=sf.getAttribute("data-self")==="1";set(id,rec);return;}
+  if(t.closest("#toggle")){var qs=[].slice.call(document.querySelectorAll(".q"));
+    all=!all;qs.forEach(function(q){q.classList.toggle("show",all);});
+    document.getElementById("toggle").textContent=all?"收起全部答案":"展开全部答案";return;}
+  if(t.closest("#reset")){if(!window.confirm("确定清空全部作答记录？"))return;store={};save();render();return;}
+  var stem=t.closest(".qstem");if(stem){var q=stem.closest(".q");if(q)q.classList.toggle("peek");return;}
+  var ans=t.closest(".ans");if(ans){var q=ans.closest(".q");if(q)q.classList.toggle("peek");return;}
+});
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Enter"||!e.target.classList||!e.target.classList.contains("fillin"))return;
+  var fi=e.target,q=fi.closest(".q"),id=q.getAttribute("data-no"),rec=store[id]||{};
+  if(rec.done)return;var v=fi.value.trim();if(!v)return;
+  rec.text=v;rec.ok=fillOK(v,terms(q));rec.done=true;set(id,rec);
+});
+render();
+})();
+</script></body></html>
