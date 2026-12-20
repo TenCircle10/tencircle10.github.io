@@ -1045,6 +1045,13 @@ tocbot.init({
 > 菜单 JS；外层用 `<div class="main">` 包住原有 `<main class="quiz-page">`
 > （**不要**再套一层 `<main>`，原页自带一对）；侧栏主题按钮用 `data-theme-toggle`
 > 让题库页已有的绑定逻辑接管，不另写主题 JS；`data-scheme` 双写补上。
+> **2026-12-20 修复**：初版把外壳 HTML/CSS 插进了一个未闭合的 HTML 注释里
+> （第 74 行 `<!--` 一直到第 413 行才 `-->`），导致侧栏与绿色变量整体被注释吞掉、
+> 页面仍显示旧蓝色样式，且公告脚本被截断、页面底部露出 `... DOMContentLoaded 会兜住。 -->`。
+> 修复后按 `<head>`（CSS links → 外壳 `<style>`）→ `<body>`（侧栏 → `.main` →
+> 公告 → `<main class="quiz-page">` → `</main>` → 关闭 div → 脚本）顺序重排，
+> 并把侧栏头像改为绝对路径 `/assets/img/szy.jpg`（二级路径下相对路径会 404）。
+> 改这类外壳时务必检查注释配对与标签闭合，不要凭视觉片段插入。
 > 顶部 `engine-notice` 公告位可关闭、状态存 `localStorage`，当前文案为「题库更新」——
 > 改文案只改这一处，键名 `quizEngineNoticeDismissed_v2` 决定旧公告是否重现（本次从 v1 升到 v2，让已关过旧公告的人也能看到）。
 
