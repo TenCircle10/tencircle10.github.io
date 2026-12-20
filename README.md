@@ -18,4 +18,4 @@ GitHub：<https://github.com/TenCircle10>
 
 ## 致谢
 
-站点版式参考了 [minimal-light](https://github.com/yaoyao-liu/minimal-light)、[pages-themes/minimal](https://github.com/pages-themes/minimal)、[orderedlist/minimal](https://github.com/orderedlist/minimal) 和 [al-folio](https://github.com/alshedivat/al-folio)。
+站点最初基于 [minimal-light](https://github.com/yaoyao-liu/minimal-light) 主题，现已改用 Hugo 重写，版式与实现均为自行维护。
