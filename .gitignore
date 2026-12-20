@@ -47,3 +47,20 @@ tools/decrypt_stats.js
 
 # WorkBuddy 的项目工作记录与配置：本地数据，不入库
 .workbuddy/
+
+# 本地维护工具、历史脚本与上游主题残留：只留在本地，不进公开仓库。
+# Hugo 构建与 GitHub Actions 只依赖 hugo.toml / content / layouts / static /
+# tools/daily_report.py / tools/encrypt_stats.js，以下文件均非运行时必需。
+AI题库怪题清单.docx
+README_de.md
+README_zh_Hans.md
+README_zh_Hant.md
+callout-for-web.md
+quiz_validate.py
+source_audit.py
+sync_notes.py
+tools/hugo_check.py
+_templates/
+html_source_file/
+stats/index.md
+stats/view.md

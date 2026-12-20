@@ -9,12 +9,21 @@
 > **文档分工**：`README.md` 只写给访客看（站点是什么、有什么、怎么访问、许可证）；
 > 技术内容一律放这里，不要写进 README。
 >
+> **2026-12-20 仓库瘦身**：本地维护工具、历史脚本与上游主题残留已从 git 跟踪移除并加入
+> `.gitignore`（本地文件仍保留）：`AI题库怪题清单.docx`、三份上游 `README_*.md`、
+> `callout-for-web.md`、`quiz_validate.py`、`source_audit.py`、`sync_notes.py`、
+> `tools/hugo_check.py`、`_templates/`、`html_source_file/`、`stats/index.md`、`stats/view.md`。
+> 构建与 Actions 只依赖 `hugo.toml` / `content/` / `layouts/` / `static/` /
+> `tools/daily_report.py` / `tools/encrypt_stats.js`；下方涉及上述本地工具的路径按「本机留存」理解。
+>
 > **2026-12-19 人工智能课程归档**：课程已结课，本站 AI 相关内容全部移除——题库数据
 > `assets/review/questions.js`（1432 题）、`/artificial-intelligence-review/`、
 > `/ai-sprint/`、`/ai-exam-2025/`、`content/review/`、AI 图片目录与生成脚本 `build_review.py`
 > 均已删除；首页工具区改为指向独立归档库 `https://github.com/TenCircle10/AICS-BIT` 的链接。
-> 归档库在 `C:/Users/35032/WorkBuddy/workbuddy1/AI-Course-Archive/`，
-> 内含课程资料与 `题库/index.html`（1432 题单文件离线可作答版）。下方 4.11、4.11.2、4.11.4、
+> 归档库以 GitHub `TenCircle10/AICS-BIT` 为准，内含课程资料与
+> `题库/index.html`（1432 题单文件离线可作答版）；本地工作副本在
+> `D:/tmp/AI-Course-Archive-backup/`（原 `C:/Users/35032/WorkBuddy/workbuddy1/AI-Course-Archive/`
+> 已于 2026-12-20 经回收站清理）。下方 4.11、4.11.2、4.11.4、
 > 4.12 的 AI 章节为**历史档案**，记录当时的实现方式，相关文件已不在本仓库，勿按此处路径找文件。
 > 机械题库与机械课件（含 `assets/review/mechanical/`、`assets/review/review.css`）保留不动。
 

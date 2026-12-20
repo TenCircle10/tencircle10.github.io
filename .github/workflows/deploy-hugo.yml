@@ -9,7 +9,6 @@ on:
     paths-ignore:
       - 'README*.md'
       - 'TECH_GUIDE.md'
-      - 'AI题库怪题清单.docx'
       - 'LICENSE'
   workflow_dispatch:
 
