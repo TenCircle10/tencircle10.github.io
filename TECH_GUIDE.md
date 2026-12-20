@@ -1055,11 +1055,18 @@ tocbot.init({
 > 顶部 `engine-notice` 公告位可关闭、状态存 `localStorage`，当前文案为「题库更新」——
 > 改文案只改这一处，键名 `quizEngineNoticeDismissed_v2` 决定旧公告是否重现（本次从 v1 升到 v2，让已关过旧公告的人也能看到）。
 
-> **2026-12-20 题库配色统一（szy 定规矩）**：题库刷题页与题目反馈页 `/feedback/`
-> 统一走绿（默认）/ 蓝可选配色，共享 `localStorage` 键 `quizPalette`，任一页切换同步生效，
-> 首屏由 `<head>` 内联脚本先设 `html[data-palette]` 防闪色。配色 CSS 只放一份在
-> `assets/quiz/quiz.css` 末尾（两页 `?v=20261220a`），不再在刷题页内联重复；
-> 两页侧栏均有 `[data-palette-toggle]` 按钮与同一段切换脚本。
+> **2026-12-20 撤销主页外壳 + 配色统一（szy 定规矩）**：上面 12-19 把主页侧栏
+> 整套复制到题库页的做法是错的（题库不是博客页，且侧栏里的 `.theme-toggle`
+> 与 `notes.css` 冲突，被撑成浮在顶部的横幅按钮）。现已从刷题页与 `/feedback/`
+> 删除主页侧栏、菜单、每日一言与今日访客，恢复为独立题库界面：正文由
+> `quiz.css` 的 `.quiz-page` 居中到 860px（与新站正文同宽），反馈页
+> `#feedback-app` 同宽居中。配色按钮做成与明暗同款的 30px 圆形小按钮
+> （`.theme-toggle.theme-toggle--mini` + `data-palette-toggle` + Lucide `palette` 线性图标），
+> 刷题页放在题库首页设置行与刷题工具栏各一个，反馈页放在页头「← 返回题库」旁；
+> **绝不用横幅**。两页共享 `localStorage.quizPalette`，首屏由 `<head>` 内联脚本先设
+> `html[data-palette]` 防闪色；配色 CSS 只放一份在 `assets/quiz/quiz.css` 末尾
+> （两页 `?v=20261220a`），业务默认色板也已从旧蓝 `#0b63c5` 对齐到新站绿
+> `#2f855a` / 暗色 `#68d391`，公告跟随 `--accent` / `--soft`。
 > **红线：题库改动绝对不允许影响博客**（除非明确要求或先询问）；博客与机械课件页
 > 都不引 `quiz.css`、也不设 `data-palette`，机械课件 11 个子页与博客笔记共用
 > `layouts/_default/single.html`，因此不在题库配色范围内。
