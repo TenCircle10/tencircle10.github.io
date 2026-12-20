@@ -70,56 +70,34 @@
 </script>
 
 
-
   <!-- 首屏「首次加载慢」提示只在第一次打开时说一句，之后就闭嘴。
        键名 = #quiz-app 的 data-quiz-storage + "SlowLoadSeen"（改前缀要一起改），
-       这里在 <body>
-  <button class="menu-toggle" id="menuToggle" aria-label="打开菜单">☰</button>
-  <div class="backdrop" id="backdrop"></div>
-  <div class="layout">
-<aside class="sidebar" id="sidebar">
-      <div class="avatar-wrap">
-        <img src="./assets/img/szy.jpg" alt="头像" id="avatarStats">
-        <span class="avatar-emoji">😊</span>
-      </div>
-      <h1 class="site-name">TenCircle10 的主页</h1>
-      <p class="site-desc"><span class="desc-line">「在互联网的洪流中</span><span class="desc-line">有我一叶扁舟」</span></p>
+       解析前先给 <html> 打标记，靠 CSS 藏掉提示，不会先闪一下。 -->
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("quizSlowLoadSeen") === "1") {
+          document.documentElement.setAttribute("data-quiz-slow-seen", "1");
+        }
+      } catch (err) { /* 隐私模式读不到，就照常提示一次 */ }
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="机械工程题库在线刷题：1005 道选择、判断、数值、匹配、填空题，支持自定义组卷、错题重刷与关键词搜索。">
+  <link rel="icon" media="(prefers-color-scheme:dark)" href="/assets/img/favicon-dark.png" type="image/png" />
+  <link rel="icon" media="(prefers-color-scheme:light)" href="/assets/img/favicon.png" type="image/png" />
+  <script src="/assets/js/favicon-switcher.js" type="application/javascript"></script>
 
-      <nav class="nav">
-        <a href="/">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>首页</a>
-        <a href="/#notes">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>归档</a>
-        <a href="/#categories">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>分类</a>
-        <a href="/#essays">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>标签</a>
-        <a href="/#about">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>关于</a>
-        <a href="/#tools" class="active">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg>工具</a>
-        <a href="/stats/">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>统计</a>
-      </nav>
-
-      <div class="side-foot">
-        <div class="quote" id="quote">所有的伟大，都源于一个勇敢的开始。</div>
-        <div class="social">
-          <a href="https://github.com/TenCircle10" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.5 9.5 0 0 1 12 6.8c.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
-          </a>
-          <a href="https://space.bilibili.com/1167332342" target="_blank" rel="noopener" title="哔哩哔哩" aria-label="哔哩哔哩">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76.996-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z"/></svg>
-          </a>
-          <a href="https://www.zhihu.com/people/63-48-52-78-8" target="_blank" rel="noopener" title="知乎" aria-label="知乎">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.721 0C2.251 0 0 2.25 0 5.719V18.28C0 21.751 2.252 24 5.721 24h12.56C21.751 24 24 21.75 24 18.281V5.72C24 2.249 21.75 0 18.281 0zm1.964 4.078c-.271.73-.5 1.434-.68 2.11h4.587c.545-.006.445 1.168.445 1.171H9.384a58.104 58.104 0 01-.112 3.797h2.712c.388.023.393 1.251.393 1.266H9.183a9.223 9.223 0 01-.408 2.102l.757-.604c.452.456 1.512 1.712 1.906 2.177.473.681.063 2.081.063 2.081l-2.794-3.382c-.653 2.518-1.845 3.607-1.845 3.607-.523.468-1.58.82-2.64.516 2.218-1.73 3.44-3.917 3.667-6.497H4.491c0-.015.197-1.243.806-1.266h2.71c.024-.32.086-3.254.086-3.797H6.598c-.136.406-.158.447-.268.753-.594 1.095-1.603 1.122-1.907 1.155.906-1.821 1.416-3.6 1.591-4.064.425-1.124 1.671-1.125 1.671-1.125zM13.078 6h6.377v11.33h-2.573l-2.184 1.373-.401-1.373h-1.219zm1.313 1.219v8.86h.623l.263.937 1.455-.938h1.456v-8.86z"/></svg>
-          </a>
-        </div>
-        <button class="theme-toggle" type="button" data-theme-toggle>◐ 切换明暗主题</button>
-        <div class="mail-line" id="homeMail" title="点击发邮件 · 可复制地址"></div>
-      </div>
-    </aside>
-    <div class="main">
+  
+  <link rel="stylesheet" href="/assets/css/font.css">
+  
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <!-- publications.css 不是"论文页样式"，主题那套暗色覆盖（html[data-theme="dark"]
+       body / h1~h6 / a）、Giscus iframe 底色与 --ease-out 都在里面。
+       少引它，点明暗开关只会换图标、页面底色不动 —— 三页必须都引。 -->
+  <link rel="stylesheet" href="/assets/css/publications.css?v=1797482596">
+  <link rel="stylesheet" href="/assets/css/notes.css?v=1797482596">
+  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261217b">
 
 <style>
 :root {
@@ -392,6 +370,55 @@ html[data-scheme="dark"] .quiz-app {
   --q-bg: var(--card); --q-soft: var(--soft); --q-accent: var(--accent);
   --q-accent-soft: rgba(104,211,145,.14);
 }
+</head>
+<body>
+
+  <button class="menu-toggle" id="menuToggle" aria-label="打开菜单">☰</button>
+  <div class="backdrop" id="backdrop"></div>
+  <div class="layout">
+<aside class="sidebar" id="sidebar">
+      <div class="avatar-wrap">
+        <img src="/assets/img/szy.jpg" alt="头像" id="avatarStats">
+        <span class="avatar-emoji">😊</span>
+      </div>
+      <h1 class="site-name">TenCircle10 的主页</h1>
+      <p class="site-desc"><span class="desc-line">「在互联网的洪流中</span><span class="desc-line">有我一叶扁舟」</span></p>
+
+      <nav class="nav">
+        <a href="/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>首页</a>
+        <a href="/#notes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>归档</a>
+        <a href="/#categories">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>分类</a>
+        <a href="/#essays">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>标签</a>
+        <a href="/#about">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>关于</a>
+        <a href="/#tools" class="active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg>工具</a>
+        <a href="/stats/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>统计</a>
+      </nav>
+
+      <div class="side-foot">
+        <div class="quote" id="quote">所有的伟大，都源于一个勇敢的开始。</div>
+        <div class="social">
+          <a href="https://github.com/TenCircle10" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.5 9.5 0 0 1 12 6.8c.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+          </a>
+          <a href="https://space.bilibili.com/1167332342" target="_blank" rel="noopener" title="哔哩哔哩" aria-label="哔哩哔哩">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76.996-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z"/></svg>
+          </a>
+          <a href="https://www.zhihu.com/people/63-48-52-78-8" target="_blank" rel="noopener" title="知乎" aria-label="知乎">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.721 0C2.251 0 0 2.25 0 5.719V18.28C0 21.751 2.252 24 5.721 24h12.56C21.751 24 24 21.75 24 18.281V5.72C24 2.249 21.75 0 18.281 0zm1.964 4.078c-.271.73-.5 1.434-.68 2.11h4.587c.545-.006.445 1.168.445 1.171H9.384a58.104 58.104 0 01-.112 3.797h2.712c.388.023.393 1.251.393 1.266H9.183a9.223 9.223 0 01-.408 2.102l.757-.604c.452.456 1.512 1.712 1.906 2.177.473.681.063 2.081.063 2.081l-2.794-3.382c-.653 2.518-1.845 3.607-1.845 3.607-.523.468-1.58.82-2.64.516 2.218-1.73 3.44-3.917 3.667-6.497H4.491c0-.015.197-1.243.806-1.266h2.71c.024-.32.086-3.254.086-3.797H6.598c-.136.406-.158.447-.268.753-.594 1.095-1.603 1.122-1.907 1.155.906-1.821 1.416-3.6 1.591-4.064.425-1.124 1.671-1.125 1.671-1.125zM13.078 6h6.377v11.33h-2.573l-2.184 1.373-.401-1.373h-1.219zm1.313 1.219v8.86h.623l.263.937 1.455-.938h1.456v-8.86z"/></svg>
+          </a>
+        </div>
+        <button class="theme-toggle" type="button" data-theme-toggle>◐ 切换明暗主题</button>
+        <div class="mail-line" id="homeMail" title="点击发邮件 · 可复制地址"></div>
+      </div>
+    </aside>
+    <div class="main">
 </style>
 <div class="engine-notice" id="engineNotice" role="status">
   <span class="engine-notice-tag">题库更新</span>
@@ -410,39 +437,7 @@ html[data-scheme="dark"] .quiz-app {
   };
 })();
 </script>
- 解析前先给 <html> 打标记，靠 CSS 藏掉提示，不会先闪一下。 -->
-  <script>
-    (function () {
-      try {
-        if (localStorage.getItem("quizSlowLoadSeen") === "1") {
-          document.documentElement.setAttribute("data-quiz-slow-seen", "1");
-        }
-      } catch (err) { /* 隐私模式读不到，就照常提示一次 */ }
-    })();
-  </script>
 
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="机械工程题库在线刷题：1005 道选择、判断、数值、匹配、填空题，支持自定义组卷、错题重刷与关键词搜索。">
-  <link rel="icon" media="(prefers-color-scheme:dark)" href="/assets/img/favicon-dark.png" type="image/png" />
-  <link rel="icon" media="(prefers-color-scheme:light)" href="/assets/img/favicon.png" type="image/png" />
-  <script src="/assets/js/favicon-switcher.js" type="application/javascript"></script>
-
-  
-  <link rel="stylesheet" href="/assets/css/font.css">
-  
-  <link rel="stylesheet" href="/assets/css/style.css">
-  <!-- publications.css 不是"论文页样式"，主题那套暗色覆盖（html[data-theme="dark"]
-       body / h1~h6 / a）、Giscus iframe 底色与 --ease-out 都在里面。
-       少引它，点明暗开关只会换图标、页面底色不动 —— 三页必须都引。 -->
-  <link rel="stylesheet" href="/assets/css/publications.css?v=1797482596">
-  <link rel="stylesheet" href="/assets/css/notes.css?v=1797482596">
-  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261217b">
-</head>
-<body>
-
-<!-- 题库页是独立文档：不走 _layouts/note.html，因此没有加载遮罩 / 目录 /
-     MathJax / Mermaid / 正文淡入那一套，首屏只等 quiz.css + 数据。
-     notes.css 只当公共组件表用（.theme-toggle、.giscus-*、--ease-out）。 -->
 <main class="quiz-page">
 <div id="quiz-app" class="quiz-app"
      data-quiz-data="QUIZ_DATA"
@@ -883,15 +878,14 @@ html[data-scheme="dark"] .quiz-app {
 
 </main>
 
-<script src="/assets/quiz/questions.js"></script>
-<script src="/assets/quiz/app.js?v=12"></script>
-<!-- 主题切换事件绑定：多入口（首页设置行 / 工具栏），脚本必须照常加载 -->
-<!-- 主题切换的绑定逻辑：给页面上所有 [data-theme-toggle] 按钮挂事件。
-     单独抽成一个 include，是因为应用页（front matter 写 nav: false）不渲染
-     右上角圆钮，但页面正文里还放着别的入口，脚本必须照常加载。
-     放在 
   </div><!-- /main -->
   </div><!-- /layout -->
+
+<script src="/assets/quiz/questions.js"></script>
+<script src="/assets/quiz/app.js?v=12"></script>
+<!-- 主题切换事件绑定：多入口（首页设置行 / 工具栏），脚本必须照常加载；
+     给页面上所有 [data-theme-toggle] 按钮挂事件。放在 </body> 前引入；
+     若提前引入，DOMContentLoaded 会兜住。 -->
 <script>
 (function(){
   var toggle = document.getElementById("menuToggle");
@@ -908,7 +902,7 @@ html[data-scheme="dark"] .quiz-app {
   });
 })();
 </script>
-</body> 前引入；若提前引入，DOMContentLoaded 会兜住。 -->
+
 <script>
   (function () {
     function init() {
