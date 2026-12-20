@@ -1055,6 +1055,15 @@ tocbot.init({
 > 顶部 `engine-notice` 公告位可关闭、状态存 `localStorage`，当前文案为「题库更新」——
 > 改文案只改这一处，键名 `quizEngineNoticeDismissed_v2` 决定旧公告是否重现（本次从 v1 升到 v2，让已关过旧公告的人也能看到）。
 
+> **2026-12-20 题库配色统一（szy 定规矩）**：题库刷题页与题目反馈页 `/feedback/`
+> 统一走绿（默认）/ 蓝可选配色，共享 `localStorage` 键 `quizPalette`，任一页切换同步生效，
+> 首屏由 `<head>` 内联脚本先设 `html[data-palette]` 防闪色。配色 CSS 只放一份在
+> `assets/quiz/quiz.css` 末尾（两页 `?v=20261220a`），不再在刷题页内联重复；
+> 两页侧栏均有 `[data-palette-toggle]` 按钮与同一段切换脚本。
+> **红线：题库改动绝对不允许影响博客**（除非明确要求或先询问）；博客与机械课件页
+> 都不引 `quiz.css`、也不设 `data-palette`，机械课件 11 个子页与博客笔记共用
+> `layouts/_default/single.html`，因此不在题库配色范围内。
+
 > **2026-12-19 特性补齐**：与离线题库（归档库 `AI-Course-Archive/题库/`）口径对齐，
 > `app.js` 补两项：① `onlyUndone`「只刷未做」筛选（筛选条 `data-filter="undone"` chip，
 > 过滤 `state.records[id].a`）；② 错题连对 3 次自动移出——独立 key `WrongStreak`
