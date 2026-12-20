@@ -64,10 +64,14 @@
   (function () {
     var t = document.documentElement.getAttribute("data-theme");
     if (t === "dark" || t === "light") document.documentElement.dataset.scheme = t;
+    // 题库专属配色（绿/蓝），所有题库页共用，独立于博客，避免首屏闪色
+    var p = "green";
+    try { if (localStorage.getItem("quizPalette") === "blue") p = "blue"; } catch (e) {}
+    document.documentElement.dataset.palette = p;
   })();
 </script>
   <link rel="stylesheet" href="/assets/css/font.css">
-  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261216b">
+  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261220a">
   <style>
 
     :root {
@@ -352,6 +356,7 @@ html[data-scheme="dark"] .quiz-app { --q-ok: #68d391; --q-ok-soft: rgba(104,211,
           </a>
         </div>
         <button class="theme-toggle" id="themeToggle" type="button">◐ 切换明暗主题</button>
+        <button class="theme-toggle" type="button" data-palette-toggle>◈ 配色：绿</button>
         <div class="mail-line" id="homeMail" title="点击发邮件 · 可复制地址"></div>
       </div>
     </aside>
@@ -831,7 +836,33 @@ html[data-scheme="dark"] .quiz-app { --q-ok: #68d391; --q-ok-soft: rgba(104,211,
   })();
 </script>
 
-</body>
+<!-- 题库配色切换：刷题页与题目反馈页共用 quizPalette，不写博客的 localStorage -->
+<script>
+(function () {
+  var KEY = "quizPalette";
+  function current() { return document.documentElement.dataset.palette === "blue" ? "blue" : "green"; }
+  function sync() {
+    var p = current(), label = p === "blue" ? "蓝" : "绿", other = p === "blue" ? "绿" : "蓝";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-palette-toggle]"), function (b) {
+      b.textContent = "◈ 配色：" + label;
+      b.title = "切换为" + other + "色（当前：" + label + "色，仅题库生效）";
+      b.setAttribute("aria-label", b.title);
+    });
+  }
+  function apply(p) {
+    p = p === "blue" ? "blue" : "green";
+    document.documentElement.dataset.palette = p;
+    try { localStorage.setItem(KEY, p); } catch (e) {}
+    sync();
+  }
+  sync();
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("[data-palette-toggle]") : null;
+    if (b) { e.preventDefault(); apply(current() === "blue" ? "green" : "blue"); }
+  });
+  window.addEventListener("storage", function (e) { if (e.key === KEY) apply(e.newValue); });
+})();
+</script>
 
 </body>
 </html>
