@@ -66,6 +66,10 @@
   (function () {
     var t = document.documentElement.getAttribute("data-theme");
     if (t === "dark" || t === "light") document.documentElement.dataset.scheme = t;
+    // 题库专属配色（绿/蓝），独立于博客，避免首屏闪色
+    var p = "green";
+    try { if (localStorage.getItem("quizPalette") === "blue") p = "blue"; } catch (e) {}
+    document.documentElement.dataset.palette = p;
   })();
 </script>
 
@@ -185,6 +189,7 @@
       border-radius: 10px; transition: color .18s, border-color .18s;
     }
     .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+    .theme-toggle + .theme-toggle { margin-top: 8px; }
     .mail-line { font-size: .74rem; color: var(--muted); cursor: pointer; margin-top: 10px; word-break: break-all; }
 
     /* 主内容区 */
@@ -370,6 +375,46 @@ html[data-scheme="dark"] .quiz-app {
   --q-bg: var(--card); --q-soft: var(--soft); --q-accent: var(--accent);
   --q-accent-soft: rgba(104,211,145,.14);
 }
+
+/* 题库可选配色：绿（默认）/ 蓝。仅作用于本题库页，键名 quizPalette 与博客隔离。
+   入口在首页侧栏，切换后整页（侧栏、题卡、按钮、底栏）一起生效。 */
+:root[data-palette="blue"] {
+  --bg: #f4f7fb; --sidebar: #ffffff; --card: #ffffff;
+  --text: #1f2a38; --muted: #617084; --faint: #93a2b5;
+  --accent: #2563eb; --accent-2: #3b82f6; --soft: #eaf1fd;
+  --border: #e0e8f4; --shadow: 0 6px 24px rgba(37,99,235,.08);
+}
+html[data-scheme="dark"][data-palette="blue"],
+html[data-theme="dark"][data-palette="blue"] {
+  --bg: #11151c; --sidebar: #171c25; --card: #1a202b;
+  --text: #e2eaf5; --muted: #9aaac0; --faint: #6b7c93;
+  --accent: #60a5fa; --accent-2: #3b82f6; --soft: #18253a;
+  --border: #283344; --shadow: 0 6px 24px rgba(0,0,0,.3);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"])[data-palette="blue"] {
+    --bg: #11151c; --sidebar: #171c25; --card: #1a202b;
+    --text: #e2eaf5; --muted: #9aaac0; --faint: #6b7c93;
+    --accent: #60a5fa; --accent-2: #3b82f6; --soft: #18253a;
+    --border: #283344; --shadow: 0 6px 24px rgba(0,0,0,.3);
+  }
+}
+/* 压过 quiz.css 写死的蓝色强调色，让题卡跟随当前配色 */
+:root[data-palette] .quiz-app {
+  --q-text: var(--text); --q-muted: var(--muted); --q-border: var(--border);
+  --q-bg: var(--card); --q-soft: var(--soft); --q-accent: var(--accent);
+  --q-accent-soft: rgba(47,133,90,.10);
+}
+html[data-scheme="dark"][data-palette] .quiz-app,
+html[data-theme="dark"][data-palette] .quiz-app {
+  --q-accent-soft: rgba(104,211,145,.14);
+}
+html[data-scheme="dark"][data-palette="blue"] .quiz-app,
+html[data-theme="dark"][data-palette="blue"] .quiz-app,
+html:not([data-theme="light"])[data-palette="blue"] .quiz-app {
+  --q-accent-soft: rgba(96,165,250,.14);
+}
+</style>
 </head>
 <body>
 
@@ -415,11 +460,11 @@ html[data-scheme="dark"] .quiz-app {
           </a>
         </div>
         <button class="theme-toggle" type="button" data-theme-toggle>◐ 切换明暗主题</button>
+        <button class="theme-toggle" type="button" data-palette-toggle>◈ 配色：绿</button>
         <div class="mail-line" id="homeMail" title="点击发邮件 · 可复制地址"></div>
       </div>
     </aside>
     <div class="main">
-</style>
 <div class="engine-notice" id="engineNotice" role="status">
   <span class="engine-notice-tag">题库更新</span>
   <span>题库已与本站统一风格，并新增「只刷未做」筛选、错题连对 3 次自动移出（与离线题库口径一致）；题目、答案与既有刷题记录均保持不变。</span>
@@ -1170,6 +1215,42 @@ html[data-scheme="dark"] .quiz-app {
 })();
 </script>
 
+
+<!-- 题库配色切换（仅本题库生效，不写博客的 localStorage）+ 反馈邮箱 -->
+<script>
+(function () {
+  var KEY = "quizPalette";
+  function current() { return document.documentElement.dataset.palette === "blue" ? "blue" : "green"; }
+  function sync() {
+    var p = current(), label = p === "blue" ? "蓝" : "绿", other = p === "blue" ? "绿" : "蓝";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-palette-toggle]"), function (b) {
+      b.textContent = "◈ 配色：" + label;
+      b.title = "切换为" + other + "色（当前：" + label + "色，仅本题库生效）";
+      b.setAttribute("aria-label", b.title);
+    });
+  }
+  function apply(p) {
+    p = p === "blue" ? "blue" : "green";
+    document.documentElement.dataset.palette = p;
+    try { localStorage.setItem(KEY, p); } catch (e) {}
+    sync();
+  }
+  sync();
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("[data-palette-toggle]") : null;
+    if (b) { e.preventDefault(); apply(current() === "blue" ? "green" : "blue"); }
+  });
+  window.addEventListener("storage", function (e) { if (e.key === KEY) apply(e.newValue); });
+
+  // 反馈邮箱：源码不留明文，运行时拼接
+  var addr = "tencircle10" + "\u0040" + "qq.com";
+  var el = document.getElementById("homeMail");
+  if (el) {
+    el.textContent = addr;
+    el.onclick = function () { location.href = "mailto:" + addr; };
+  }
+})();
+</script>
 
 </body>
 </html>
