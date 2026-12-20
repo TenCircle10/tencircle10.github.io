@@ -19,7 +19,8 @@
 
 ## 许可证与致谢
 
-本站内容采用 [CC0 1.0](LICENSE) 许可证。
+本站原创内容采用 [CC BY 4.0](LICENSE) 许可证，引用或转载请署名 TenCircle10 并注明出处；
+机械工程课件与题库图片等第三方材料保留原权利人权利，不在本许可范围内。
 
 致谢：[minimal-light](https://github.com/yaoyao-liu/minimal-light) ·
 [pages-themes/minimal](https://github.com/pages-themes/minimal) ·
