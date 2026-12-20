@@ -1,28 +1,26 @@
 # TenCircle10 的个人主页
 
-*A personal academic homepage with Chinese notes on mathematical analysis.*
+网站：<https://tencircle10.github.io/>
 
-在线访问：**<https://tencircle10.github.io/>**
+这里是我的个人主页，主要放数学分析课程笔记和随笔，另有机械工程题库、课件等学习工具。笔记以中文写成，公式与推导按原笔记保留。
 
-这是 [TenCircle10](https://github.com/TenCircle10) 的个人主页与笔记库，
-主要放中文数学笔记、随笔，以及一点关于我的信息。
+## 内容
 
-## 站点内容
-
-- **主页** —— 关于我、研究兴趣、新闻、留言板
-- **笔记** —— 数学分析相关的中文笔记，包含公式推导、图表与定理证明；主页列出公开的部分
-- **每日一言 / 深浅色切换** —— 侧边栏每天换一句话，配色可跟随系统或手动切换
+- **笔记**：数学分析、线性代数等课程的笔记，公开部分列在主页，可按分类浏览。
+- **随笔**：关于数学学习与证明的一些想法。
+- **工具**：机械工程在线题库、机械工程课件，以及人工智能与计算科学课程资料的归档仓库。
+- **其他**：访问统计与留言入口。
 
 ## 联系
 
-- GitHub：<https://github.com/TenCircle10>
+GitHub：<https://github.com/TenCircle10>
 
-## 许可证与致谢
+留言可从主页「关于我」一栏进入。
 
-本站原创内容采用 [CC BY 4.0](LICENSE) 许可证，引用或转载请署名 TenCircle10 并注明出处；
-机械工程课件与题库图片等第三方材料保留原权利人权利，不在本许可范围内。
+## 许可
 
-致谢：[minimal-light](https://github.com/yaoyao-liu/minimal-light) ·
-[pages-themes/minimal](https://github.com/pages-themes/minimal) ·
-[orderedlist/minimal](https://github.com/orderedlist/minimal) ·
-[al-folio](https://github.com/alshedivat/al-folio)
+本人原创的笔记、随笔与页面内容采用 [CC BY 4.0](LICENSE)，转载请署名 TenCircle10 并注明出处。机械工程课件、题库图片等第三方材料不在该许可范围内，权利归原权利人所有。
+
+## 致谢
+
+站点版式参考了 [minimal-light](https://github.com/yaoyao-liu/minimal-light)、[pages-themes/minimal](https://github.com/pages-themes/minimal)、[orderedlist/minimal](https://github.com/orderedlist/minimal) 与 [al-folio](https://github.com/alshedivat/al-folio)。
