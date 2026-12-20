@@ -394,13 +394,13 @@ html[data-scheme="dark"] .quiz-app {
 }
 </style>
 <div class="engine-notice" id="engineNotice" role="status">
-  <span class="engine-notice-tag">界面更新</span>
-  <span>题库界面已更新：现在与本站统一风格，可用左侧栏切换明暗主题；题目、答案与刷题记录均保持不变。</span>
+  <span class="engine-notice-tag">题库更新</span>
+  <span>题库已与本站统一风格，并新增「只刷未做」筛选、错题连对 3 次自动移出（与离线题库口径一致）；题目、答案与既有刷题记录均保持不变。</span>
   <button type="button" aria-label="关闭公告" onclick="dismissEngineNotice()">&#215;</button>
 </div>
 <script>
 (function(){
-  var KEY = "quizEngineNoticeDismissed_v1";
+  var KEY = "quizEngineNoticeDismissed_v2";
   var box = document.getElementById("engineNotice");
   if(!box) return;
   try{ if(localStorage.getItem(KEY) === "1"){ box.style.display = "none"; } }catch(e){}
@@ -732,6 +732,7 @@ html[data-scheme="dark"] .quiz-app {
         <button type="button" class="quiz-chip" data-filter="solution">有详解</button>
         <button type="button" class="quiz-chip" data-filter="wrong">只刷错题</button>
         <button type="button" class="quiz-chip" data-filter="mark">只刷收藏</button>
+        <button type="button" class="quiz-chip" data-filter="undone">只刷未做</button>
       </div>
     </div>
   </div>

@@ -32,6 +32,7 @@
     basePath: quizAttr("data-quiz-base", "/quiz/"),
     imgPrefix: quizAttr("data-quiz-img", "/assets/quiz/img/"),
     storageWrong: STORAGE_PREFIX + "WrongSet",
+    storageWrongStreak: STORAGE_PREFIX + "WrongStreak",  // 错题连对次数（连对3次移出）
     storageMarks: STORAGE_PREFIX + "Marks",
     storageProfile: STORAGE_PREFIX + "Profile",
     storageStats: STORAGE_PREFIX + "Stats",
@@ -450,6 +451,17 @@
       // 非纯数字的 id 还会变成 NaN。直接用 Object.keys 的字符串。
       localStorage.setItem(WRONG_KEY, JSON.stringify(Object.keys(map)));
     } catch (err) { /* 隐私模式下忽略 */ }
+  }
+
+  // 错题连对次数：与 wrong 分开存，不动原有错题集结构（id:1）。
+  // 答对一次 +1，答错清零，连对 3 次把该题移出错题本（与离线题库 / dajiba 口径一致）。
+  var STREAK_KEY = CONFIG.storageWrongStreak;
+  var WRONG_STREAK = 3;
+  function loadWrongStreak() {
+    try { return JSON.parse(localStorage.getItem(STREAK_KEY) || "{}") || {}; } catch (err) { return {}; }
+  }
+  function saveWrongStreak(map) {
+    try { localStorage.setItem(STREAK_KEY, JSON.stringify(map)); } catch (err) { /* 忽略 */ }
   }
 
   // 收藏（标记）与错题分开存：错题是判分结果，收藏是主观想再看
@@ -1256,12 +1268,14 @@
     onlySolution: false,
     onlyWrong: false,
     onlyMark: false,
+    onlyUndone: false,  // 只刷未做过的题
     filtersOpen: false,  // 筛选条是否展开：默认收起，把屏幕留给题目
     immersive: loadImmersive(),  // 沉浸模式：隐藏一切干扰只留题目（刷新后保持）
     paper: null,         // { counts: {single: 10, ...}, seed: 123 } 或 null
     pool: [],
     pos: 0,
     wrong: loadWrong(),
+    wrongStreak: loadWrongStreak(),  // 错题连对次数 {id: n}
     marks: loadMarks(),          // { <id>: 1 } 收藏
     profile: loadProfile(),      // { code: "MQ-7F3A2", nickname: "访客 3A2" }
     records: loadRecords(),      // { <id>: { a: 作答次数, w: 错误次数, t: 最近答错 } }
@@ -1486,6 +1500,7 @@
         if (state.onlySolution && !hasSolution(q)) return false;
         if (state.onlyWrong && !state.wrong[q.id]) return false;
         if (state.onlyMark && !state.marks[q.id]) return false;
+        if (state.onlyUndone) { var rr = state.records[q.id]; if (rr && rr.a) return false; }
         return true;
       });
       // 错得多的先刷：同样次数按题号，保证每次顺序稳定
@@ -1519,6 +1534,7 @@
     state.onlySolution = false;
     state.onlyWrong = false;
     state.onlyMark = false;
+    state.onlyUndone = false;
     syncChips();
     buildPool();
     return locateInPool(id);
@@ -2006,11 +2022,23 @@
     state.stats.answered++;
     if (correct) {
       state.stats.correct++;
-      // 错题做对**不移出**错题本（使用方口径：做对仍算错题，只有答错才让次数 +1）。
-      // 想清掉某道题请到「错题本」里手动移出。
+      // 错题连对 3 次移出（与离线题库 / dajiba 口径一致）：答对累加，到 3 次清出错题本。
+      if (state.wrong[q.id]) {
+        var streak = (state.wrongStreak[q.id] || 0) + 1;
+        state.wrongStreak[q.id] = streak;
+        saveWrongStreak(state.wrongStreak);
+        if (streak >= WRONG_STREAK) {
+          delete state.wrong[q.id];
+          delete state.wrongStreak[q.id];
+          saveWrong(state.wrong);
+          saveWrongStreak(state.wrongStreak);
+        }
+      }
     } else {
       state.wrong[q.id] = 1;
+      state.wrongStreak[q.id] = 0;  // 答错清零连对
       saveWrong(state.wrong);
+      saveWrongStreak(state.wrongStreak);
     }
 
     showResult(cardOf(), q, correct, false);
@@ -2560,6 +2588,8 @@
         state.onlyWrong = !state.onlyWrong;
       } else if (filter === "mark") {
         state.onlyMark = !state.onlyMark;
+      } else if (filter === "undone") {
+        state.onlyUndone = !state.onlyUndone;
       }
 
       state.pos = 0;
@@ -2749,6 +2779,7 @@
       else if (f === "solution") on = state.onlySolution;
       else if (f === "wrong") on = state.onlyWrong;
       else if (f === "mark") on = state.onlyMark;
+      else if (f === "undone") on = state.onlyUndone;
       chips[i].classList.toggle("is-active", on);
       chips[i].setAttribute("aria-pressed", on ? "true" : "false");
     }
@@ -2785,6 +2816,7 @@
     if (state.onlySolution) parts.push("有详解");
     if (state.onlyWrong) parts.push("错题");
     if (state.onlyMark) parts.push("收藏");
+    if (state.onlyUndone) parts.push("未做");
     if (state.paper) parts.push("组卷");
     var summary = $("quiz-filters-summary");
     if (summary) {
@@ -3429,6 +3461,7 @@
         if (!byId[key]) { skipped++; return; }
         if (!state.wrong[key]) added++;
         state.wrong[key] = 1;
+        state.wrongStreak[key] = 0;
       });
 
       // 统计按「取较大值」合并：同一文件重复导入不会把次数翻倍
@@ -3507,7 +3540,9 @@
       " 次）与计时偏好，代号和昵称保留。确定？";
     if (!window.confirm(msg)) return;
     state.wrong = {};
+    state.wrongStreak = {};
     saveWrong(state.wrong);
+    saveWrongStreak(state.wrongStreak);
     state.marks = {};
     saveMarks(state.marks);
     state.records = {};
@@ -3967,7 +4002,7 @@
         type: state.type, subject: state.subject,
         chapter: state.chapter, point: state.point,
         onlyImg: state.onlyImg, onlySolution: state.onlySolution,
-        onlyWrong: state.onlyWrong, onlyMark: state.onlyMark,
+        onlyWrong: state.onlyWrong, onlyMark: state.onlyMark, onlyUndone: state.onlyUndone,
         paper: state.paper
       },
       at: Date.now()
@@ -4021,6 +4056,7 @@
     state.onlySolution = !!f.onlySolution;
     state.onlyWrong = !!f.onlyWrong;
     state.onlyMark = !!f.onlyMark;
+    state.onlyUndone = !!f.onlyUndone;
     state.paper = f.paper || null;
     state.pool = pool;
     state.pos = Math.min(Math.max(0, p.pos), pool.length - 1);
@@ -4361,7 +4397,9 @@
       del.addEventListener("click", function () {
         if (isWrong) {
           delete state.wrong[q.id];
+          delete state.wrongStreak[q.id];
           saveWrong(state.wrong);
+          saveWrongStreak(state.wrongStreak);
         } else {
           delete state.marks[q.id];
           saveMarks(state.marks);
