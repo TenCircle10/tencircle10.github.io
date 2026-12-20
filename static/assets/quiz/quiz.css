@@ -1059,8 +1059,10 @@ html[data-theme="dark"] .quiz-thumb-img {
   border: 1px solid var(--q-border);
   border-radius: 10px;
   background-color: transparent;
-  color: var(--q-text);
-  font: inherit;
+  /* 选项文字固定黑色黑体：不随绿/蓝主题或选中 / 正确 / 错误状态变色 */
+  color: #000;
+  font-family: "PingFang SC", "Microsoft YaHei", "Heiti SC", "SimHei", sans-serif;
+  font-size: 1rem;
   line-height: 1.65;
   text-align: left;
   cursor: pointer;
@@ -1081,8 +1083,21 @@ html[data-theme="dark"] .quiz-thumb-img {
 .quiz-option-label {
   flex: 0 0 auto;
   min-width: 1.4em;
-  color: var(--q-muted);
+  color: #000;
   font-weight: 600;
+}
+/* 暗色下仅为可读性反白，与绿/蓝配色无关 */
+html[data-theme="dark"] .quiz-option,
+html[data-theme="dark"] .quiz-option-label,
+html[data-scheme="dark"] .quiz-option,
+html[data-scheme="dark"] .quiz-option-label {
+  color: var(--q-text);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .quiz-option,
+  html:not([data-theme="light"]) .quiz-option-label {
+    color: var(--q-text);
+  }
 }
 
 .quiz-option-text {
