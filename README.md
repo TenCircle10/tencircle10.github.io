@@ -19,7 +19,7 @@
 
 ## 许可证与致谢
 
-沿用主题的 [CC0 1.0](LICENSE) 许可证。
+本站内容采用 [CC0 1.0](LICENSE) 许可证。
 
 致谢：[minimal-light](https://github.com/yaoyao-liu/minimal-light) ·
 [pages-themes/minimal](https://github.com/pages-themes/minimal) ·
