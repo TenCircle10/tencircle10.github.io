@@ -42,6 +42,8 @@ stats-local-report.html
 # tools/decrypt_stats.js 解密看日报。三者都只在本机双击运行，无需进仓库。
 发布博客.bat
 deploy.ps1
+强制push.bat
+force-push.ps1
 view-stats-report.bat
 tools/decrypt_stats.js
 

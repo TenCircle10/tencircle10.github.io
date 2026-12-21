@@ -170,7 +170,7 @@ gem "webrick", "~> 1.8"
 > ```
 >
 > - 网络不稳时会出现 `Connection was reset` / `Failed to connect ... :443`，开代理或切手机热点后重试
-> - `deploy.ps1` 每次运行都会**顺带补推**本地积压的 commit（即使本次没有任何新改动）
+> - **2026-12-21 改口径**：`deploy.ps1` 先 fetch，再检查 `origin/main..HEAD`——这里包含本次新 commit 与之前积压的未推送 commit，非空才变基并推送（积压的照常补推）；从上一次 push 到现在没有新 commit 就跳过推送，不空推一次，也**不自作主张造空 commit**。确实要无视远端强行推时，双击 `强制push.bat`（调 `force-push.ps1`，执行 `git push --force origin main`，会覆盖远端历史，慎用）。
 
 ### 2.3 不想用脚本时
 
@@ -1984,6 +1984,15 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   北京时区算，不用 `date -u`）：先跑成功的写入目标日期，当天其余全部跳过，
   不会重复打包/提交；某次失败由下一个点自动重试。手动指定 `date` 补跑永远
   不跳过。`concurrency` 保证同一时刻只跑一个 job，避免并发 push 冲突。
+  - **2026-12-21 统计产物进了 main 却没上线（根因 + 修复）**：统计 workflow 用
+    `GITHUB_TOKEN` 提交 `vault.enc` / `today.json`，GitHub 的内置防循环机制规定
+    这种 commit **不触发其它 workflow**，所以 `deploy-hugo.yml` 不跑，线上 Pages
+    停在旧产物（12-20 的数据已进 main，线上仍是 12-19）。修法：提交步骤加
+    `id: commit` 并输出 `pushed=true/false`，新增一步「触发站点重新部署」，
+    仅在真正推送后通过 REST API `POST /actions/workflows/deploy-hugo.yml/dispatches`
+    触发 `workflow_dispatch`（ref 为 `main`）；`permissions` 加 `actions: write`。
+    用 token 触发 dispatch 不受「token commit 不触发 workflow」限制，且由 token
+    触发的部署不会级联触发别的 workflow，无循环风险。不动用 PAT，避免额外密钥与过期问题。
   - **2026-12-11 查清 + 解决：定时不触发的根因是仓库当时为 fork**
     （`TenCircle10/tencircle10.github.io` fork 自 `yaoyao-liu/minimal-light`）。
     GitHub 官方明确：「When a public repository is forked, scheduled workflows
@@ -2302,7 +2311,7 @@ fatal: ... Recv failure: Connection was reset
 ```
 
 **纯网络问题，不是代码问题。** 处理：开代理 / 切手机热点 / 稍后重试 `git push origin main`。
-`deploy.ps1` 下次运行会自动补推积压的 commit。
+`deploy.ps1` 下次运行时会把本地未推送的 commit（含积压的）一并重试推送；若从上一次 push 到现在没有新 commit 则跳过，不空推。
 
 ### 5.4 线上样式没更新
 
@@ -2418,8 +2427,10 @@ Personal-Website/
 ├── TECH_GUIDE.md            # 本文档（exclude，不发布）
 │
 │  ── 以下为纯本地工具，不入库（只在 szy 本机保留）──
-│  deploy.ps1               # 一键发布（PowerShell，UTF-8 BOM）
+│  deploy.ps1               # 一键发布（PowerShell，UTF-8 BOM；有未推送 commit 才 push，含积压补推）
 │  发布博客.bat             # 双击发布（纯 ASCII 启动壳，调用 deploy.ps1）
+│  force-push.ps1           # 强制推送（git push --force origin main）
+│  强制push.bat             # 双击强推（纯 ASCII 启动壳，调用 force-push.ps1）
 │  view-stats-report.bat    # 双击解密看本地日报
 │  tools/decrypt_stats.js   # 上面 bat 调用的解密脚本
 │  .workbuddy/              # AI 工作记录
