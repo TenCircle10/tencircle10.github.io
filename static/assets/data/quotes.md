@@ -12,6 +12,7 @@
 - 你已手握刀剑，那么就准备战斗
 - 既然选择了远方，便只顾风雨兼程
 - 向前走，沿途自有风景
+- 凡是过往，皆为序章
 - 岁月不居，时节如流
 - 旧梦不须记，来日犹可期
 - 不惧风雨，不畏人言
@@ -29,6 +30,7 @@
 - 不完满才是人生
 - 浅水是喧哗的，深水是沉默的
 - 心之所向，素履以往；生如逆旅，一苇以航
+- 既然选择了远方，便只顾风雨兼程
 - 怕什么真理无穷，进一寸有一寸的欢喜
 - 莫愁千里路，自有到来风
 - 月满则亏，水满则溢
@@ -48,9 +50,50 @@
 - 你不是在被看见时才存在
 - 永不妄自菲薄
 - 不要因为无法改变的事情而后悔，不要因为没有发生的事情而担心
-- 命运会不断出题，直到你给出新的答案
-- 明天又是新的一天
-- 向宿命改写时 字句皆成碑
-- 跌落重来便是 启程就无悔
-- 最黯淡的一个 梦最为炽热
-- 旅途未完 千山万水空白待绘
+- 毋意，毋必，毋固，毋我。
+- 千江有水千江月，万里无云万里天。
+- 不迁怒，不贰过。
+- 雁过长空，影沉寒水。
+- Tomorrow is another day.
+- Fall seven times, stand up eight.
+- It is never too late to be what you might have been.
+- Attitude is everything.
+- Better late than never.
+- Fortune favors the bold.
+- The only way out is through.
+- Where there is a will, there is a way.
+- All that we see or seem is but a dream within a dream.
+- We are what we repeatedly do. Excellence, then, is not an act, but a habit.
+- Time flies.
+- What doesn't kill you makes you stronger.
+- To thine own self be true.
+- Be quiet, the world is loud.
+- Every stone a building.
+- Half measures avail us nothing.
+- No time like the present.
+- Enough is as good as a feast.
+- You only live once.
+- Amor fati.
+- Act, and you will find the way.
+- If you want to be free, be free.
+- We are all in the gutter, but some of us are looking at the stars.
+- To love is to suffer, but to be loved is to be alive.
+- Nothing gold can stay.
+- The soul that sees beauty may sometimes walk alone.
+- Loneliness is the poverty of self; solitude is the richness of self.
+- We're born alone, we live alone, we die alone.
+- One can be alone without being lonely.
+- The map is not the territory.
+- Memento mori.
+- Ashes to ashes, dust to dust.
+- Love is patient, love is kind.
+- We love the things we love for what they are.
+- I love you not only for what you are, but for what I am when I am with you.
+- The heart wants what it wants.
+- All you need is love.
+- Nothing human is alien to me. 
+- Do not spoil what you have by desiring what you have not.
+- Seek not that events happen as you wish, but wish them to happen as they do.
+- Attention is the rarest and purest form of generosity.
+- It is not enough to be busy; so are the ants.
+- The fact that life has no meaning is a reason to live — the only one.
