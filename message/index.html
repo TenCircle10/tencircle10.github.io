@@ -121,6 +121,58 @@ html[data-scheme="dark"] .quiz-app, html[data-theme="dark"] .quiz-app {
   --q-bg: var(--card); --q-soft: var(--soft); --q-accent: var(--accent);
   --q-accent-soft: rgba(104,211,145,.14);
 }
+
+/* 留言页专属样式：原先依赖 quiz.css / notes.css，这里自带，避免引题库样式。 */
+.feedback-back {
+  color: var(--accent); font-size: .86rem; text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .feedback-back:hover { text-decoration: underline; }
+}
+.feedback-title {
+  margin: 0 0 10px; color: var(--text) !important; font-size: 1.5rem;
+}
+.quiz-comments-title {
+  margin: 32px 0 6px; padding-top: 20px;
+  border-top: 1px solid var(--border); color: var(--text) !important; font-size: 1rem;
+}
+.quiz-comments-tip {
+  margin: 0 0 14px; color: var(--muted); font-size: .82rem; line-height: 1.7;
+}
+.quiz-email-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.quiz-email-item { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.quiz-email {
+  color: var(--accent); text-decoration: underline; text-underline-offset: 2px;
+  word-break: break-all;
+}
+.quiz-email-tag {
+  flex: 0 0 auto; padding: 1px 7px; border-radius: 999px;
+  background-color: var(--soft); color: var(--muted); font-size: .74rem;
+  white-space: nowrap;
+}
+.quiz-email-tag--primary {
+  background-color: rgba(47,133,90,.10); color: var(--accent);
+}
+.quiz-email-copy {
+  flex: 0 0 auto; padding: 2px 9px; border: 1px solid var(--border);
+  border-radius: 999px; background-color: transparent; color: var(--muted);
+  font: inherit; font-size: .74rem; line-height: 1.6; cursor: pointer; white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) {
+  .quiz-email-copy:hover { border-color: var(--accent); color: var(--accent); }
+}
+/* 明暗小圆钮：压过 notes.css 的固定定位样式（本页不引 notes.css，兜底） */
+.quiz-app .theme-toggle.theme-toggle--mini {
+  position: static; display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 auto; width: 30px; height: 30px; padding: 0;
+  border: 1px solid var(--border); border-radius: 50%;
+  background-color: transparent; color: var(--muted); box-shadow: none; cursor: pointer;
+}
+.quiz-app .theme-toggle.theme-toggle--mini .theme-toggle__icon { width: 16px; height: 16px; }
+.quiz-app .theme-toggle.theme-toggle--mini:hover { border-color: var(--accent); color: var(--accent); }
+/* 评论区容器 */
+.giscus-container { margin-top: 10px; padding-top: 0; border-top: 0; }
+.giscus-loading { text-align: center; color: var(--muted); font-size: .82rem; padding: 20px 0; }
   </style>
 </head>
 <body>
