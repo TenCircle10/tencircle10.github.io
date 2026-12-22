@@ -19,6 +19,7 @@
   <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 
   <link rel="stylesheet" href="/assets/css/obsidian-callouts.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap">
   {{- if ne .Params.toc false }}
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.18.2/tocbot.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.18.2/tocbot.min.js" defer></script>
@@ -76,7 +77,13 @@
     html, body { overflow-x: clip; }
     mjx-container[jax="CHTML"] { color: inherit; }
     mjx-container[jax="CHTML"][display="true"] { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
-    .note-main-content { overflow-wrap: break-word; }
+    /* 正文英文用正式衬线正体（中文按字体栈回退到原中文字体，不受影响）。
+       代码块有独立等宽字体、公式走 MathJax 自身字体，均不受此规则影响。 */
+    .note-main-content {
+      overflow-wrap: break-word;
+      font-family: Cambria, "Times New Roman", Georgia,
+        "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
 
     /* 顶部导航栏：与首页侧栏同色板 */
     .note-nav {
@@ -91,7 +98,11 @@
     .note-nav-home:not([href]) { cursor: default; }
     .note-nav-home:not([href]) .note-nav-name { color: var(--text); }
     .note-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid var(--soft); display: block; }
-    .note-nav-name { font-size: .92rem; font-weight: 600; color: var(--accent); transition: color .18s; }
+    /* 顶栏站名用 Pacifico，自然渲染，不动 fina；Pacifico 只有 400 字重 */
+    .note-nav-name {
+      font-size: .92rem; font-weight: 400; color: var(--accent);
+      font-family: "Pacifico", cursive; transition: color .18s;
+    }
     .note-nav-home:hover .note-nav-name { color: var(--accent-2); }
     .note-nav-title {
       flex: 1; min-width: 0; text-align: center; font-size: .95rem; font-weight: 600;
@@ -159,8 +170,11 @@
     .note-main-content.is-ready { opacity: 1; visibility: visible; transition: opacity .25s var(--ease-out); }
 
     /* 正文排版 */
+    /* 标题保持黑体（无衬线），不继承正文衬线 */
     .note-main-content h1, .note-main-content h2, .note-main-content h3, .note-main-content h4 {
       color: var(--text); font-weight: 650; line-height: 1.4; margin: 2em 0 .7em;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     }
     .note-main-content h1 { font-size: 1.7rem; margin-top: .4em; }
     .note-main-content h2 {
@@ -213,6 +227,11 @@
     }
     .toc-sidebar.is-empty { display: none; }
     .toc-title { font-size: .78rem; font-weight: 700; letter-spacing: .12em; color: var(--accent); margin-bottom: 10px; padding-left: 12px; }
+    /* 目录英文用与正文一致的衬线正体，中文回退到原中文字体 */
+    .toc-sidebar {
+      font-family: Cambria, "Times New Roman", Georgia,
+        "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
     .toc-list, .js-toc .toc-list { list-style: none; margin: 0; padding-left: 0; }
     .js-toc .toc-list .toc-list { padding-left: 14px; }
     .toc-link, .js-toc .toc-link {
