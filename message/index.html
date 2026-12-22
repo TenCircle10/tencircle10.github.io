@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>给我留言 | TenCircle10</title>
+  <meta name="description" content="给我留言：任何想法、问题或交流都欢迎在这里告诉我。">
+  <link rel="icon" href="./assets/img/favicon.png" type="image/png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.6.0/style.css">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved === "dark" || saved === "light") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    } catch (error) {
+      /* 隐私模式下 localStorage 可能被禁用，忽略即可，回退到跟随系统 */
+    }
+
+    // 当前主题：优先手动切换写入的 data-theme，否则跟随系统偏好
+    function currentTheme() {
+      var attr = document.documentElement.getAttribute("data-theme");
+      if (attr === "dark" || attr === "light") return attr;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    }
+
+    // Giscus 主题名：暗色用 dark_dimmed（背景 #22272e），和站点 body 的 #20212b
+    // 基本同一档；giscus 的 dark 是 #0d1117，比页面暗一截，接在底部像一块黑斑。
+    // 全站只在这里映射，giscus.html 与所有切换入口都调它，避免三处各写一套。
+    function giscusThemeName(theme) {
+      return theme === "dark" ? "dark_dimmed" : "light";
+    }
+    window.giscusThemeName = giscusThemeName;
+
+    // 把主题推给 Giscus 的 iframe（跨域只能用 postMessage）
+    window.updateGiscusTheme = function (theme) {
+      var iframe = document.querySelector("iframe.giscus-frame");
+      if (!iframe || !iframe.contentWindow) return;
+      iframe.contentWindow.postMessage(
+        {
+          giscus: {
+            setConfig: {
+              theme: giscusThemeName(theme)
+            }
+          }
+        },
+        "https://giscus.app"
+      );
+    };
+
+    // Giscus 加载完成会发 discussion 事件；此时补发一次当前主题，
+    // 防止页面初始化时抢在 iframe 就绪之前调用而丢失
+    window.addEventListener("message", function (event) {
+      if (event.origin !== "https://giscus.app") return;
+      if (!event.data || !event.data.giscus || !event.data.giscus.discussion) return;
+      window.updateGiscusTheme(currentTheme());
+    });
+  })();
+</script>
+<script>
+  (function () {
+    var t = document.documentElement.getAttribute("data-theme");
+    if (t === "dark" || t === "light") document.documentElement.dataset.scheme = t;
+  })();
+</script>
+  <link rel="stylesheet" href="/assets/css/font.css">
+  <style>
+:root {
+  --bg: #f5f8f5; --sidebar: #ffffff; --card: #ffffff;
+  --text: #23302a; --muted: #6b7d73; --faint: #9aaba1;
+  --accent: #2f855a; --accent-2: #48bb78; --soft: #eef7f0;
+  --border: #e3ebe5; --shadow: 0 6px 24px rgba(47,133,90,.08);
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+}
+:root[data-scheme="dark"], :root[data-theme="dark"] {
+  --bg: #121613; --sidebar: #1a1f1b; --card: #1c221d;
+  --text: #e3ece5; --muted: #9db0a4; --faint: #6f8277;
+  --accent: #68d391; --accent-2: #48bb78; --soft: #1b2b20;
+  --border: #2b352e; --shadow: 0 6px 24px rgba(0,0,0,.3);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    --bg: #121613; --sidebar: #1a1f1b; --card: #1c221d;
+    --text: #e3ece5; --muted: #9db0a4; --faint: #6f8277;
+    --accent: #68d391; --accent-2: #48bb78; --soft: #1b2b20;
+    --border: #2b352e; --shadow: 0 6px 24px rgba(0,0,0,.3);
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html, body { overflow-x: clip; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  line-height: 1.6; -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; }
+}
+/* 留言页居中容器，不套主页侧栏 */
+#message-app {
+  max-width: 860px; margin: 0 auto; padding: 28px 20px 60px;
+}
+.feedback-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 14px;
+}
+.feedback-head-tools { display: flex; align-items: center; gap: 8px; }
+.quiz-app {
+  --q-text: var(--text); --q-muted: var(--muted); --q-border: var(--border);
+  --q-bg: var(--card); --q-soft: var(--soft); --q-accent: var(--accent);
+  --q-accent-soft: rgba(47,133,90,.10);
+}
+html[data-scheme="dark"] .quiz-app, html[data-theme="dark"] .quiz-app {
+  --q-text: var(--text); --q-muted: var(--muted); --q-border: var(--border);
+  --q-bg: var(--card); --q-soft: var(--soft); --q-accent: var(--accent);
+  --q-accent-soft: rgba(104,211,145,.14);
+}
+  </style>
+</head>
+<body>
+<div class="quiz-app" id="feedback-app">
+
+    <div class="feedback-head">
+      <a class="feedback-back" href="/">← 返回主页</a>
+      <div class="feedback-head-tools">
+        <button type="button" class="theme-toggle theme-toggle--mini" data-theme-toggle
+                aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
+          <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <h1 class="feedback-title">给我留言</h1>
+    <p class="quiz-comments-tip">
+      关于数学、随笔、站点，或者只是想打个招呼，都可以在这里告诉我。
+      在下方讨论区公开留言，或者发邮件都行。
+    </p>
+
+    <h2 class="quiz-comments-title">联系方式</h2>
+    <p class="quiz-comments-tip">
+      点邮箱地址直接发信，或点「复制」手动粘贴——手机上 mailto 常常没反应。
+    </p>
+    <!-- 邮箱拆成用户名 / 域名两段，@ 由本页脚本用 \u0040 拼接；源码里没有完整地址，也没有 mailto -->
+    <div class="quiz-email-list">
+      <div class="quiz-email-item">
+        <span class="quiz-email-tag quiz-email-tag--primary">邮箱</span>
+        <a class="quiz-email" data-user="zhengyuanshi" data-domain="bit.edu.cn"></a>
+        <button type="button" class="quiz-email-copy" data-user="zhengyuanshi" data-domain="bit.edu.cn">复制</button>
+      </div>
+      <div class="quiz-email-item">
+        <span class="quiz-email-tag">备用</span>
+        <a class="quiz-email" data-user="tencircle10" data-domain="qq.com"></a>
+        <button type="button" class="quiz-email-copy" data-user="tencircle10" data-domain="qq.com">复制</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Giscus 评论区（主题跟随站点的手动切换，跨 iframe 用 postMessage 同步）
+
+     用法：在布局里 include 本文件
+       · 文章评论：只传 mapping="pathname"
+       · 主页留言：传 mapping="specific" 和 term="homepage-guestbook"
+
+     注意：本文件里绝不能写 Liquid 的 include 标签（连 HTML 注释里也不行），
+     因为 Jekyll 会执行注释里的 Liquid，导致 include 自己、触发
+     "Nesting too deep" 构建失败。 -->
+<div class="giscus-container">
+  <div class="giscus-thread"></div>
+</div>
+<noscript>
+  <p class="giscus-loading">评论需要启用 JavaScript 才会显示。</p>
+</noscript>
+
+<script>
+  (function () {
+    var container = document.querySelector(".giscus-thread");
+    if (!container || container.dataset.loaded === "1") return;
+    container.dataset.loaded = "1";
+
+    // 当前主题：优先看手动切换写入的 html[data-theme]，没有就跟随系统
+    function resolveTheme() {
+      var attr = document.documentElement.getAttribute("data-theme");
+      if (attr === "dark" || attr === "light") return attr;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    }
+
+    // 主题名只在 theme-head.html 里映射一次（暗色 = dark_dimmed），这里兜底
+    function giscusTheme(theme) {
+      if (typeof window.giscusThemeName === "function") return window.giscusThemeName(theme);
+      return theme === "dark" ? "dark_dimmed" : "light";
+    }
+
+    // 加载提示：放在容器里占住位置，也告一声「不是没反应」
+    var loading = document.createElement("p");
+    loading.className = "giscus-loading";
+    loading.textContent = "正在加载评论…";
+    container.appendChild(loading);
+
+    // iframe 的 load 完成后才撤掉提示；只等 iframe 元素出现是不够的，
+    // lazy 模式下元素早就插进来了，里面还是一片空白
+    function dropLoading() {
+      if (loading && loading.parentNode) loading.parentNode.removeChild(loading);
+    }
+    var watch = function () {
+      var iframe = container.querySelector("iframe.giscus-frame");
+      if (!iframe) return false;
+      iframe.addEventListener("load", dropLoading);
+      // 网络太差时也别让提示一直挂着；12 秒是「lazy 到真正加载完」的宽限
+      setTimeout(dropLoading, 12000);
+      return true;
+    };
+    if (watch() === false && window.MutationObserver) {
+      var mo = new MutationObserver(function () {
+        if (!watch()) return;
+        mo.disconnect();
+      });
+      mo.observe(container, { childList: true, subtree: true });
+    }
+
+    var script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.setAttribute("data-repo", "TenCircle10/tencircle10.github.io");
+    script.setAttribute("data-repo-id", "R_kgDOUnlf8Q");
+    script.setAttribute("data-category", "Announcements");
+    script.setAttribute("data-category-id", "DIC_kwDOUnlf8c4DIwnF");
+    script.setAttribute("data-mapping", "specific");
+    script.setAttribute("data-term", "homepage-guestbook");
+    script.setAttribute("data-strict", "1");
+    script.setAttribute("data-reactions-enabled", "1");
+    script.setAttribute("data-emit-metadata", "0");
+    script.setAttribute("data-input-position", "top");
+    // 关键：这里不写 preferred_color_scheme，改为按当前站点主题计算
+    script.setAttribute("data-theme", giscusTheme(resolveTheme()));
+    script.setAttribute("data-lang", "zh-CN");
+    script.setAttribute("data-loading", "lazy");
+    script.crossOrigin = "anonymous";
+    script.async = true;
+
+    container.appendChild(script);
+  })();
+</script>
+
+
+<script>
+  (function () {
+    function buildEmail(user, domain) {
+      return user && domain ? user + "\u0040" + domain : "";
+    }
+    function fallbackCopy(text, cb) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); if (cb) cb(); } catch (err) {}
+      document.body.removeChild(ta);
+    }
+    var items = document.querySelectorAll(".quiz-email-item");
+    for (var i = 0; i < items.length; i++) {
+      (function (item) {
+        var link = item.querySelector(".quiz-email[data-user]");
+        var copy = item.querySelector(".quiz-email-copy[data-user]");
+        var addr = buildEmail(link && link.getAttribute("data-user"),
+                              link && link.getAttribute("data-domain"));
+        if (!addr) return;
+        if (link) {
+          link.textContent = addr;
+          link.href = "mailto:" + addr;
+          link.title = "发邮件到 " + addr;
+        }
+        if (copy) {
+          copy.addEventListener("click", function () {
+            var done = function () {
+              var old = copy.textContent;
+              copy.textContent = "已复制";
+              setTimeout(function () { copy.textContent = old; }, 1500);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(addr).then(done, function () { fallbackCopy(addr, done); });
+            } else {
+              fallbackCopy(addr, done);
+            }
+          });
+        }
+      })(items[i]);
+    }
+  })();
+</script>
+<script>
+  (function () {
+    var buttons = document.querySelectorAll("[data-theme-toggle]");
+    function currentDark() {
+      return document.documentElement.dataset.scheme === "dark";
+    }
+    function apply(dark) {
+      var v = dark ? "dark" : "light";
+      document.documentElement.dataset.scheme = v;
+      document.documentElement.setAttribute("data-theme", v);
+      try { localStorage.setItem("theme", v); } catch (e) {}
+      if (typeof window.updateGiscusTheme === "function") window.updateGiscusTheme(v);
+    }
+    Array.prototype.forEach.call(buttons, function (btn) {
+      btn.addEventListener("click", function () { apply(!currentDark()); });
+    });
+  })();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "d10790173daa467db1d27421ab5bb429"}'></script>
+
+
+</body>
+</html>
