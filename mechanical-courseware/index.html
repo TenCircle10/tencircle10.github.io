@@ -115,19 +115,17 @@
       background: var(--sidebar); border: 1px solid var(--border);
     }
     .site-name { font-size: 1.3rem; font-weight: 600; margin: 0 0 6px; }
-    /* Pacifico：中间字母带连笔勾、末尾字母用收笔形式，靠 OpenType 的
-       fina（Final Forms）特性实现，必须显式开启 fina=1。
+    /* Pacifico：标题自然渲染，不动 fina；每日一言另做收笔处理。
        字体用 font-family 单独设置，不写进 font 简写（Pacifico 只有 400 字重）。 */
-    .site-name-en {
-      font-family: "Pacifico", cursive;
-      font-weight: 400;
-      font-feature-settings: "fina" 1;
-    }
+    .site-name-en,
     .quote-en {
       font-family: "Pacifico", cursive;
       font-weight: 400;
-      font-feature-settings: "fina" 1;
     }
+    /* 每日一言：中间字母带连笔勾、末尾字母收笔。
+       整体 fina=0 保留连笔，只给末尾字母用 .fina-end 开 fina=1。 */
+    .quote-en { font-feature-settings: "fina" 0; }
+    .fina-end { font-feature-settings: "fina" 1; }
     .site-desc {
       margin: 0 0 28px; width: 100%;
       display: flex; flex-direction: column; gap: 2px;
@@ -716,7 +714,17 @@ html[data-scheme="dark"] .review-app {
             }
             var en = document.createElement("span");
             en.className = "quote-en";
-            en.textContent = match[0];
+            // 末尾字母单独开 fina 收笔，中间字母保持连笔勾
+            var word = match[0];
+            if (word.length > 1) {
+              en.appendChild(document.createTextNode(word.slice(0, -1)));
+              var tail = document.createElement("span");
+              tail.className = "fina-end";
+              tail.textContent = word.charAt(word.length - 1);
+              en.appendChild(tail);
+            } else {
+              en.textContent = word;
+            }
             target.appendChild(en);
             last = match.index + match[0].length;
           }
