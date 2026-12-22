@@ -64,16 +64,16 @@
       background: var(--sidebar); border: 1px solid var(--border);
     }
     .site-name { font-size: 1.3rem; font-weight: 600; margin: 0 0 6px; }
-    /* Pacifico：中间字母带连笔勾、末尾字母用收笔形式（OpenType fina）。
-       全局开 fina 会让每个字母都变收笔、连笔勾消失，所以整体 fina=0 保留连笔，
-       只给末尾字母用 .fina-end 单独开 fina=1。
+    /* Pacifico：标题自然渲染，不动 fina；每日一言另做收笔处理。
        字体用 font-family 单独设置，不写进 font 简写（Pacifico 只有 400 字重）。 */
     .site-name-en,
     .quote-en {
       font-family: "Pacifico", cursive;
       font-weight: 400;
-      font-feature-settings: "fina" 0;
     }
+    /* 每日一言：中间字母带连笔勾、末尾字母收笔。
+       整体 fina=0 保留连笔，只给末尾字母用 .fina-end 开 fina=1。 */
+    .quote-en { font-feature-settings: "fina" 0; }
     .fina-end { font-feature-settings: "fina" 1; }
     .site-desc {
       margin: 0 0 28px; width: 100%;
@@ -260,7 +260,7 @@
         <img src="./assets/img/szy.jpg" alt="头像" id="avatarStats">
         <span class="avatar-emoji">😊</span>
       </div>
-      <h1 class="site-name"><span class="site-name-en">TenCircle1<span class="fina-end">0</span></span> 的主页</h1>
+      <h1 class="site-name"><span class="site-name-en">TenCircle10</span> 的主页</h1>
       <p class="site-desc"><span class="desc-line">「在互联网的洪流中</span><span class="desc-line">有我一叶扁舟」</span></p>
 
       <nav class="nav">
