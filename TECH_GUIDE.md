@@ -988,14 +988,19 @@ tocbot.init({
   （`cubic-bezier(0.23, 1, 0.32, 1)`）只给 hover / 颜色 / 小缩放等反馈类动效；
   它的 85% 位移集中在前 20% 时间，套在高度展开上就是「啪一下弹开 + 后大半程
   空转」。`_layouts/note.html` 的 Callout 属于大位移，改用字面量
-  `cubic-bezier(0.4, 0, 0.2, 1)`（起止平顺），时长 `250ms` 与全站 `0.25s`
-  对齐 —— 这也是 JS 里最后一个 `200ms` 历史值。`.hidden` 是预留死代码，
-  将来启用时同样应换成这条平顺曲线。
-- Callout 只动画 `grid-template-rows`，不叠加 opacity 淡入淡出（半透明时
-  逐帧重排会发糊、掉帧）；`details.open = true` 与 `animate()` 之间不读任何
-  布局，避免露出一帧全高；反向点击时现场用 `inner.scrollHeight` 换算 fr
-  起点，不缓存会过期的完整高度；`will-change: grid-template-rows` 已删除
-  （它不是可提升合成层的属性，动画开始时才设置也来不及生效）。
+  2026-12-22 又改为字面量 `cubic-bezier(0.25, 0.1, 0.25, 1)`（CSS ease）、
+  时长 `220ms`：标准 ease-in-out `cubic-bezier(0.4, 0, 0.2, 1)` 两头慢、中间冲，
+  250ms 下观感「顿一下 → 蹿 → 顿一下」；ease 起步即有速度、收尾平顺。`.hidden`
+  是预留死代码，将来启用时同样用这条曲线。
+- **视觉与性能兼顾**：高度展开必须改变文档流占高才能推动下方正文，因此不能
+  只用 `transform` 合成层动画（下方会瞬间跳位）；在 `grid-template-rows` 逐帧
+  重排的前提下，靠两点把开销压到最低：`.callout-grid > .callout-content` 加
+  `contain: layout paint`，把重排隔离在 callout 内部，MathJax 内容不牵动整页；
+  只裁切高度、不叠 opacity（半透明时逐帧重排会发糊、掉帧），也不加
+  `will-change`（`grid-template-rows` 不可提升合成层，动画开始时才设也来不及）。
+- Callout 只动画 `grid-template-rows`；`details.open = true` 与 `animate()` 之间
+  不读任何布局，避免露出一帧全高；反向点击时现场用 `inner.scrollHeight` 换算
+  fr 起点，不缓存会过期的完整高度。
 - 两份 CSS 末尾的 `@media (prefers-reduced-motion: reduce)` 把 `.hidden` 的
   过渡也关掉，减少动效时直接开合。
 - 不为老内核加 `@supports` 能力探测：不支持 `fr` 行插值的内核会瞬间开合
