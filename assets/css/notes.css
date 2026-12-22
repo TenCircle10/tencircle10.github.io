@@ -441,6 +441,8 @@ details.callout[open] > .callout-grid {
 .callout-grid > .callout-content {
   min-height: 0;
   overflow: hidden;
+  /* 逐帧重排只隔离在 callout 内部，不让 MathJax 内容牵动整页布局 */
+  contain: layout paint;
 }
 
 /* 笔记标题（原来是侧边栏布局里的 h2） */
