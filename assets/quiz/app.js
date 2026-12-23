@@ -1279,8 +1279,8 @@
     paper: null,         // { counts: {single: 10, ...}, seed: 123 } 或 null
     pool: [],
     pos: 0,
-    groupSize: loadGroupSize(),  // 每组题数：50 或 100（持久化，默认 50）
-    group: 0,                    // 当前组号（0 起）
+    group: 0,                    // 当前组号（0 起，固定 50 题一组）
+    templateKey: loadTemplateKey(),  // 随机抽题预设模板
     wrong: loadWrong(),
     wrongStreak: loadWrongStreak(),  // 错题连对次数 {id: n}
     marks: loadMarks(),          // { <id>: 1 } 收藏
@@ -1311,36 +1311,70 @@
     }
   };
 
-  /* ---------------------------- 分组刷题（50 / 100 一组） ---------------------------- */
+  /* ---------------------------- 分组刷题（固定 50 题一组，共 21 组） ---------------------------- */
 
-  function loadGroupSize() {
+  var GROUP_SIZE = 50;
+  // 随机抽题预设模板：每项合计 50 题，复用 buildPaperPool 按题型配额随机抽
+  var GROUP_TEMPLATES = [
+    { key: "standard", name: "标准 50", desc: "选择 30 · 判断 15 · 数值填空 5",
+      counts: { single: 30, judge: 15, numeric: 5 } },
+    { key: "choice", name: "选择为主", desc: "选择 40 · 判断 8 · 数值填空 2",
+      counts: { single: 40, judge: 8, numeric: 2 } },
+    { key: "balanced", name: "均衡覆盖", desc: "选择 20 · 判断 20 · 数值填空 10",
+      counts: { single: 20, judge: 20, numeric: 10 } }
+  ];
+
+  function loadTemplateKey() {
     try {
-      var v = parseInt(localStorage.getItem("quizGroupSize"), 10);
-      if (v === 100) return 100;
+      var k = localStorage.getItem("quizTemplateKey");
+      if (k) {
+        for (var i = 0; i < GROUP_TEMPLATES.length; i++) {
+          if (GROUP_TEMPLATES[i].key === k) return k;
+        }
+      }
     } catch (err) { /* 隐私模式忽略 */ }
-    return 50;
+    return GROUP_TEMPLATES[0].key;
   }
 
-  function saveGroupSize(n) {
-    try { localStorage.setItem("quizGroupSize", String(n)); } catch (err) {}
+  function saveTemplateKey(k) {
+    try { localStorage.setItem("quizTemplateKey", k); } catch (err) {}
+  }
+
+  function templateName(key) {
+    for (var i = 0; i < GROUP_TEMPLATES.length; i++) {
+      if (GROUP_TEMPLATES[i].key === key) return GROUP_TEMPLATES[i].name;
+    }
+    return GROUP_TEMPLATES[0].name;
+  }
+
+  function loadLastGroup() {
+    try {
+      var v = parseInt(localStorage.getItem("quizLastGroup"), 10);
+      if (v >= 0 && v < Math.ceil(QS.length / GROUP_SIZE)) return v;
+    } catch (err) {}
+    return 0;
+  }
+
+  function saveLastGroup(g) {
+    try { localStorage.setItem("quizLastGroup", String(g)); } catch (err) {}
   }
 
   function groupTotal() {
-    return Math.max(1, Math.ceil(state.pool.length / state.groupSize));
+    return state.paper ? 1 : Math.max(1, Math.ceil(QS.length / GROUP_SIZE));
   }
 
   function groupStart() {
-    return state.group * state.groupSize;
+    return state.group * GROUP_SIZE;
   }
 
   function groupEnd() {
-    return Math.min(groupStart() + state.groupSize, state.pool.length);
+    return Math.min(groupStart() + GROUP_SIZE, state.paper ? state.pool.length : QS.length);
   }
 
   // 组号始终由当前绝对题号推导：断点恢复 / URL 直达 / 答题卡跳转都不会落错组
   function syncGroupToPos() {
     if (!state.pool.length) { state.group = 0; state.pos = 0; return; }
-    state.group = Math.floor(state.pos / state.groupSize);
+    state.group = Math.floor(state.pos / GROUP_SIZE);
     clampGroup();
   }
 
@@ -1370,9 +1404,12 @@
     var len = end - start;
     var label = $("quiz-group-label");
     if (label) {
-      label.textContent = "第 " + (state.group + 1) + " / " + total + " 组 · 本组 " +
-        cur + " / " + len + " 题";
+      label.textContent = state.paper
+        ? "随机 50 题 · 第 " + cur + " / " + len + " 题"
+        : "第 " + (state.group + 1) + " / " + total + " 组 · 本组 " + cur + " / " + len + " 题";
     }
+    var badge = $("quiz-group-badge");
+    if (badge) badge.textContent = state.paper ? "模板：" + templateName(state.templateKey) : "顺序 50 题/组";
     var pct = len ? Math.round(cur / len * 100) : 0;
     var fill = $("quiz-group-fill");
     if (fill) fill.style.width = pct + "%";
@@ -1381,56 +1418,182 @@
       track.setAttribute("aria-valuenow", String(pct));
       track.setAttribute("aria-valuetext", "本组第 " + cur + " / " + len + " 题");
     }
-    var btns = bar.querySelectorAll("[data-group-size]");
-    for (var i = 0; i < btns.length; i++) {
-      var on = parseInt(btns[i].getAttribute("data-group-size"), 10) === state.groupSize;
-      btns[i].classList.toggle("is-active", on);
-      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
-    }
-    var prev = bar.querySelector('[data-group-nav="prev"]');
-    var next = bar.querySelector('[data-group-nav="next"]');
-    if (prev) prev.disabled = state.group <= 0;
-    if (next) next.disabled = state.group >= total - 1;
   }
 
-  function gotoGroup(groupIndex) {
+  // 选一组做：fresh=true 从首页新开一组练习；false 为组末询问后接着做下一组
+  function gotoGroup(groupIndex, fresh) {
     var total = groupTotal();
-    if (groupIndex < 0 || groupIndex >= total || groupIndex === state.group) return;
+    if (groupIndex < 0 || groupIndex >= total) return;
     clearAutoNext();
     closeReveal();
+    closeGroupFinish();
     groupTip("");
+    if (fresh) {
+      state.paper = null;
+      clearFilters();
+      startPractice();
+    }
     state.group = groupIndex;
     state.pos = groupStart();
     state.current = null;
+    saveLastGroup(groupIndex);
     renderPractice();
     syncUrl();
     window.scrollTo({ top: 0, behavior: window.siteScrollBehavior ? window.siteScrollBehavior() : "smooth" });
   }
 
-  function setGroupSize(n) {
-    if (n !== 50 && n !== 100) return;
-    if (n === state.groupSize) return;
-    // 保持当前题仍在视野内：按当前绝对题号重新算组号与组内位置
-    var absPos = groupStart() + state.pos;
-    state.groupSize = n;
-    saveGroupSize(n);
-    state.group = Math.floor(absPos / n);
-    clampGroup();
-    groupTip("");
-    renderPractice();
-    syncUrl();
+  function startTemplate(key) {
+    var tmpl = null;
+    for (var i = 0; i < GROUP_TEMPLATES.length; i++) {
+      if (GROUP_TEMPLATES[i].key === key) { tmpl = GROUP_TEMPLATES[i]; break; }
+    }
+    if (!tmpl) tmpl = GROUP_TEMPLATES[0];
+    state.templateKey = tmpl.key;
+    saveTemplateKey(tmpl.key);
+    state.paper = { counts: tmpl.counts, seed: Math.floor(Math.random() * 1e9) };
+    clearFilters();
+    startPractice();
+    syncTemplateUi();
+  }
+
+  function renderGroupPicker() {
+    var grid = $("quiz-groups-grid");
+    if (!grid) return;
+    var total = Math.ceil(QS.length / GROUP_SIZE);
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < total; i++) {
+      var b = ce("button", "quiz-group-cell");
+      b.type = "button";
+      b.setAttribute("data-group-pick", String(i));
+      b.appendChild(ce("span", null, "第 " + (i + 1) + " 组"));
+      b.appendChild(ce("span", "quiz-group-cell-sub",
+        (i * GROUP_SIZE + 1) + "–" + Math.min((i + 1) * GROUP_SIZE, QS.length)));
+      frag.appendChild(b);
+    }
+    grid.textContent = "";
+    grid.appendChild(frag);
+    var sub = $("quiz-groups-sub");
+    if (sub) sub.textContent = "全库 " + QS.length + " 题 · " + total + " 组 · 每组 50 题";
+    syncGroupPickerUi();
+  }
+
+  function syncGroupPickerUi() {
+    var cells = document.querySelectorAll("[data-group-pick]");
+    var active = state.view === "home" ? loadLastGroup() : state.group;
+    for (var i = 0; i < cells.length; i++) {
+      var on = parseInt(cells[i].getAttribute("data-group-pick"), 10) === active;
+      cells[i].classList.toggle("is-current", on);
+    }
+  }
+
+  function renderTemplates() {
+    var list = $("quiz-templates-list");
+    if (!list) return;
+    var frag = document.createDocumentFragment();
+    GROUP_TEMPLATES.forEach(function (tmpl) {
+      var b = ce("button", "quiz-template-btn");
+      b.type = "button";
+      b.setAttribute("data-template", tmpl.key);
+      b.appendChild(ce("strong", null, tmpl.name));
+      b.appendChild(ce("span", "quiz-template-desc", tmpl.desc));
+      frag.appendChild(b);
+    });
+    list.textContent = "";
+    list.appendChild(frag);
+    syncTemplateUi();
+  }
+
+  function syncTemplateUi() {
+    var btns = document.querySelectorAll("[data-template]");
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute("data-template") === state.templateKey;
+      btns[i].classList.toggle("is-active", on);
+      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+
+  function bindGroupPicker() {
+    renderGroupPicker();
+    renderTemplates();
+    var grid = $("quiz-groups-grid");
+    if (grid) grid.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-group-pick]");
+      if (btn) gotoGroup(parseInt(btn.getAttribute("data-group-pick"), 10), true);
+    });
+    var list = $("quiz-templates-list");
+    if (list) list.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-template]");
+      if (btn) {
+        state.templateKey = btn.getAttribute("data-template");
+        saveTemplateKey(state.templateKey);
+        syncTemplateUi();
+      }
+    });
+    var start = $("quiz-template-start");
+    if (start) start.addEventListener("click", function () { startTemplate(state.templateKey); });
+  }
+
+  // 做完一组后询问：进入下一组 / 再抽一组 / 回到首页
+  function openGroupFinish() {
+    var layer = $("quiz-group-finish");
+    if (!layer) return;
+    var title = $("quiz-group-finish-title");
+    var desc = $("quiz-group-finish-desc");
+    var nextBtn = $("quiz-group-finish-next");
+    var total = groupTotal();
+    if (state.paper) {
+      if (title) title.textContent = "这一组 50 题做完了";
+      if (desc) desc.textContent = "按「" + templateName(state.templateKey) +
+        "」抽的题已经到底。要再抽一组，还是回到首页？";
+      if (nextBtn) {
+        nextBtn.textContent = "再抽一组 50 题";
+        nextBtn.setAttribute("data-finish-action", "reroll");
+      }
+    } else if (state.group + 1 < total) {
+      if (title) title.textContent = "第 " + (state.group + 1) + " 组做完了";
+      if (desc) desc.textContent = "共 " + total + " 组，每组 50 题。继续做第 " +
+        (state.group + 2) + " 组，还是回到首页？";
+      if (nextBtn) {
+        nextBtn.textContent = "进入第 " + (state.group + 2) + " 组 →";
+        nextBtn.setAttribute("data-finish-action", "next-group");
+      }
+    } else {
+      if (title) title.textContent = "第 " + total + " 组做完了";
+      if (desc) desc.textContent = "全部 " + total + " 组都走完了。回到首页可以选组重刷，或者随机抽一组。";
+      if (nextBtn) {
+        nextBtn.textContent = "随机抽 50 题";
+        nextBtn.setAttribute("data-finish-action", "reroll");
+      }
+    }
+    layer.hidden = false;
+    if (nextBtn) nextBtn.focus();
+  }
+
+  function closeGroupFinish() {
+    var layer = $("quiz-group-finish");
+    if (layer) layer.hidden = true;
+  }
+
+  function bindGroupFinish() {
+    var layer = $("quiz-group-finish");
+    if (!layer) return;
+    layer.addEventListener("click", function (e) {
+      if (e.target === layer) { closeGroupFinish(); return; }
+      var btn = e.target.closest("[data-finish-action]");
+      if (!btn) return;
+      var act = btn.getAttribute("data-finish-action");
+      if (act === "close") { closeGroupFinish(); return; }
+      if (act === "home") { closeGroupFinish(); setView("home"); return; }
+      if (act === "next-group") { gotoGroup(state.group + 1, false); return; }
+      if (act === "reroll") { closeGroupFinish(); startTemplate(state.templateKey); }
+    });
   }
 
   function bindGroupBar() {
     var bar = $("quiz-group-bar");
-    if (bar) {
-      bar.addEventListener("click", function (e) {
-        var sz = e.target.closest("[data-group-size]");
-        if (sz) { setGroupSize(parseInt(sz.getAttribute("data-group-size"), 10)); return; }
-        var nav = e.target.closest("[data-group-nav]");
-        if (nav) gotoGroup(state.group + (nav.getAttribute("data-group-nav") === "next" ? 1 : -1));
-      });
-    }
+    if (bar) bar.addEventListener("click", function (e) {
+      if (e.target.closest('[data-group-nav="home"]')) setView("home");
+    });
     // 非常用设置折叠面板
     var toggle = $("quiz-more-toggle");
     var panel = $("quiz-more-panel");
@@ -2343,9 +2506,7 @@
     if (state.pos >= groupEnd()) {
       state.pos = groupEnd() - 1;
       renderPractice();
-      groupTip(groupTotal() > 1
-        ? "本组已完成，点上方「下一组」继续。"
-        : "这一轮做完了，可以从首页换条件再刷。");
+      openGroupFinish();
       return;
     }
     groupTip("");
@@ -2770,6 +2931,7 @@
     if (view !== "practice") {
       clearAutoNext();
       closeReveal();
+      closeGroupFinish();
       // 沉浸只属于刷题页：离开时收回，别把首页/记录页也藏了
       if (state.immersive) setImmersive(false);
     }
@@ -2883,6 +3045,8 @@
   }
 
   function updateHome() {
+    syncGroupPickerUi();
+    syncTemplateUi();
     var wrongCount = Object.keys(state.wrong).length;
     var count = $("quiz-wrong-count");
     if (count) count.textContent = String(wrongCount);
@@ -4126,8 +4290,15 @@
         else if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); nextQuestion(); }
         return;
       }
-      // 弹层开着时只让 Esc 生效，别在答题卡/简介上继续翻题
-      if ((intro && !intro.hidden) || (sheet && !sheet.hidden)) return;
+      // 询问 / 答题卡 / 简介弹层开着时不翻题；询问弹层允许 Esc 关闭
+      var finish = $("quiz-group-finish");
+      if ((intro && !intro.hidden) || (sheet && !sheet.hidden) || (finish && !finish.hidden)) {
+        if (e.key === "Escape" && finish && !finish.hidden) {
+          e.preventDefault();
+          closeGroupFinish();
+        }
+        return;
+      }
 
       // 沉浸中无浮层时，Esc 退出沉浸
       if (e.key === "Escape" && state.immersive) {
@@ -4889,6 +5060,8 @@
     bindSheet();
     bindDock();
     bindGroupBar();
+    bindGroupPicker();
+    bindGroupFinish();
     bindKeyboard();
     bindImmersive();
     bindTrain();

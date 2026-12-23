@@ -219,7 +219,7 @@ html[data-scheme="dark"] .quiz-app, html[data-theme="dark"] .quiz-app { --q-ok: 
       <!-- 误触「← 题库首页」退出时用来回到刚才那题；没进行中的练习时隐藏 -->
       <button type="button" class="quiz-home-btn quiz-home-btn--resume" id="quiz-home-resume"
               data-home-action="resume" hidden>继续练习</button>
-      <button type="button" class="quiz-home-btn quiz-home-btn--primary" data-home-action="start">开始刷题</button>
+      <button type="button" class="quiz-home-btn quiz-home-btn--primary" data-home-action="start">从第 1 组开始</button>
       <button type="button" class="quiz-home-btn" data-home-action="paper">自定义组卷</button>
       <button type="button" class="quiz-home-btn" data-home-action="wrong">
         错题重刷<span class="quiz-home-count" id="quiz-wrong-count">0</span>
@@ -228,6 +228,28 @@ html[data-scheme="dark"] .quiz-app, html[data-theme="dark"] .quiz-app { --q-ok: 
         收藏重刷<span class="quiz-home-count" id="quiz-mark-count">0</span>
       </button>
       <button type="button" class="quiz-home-btn" data-home-action="search">搜索题目</button>
+    </div>
+
+    <!-- 按组刷题：全库固定分成 21 组，每组 50 题，选一组做 -->
+    <div class="quiz-groups" id="quiz-groups">
+      <div class="quiz-groups-head">
+        <strong>按组刷题</strong>
+        <span id="quiz-groups-sub"></span>
+      </div>
+      <div class="quiz-groups-grid" id="quiz-groups-grid"></div>
+    </div>
+
+    <!-- 随机抽题：预设模板一键抽 50 道，少设置多做题 -->
+    <div class="quiz-templates" id="quiz-templates">
+      <div class="quiz-templates-head">
+        <strong>随机抽题 · 50 道</strong>
+        <span>选好模板直接开始，也可以自定义题型配比</span>
+      </div>
+      <div class="quiz-templates-list" id="quiz-templates-list"></div>
+      <div class="quiz-templates-foot">
+        <button type="button" class="quiz-home-btn quiz-home-btn--primary" id="quiz-template-start">按所选模板抽 50 题</button>
+        <button type="button" class="quiz-link-btn" data-home-action="paper">自定义组卷</button>
+      </div>
     </div>
 
     <!-- 训练与专练：综合 35 题、题型专练、错题 / 收藏专练，以及记录与清单入口 -->
@@ -456,17 +478,13 @@ html[data-scheme="dark"] .quiz-app, html[data-theme="dark"] .quiz-app { --q-ok: 
       <button type="button" class="quiz-btn quiz-submit" id="quiz-submit">交卷</button>
       <div class="quiz-progress" id="quiz-progress" aria-live="polite"></div>
     </div>
-    <!-- 分组进度条：50 / 100 题一组，置于题卡上方，随工具栏吸顶 -->
+    <!-- 分组进度条：固定 50 题一组，置于题卡上方，随工具栏吸顶 -->
     <div class="quiz-group-bar" id="quiz-group-bar" hidden>
       <div class="quiz-group-head">
         <span class="quiz-group-label" id="quiz-group-label" aria-live="polite"></span>
         <div class="quiz-group-tools">
-          <div class="quiz-group-size" role="group" aria-label="每组题数">
-            <button type="button" class="quiz-group-size-btn" data-group-size="50">50 题</button>
-            <button type="button" class="quiz-group-size-btn" data-group-size="100">100 题</button>
-          </div>
-          <button type="button" class="quiz-group-nav" data-group-nav="prev" aria-label="上一组">← 上一组</button>
-          <button type="button" class="quiz-group-nav" data-group-nav="next" aria-label="下一组">下一组 →</button>
+          <span class="quiz-group-badge" id="quiz-group-badge"></span>
+          <button type="button" class="quiz-group-nav" data-group-nav="home" aria-label="回到首页换组">换组</button>
         </div>
       </div>
       <div class="quiz-group-track" id="quiz-group-track" role="progressbar"
@@ -625,6 +643,23 @@ html[data-scheme="dark"] .quiz-app, html[data-theme="dark"] .quiz-app { --q-ok: 
         <button type="button" class="quiz-btn" data-reveal-action="prev" aria-label="上一题（←）">← 上一题</button>
         <span class="quiz-reveal-hint">← → 翻题 · Esc 关闭</span>
         <button type="button" class="quiz-btn quiz-btn--primary" data-reveal-action="next" aria-label="下一题（→）">下一题 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 做完一组后的询问：进入下一组 / 回到首页 -->
+  <div class="quiz-reveal quiz-group-finish" id="quiz-group-finish" hidden>
+    <div class="quiz-reveal-card quiz-group-finish-card" role="dialog" aria-modal="true"
+         aria-labelledby="quiz-group-finish-title">
+      <div class="quiz-reveal-head">
+        <strong class="quiz-group-finish-title" id="quiz-group-finish-title"></strong>
+        <button type="button" class="quiz-reveal-close" data-finish-action="close" aria-label="关闭">×</button>
+      </div>
+      <p class="quiz-group-finish-desc" id="quiz-group-finish-desc"></p>
+      <div class="quiz-group-finish-foot">
+        <button type="button" class="quiz-btn" data-finish-action="home">回到首页</button>
+        <button type="button" class="quiz-btn quiz-btn--primary" data-finish-action="next"
+                id="quiz-group-finish-next"></button>
       </div>
     </div>
   </div>
