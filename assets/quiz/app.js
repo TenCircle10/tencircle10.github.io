@@ -1281,6 +1281,7 @@
     pos: 0,
     group: 0,                    // 当前组号（0 起，固定 50 题一组）
     templateKey: loadTemplateKey(),  // 随机抽题预设模板
+    exam: null,                      // 模拟考试：{ total, minutes, mode, templateKey, seed, deadline, handle }
     wrong: loadWrong(),
     wrongStreak: loadWrongStreak(),  // 错题连对次数 {id: n}
     marks: loadMarks(),          // { <id>: 1 } 收藏
@@ -1360,25 +1361,32 @@
   }
 
   function groupTotal() {
-    return state.paper ? 1 : Math.max(1, Math.ceil(QS.length / GROUP_SIZE));
+    return (state.exam || state.paper) ? 1 : Math.max(1, Math.ceil(QS.length / GROUP_SIZE));
   }
 
   function groupStart() {
-    return state.group * GROUP_SIZE;
+    return state.exam ? 0 : state.group * GROUP_SIZE;
   }
 
   function groupEnd() {
+    if (state.exam) return state.pool.length;
     return Math.min(groupStart() + GROUP_SIZE, state.paper ? state.pool.length : QS.length);
   }
 
   // 组号始终由当前绝对题号推导：断点恢复 / URL 直达 / 答题卡跳转都不会落错组
   function syncGroupToPos() {
+    if (state.exam) { state.group = 0; return; }
     if (!state.pool.length) { state.group = 0; state.pos = 0; return; }
     state.group = Math.floor(state.pos / GROUP_SIZE);
     clampGroup();
   }
 
   function clampGroup() {
+    if (state.exam) {
+      state.group = 0;
+      if (state.pos < 0 || state.pos >= state.pool.length) state.pos = 0;
+      return;
+    }
     var total = groupTotal();
     if (state.group >= total) state.group = total - 1;
     if (state.group < 0) state.group = 0;
@@ -1404,12 +1412,19 @@
     var len = end - start;
     var label = $("quiz-group-label");
     if (label) {
-      label.textContent = state.paper
-        ? "随机 50 题 · 第 " + cur + " / " + len + " 题"
-        : "第 " + (state.group + 1) + " / " + total + " 组 · 本组 " + cur + " / " + len + " 题";
+      label.textContent = state.exam
+        ? "模拟考试 · 第 " + cur + " / " + len + " 题"
+        : (state.paper
+          ? "随机 50 题 · 第 " + cur + " / " + len + " 题"
+          : "第 " + (state.group + 1) + " / " + total + " 组 · 本组 " + cur + " / " + len + " 题");
     }
     var badge = $("quiz-group-badge");
-    if (badge) badge.textContent = state.paper ? "模板：" + templateName(state.templateKey) : "顺序 50 题/组";
+    if (badge) {
+      badge.textContent = state.exam
+        ? (state.exam.mode === "stratified" ? "均匀分层抽样" :
+           state.exam.mode === "template" ? "模板：" + templateName(state.exam.templateKey) : "纯随机抽样")
+        : (state.paper ? "模板：" + templateName(state.templateKey) : "顺序 50 题/组");
+    }
     var pct = len ? Math.round(cur / len * 100) : 0;
     var fill = $("quiz-group-fill");
     if (fill) fill.style.width = pct + "%";
@@ -1541,7 +1556,15 @@
     var desc = $("quiz-group-finish-desc");
     var nextBtn = $("quiz-group-finish-next");
     var total = groupTotal();
-    if (state.paper) {
+    if (state.exam) {
+      if (title) title.textContent = "已到最后一题";
+      if (desc) desc.textContent = "模拟考试共 " + state.exam.total +
+        " 题，交卷后出成绩；也可以点「返回检查」再看一遍。";
+      if (nextBtn) {
+        nextBtn.textContent = "交卷";
+        nextBtn.setAttribute("data-finish-action", "submit");
+      }
+    } else if (state.paper) {
       if (title) title.textContent = "这一组 50 题做完了";
       if (desc) desc.textContent = "按「" + templateName(state.templateKey) +
         "」抽的题已经到底。要再抽一组，还是回到首页？";
@@ -1586,6 +1609,7 @@
       if (act === "home") { closeGroupFinish(); setView("home"); return; }
       if (act === "next-group") { gotoGroup(state.group + 1, false); return; }
       if (act === "reroll") { closeGroupFinish(); startTemplate(state.templateKey); }
+      if (act === "submit") { closeGroupFinish(); submitSession(); }
     });
   }
 
@@ -1616,6 +1640,223 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && !panel.hidden) close();
     });
+  }
+
+  /* ---------------------------- 隐性标签与模拟考试 ---------------------------- */
+
+  // 隐性标签：不展示给做题者，只用于模拟考试分层抽样，让「左视图 / 主视图 / 俯视图」
+  // 与「剖视 / 断面」「补画线段」「尺寸标注」等类别均匀出现，避免抽样一边倒。
+  var HIDDEN_TAGS = ["section", "left-view", "front-view", "top-view", "line", "dimension", "other"];
+
+  function hiddenTag(q) {
+    var t = String(q.stem || "");
+    var opts = q.options || [];
+    for (var i = 0; i < opts.length; i++) t += " " + String(opts[i].text || "");
+    if (/剖视|断面|剖面/.test(t)) return "section";
+    if (t.indexOf("左视图") >= 0) return "left-view";
+    if (t.indexOf("主视图") >= 0 || t.indexOf("正视图") >= 0) return "front-view";
+    if (t.indexOf("俯视图") >= 0) return "top-view";
+    if (/补画|补线|线段|粗实线/.test(t)) return "line";
+    if (/尺寸|标注/.test(t)) return "dimension";
+    return "other";
+  }
+
+  // 层内按题型轮转抽题，避免某一层全是单选或全是判断
+  function pickBalanced(group, n, rand) {
+    var byType = {};
+    group.forEach(function (q) { (byType[q.type] || (byType[q.type] = [])).push(q); });
+    var keys = Object.keys(byType);
+    keys.forEach(function (k) { byType[k] = shuffled(byType[k].slice(), rand); });
+    var out = [];
+    while (out.length < n) {
+      var moved = false;
+      for (var i = 0; i < keys.length && out.length < n; i++) {
+        var g = byType[keys[i]];
+        if (g.length) { out.push(g.pop()); moved = true; }
+      }
+      if (!moved) break;
+    }
+    return out;
+  }
+
+  function buildExamPool(exam) {
+    var rand = mulberry32(exam.seed || 1);
+    var total = Math.min(exam.total || 70, QS.length);
+    if (exam.mode === "template") {
+      var tmpl = GROUP_TEMPLATES.filter(function (t) { return t.key === exam.templateKey; })[0] || GROUP_TEMPLATES[0];
+      var scale = total / 50;
+      var counts = {};
+      for (var t in tmpl.counts) counts[t] = Math.round(tmpl.counts[t] * scale);
+      return shuffled(buildPaperPool({ counts: counts, seed: exam.seed }), rand).slice(0, total);
+    }
+    if (exam.mode === "random") return shuffled(QS.slice(), rand).slice(0, total);
+
+    // 默认：按隐性标签等额分层均匀抽样，层内再按题型轮转
+    var layers = {};
+    HIDDEN_TAGS.forEach(function (tag) { layers[tag] = []; });
+    QS.forEach(function (q) { layers[hiddenTag(q)].push(q); });
+    var base = Math.floor(total / HIDDEN_TAGS.length);
+    var rem = total % HIDDEN_TAGS.length;
+    var out = [];
+    HIDDEN_TAGS.forEach(function (tag, i) {
+      var want = base + (i < rem ? 1 : 0);
+      if (!want) return;
+      out = out.concat(pickBalanced(layers[tag], Math.min(want, layers[tag].length), rand));
+    });
+    // 某层不足时从全库补齐到目标题量
+    if (out.length < total) {
+      var used = {};
+      out.forEach(function (q) { used[q.id] = 1; });
+      var rest = shuffled(QS.filter(function (q) { return !used[q.id]; }), rand);
+      out = out.concat(rest.slice(0, total - out.length));
+    }
+    return shuffled(out, rand);
+  }
+
+  function clampExamInt(v, lo, hi, def) {
+    var n = parseInt(v, 10);
+    return isNaN(n) ? def : Math.max(lo, Math.min(hi, n));
+  }
+
+  function loadExamConfig() {
+    var def = { total: 70, minutes: 120, mode: "stratified", templateKey: GROUP_TEMPLATES[0].key };
+    try {
+      var raw = localStorage.getItem(STORAGE_PREFIX + "ExamConfig");
+      if (!raw) return def;
+      var c = JSON.parse(raw);
+      return {
+        total: clampExamInt(c.total, 10, 200, 70),
+        minutes: clampExamInt(c.minutes, 10, 240, 120),
+        mode: ["stratified", "template", "random"].indexOf(c.mode) >= 0 ? c.mode : "stratified",
+        templateKey: c.templateKey || def.templateKey
+      };
+    } catch (err) { return def; }
+  }
+
+  function saveExamConfig(c) {
+    try { localStorage.setItem(STORAGE_PREFIX + "ExamConfig", JSON.stringify(c)); } catch (err) {}
+  }
+
+  function fmtExamClock(ms) {
+    var sec = Math.max(0, Math.ceil(ms / 1000));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    return h ? h + ":" + pad(m) + ":" + pad(s) : pad(m) + ":" + pad(s);
+  }
+
+  function syncExamClock() {
+    var clock = $("quiz-exam-clock"), time = $("quiz-exam-clock-time");
+    if (!clock || !time || !state.exam) return;
+    var remain = Math.max(0, state.exam.deadline - Date.now());
+    time.textContent = fmtExamClock(remain);
+    clock.classList.toggle("is-urgent", remain <= 10 * 60000);
+    if (remain <= 0) {
+      var cfg = state.exam;
+      stopExamClock();
+      state.exam = null;
+      submitSession("模拟考试 · " + cfg.total + " 题 / " + cfg.minutes + " 分钟（时间到）");
+    }
+  }
+
+  function startExamClock() {
+    stopExamClock();
+    var clock = $("quiz-exam-clock");
+    if (!clock) return;
+    clock.hidden = false;
+    state.exam.deadline = Date.now() + state.exam.minutes * 60000;
+    try { localStorage.setItem(STORAGE_PREFIX + "ExamDeadline", String(state.exam.deadline)); } catch (err) {}
+    state.exam.handle = setInterval(syncExamClock, 1000);
+    syncExamClock();
+  }
+
+  function stopExamClock() {
+    if (state.exam && state.exam.handle) clearInterval(state.exam.handle);
+    if (state.exam) state.exam.handle = null;
+    var clock = $("quiz-exam-clock");
+    if (clock) clock.hidden = true;
+    try { localStorage.removeItem(STORAGE_PREFIX + "ExamDeadline"); } catch (err) {}
+  }
+
+  function startExam(cfg) {
+    saveExamConfig(cfg);
+    state.exam = {
+      total: clampExamInt(cfg.total, 10, 200, 70),
+      minutes: clampExamInt(cfg.minutes, 10, 240, 120),
+      mode: cfg.mode,
+      templateKey: cfg.templateKey,
+      seed: Math.floor(Math.random() * 1e9),
+      deadline: 0,
+      handle: null
+    };
+    state.paper = null;
+    clearFilters();
+    startPractice();
+    startExamClock();
+  }
+
+  function renderExamTemplates() {
+    var host = $("quiz-exam-templates");
+    if (!host) return;
+    var frag = document.createDocumentFragment();
+    GROUP_TEMPLATES.forEach(function (tmpl) {
+      var b = ce("button", "quiz-exam-template");
+      b.type = "button";
+      b.setAttribute("data-exam-template", tmpl.key);
+      b.textContent = tmpl.name + "（" + tmpl.desc + "）";
+      frag.appendChild(b);
+    });
+    host.textContent = "";
+    host.appendChild(frag);
+  }
+
+  function readExamConfig() {
+    var cfg = loadExamConfig();
+    var total = $("quiz-exam-total"), minutes = $("quiz-exam-minutes"), mode = $("quiz-exam-mode");
+    if (total) cfg.total = clampExamInt(total.value, 10, 200, 70);
+    if (minutes) cfg.minutes = clampExamInt(minutes.value, 10, 240, 120);
+    if (mode) cfg.mode = mode.value;
+    var active = document.querySelector("#quiz-exam-templates .is-active");
+    if (active) cfg.templateKey = active.getAttribute("data-exam-template");
+    return cfg;
+  }
+
+  function syncExamConfigUi(cfg) {
+    var total = $("quiz-exam-total"), minutes = $("quiz-exam-minutes"), mode = $("quiz-exam-mode");
+    if (total) total.value = String(cfg.total);
+    if (minutes) minutes.value = String(cfg.minutes);
+    if (mode) mode.value = cfg.mode;
+    var box = $("quiz-exam-templates");
+    if (box) box.hidden = cfg.mode !== "template";
+    var btns = document.querySelectorAll("[data-exam-template]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("is-active", btns[i].getAttribute("data-exam-template") === cfg.templateKey);
+    }
+  }
+
+  function bindExam() {
+    renderExamTemplates();
+    syncExamConfigUi(loadExamConfig());
+    var toggle = document.querySelector('[data-exam-action="toggle"]');
+    var panel = $("quiz-exam-config");
+    if (toggle && panel) toggle.addEventListener("click", function () {
+      panel.hidden = !panel.hidden;
+      toggle.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+    });
+    var mode = $("quiz-exam-mode");
+    if (mode) mode.addEventListener("change", function () {
+      var box = $("quiz-exam-templates");
+      if (box) box.hidden = mode.value !== "template";
+    });
+    var tpl = $("quiz-exam-templates");
+    if (tpl) tpl.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-exam-template]");
+      if (!b) return;
+      var btns = tpl.querySelectorAll("[data-exam-template]");
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove("is-active");
+      b.classList.add("is-active");
+    });
+    var start = $("quiz-exam-start");
+    if (start) start.addEventListener("click", function () { startExam(readExamConfig()); });
   }
 
   /* ---------------------------- 组卷 ---------------------------- */
@@ -1800,6 +2041,13 @@
   }
 
   function buildPool() {
+    if (state.exam) {
+      // 模拟考试：按隐性标签分层均匀抽样（或用户所选抽样方式）
+      state.pool = buildExamPool(state.exam);
+      state.group = 0;
+      state.pos = 0;
+      return;
+    }
     if (state.paper) {
       // 组卷：按题型与题数随机抽题，忽略普通筛选
       state.pool = buildPaperPool(state.paper);
@@ -2303,7 +2551,6 @@
     if (!isAutoGradable(q)) {
       noteSessionItem(q, cur, null, true);
       showResult(cardOf(), q, null, true);
-      if (state.immersive) openReveal(q, null, true);
       return;
     }
 
@@ -2363,10 +2610,8 @@
     showResult(cardOf(), q, correct, false);
     updateProgress();
     renderStats();
-    // 沉浸模式：答案与详解以浮层跳出（openReveal 内部已暂停自动跳题）；
-    // 普通模式维持原行为，答对可自动下一题。
-    if (state.immersive) openReveal(q, correct, false);
-    else scheduleAutoNext(correct);
+    // 答案与详解统一附在题卡下方（含沉浸模式），答对可自动下一题
+    scheduleAutoNext(correct);
   }
 
   function cardOf() {
@@ -2548,17 +2793,16 @@
     appendAnswerBlocks(card, q);
     disableCard(card);
 
-    // 沉浸模式下主动看答案也弹浮层（不计分的提示一并带过去）
-    openReveal(q, null, false, "已显示答案，本题不计分。");
+    // 答案与解析已附在题卡下方，沉浸模式不再弹浮层
   }
 
   /* ---------------------------- 沉浸模式 / 解析浮层 ----------------------------
 
      沉浸模式只留题目：工具栏 / 筛选 / 底栏 / 每日一言 / 页脚一律隐藏，题卡铺满
-     视口。判分或看答案后答案与详解「跳出来」到一个 fixed 浮层：正确答案钉在
-     浮层顶部、只有详解区可滚——保证一弹出答案就在眼前，不用往题卡底部滑。
+     视口。判分或主动看答案后，答案与详解直接附在题卡下方（与普通模式一致，
+     不再弹 fixed 浮层）。
 
-     两个开关：工具栏「沉浸」按钮进入；浮层右上 ×、悬浮「退出」按钮、Esc 退出。
+     开关：工具栏外层常驻「⛶ 沉浸」按钮进入；悬浮「退出」按钮或 Esc 退出。
      进入时尝试浏览器真全屏（requestFullscreen），被拒也静默降级为 CSS 沉浸。
      */
   function saveImmersive(on) {
@@ -2634,7 +2878,7 @@
     var btn = $("quiz-immersive-toggle");
     if (btn) {
       btn.setAttribute("aria-pressed", state.immersive ? "true" : "false");
-      btn.title = state.immersive ? "退出沉浸模式（Esc）" : "沉浸模式：只显示题目，答完弹出答案与解析";
+      btn.title = state.immersive ? "退出沉浸模式（Esc）" : "沉浸模式：只显示题目，答完答案附在题下";
       btn.textContent = state.immersive ? "⛶ 退出沉浸" : "⛶ 沉浸";
     }
     var exit = $("quiz-immersive-exit");
@@ -2970,9 +3214,11 @@
     var submitBtn = $("quiz-submit");
     if (submitBtn) submitBtn.hidden = view !== "practice";
 
-    // 自动跳题按钮上移到了工具栏，同样只在刷题页出现（搜索页不需要它）
+    // 自动跳题与沉浸按钮上移到了工具栏，同样只在刷题页出现（搜索页不需要它们）
     var autoBtn = $("quiz-dock-auto");
     if (autoBtn) autoBtn.hidden = view !== "practice";
+    var imBtn = $("quiz-immersive-toggle");
+    if (imBtn) imBtn.hidden = view !== "practice";
 
     // 模糊 / 精准切换只在搜索页出现，与自动跳题互补
     var preciseBtn = $("quiz-precise-toggle");
@@ -4482,6 +4728,7 @@
 
   // 会话名字：从当前筛选条件推，首页「怎么进来的」不重要
   function defaultSessionLabel() {
+    if (state.exam) return "模拟考试 · " + state.exam.total + " 题 / " + state.exam.minutes + " 分钟";
     if (state.paper) return "自定义组卷";
     if (state.onlyWrong) return "错题重刷";
     if (state.onlyMark) return "收藏重刷";
@@ -4507,7 +4754,7 @@
     saveProgress();
   }
 
-  function submitSession() {
+  function submitSession(labelOverride) {
     var s = state.session;
     if (!s || !state.pool.length) {
       homeNote("先开始一次练习，做完再交卷。");
@@ -4539,7 +4786,7 @@
       id: "s" + Date.now(),
       at: Date.now(),
       mode: s.mode,
-      label: s.label,
+      label: labelOverride || s.label,
       total: items.length,
       scored: scored.length,
       right: right,
@@ -4552,6 +4799,8 @@
     clearProgress();   // 交卷了，断点作废；这份进度已归档进做题记录
     state.viewing = rec;
     pauseTimer();
+    stopExamClock();
+    state.exam = null;
     setView("session");
   }
 
@@ -4944,7 +5193,12 @@
     var params = [];
     if (effective === "search") params.push("mode=search");
     if (effective === "practice") {
-      if (state.paper) {
+      if (state.exam) {
+        params.push("exam=" + encodeURIComponent([
+          state.exam.total, state.exam.minutes, state.exam.mode, state.exam.templateKey
+        ].join(",")));
+        params.push("seed=" + state.exam.seed);
+      } else if (state.paper) {
         params.push("paper=" + encodeURIComponent(paperParam(state.paper)));
         params.push("seed=" + state.paper.seed);
       } else {
@@ -5008,6 +5262,18 @@
     if (p.wrong === "1") state.onlyWrong = true;
     if (p.mark === "1") state.onlyMark = true;
     if (p.paper) state.paper = parsePaper(p.paper, p.seed);
+    if (p.exam) {
+      var ep = p.exam.split(",");
+      state.exam = {
+        total: clampExamInt(ep[0], 10, 200, 70),
+        minutes: clampExamInt(ep[1], 10, 240, 120),
+        mode: ["stratified", "template", "random"].indexOf(ep[2]) >= 0 ? ep[2] : "stratified",
+        templateKey: ep[3] || GROUP_TEMPLATES[0].key,
+        seed: parseInt(p.seed, 10) || Math.floor(Math.random() * 1e9),
+        deadline: 0,
+        handle: null
+      };
+    }
 
     syncChips();
     buildPool();
@@ -5061,6 +5327,7 @@
     bindDock();
     bindGroupBar();
     bindGroupPicker();
+    bindExam();
     bindGroupFinish();
     bindKeyboard();
     bindImmersive();
@@ -5085,8 +5352,31 @@
     // 首次进搜索页不再卡一下（buildSearchIndex 自带幂等，重复调用无副作用）
     warmSearchIndex();
 
-    if (resumed) {
+    if (state.exam) {
+      // 考试倒计时按绝对截止时间恢复；刷新不会重置 120 分钟
+      var savedDeadline = 0;
+      try { savedDeadline = parseInt(localStorage.getItem(STORAGE_PREFIX + "ExamDeadline"), 10) || 0; } catch (err) {}
+      if (savedDeadline > Date.now()) {
+        state.exam.deadline = savedDeadline;
+        startExamClock();
+      } else if (savedDeadline) {
+        stopExamClock();
+        state.exam = null;
+        state.paper = null;
+        clearFilters();
+        buildPool();
+        setView("home");
+        homeNote("这场模拟考试的时间已到。");
+      } else {
+        startExamClock();
+      }
+    }
+    if (resumed && state.exam) {
+      setView("practice");   // 考试断点续做：回到上次那一题
+    } else if (resumed) {
       setView("practice");   // 断点续做：直接回到上次那一题，卡片会回显已答状态
+    } else if (state.exam) {
+      setView("practice");
     } else if (wantTarget && !targetId) {
       setView("home");   // 失效 ID：留在首页，让提示可见
     } else if (state.paper) {

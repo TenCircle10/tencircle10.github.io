@@ -205,6 +205,12 @@ html[data-scheme="dark"] .quiz-app, html[data-theme="dark"] .quiz-app { --q-ok: 
      data-quiz-email-user="zhengyuanshi" data-quiz-email-domain="bit.edu.cn"
      data-quiz-search-hints="左视图、螺纹、根切、公差、轴承">
 
+  <!-- 模拟考试倒计时：左上角常驻，沉浸模式下也可见 -->
+  <div class="quiz-exam-clock" id="quiz-exam-clock" hidden role="timer" aria-label="模拟考试剩余时间">
+    <span class="quiz-exam-clock-label">模拟考试</span>
+    <strong class="quiz-exam-clock-time" id="quiz-exam-clock-time">120:00</strong>
+  </div>
+
   <!-- 题库首页：默认落点，不直接进题（用 div，避开主题的 section 元素选择器） -->
   <div class="quiz-home" id="quiz-home">
     <p class="quiz-home-kicker">机械工程题库</p>
@@ -237,6 +243,34 @@ html[data-scheme="dark"] .quiz-app, html[data-theme="dark"] .quiz-app { --q-ok: 
         <span id="quiz-groups-sub"></span>
       </div>
       <div class="quiz-groups-grid" id="quiz-groups-grid"></div>
+    </div>
+
+    <!-- 模拟考试：120 分钟 70 题，按隐性标签分层均匀抽样 -->
+    <div class="quiz-exam" id="quiz-exam">
+      <div class="quiz-exam-head">
+        <strong>模拟考试</strong>
+        <span>120 分钟 · 70 题 · 视图 / 剖视 / 补线 / 尺寸均匀抽样</span>
+      </div>
+      <div class="quiz-exam-actions">
+        <button type="button" class="quiz-home-btn quiz-home-btn--primary" id="quiz-exam-start">开始模拟考试</button>
+        <button type="button" class="quiz-link-btn" data-exam-action="toggle" aria-expanded="false">调整抽样</button>
+      </div>
+      <div class="quiz-exam-config" id="quiz-exam-config" hidden>
+        <label class="quiz-exam-field">题量
+          <input type="number" id="quiz-exam-total" min="10" max="200" step="5" value="70" inputmode="numeric">
+        </label>
+        <label class="quiz-exam-field">时长（分钟）
+          <input type="number" id="quiz-exam-minutes" min="10" max="240" step="10" value="120" inputmode="numeric">
+        </label>
+        <label class="quiz-exam-field">抽样方式
+          <select id="quiz-exam-mode">
+            <option value="stratified">均匀分层（推荐）</option>
+            <option value="template">按预设模板</option>
+            <option value="random">纯随机</option>
+          </select>
+        </label>
+        <div class="quiz-exam-templates" id="quiz-exam-templates" hidden></div>
+      </div>
     </div>
 
     <!-- 随机抽题：预设模板一键抽 50 道，少设置多做题 -->
@@ -444,7 +478,11 @@ html[data-scheme="dark"] .quiz-app, html[data-theme="dark"] .quiz-app { --q-ok: 
               aria-label="切换模糊 / 精准搜索">模糊</button>
     </div>
     <div class="quiz-toolbar-right">
-      <!-- 非常用功能折叠：明暗 / 配色 / 计时 / 自动下一题 / 打乱选项 / 沉浸 -->
+      <!-- 沉浸是最常用入口，外提常驻，不藏在「更多」里 -->
+      <button type="button" class="quiz-mark quiz-immersive-toggle" id="quiz-immersive-toggle"
+              data-immersive-action="enter" aria-pressed="false"
+              title="沉浸模式：只显示题目，答完答案附在题下">⛶ 沉浸</button>
+      <!-- 非常用功能折叠：明暗 / 配色 / 计时 / 自动下一题 / 打乱选项 -->
       <div class="quiz-more" id="quiz-more">
         <button type="button" class="quiz-mark quiz-more-toggle" id="quiz-more-toggle"
                 aria-expanded="false" aria-controls="quiz-more-panel"
@@ -470,9 +508,6 @@ html[data-scheme="dark"] .quiz-app, html[data-theme="dark"] .quiz-app { --q-ok: 
           <button type="button" class="quiz-mark quiz-dock-auto quiz-dock-shuffle" id="quiz-shuffle-toggle"
                   aria-label="打乱选项顺序" aria-pressed="false"
                   title="选项顺序：原题顺序（点击打乱）">⇄ 打乱选项</button>
-          <button type="button" class="quiz-mark quiz-immersive-toggle" id="quiz-immersive-toggle"
-                  data-immersive-action="enter" aria-pressed="false"
-                  title="沉浸模式：只显示题目，答完弹出答案与解析">⛶ 沉浸</button>
         </div>
       </div>
       <button type="button" class="quiz-btn quiz-submit" id="quiz-submit">交卷</button>
