@@ -1080,6 +1080,17 @@ tocbot.init({
 > 都不引 `quiz.css`、也不设 `data-palette`，机械课件 11 个子页与博客笔记共用
 > `layouts/_default/single.html`，因此不在题库配色范围内。
 
+> **2026-12-23 分组刷题 + 进度条 + 非常用需求折叠**：刷题按 50 / 100 题一组
+> （`localStorage.quizGroupSize`，默认 50），工具栏下方吸顶一条分组进度条，
+> 显示「第 X / Y 组 · 本组 a / n 题」、进度条、组大小切换与上一组/下一组。
+> 组号始终由当前绝对题号 `Math.floor(pos / groupSize)` 推导（`syncGroupToPos`），
+> 断点恢复 / URL 直达 / 答题卡跳转都不会落错组；翻题夹持在本组边界内，
+> 本组最后一题再点「下一题」给出「进入下一组」提示，不自动跨组。
+> 底栏题号同步改为组内题号，ID 拆到独立 `.quiz-dock-id`，≤560px 隐藏以免折行。
+> 工具栏低频功能（明暗、配色、计时、自动下一题、打乱选项、沉浸）收进
+> `#quiz-more-toggle` / `#quiz-more-panel` 折叠面板，常驻只留模式切换、答题卡、更多、交卷，
+> 移动端工具栏由三行压到一行。改动仅限题库页、`assets/quiz/app.js` / `quiz.css`，博客零改动。
+
 > **2026-12-19 特性补齐**：与离线题库（归档库 `AI-Course-Archive/题库/`）口径对齐，
 > `app.js` 补两项：① `onlyUndone`「只刷未做」筛选（筛选条 `data-filter="undone"` chip，
 > 过滤 `state.records[id].a`）；② 错题连对 3 次自动移出——独立 key `WrongStreak`

@@ -1274,6 +1274,8 @@
     paper: null,         // { counts: {single: 10, ...}, seed: 123 } 或 null
     pool: [],
     pos: 0,
+    groupSize: loadGroupSize(),  // 每组题数：50 或 100（持久化，默认 50）
+    group: 0,                    // 当前组号（0 起）
     wrong: loadWrong(),
     wrongStreak: loadWrongStreak(),  // 错题连对次数 {id: n}
     marks: loadMarks(),          // { <id>: 1 } 收藏
@@ -1303,6 +1305,150 @@
       handle: null
     }
   };
+
+  /* ---------------------------- 分组刷题（50 / 100 一组） ---------------------------- */
+
+  function loadGroupSize() {
+    try {
+      var v = parseInt(localStorage.getItem("quizGroupSize"), 10);
+      if (v === 100) return 100;
+    } catch (err) { /* 隐私模式忽略 */ }
+    return 50;
+  }
+
+  function saveGroupSize(n) {
+    try { localStorage.setItem("quizGroupSize", String(n)); } catch (err) {}
+  }
+
+  function groupTotal() {
+    return Math.max(1, Math.ceil(state.pool.length / state.groupSize));
+  }
+
+  function groupStart() {
+    return state.group * state.groupSize;
+  }
+
+  function groupEnd() {
+    return Math.min(groupStart() + state.groupSize, state.pool.length);
+  }
+
+  // 组号始终由当前绝对题号推导：断点恢复 / URL 直达 / 答题卡跳转都不会落错组
+  function syncGroupToPos() {
+    if (!state.pool.length) { state.group = 0; state.pos = 0; return; }
+    state.group = Math.floor(state.pos / state.groupSize);
+    clampGroup();
+  }
+
+  function clampGroup() {
+    var total = groupTotal();
+    if (state.group >= total) state.group = total - 1;
+    if (state.group < 0) state.group = 0;
+    var start = groupStart(), end = groupEnd();
+    if (state.pos < start || state.pos >= end) state.pos = start;
+  }
+
+  function groupTip(text) {
+    var el = $("quiz-group-tip");
+    if (!el) return;
+    el.textContent = text || "";
+    el.hidden = !text;
+  }
+
+  function refreshGroupBar() {
+    var bar = $("quiz-group-bar");
+    if (!bar) return;
+    bar.hidden = state.view !== "practice" || !state.pool.length;
+    if (bar.hidden) return;
+
+    var start = groupStart(), end = groupEnd(), total = groupTotal();
+    var cur = end > start ? (state.pos - start + 1) : 0;
+    var len = end - start;
+    var label = $("quiz-group-label");
+    if (label) {
+      label.textContent = "第 " + (state.group + 1) + " / " + total + " 组 · 本组 " +
+        cur + " / " + len + " 题";
+    }
+    var pct = len ? Math.round(cur / len * 100) : 0;
+    var fill = $("quiz-group-fill");
+    if (fill) fill.style.width = pct + "%";
+    var track = $("quiz-group-track");
+    if (track) {
+      track.setAttribute("aria-valuenow", String(pct));
+      track.setAttribute("aria-valuetext", "本组第 " + cur + " / " + len + " 题");
+    }
+    var btns = bar.querySelectorAll("[data-group-size]");
+    for (var i = 0; i < btns.length; i++) {
+      var on = parseInt(btns[i].getAttribute("data-group-size"), 10) === state.groupSize;
+      btns[i].classList.toggle("is-active", on);
+      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    var prev = bar.querySelector('[data-group-nav="prev"]');
+    var next = bar.querySelector('[data-group-nav="next"]');
+    if (prev) prev.disabled = state.group <= 0;
+    if (next) next.disabled = state.group >= total - 1;
+  }
+
+  function gotoGroup(groupIndex) {
+    var total = groupTotal();
+    if (groupIndex < 0 || groupIndex >= total || groupIndex === state.group) return;
+    clearAutoNext();
+    closeReveal();
+    groupTip("");
+    state.group = groupIndex;
+    state.pos = groupStart();
+    state.current = null;
+    renderPractice();
+    syncUrl();
+    window.scrollTo({ top: 0, behavior: window.siteScrollBehavior ? window.siteScrollBehavior() : "smooth" });
+  }
+
+  function setGroupSize(n) {
+    if (n !== 50 && n !== 100) return;
+    if (n === state.groupSize) return;
+    // 保持当前题仍在视野内：按当前绝对题号重新算组号与组内位置
+    var absPos = groupStart() + state.pos;
+    state.groupSize = n;
+    saveGroupSize(n);
+    state.group = Math.floor(absPos / n);
+    clampGroup();
+    groupTip("");
+    renderPractice();
+    syncUrl();
+  }
+
+  function bindGroupBar() {
+    var bar = $("quiz-group-bar");
+    if (bar) {
+      bar.addEventListener("click", function (e) {
+        var sz = e.target.closest("[data-group-size]");
+        if (sz) { setGroupSize(parseInt(sz.getAttribute("data-group-size"), 10)); return; }
+        var nav = e.target.closest("[data-group-nav]");
+        if (nav) gotoGroup(state.group + (nav.getAttribute("data-group-nav") === "next" ? 1 : -1));
+      });
+    }
+    // 非常用设置折叠面板
+    var toggle = $("quiz-more-toggle");
+    var panel = $("quiz-more-panel");
+    if (!toggle || !panel) return;
+    function close() {
+      panel.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+    }
+    toggle.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var open = panel.hidden;
+      panel.hidden = !open;
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.addEventListener("click", function (e) {
+      if (panel.hidden) return;
+      if (e.target.closest("#quiz-more")) return;
+      close();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !panel.hidden) close();
+    });
+  }
 
   /* ---------------------------- 组卷 ---------------------------- */
 
@@ -1510,7 +1656,9 @@
         });
       }
     }
+    state.group = 0;
     if (state.pos >= state.pool.length) state.pos = 0;
+    clampGroup();
   }
 
   // 在「当前池」里定位，不改变池的构成（组卷模式下也能用）
@@ -1673,6 +1821,8 @@
 
   function renderPractice() {
     clearAutoNext();
+    syncGroupToPos();
+    refreshGroupBar();
     var host = $("quiz-practice");
     if (!host) return;
     host.textContent = "";
@@ -1680,6 +1830,7 @@
     if (!state.pool.length) {
       host.appendChild(ce("div", "quiz-empty", "当前筛选下没有题目，换一组条件试试。"));
       updateProgress();
+      refreshDock();
       return;
     }
 
@@ -2184,16 +2335,15 @@
     closeReveal();   // 翻题即收起浮层，避免解析停留在下一题上
     if (!state.pool.length) return;
     state.pos++;
-    if (state.pos >= state.pool.length) {
-      state.pos = 0;
+    if (state.pos >= groupEnd()) {
+      state.pos = groupEnd() - 1;
       renderPractice();
-      var host = $("quiz-practice");
-      if (host) {
-        var tip = ce("div", "quiz-empty", "这一轮做完了，从头再来。");
-        host.insertBefore(tip, host.firstChild);
-      }
+      groupTip(groupTotal() > 1
+        ? "本组已完成，点上方「下一组」继续。"
+        : "这一轮做完了，可以从首页换条件再刷。");
       return;
     }
+    groupTip("");
     renderPractice();
     syncUrl();
     window.scrollTo({ top: 0, behavior: window.siteScrollBehavior ? window.siteScrollBehavior() : "smooth" });
@@ -2203,7 +2353,8 @@
     clearAutoNext();
     closeReveal();
     if (!state.pool.length) return;
-    state.pos = state.pos > 0 ? state.pos - 1 : state.pool.length - 1;
+    state.pos = state.pos > groupStart() ? state.pos - 1 : groupStart();
+    groupTip("");
     renderPractice();
     syncUrl();
     window.scrollTo({ top: 0, behavior: window.siteScrollBehavior ? window.siteScrollBehavior() : "smooth" });
@@ -2376,10 +2527,11 @@
     var meta = $("quiz-dock-meta");
     if (meta) {
       meta.textContent = state.pool.length
-        ? "第 " + (state.pos + 1) + " / " + state.pool.length + " 题" +
-          (q ? " · ID " + q.id : "")
+        ? "第 " + (state.pos - groupStart() + 1) + " / " + (groupEnd() - groupStart()) + " 题"
         : "";
     }
+    var idEl = $("quiz-dock-id");
+    if (idEl) idEl.textContent = q ? " · ID " + q.id : "";
   }
 
   function bindDock() {
@@ -2628,6 +2780,12 @@
     var practice = $("quiz-practice");
     var search = $("quiz-search");
     var progress = $("quiz-progress");
+    var morePanel = $("quiz-more-panel");
+    var moreToggle = $("quiz-more-toggle");
+    if (morePanel && moreToggle) {
+      morePanel.hidden = true;
+      moreToggle.setAttribute("aria-expanded", "false");
+    }
 
     if (home) home.hidden = view !== "home";
     if (records) records.hidden = view !== "records";
@@ -2692,6 +2850,7 @@
     updatePaperUi();
     updateHome();
     updateTimerUi();
+    refreshGroupBar();
     syncUrl();
     syncSearchTop();   // 回顶按钮只在搜索页显示，切页立即重判
   }
@@ -4648,6 +4807,7 @@
     bindLightbox();
     bindSheet();
     bindDock();
+    bindGroupBar();
     bindKeyboard();
     bindImmersive();
     bindTrain();

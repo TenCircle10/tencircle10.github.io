@@ -422,31 +422,58 @@ html[data-scheme="dark"] .quiz-app, html[data-theme="dark"] .quiz-app { --q-ok: 
               aria-label="切换模糊 / 精准搜索">模糊</button>
     </div>
     <div class="quiz-toolbar-right">
-      <button type="button" class="theme-toggle theme-toggle--mini" data-theme-toggle
-              aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
-        <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-        <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
-      </button>
-      <button type="button" class="theme-toggle theme-toggle--mini" data-palette-toggle
-              aria-label="切换题库蓝 / 绿配色" title="当前：绿（点击切蓝，仅题库生效）">
-        <svg class="theme-toggle__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
-      </button>
-      <button type="button" class="quiz-timer-toggle" id="quiz-timer-toggle-btn"
-              aria-label="开启 / 关闭计时" aria-pressed="false" title="点击开启计时">⏱</button>
-      <span class="quiz-timer" id="quiz-timer" hidden aria-label="本次用时">00:00</span>
-      <!-- 自动跳题一次设置全程生效，属低频操作，放工具栏；底栏只留高频翻题 -->
-      <button type="button" class="quiz-mark quiz-dock-auto" id="quiz-dock-auto"
-              aria-label="答对自动下一题" aria-pressed="false"
-              title="答对自动下一题：已关（点击开启）">⇥ 自动下一题</button>
-      <!-- 打乱选项顺序同属低频设置，与自动跳题并排放工具栏，底栏只留高频翻题 -->
-      <button type="button" class="quiz-mark quiz-dock-auto quiz-dock-shuffle" id="quiz-shuffle-toggle"
-              aria-label="打乱选项顺序" aria-pressed="false"
-              title="选项顺序：原题顺序（点击打乱）">⇄ 打乱选项</button>
-      <button type="button" class="quiz-mark quiz-immersive-toggle" id="quiz-immersive-toggle"
-              data-immersive-action="enter" aria-pressed="false"
-              title="沉浸模式：只显示题目，答完弹出答案与解析">⛶ 沉浸</button>
+      <!-- 非常用功能折叠：明暗 / 配色 / 计时 / 自动下一题 / 打乱选项 / 沉浸 -->
+      <div class="quiz-more" id="quiz-more">
+        <button type="button" class="quiz-mark quiz-more-toggle" id="quiz-more-toggle"
+                aria-expanded="false" aria-controls="quiz-more-panel"
+                aria-label="更多刷题设置" title="更多刷题设置">⋯ 更多</button>
+        <div class="quiz-more-panel" id="quiz-more-panel" hidden>
+          <div class="quiz-more-row">
+            <button type="button" class="theme-toggle theme-toggle--mini" data-theme-toggle
+                    aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">
+              <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+            </button>
+            <button type="button" class="theme-toggle theme-toggle--mini" data-palette-toggle
+                    aria-label="切换题库蓝 / 绿配色" title="当前：绿（点击切蓝，仅题库生效）">
+              <svg class="theme-toggle__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            </button>
+            <button type="button" class="quiz-timer-toggle" id="quiz-timer-toggle-btn"
+                    aria-label="开启 / 关闭计时" aria-pressed="false" title="点击开启计时">⏱ 计时</button>
+            <span class="quiz-timer" id="quiz-timer" hidden aria-label="本次用时">00:00</span>
+          </div>
+          <button type="button" class="quiz-mark quiz-dock-auto" id="quiz-dock-auto"
+                  aria-label="答对自动下一题" aria-pressed="false"
+                  title="答对自动下一题：已关（点击开启）">⇥ 自动下一题</button>
+          <button type="button" class="quiz-mark quiz-dock-auto quiz-dock-shuffle" id="quiz-shuffle-toggle"
+                  aria-label="打乱选项顺序" aria-pressed="false"
+                  title="选项顺序：原题顺序（点击打乱）">⇄ 打乱选项</button>
+          <button type="button" class="quiz-mark quiz-immersive-toggle" id="quiz-immersive-toggle"
+                  data-immersive-action="enter" aria-pressed="false"
+                  title="沉浸模式：只显示题目，答完弹出答案与解析">⛶ 沉浸</button>
+        </div>
+      </div>
       <button type="button" class="quiz-btn quiz-submit" id="quiz-submit">交卷</button>
       <div class="quiz-progress" id="quiz-progress" aria-live="polite"></div>
+    </div>
+    <!-- 分组进度条：50 / 100 题一组，置于题卡上方，随工具栏吸顶 -->
+    <div class="quiz-group-bar" id="quiz-group-bar" hidden>
+      <div class="quiz-group-head">
+        <span class="quiz-group-label" id="quiz-group-label" aria-live="polite"></span>
+        <div class="quiz-group-tools">
+          <div class="quiz-group-size" role="group" aria-label="每组题数">
+            <button type="button" class="quiz-group-size-btn" data-group-size="50">50 题</button>
+            <button type="button" class="quiz-group-size-btn" data-group-size="100">100 题</button>
+          </div>
+          <button type="button" class="quiz-group-nav" data-group-nav="prev" aria-label="上一组">← 上一组</button>
+          <button type="button" class="quiz-group-nav" data-group-nav="next" aria-label="下一组">下一组 →</button>
+        </div>
+      </div>
+      <div class="quiz-group-track" id="quiz-group-track" role="progressbar"
+           aria-label="本组答题进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="quiz-group-fill" id="quiz-group-fill"></div>
+      </div>
+      <p class="quiz-group-tip" id="quiz-group-tip" hidden></p>
     </div>
   </div>
 
@@ -508,7 +535,7 @@ html[data-scheme="dark"] .quiz-app, html[data-theme="dark"] .quiz-app { --q-ok: 
       <button type="button" class="quiz-btn quiz-prev" data-dock-action="prev"
               aria-label="上一题（←）">← 上一题</button>
       <div class="quiz-dock-center">
-        <span class="quiz-dock-meta" id="quiz-dock-meta"></span>
+        <span class="quiz-dock-meta" id="quiz-dock-meta"></span><span class="quiz-dock-id" id="quiz-dock-id"></span>
         <span class="quiz-dock-keys" aria-hidden="true">
           <kbd>1</kbd>–<kbd>9</kbd> 选项 · <kbd>←</kbd><kbd>→</kbd> 翻题 ·
           <kbd>S</kbd> 看答案 · <kbd>Enter</kbd> 下一题
