@@ -1262,6 +1262,17 @@
     } catch (err) { /* 隐私模式下忽略 */ }
   }
 
+  var GROUP_SIZE = 50;
+  // 随机抽题预设模板：每项合计 50 题，复用 buildPaperPool 按题型配额随机抽
+  var GROUP_TEMPLATES = [
+    { key: "standard", name: "标准 50", desc: "选择 30 · 判断 15 · 数值填空 5",
+      counts: { single: 30, judge: 15, numeric: 5 } },
+    { key: "choice", name: "选择为主", desc: "选择 40 · 判断 8 · 数值填空 2",
+      counts: { single: 40, judge: 8, numeric: 2 } },
+    { key: "balanced", name: "均衡覆盖", desc: "选择 20 · 判断 20 · 数值填空 10",
+      counts: { single: 20, judge: 20, numeric: 10 } }
+  ];
+
   var state = {
     view: "home",        // home | practice | search | records | session | list
     mode: "practice",    // 兼容旧逻辑：practice | search
@@ -1313,17 +1324,6 @@
   };
 
   /* ---------------------------- 分组刷题（固定 50 题一组，共 21 组） ---------------------------- */
-
-  var GROUP_SIZE = 50;
-  // 随机抽题预设模板：每项合计 50 题，复用 buildPaperPool 按题型配额随机抽
-  var GROUP_TEMPLATES = [
-    { key: "standard", name: "标准 50", desc: "选择 30 · 判断 15 · 数值填空 5",
-      counts: { single: 30, judge: 15, numeric: 5 } },
-    { key: "choice", name: "选择为主", desc: "选择 40 · 判断 8 · 数值填空 2",
-      counts: { single: 40, judge: 8, numeric: 2 } },
-    { key: "balanced", name: "均衡覆盖", desc: "选择 20 · 判断 20 · 数值填空 10",
-      counts: { single: 20, judge: 20, numeric: 10 } }
-  ];
 
   function loadTemplateKey() {
     try {
