@@ -2550,6 +2550,7 @@
     // 不可判分的题：只展示答案，不显示对错
     if (!isAutoGradable(q)) {
       noteSessionItem(q, cur, null, true);
+      if (state.exam) { showExamAnswered(cardOf()); return; }
       showResult(cardOf(), q, null, true);
       return;
     }
@@ -2607,7 +2608,9 @@
       saveWrongStreak(state.wrongStreak);
     }
 
-    showResult(cardOf(), q, correct, false);
+    // 模拟考试：照常记录作答与统计，但不在作答时泄题；交卷后统一出成绩与答案
+    if (state.exam) showExamAnswered(cardOf());
+    else showResult(cardOf(), q, correct, false);
     updateProgress();
     renderStats();
     // 答案与详解统一附在题卡下方（含沉浸模式），答对可自动下一题
@@ -2647,6 +2650,13 @@
     card.appendChild(verdictNode(correct, ungraded));
 
     appendAnswerBlocks(card, q);
+    disableCard(card);
+  }
+
+  // 模拟考试作答后的提示：只标「已作答」并锁住输入，不显示正确答案与解析
+  function showExamAnswered(card) {
+    if (!card) return;
+    card.appendChild(ce("p", "quiz-verdict", "已作答 · 模拟考试交卷后统一出答案"));
     disableCard(card);
   }
 
@@ -2697,7 +2707,8 @@
       if (cur.matchPicks[j]) selects[j].value = cur.matchPicks[j];
     }
 
-    showResult(card, q, it.ungraded ? null : it.ok, !!it.ungraded);
+    if (state.exam) showExamAnswered(card);
+    else showResult(card, q, it.ungraded ? null : it.ok, !!it.ungraded);
     return true;
   }
 
@@ -2773,6 +2784,10 @@
 
   // 快捷键 S：主动展开答案，只标正确答案、不判分也不写统计
   function revealAnswer() {
+    if (state.exam) {
+      homeNote("模拟考试期间不能查看答案，交卷后统一出成绩。");
+      return;
+    }
     var cur = state.current;
     if (!cur || cur.done) return;
     var q = cur.q;
