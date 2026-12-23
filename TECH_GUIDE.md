@@ -1097,6 +1097,21 @@ tocbot.init({
 > `#quiz-more-toggle` / `#quiz-more-panel` 折叠面板，常驻只留模式切换、答题卡、更多、交卷，
 > 移动端工具栏由三行压到一行。改动仅限题库页、`assets/quiz/app.js` / `quiz.css`，博客零改动。
 
+> **2026-12-23 沉浸外提 + 模拟考试 + 隐性标签分层抽样**：
+> - 「⛶ 沉浸」从 `#quiz-more-panel` 提到工具栏右侧常驻，触手可及；沉浸模式判分或主动
+>   看答案不再弹 `openReveal` 浮层，答案与详解统一附在题卡下方（与普通模式一致）。
+> - 新增「模拟考试」：默认 120 分钟 / 70 题，左上角常驻 `#quiz-exam-clock` 倒计时
+>   （沉浸模式下也可见，剩 ≤10 分钟变警示色，到 0 自动交卷）；首页「调整抽样」可改
+>   题量（10–200）、时长（10–240 分钟）与抽样方式（均匀分层 / 按预设模板 / 纯随机）。
+>   参数经 `exam=total,minutes,mode,templateKey` + `seed` 写进 URL，截止时间存
+>   `localStorage` 的 `ExamDeadline`，刷新恢复同一套卷与剩余时间，不能靠回首页躲倒计时。
+> - **隐性标签**（不显示在界面，只用于分层抽样）：`hiddenTag(q)` 按题干 + 选项文本
+>   互斥划为 7 类——`section`（剖视/断面）、`left-view`、`front-view`、`top-view`、
+>   `line`（补画/线段/粗实线）、`dimension`（尺寸/标注）、`other`；全库 1005 题分布为
+>   107 / 149 / 65 / 44 / 38 / 177 / 425。`buildExamPool()` 默认按标签等额分层、
+>   层内按题型轮转（`pickBalanced`），再整体洗牌，保证视图、剖视、补线、尺寸均匀覆盖；
+>   考试 70 题不按 50 切组，组末点「下一题」弹询问「交卷 / 返回检查」。
+
 > **2026-12-19 特性补齐**：与离线题库（归档库 `AI-Course-Archive/题库/`）口径对齐，
 > `app.js` 补两项：① `onlyUndone`「只刷未做」筛选（筛选条 `data-filter="undone"` chip，
 > 过滤 `state.records[id].a`）；② 错题连对 3 次自动移出——独立 key `WrongStreak`
