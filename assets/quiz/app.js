@@ -49,7 +49,6 @@
     storageTimerLimit: STORAGE_PREFIX + "TimerLimit",
     types: ["single", "judge", "numeric", "match", "short"],
     labels: { single: "选择", judge: "判断", numeric: "数值", match: "匹配", short: "填空" },
-    searchLimit: 60,  // 搜索结果最多渲染多少条；命中更多时摘要会注明
     // 题目「反馈」跳到独立 /feedback/ 页（刷题页不放反馈区，避免误触），
     // 带题号 / ID / 题干过去。这里只作为「是否显示反馈按钮」的开关：
     // 邮箱两段写在 HTML、@ 用 \u0040 拼接，留空则整站反馈入口不显示。
@@ -70,7 +69,6 @@
   var PROFILE_KEY = CONFIG.storageProfile;
   var RECORDS_KEY = CONFIG.storageStats;
   var INTRO_KEY = CONFIG.storageIntro;
-  var SEARCH_LIMIT = CONFIG.searchLimit;
   var INTRO_LIMIT = 3;   // 引导自动出现 3 次，之后只从首页「项目简介」手动打开
 
   var TYPE_LABEL = CONFIG.labels;
@@ -324,9 +322,15 @@
   // onError 可选：返回 true 表示已换 src（如缩略图回退原图），继续等下一张加载。
   // 所有题目图片统一走这里，避免每张图各自处理加载态。
   function watchImgLoad(img, onError) {
-    img.classList.add("quiz-img-loading");
-    function done() { img.classList.remove("quiz-img-loading"); }
+    // 统一动画占位：加载中挂 .quiz-img-loading（骨架微光），
+    // 加载完成后换 .is-loaded（淡入显示）；回退原图时重新进入占位态。
+    function done() {
+      img.classList.remove("quiz-img-loading");
+      img.classList.add("is-loaded");
+    }
     function bind() {
+      img.classList.remove("is-loaded");
+      img.classList.add("quiz-img-loading");
       if (img.complete && img.naturalWidth > 0) { done(); return; }
       img.addEventListener("load", done, { once: true });
       img.addEventListener("error", function () {
@@ -356,12 +360,13 @@
   }
 
   // 搜索结果缩略图：加载 img/thumb/ 下的小 JPEG（显示框只有 76×58，原图整页 PNG
-  // 单张可达几百 KB，60 条结果并发拉原图是搜索卡顿的主因）。缩略图缺失时回退原图。
+  // 单张可达几百 KB，搜索结果全量展示时并发拉原图是卡顿主因）。缩略图缺失时回退原图。
   // 放大查看走展开预览里的完整图，缩略图本身不放大，和原来行为一致。
-  function thumbImgEl(name, cls) {
+  function thumbImgEl(name, cls, deferSrc) {
     var img = ce("img", cls || "quiz-img");
     var src = thumbSrc(name);
-    img.src = src.thumb;
+    // 搜索结果由分级队列统一赋 src，保证「先首屏缩略图、后缓慢加载」的顺序
+    if (!deferSrc) img.src = src.thumb;
     img.alt = "";
     img.loading = "lazy";
     img.decoding = "async";
@@ -1274,6 +1279,8 @@
     paper: null,         // { counts: {single: 10, ...}, seed: 123 } 或 null
     pool: [],
     pos: 0,
+    groupSize: loadGroupSize(),  // 每组题数：50 或 100（持久化，默认 50）
+    group: 0,                    // 当前组号（0 起）
     wrong: loadWrong(),
     wrongStreak: loadWrongStreak(),  // 错题连对次数 {id: n}
     marks: loadMarks(),          // { <id>: 1 } 收藏
@@ -1303,6 +1310,150 @@
       handle: null
     }
   };
+
+  /* ---------------------------- 分组刷题（50 / 100 一组） ---------------------------- */
+
+  function loadGroupSize() {
+    try {
+      var v = parseInt(localStorage.getItem("quizGroupSize"), 10);
+      if (v === 100) return 100;
+    } catch (err) { /* 隐私模式忽略 */ }
+    return 50;
+  }
+
+  function saveGroupSize(n) {
+    try { localStorage.setItem("quizGroupSize", String(n)); } catch (err) {}
+  }
+
+  function groupTotal() {
+    return Math.max(1, Math.ceil(state.pool.length / state.groupSize));
+  }
+
+  function groupStart() {
+    return state.group * state.groupSize;
+  }
+
+  function groupEnd() {
+    return Math.min(groupStart() + state.groupSize, state.pool.length);
+  }
+
+  // 组号始终由当前绝对题号推导：断点恢复 / URL 直达 / 答题卡跳转都不会落错组
+  function syncGroupToPos() {
+    if (!state.pool.length) { state.group = 0; state.pos = 0; return; }
+    state.group = Math.floor(state.pos / state.groupSize);
+    clampGroup();
+  }
+
+  function clampGroup() {
+    var total = groupTotal();
+    if (state.group >= total) state.group = total - 1;
+    if (state.group < 0) state.group = 0;
+    var start = groupStart(), end = groupEnd();
+    if (state.pos < start || state.pos >= end) state.pos = start;
+  }
+
+  function groupTip(text) {
+    var el = $("quiz-group-tip");
+    if (!el) return;
+    el.textContent = text || "";
+    el.hidden = !text;
+  }
+
+  function refreshGroupBar() {
+    var bar = $("quiz-group-bar");
+    if (!bar) return;
+    bar.hidden = state.view !== "practice" || !state.pool.length;
+    if (bar.hidden) return;
+
+    var start = groupStart(), end = groupEnd(), total = groupTotal();
+    var cur = end > start ? (state.pos - start + 1) : 0;
+    var len = end - start;
+    var label = $("quiz-group-label");
+    if (label) {
+      label.textContent = "第 " + (state.group + 1) + " / " + total + " 组 · 本组 " +
+        cur + " / " + len + " 题";
+    }
+    var pct = len ? Math.round(cur / len * 100) : 0;
+    var fill = $("quiz-group-fill");
+    if (fill) fill.style.width = pct + "%";
+    var track = $("quiz-group-track");
+    if (track) {
+      track.setAttribute("aria-valuenow", String(pct));
+      track.setAttribute("aria-valuetext", "本组第 " + cur + " / " + len + " 题");
+    }
+    var btns = bar.querySelectorAll("[data-group-size]");
+    for (var i = 0; i < btns.length; i++) {
+      var on = parseInt(btns[i].getAttribute("data-group-size"), 10) === state.groupSize;
+      btns[i].classList.toggle("is-active", on);
+      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    var prev = bar.querySelector('[data-group-nav="prev"]');
+    var next = bar.querySelector('[data-group-nav="next"]');
+    if (prev) prev.disabled = state.group <= 0;
+    if (next) next.disabled = state.group >= total - 1;
+  }
+
+  function gotoGroup(groupIndex) {
+    var total = groupTotal();
+    if (groupIndex < 0 || groupIndex >= total || groupIndex === state.group) return;
+    clearAutoNext();
+    closeReveal();
+    groupTip("");
+    state.group = groupIndex;
+    state.pos = groupStart();
+    state.current = null;
+    renderPractice();
+    syncUrl();
+    window.scrollTo({ top: 0, behavior: window.siteScrollBehavior ? window.siteScrollBehavior() : "smooth" });
+  }
+
+  function setGroupSize(n) {
+    if (n !== 50 && n !== 100) return;
+    if (n === state.groupSize) return;
+    // 保持当前题仍在视野内：按当前绝对题号重新算组号与组内位置
+    var absPos = groupStart() + state.pos;
+    state.groupSize = n;
+    saveGroupSize(n);
+    state.group = Math.floor(absPos / n);
+    clampGroup();
+    groupTip("");
+    renderPractice();
+    syncUrl();
+  }
+
+  function bindGroupBar() {
+    var bar = $("quiz-group-bar");
+    if (bar) {
+      bar.addEventListener("click", function (e) {
+        var sz = e.target.closest("[data-group-size]");
+        if (sz) { setGroupSize(parseInt(sz.getAttribute("data-group-size"), 10)); return; }
+        var nav = e.target.closest("[data-group-nav]");
+        if (nav) gotoGroup(state.group + (nav.getAttribute("data-group-nav") === "next" ? 1 : -1));
+      });
+    }
+    // 非常用设置折叠面板
+    var toggle = $("quiz-more-toggle");
+    var panel = $("quiz-more-panel");
+    if (!toggle || !panel) return;
+    function close() {
+      panel.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+    }
+    toggle.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var open = panel.hidden;
+      panel.hidden = !open;
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.addEventListener("click", function (e) {
+      if (panel.hidden) return;
+      if (e.target.closest("#quiz-more")) return;
+      close();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !panel.hidden) close();
+    });
+  }
 
   /* ---------------------------- 组卷 ---------------------------- */
 
@@ -1510,7 +1661,9 @@
         });
       }
     }
+    state.group = 0;
     if (state.pos >= state.pool.length) state.pos = 0;
+    clampGroup();
   }
 
   // 在「当前池」里定位，不改变池的构成（组卷模式下也能用）
@@ -1673,6 +1826,8 @@
 
   function renderPractice() {
     clearAutoNext();
+    syncGroupToPos();
+    refreshGroupBar();
     var host = $("quiz-practice");
     if (!host) return;
     host.textContent = "";
@@ -1680,6 +1835,7 @@
     if (!state.pool.length) {
       host.appendChild(ce("div", "quiz-empty", "当前筛选下没有题目，换一组条件试试。"));
       updateProgress();
+      refreshDock();
       return;
     }
 
@@ -2184,16 +2340,15 @@
     closeReveal();   // 翻题即收起浮层，避免解析停留在下一题上
     if (!state.pool.length) return;
     state.pos++;
-    if (state.pos >= state.pool.length) {
-      state.pos = 0;
+    if (state.pos >= groupEnd()) {
+      state.pos = groupEnd() - 1;
       renderPractice();
-      var host = $("quiz-practice");
-      if (host) {
-        var tip = ce("div", "quiz-empty", "这一轮做完了，从头再来。");
-        host.insertBefore(tip, host.firstChild);
-      }
+      groupTip(groupTotal() > 1
+        ? "本组已完成，点上方「下一组」继续。"
+        : "这一轮做完了，可以从首页换条件再刷。");
       return;
     }
+    groupTip("");
     renderPractice();
     syncUrl();
     window.scrollTo({ top: 0, behavior: window.siteScrollBehavior ? window.siteScrollBehavior() : "smooth" });
@@ -2203,7 +2358,8 @@
     clearAutoNext();
     closeReveal();
     if (!state.pool.length) return;
-    state.pos = state.pos > 0 ? state.pos - 1 : state.pool.length - 1;
+    state.pos = state.pos > groupStart() ? state.pos - 1 : groupStart();
+    groupTip("");
     renderPractice();
     syncUrl();
     window.scrollTo({ top: 0, behavior: window.siteScrollBehavior ? window.siteScrollBehavior() : "smooth" });
@@ -2376,10 +2532,11 @@
     var meta = $("quiz-dock-meta");
     if (meta) {
       meta.textContent = state.pool.length
-        ? "第 " + (state.pos + 1) + " / " + state.pool.length + " 题" +
-          (q ? " · ID " + q.id : "")
+        ? "第 " + (state.pos - groupStart() + 1) + " / " + (groupEnd() - groupStart()) + " 题"
         : "";
     }
+    var idEl = $("quiz-dock-id");
+    if (idEl) idEl.textContent = q ? " · ID " + q.id : "";
   }
 
   function bindDock() {
@@ -2628,6 +2785,12 @@
     var practice = $("quiz-practice");
     var search = $("quiz-search");
     var progress = $("quiz-progress");
+    var morePanel = $("quiz-more-panel");
+    var moreToggle = $("quiz-more-toggle");
+    if (morePanel && moreToggle) {
+      morePanel.hidden = true;
+      moreToggle.setAttribute("aria-expanded", "false");
+    }
 
     if (home) home.hidden = view !== "home";
     if (records) records.hidden = view !== "records";
@@ -2692,6 +2855,7 @@
     updatePaperUi();
     updateHome();
     updateTimerUi();
+    refreshGroupBar();
     syncUrl();
     syncSearchTop();   // 回顶按钮只在搜索页显示，切页立即重判
   }
@@ -2925,36 +3089,107 @@
     state.searchIndex = idx;
   }
 
-  /* -------------------- 搜索预热 --------------------
+  /* -------------------- 搜索预热与分级加载 --------------------
      两个卡顿点提前消化：
      ① 索引：首次点「搜索」时才建 bigram 索引（遍历全部题）会顿一下，
         这里在页面空闲时先建好；setView 里那次调用因幂等会直接返回。
-     ② 缩略图：结果卡片是 loading="lazy"，插入 DOM 后才发请求、首屏白一块。
-        doSearch 拿到命中后先把前若干张缩略图用 new Image() 拉进缓存，
-        等卡片真正插入时直接命中，不再白。走 thumbSrc 拼同一路径，确保命中。
-     省流量 / 2G 下不做缩略图预热，按需加载更划算；索引是纯本地计算，照常预建。 */
+     ② 图片：全量结果下不一次性并发拉图，分两级顺序加载——
+        第一级：首屏 THUMB_WARM 条缩略图「保证预加载」，等到 load/error 完成
+        （带超时兜底，省流量 / 2G 下同样执行，单张仅几 KB）后才把 src 交给卡片，
+        确保首屏不白块；第二级：首屏完成后，后续结果按序低并发缓慢预取，
+        滚动到时直接命中缓存。每次新搜索递增 searchSeq，旧队列立即停止。 */
   function warmSearchIndex() {
     if (state.searchIndex) return;
     var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 200); };
     idle(function () { buildSearchIndex(); });
   }
 
-  var THUMB_WARM = 12;   // 预热前若干条结果的缩略图（首屏可见范围）
-  var warmThumbs = {};   // 已预热过的缩略图 src
-  function prewarmResultThumbs(hits) {
-    if (!hits || !hits.length) return;
+  var THUMB_WARM = 12;      // 首屏保证预加载的缩略图条数
+  var THUMB_BATCH = 2;      // 后续每批预取张数（低并发）
+  var THUMB_GAP = 120;      // 后续每批间隔 ms
+  var THUMB_TIMEOUT = 4000; // 单张等待上限，防止挂起阻塞后续
+  var warmThumbs = {};      // src -> "loading" | "done"，避免重复请求
+  var searchSeq = 0;        // 每次搜索递增，取消上一次遗留的后台加载
+
+  function loadThumb(src, cb) {
+    if (warmThumbs[src] === "done") { cb(); return; }
+    if (warmThumbs[src] === "loading") {
+      var start = Date.now();
+      (function poll() {
+        if (warmThumbs[src] === "done" || Date.now() - start > THUMB_TIMEOUT) { cb(); return; }
+        setTimeout(poll, 40);
+      })();
+      return;
+    }
+    warmThumbs[src] = "loading";
+    var img = new Image();
+    var finished = false;
+    var done = function () {
+      if (finished) return;
+      finished = true;
+      warmThumbs[src] = "done";
+      cb();
+    };
+    img.onload = done;
+    img.onerror = done;
+    img.decoding = "async";
+    img.src = src;
+    setTimeout(done, THUMB_TIMEOUT);
+    if (img.complete) done();
+  }
+
+  function assignThumb(img, src) {
+    img.src = src;
+    // 缓存命中时 load 事件可能不触发，及时清掉加载占位态
+    if (img.complete && img.naturalWidth > 0) {
+      img.classList.remove("quiz-img-loading");
+      img.classList.add("is-loaded");
+    }
+  }
+
+  function startSearchThumbQueue(items) {
+    var seq = ++searchSeq;
+    var alive = function () { return seq === searchSeq; };
+    var first = items.slice(0, THUMB_WARM);
+    var rest = items.slice(THUMB_WARM);
     var conn = navigator.connection;
-    if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ""))) return;
-    hits.slice(0, THUMB_WARM).forEach(function (hit) {
-      // 用与 resultCard 同一个 thumbOf，确保预热的就是卡片真正要显示的那张
-      var name = thumbOf(hit.q);
-      if (!name) return;
-      var src = thumbSrc(name).thumb;
-      if (warmThumbs[src]) return;
-      warmThumbs[src] = 1;
-      var img = new Image();
-      img.decoding = "async";
-      img.src = src;
+    var slow = conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ""));
+    var gap = slow ? 300 : THUMB_GAP;
+
+    function loadRest(i) {
+      if (!alive() || i >= rest.length) return;
+      var batch = rest.slice(i, i + THUMB_BATCH);
+      var ready = [];
+      var shown = 0;
+      batch.forEach(function (c, k) {
+        var src = thumbSrc(c.thumb).thumb;
+        loadThumb(src, function () {
+          if (!alive()) return;
+          ready[k] = src;
+          // 批内按结果顺序交付，避免并发完成先后造成缩略图乱序
+          while (shown < batch.length && ready[shown]) {
+            assignThumb(batch[shown].img, ready[shown]);
+            shown++;
+          }
+          if (shown === batch.length) {
+            setTimeout(function () { loadRest(i + batch.length); }, gap);
+          }
+        });
+      });
+    }
+
+    if (!first.length) { loadRest(0); return; }
+    var pending = first.length;
+    first.forEach(function (c) {
+      loadThumb(thumbSrc(c.thumb).thumb, function () {
+        if (!alive()) return;
+        if (--pending > 0) return;
+        // 首屏全部预加载完成后，按结果顺序一次性交给卡片（直接命中缓存）
+        first.forEach(function (item) {
+          assignThumb(item.img, thumbSrc(item.thumb).thumb);
+        });
+        setTimeout(function () { loadRest(0); }, gap);
+      });
     });
   }
 
@@ -3016,10 +3251,8 @@
     }
 
     var total = ranked.length;
-    var hits = ranked.slice(0, SEARCH_LIMIT);
-
-    // 边渲染边预热首屏结果涉及的缩略图，让卡片插入时图片已在缓存里
-    prewarmResultThumbs(hits);
+    // 精准与模糊搜索均全量展示，不截断结果条数
+    var hits = ranked;
 
     if (!hits.length) {
       var hints = CONFIG.searchHints.split(/[、,，]/).map(function (x) {
@@ -3032,17 +3265,22 @@
       return;
     }
 
-    var summary = ce("div", "quiz-progress", "找到 " + total + " 题 · 「" + query + "」" +
-      (total > hits.length ? "，显示前 " + hits.length + " 条" : ""));
+    var summary = ce("div", "quiz-progress", "找到 " + total + " 题 · 「" + query + "」");
     summary.setAttribute("role", "status");
     host.appendChild(summary);
 
+    // 全量结果一次性插入，避免逐条 appendChild 触发多次整页重排
+    var pendingThumbs = [];
+    var frag = document.createDocumentFragment();
     hits.forEach(function (hit) {
-      host.appendChild(resultCard(hit.q, query, state.preciseSearch));
+      frag.appendChild(resultCard(hit.q, query, state.preciseSearch, pendingThumbs));
     });
+    host.appendChild(frag);
+    // 首屏缩略图保证预加载完成后，再缓慢加载后续图片
+    startSearchThumbQueue(pendingThumbs);
   }
 
-  function resultCard(q, query, precise) {
+  function resultCard(q, query, precise, pendingThumbs) {
     var wrap = ce("div", "quiz-result");
     wrap.setAttribute("data-qid", q.id);
     var head = ce("button", "quiz-result-head");
@@ -3052,7 +3290,9 @@
     var thumb = thumbOf(q);
     if (thumb) {
       var tw = ce("span", "quiz-result-thumb");
-      tw.appendChild(thumbImgEl(thumb, "quiz-thumb-img"));
+      var img = thumbImgEl(thumb, "quiz-thumb-img", !!pendingThumbs);
+      tw.appendChild(img);
+      if (pendingThumbs) pendingThumbs.push({ img: img, thumb: thumb });
       head.appendChild(tw);
     }
 
@@ -4648,6 +4888,7 @@
     bindLightbox();
     bindSheet();
     bindDock();
+    bindGroupBar();
     bindKeyboard();
     bindImmersive();
     bindTrain();
