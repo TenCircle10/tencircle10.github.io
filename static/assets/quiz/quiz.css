@@ -992,12 +992,17 @@ html[data-quiz-slow-seen] .quiz-home-tip {
   cursor: zoom-in;
 }
 
-/* 图片渲染前的动画占位：骨架微光从左到右扫过，load 后由 app.js 摘掉
-   .quiz-img-loading。题干大图加载前没有固有高度，给最小高度让骨架可见；
-   缩略图框本身有固定尺寸，覆盖成 100% 铺满即可。 */
+/* 图片统一动画占位：加载中骨架微光从左到右扫过，加载完成后统一淡入。
+   状态由 watchImgLoad / assignThumb 切换：.quiz-img-loading -> .is-loaded。
+   题干大图加载前没有固有高度，给最小高度让骨架可见；缩略图框本身有固定尺寸，
+   覆盖成 100% 铺满即可。 */
 @keyframes q-img-skeleton {
   from { background-position: 150% 0; }
   to   { background-position: -150% 0; }
+}
+@keyframes q-img-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 .quiz-img.quiz-img-loading,
 .quiz-option-imgs img.quiz-img-loading {
@@ -1009,6 +1014,10 @@ html[data-quiz-slow-seen] .quiz-home-tip {
   min-height: 64px;
   min-width: 96px;
 }
+.quiz-img.is-loaded,
+.quiz-option-imgs img.is-loaded {
+  animation: q-img-fade-in .22s ease-out both;
+}
 .quiz-result-thumb .quiz-thumb-img.quiz-img-loading,
 .quiz-meta-thumb .quiz-thumb-img.quiz-img-loading {
   width: 100%;
@@ -1018,7 +1027,9 @@ html[data-quiz-slow-seen] .quiz-home-tip {
 }
 @media (prefers-reduced-motion: reduce) {
   .quiz-img.quiz-img-loading,
-  .quiz-option-imgs img.quiz-img-loading {
+  .quiz-option-imgs img.quiz-img-loading,
+  .quiz-img.is-loaded,
+  .quiz-option-imgs img.is-loaded {
     animation: none;
   }
 }

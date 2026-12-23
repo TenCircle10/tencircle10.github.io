@@ -1584,7 +1584,9 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
 
 **注意**
 
-- 1005 题 + 1077 张图约 32MB，图片全部 `loading="lazy"`；搜索列表缩略图同样懒加载。
+- 1005 题 + 1077 张图约 32MB，题目页图片全部 `loading="lazy"`；搜索列表缩略图由分级队列
+  延迟赋 src（见下文），加载过程统一走「骨架微光 → 淡入」动画占位（`.quiz-img-loading`
+  → `.is-loaded`，由 `watchImgLoad` / `assignThumb` 切换，缩略图回退原图时重新进入占位态）。
 - **搜索缩略图用 `assets/quiz/img/thumb/` 下的小 JPEG**（176px 上限、quality 78、
   共 1077 张约 4MB），由 `tools`（Pillow）从原图批量生成；显示框只有 76×58px，
   原来 60 条结果并发拉整页 PNG（单张可达 359KB）是搜索卡顿主因。`thumbImgEl()`
@@ -1592,16 +1594,21 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
   （下一节的有损压缩结论只针对原图，缩略图是另一条链路，不影响放大看细节）。
 - **2026-12-23 起搜索结果全量显示**：移除原 `CONFIG.searchLimit = 60` 截断，精准搜索与模糊
   搜索都渲染全部命中，摘要只写真实命中数，不再出现「显示前 N 条」。全量卡片用
-  `DocumentFragment` 一次插入；缩略图仍是懒加载且只预热前 `THUMB_WARM = 12` 条，
-  不会一次拉全部图片。同分按题号排序，同一关键词的结果顺序稳定。
-- **搜索预热（2026-12-13）**：两处卡顿提前消化。① `warmSearchIndex()` 在 `init()`
-  末尾用 `requestIdleCallback`（无则 `setTimeout 200`）闲时预建 bigram 倒排索引，
-  首次点「搜索」不再遍历全库顿一下；`buildSearchIndex()` 自带幂等，`setView` 里
-  那次调用直接返回。② `prewarmResultThumbs()` 在 `doSearch()` 拿到命中后、渲染
-  卡片前，把前 `THUMB_WARM=12` 条结果的缩略图用 `new Image()` 拉进缓存——
-  取图用与 `resultCard` 同一个 `thumbOf(q)`，确保预热的就是卡片真正要显示那张，
-  路径经 `thumbSrc()` 与 `thumbImgEl()` 一致才能命中，消除首屏白块；
-  `warmThumbs` 去重、省流量/2G 跳过。改缩略图路径时两处必须一起改。
+  `DocumentFragment` 一次插入；图片走分级加载队列，不会一次拉全部图片。
+  同分按题号排序，同一关键词的结果顺序稳定。
+- **搜索预热与分级加载（2026-12-13 建立，2026-12-23 升级）**：① `warmSearchIndex()`
+  在 `init()` 末尾用 `requestIdleCallback`（无则 `setTimeout 200`）闲时预建 bigram
+  倒排索引，首次点「搜索」不再遍历全库顿一下；`buildSearchIndex()` 自带幂等，
+  `setView` 里那次调用直接返回。② `startSearchThumbQueue()` 接管搜索结果卡片的缩略图
+  加载顺序（`thumbImgEl(name, cls, deferSrc)` 先不赋 src，由队列统一交付）：
+  第一级「保证预加载」——首屏 `THUMB_WARM=12` 条缩略图用 `loadThumb()` 等到
+  `load`/`error` 完成（带 `THUMB_TIMEOUT=4000` 兜底，省流量/2G 下同样执行），
+  全部完成后才按结果顺序把 src 交给卡片，直接命中缓存、消除首屏白块；
+  第二级「缓慢加载」——首屏完成后，后续结果按 `THUMB_BATCH=2` 张一批、
+  间隔 `THUMB_GAP=120ms`（省流量/2G 为 300ms）依序预取并按序交付。
+  `warmThumbs` 记录 loading/done 去重，`searchSeq` 在每次 `doSearch()` 递增以中止
+  上一次搜索遗留的后台队列。取图用与 `resultCard` 同一个 `thumbOf(q)`，
+  路径经 `thumbSrc()` 与 `thumbImgEl()` 一致才能命中。改缩略图路径时两处必须一起改。
 - **搜索一键回顶（2026-12-13）**：搜索结果区的 `#quiz-search-top` 复用 `notes.css`
   的 `.back-to-top` 样式（题库页已引 `notes.css`，**不重写 CSS**；笔记页那套在同文件，
   题库页未引 fixed-fallback，无冲突）。`bindSearchBackTop()` 绑滚动与点击，
