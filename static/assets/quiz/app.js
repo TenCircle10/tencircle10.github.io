@@ -49,7 +49,6 @@
     storageTimerLimit: STORAGE_PREFIX + "TimerLimit",
     types: ["single", "judge", "numeric", "match", "short"],
     labels: { single: "选择", judge: "判断", numeric: "数值", match: "匹配", short: "填空" },
-    searchLimit: 60,  // 搜索结果最多渲染多少条；命中更多时摘要会注明
     // 题目「反馈」跳到独立 /feedback/ 页（刷题页不放反馈区，避免误触），
     // 带题号 / ID / 题干过去。这里只作为「是否显示反馈按钮」的开关：
     // 邮箱两段写在 HTML、@ 用 \u0040 拼接，留空则整站反馈入口不显示。
@@ -70,7 +69,6 @@
   var PROFILE_KEY = CONFIG.storageProfile;
   var RECORDS_KEY = CONFIG.storageStats;
   var INTRO_KEY = CONFIG.storageIntro;
-  var SEARCH_LIMIT = CONFIG.searchLimit;
   var INTRO_LIMIT = 3;   // 引导自动出现 3 次，之后只从首页「项目简介」手动打开
 
   var TYPE_LABEL = CONFIG.labels;
@@ -356,7 +354,7 @@
   }
 
   // 搜索结果缩略图：加载 img/thumb/ 下的小 JPEG（显示框只有 76×58，原图整页 PNG
-  // 单张可达几百 KB，60 条结果并发拉原图是搜索卡顿的主因）。缩略图缺失时回退原图。
+  // 单张可达几百 KB，搜索结果全量展示时并发拉原图是卡顿主因）。缩略图缺失时回退原图。
   // 放大查看走展开预览里的完整图，缩略图本身不放大，和原来行为一致。
   function thumbImgEl(name, cls) {
     var img = ce("img", cls || "quiz-img");
@@ -3175,7 +3173,8 @@
     }
 
     var total = ranked.length;
-    var hits = ranked.slice(0, SEARCH_LIMIT);
+    // 精准与模糊搜索均全量展示，不截断结果条数
+    var hits = ranked;
 
     // 边渲染边预热首屏结果涉及的缩略图，让卡片插入时图片已在缓存里
     prewarmResultThumbs(hits);
@@ -3191,14 +3190,16 @@
       return;
     }
 
-    var summary = ce("div", "quiz-progress", "找到 " + total + " 题 · 「" + query + "」" +
-      (total > hits.length ? "，显示前 " + hits.length + " 条" : ""));
+    var summary = ce("div", "quiz-progress", "找到 " + total + " 题 · 「" + query + "」");
     summary.setAttribute("role", "status");
     host.appendChild(summary);
 
+    // 全量结果一次性插入，避免逐条 appendChild 触发多次整页重排
+    var frag = document.createDocumentFragment();
     hits.forEach(function (hit) {
-      host.appendChild(resultCard(hit.q, query, state.preciseSearch));
+      frag.appendChild(resultCard(hit.q, query, state.preciseSearch));
     });
+    host.appendChild(frag);
   }
 
   function resultCard(q, query, precise) {
