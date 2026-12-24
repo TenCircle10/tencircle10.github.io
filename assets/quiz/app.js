@@ -2331,9 +2331,19 @@
     saveProgress();
   }
 
+  // 选项多且每项都很短（无配图、字数少）时改为一行两个，避免短选项列表把题卡拉得过长
+  function optionsGridClass(options) {
+    if (!options || options.length < 4) return "";
+    var short = options.every(function (o) {
+      if (o.imgs && o.imgs.length) return false;
+      return String(o.text || "").length <= 12;
+    });
+    return short ? " quiz-options--grid" : "";
+  }
+
   function renderSingle(card, q) {
     var multiple = isMulti(q);
-    var list = ce("ul", multiple ? "quiz-options quiz-options--multi" : "quiz-options");
+    var list = ce("ul", "quiz-options" + (multiple ? " quiz-options--multi" : "") + optionsGridClass(q.options));
 
     // 打乱只改「遍历顺序」：data-label 仍写原始 label，判分（answerLetters 对比
     // selected）完全不受影响；显示字母按新位置重编号，保证用户看到规整 A/B/C/D。
@@ -3768,7 +3778,7 @@
 
     // 选项
     if (q.options && q.options.length) {
-      var list = ce("ul", "quiz-options");
+      var list = ce("ul", "quiz-options" + optionsGridClass(q.options));
       q.options.forEach(function (o) {
         var li = ce("li");
         var row = ce("div", "quiz-option");
@@ -4971,7 +4981,7 @@
     appendImgs(card, q.stemImgs);
 
     if (q.options && q.options.length) {
-      var ul = ce("ul", "quiz-options");
+      var ul = ce("ul", "quiz-options" + optionsGridClass(q.options));
       q.options.forEach(function (opt) {
         // 回看层不是表单：用 div，禁用态 button 里的图片点不开大图
         var btn = ce("div", "quiz-option");

@@ -1061,6 +1061,16 @@ html[data-theme="dark"] .quiz-thumb-img {
   list-style: none;
 }
 
+/* 选项多且每项都很短（无配图、≤12 字）时一行排两个，减少纵向滚动 */
+.quiz-options--grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.quiz-options--grid .quiz-option {
+  min-width: 0;
+}
+
 .quiz-option {
   display: flex;
   align-items: flex-start;
