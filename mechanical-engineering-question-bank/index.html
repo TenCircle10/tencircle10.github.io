@@ -101,7 +101,7 @@
        少引它，点明暗开关只会换图标、页面底色不动 —— 三页必须都引。 -->
   <link rel="stylesheet" href="/assets/css/publications.css?v=1797482596">
   <link rel="stylesheet" href="/assets/css/notes.css?v=1797482596">
-  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261220a">
+  <link rel="stylesheet" href="/assets/quiz/quiz.css?v=20261224">
 
 <style>
 :root {
@@ -217,7 +217,7 @@ html[data-scheme="dark"] .quiz-app, html[data-theme="dark"] .quiz-app { --q-ok: 
     <p class="quiz-home-mail">题目反馈邮箱：<button type="button" id="homeMail" title="点击发邮件 · 可复制地址"></button></p>
     <h2 class="quiz-home-title no-toc">先选一种方式</h2>
     <p class="quiz-home-desc">
-      <span id="quiz-home-stat">1005 道题</span> · 选择 / 判断 / 数值 / 匹配 / 填空。错题自动记在本机，换设备不同步。
+      <span id="quiz-home-stat">1033 道题</span> · 选择 / 判断 / 数值 / 匹配 / 填空。错题自动记在本机，换设备不同步。
       <span class="quiz-home-tip">首次打开要下载整份题库（图片按需加载），会慢几秒；之后走浏览器缓存。</span>
     </p>
 
@@ -394,6 +394,7 @@ html[data-scheme="dark"] .quiz-app, html[data-theme="dark"] .quiz-app { --q-ok: 
       <div class="quiz-stats-detail" id="quiz-stats-detail" hidden>
         <p class="quiz-stats-line" id="quiz-stats-errors"></p>
         <div class="quiz-stats-table" id="quiz-stats-table"></div>
+        <div class="quiz-stats-tags" id="quiz-stats-tags" hidden></div>
         <div class="quiz-stats-tools">
           <button type="button" class="quiz-link-btn" data-stats-action="export-wrong">导出错题 .md</button>
           <button type="button" class="quiz-link-btn" data-stats-action="print-wrong"
@@ -440,6 +441,8 @@ html[data-scheme="dark"] .quiz-app, html[data-theme="dark"] .quiz-app { --q-ok: 
           <span>分钟</span>
         </label>
       </div>
+      <button type="button" class="quiz-link-btn quiz-shortcuts-open" id="quiz-shortcuts-open"
+              title="查看键盘快捷键（按 ? 打开）">快捷键 ?</button>
       <span class="quiz-home-note" id="quiz-home-note"></span>
     </div>
 
@@ -737,13 +740,33 @@ html[data-scheme="dark"] .quiz-app, html[data-theme="dark"] .quiz-app { --q-ok: 
 <div class="quiz-lightbox" id="quiz-lightbox" hidden>
   <img id="quiz-lightbox-img" alt="">
 </div>
+
+<!-- 键盘快捷键说明（按 ? 或点首页「快捷键」打开） -->
+<div class="quiz-shortcuts" id="quiz-shortcuts" hidden role="dialog" aria-modal="true" aria-label="键盘快捷键">
+  <div class="quiz-shortcuts-box">
+    <div class="quiz-shortcuts-head">
+      <strong>键盘快捷键</strong>
+      <button type="button" class="quiz-sheet-close" id="quiz-shortcuts-close" aria-label="关闭">✕</button>
+    </div>
+    <dl class="quiz-shortcuts-list">
+      <div><dt>1 – 9</dt><dd>选第 1–9 个选项</dd></div>
+      <div><dt>← / →</dt><dd>上一题 / 下一题</dd></div>
+      <div><dt>Enter</dt><dd>已作答时进入下一题</dd></div>
+      <div><dt>S</dt><dd>主动查看答案（不计分）</dd></div>
+      <div><dt>Shift + S</dt><dd>打开 / 关闭答题卡</dd></div>
+      <div><dt>Esc</dt><dd>关闭浮层 / 退出沉浸</dd></div>
+      <div><dt>?</dt><dd>打开本说明</dd></div>
+    </dl>
+    <p class="quiz-shortcuts-tip">输入框聚焦时快捷键自动停用，避免与中文输入法冲突。</p>
+  </div>
+</div>
 <!-- 单向入口：题库里的任何页面都不放回主页的链接（含页脚、介绍层、底栏）。
      要回主页请从浏览器地址栏或主页入口进，别在题库里开口子。 -->
 
 </main>
 
 <script src="/assets/quiz/questions.js"></script>
-<script src="/assets/quiz/app.js?v=12"></script>
+<script src="/assets/quiz/app.js?v=20261224"></script>
 <!-- 明暗主题切换：首页设置行与工具栏的小圆钮共用 localStorage.theme -->
 <script>
   (function () {
