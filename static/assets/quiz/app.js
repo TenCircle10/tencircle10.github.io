@@ -318,6 +318,57 @@
     return out;
   }
 
+  /* -------------------- 抽题权重与错题掌握度 --------------------
+     参考主流组卷引擎的「带约束加权抽取」：候选集先按可判分过滤，
+     再用近期作答历史降权、未做/错题加权，最后在分层配额内洗牌。
+     不硬排除近期做过的题，避免题库按标签分层后凑不齐配额。 */
+  var GRADABLE_QS = QS.filter(isAutoGradable);
+  var RECENT_WINDOW = 3;   // 最近 3 次答卷视为「近期做过」
+
+  function recentQuestionIds() {
+    var seen = {};
+    state.sessions.slice(0, RECENT_WINDOW).forEach(function (s) {
+      (s.items || []).forEach(function (it) { seen[it.id] = 1; });
+    });
+    return seen;
+  }
+
+  function questionWeight(q, recent) {
+    var w = 1;
+    var r = state.records[q.id];
+    if (r && r.a) w += 0.35;          // 未做过的题优先
+    if (state.wrong[q.id]) w += 0.6;  // 错题加权
+    if (recent[q.id]) w *= 0.2;       // 近期做过降权，不硬排除
+    return w;
+  }
+
+  // Math.random() ** (1 / weight) 排序：权重高的更容易排前
+  function weightedShuffle(list, rand, recent) {
+    var r = recent || recentQuestionIds();
+    return list.map(function (q) {
+      return { q: q, key: Math.pow(rand(), 1 / Math.max(0.05, questionWeight(q, r))) };
+    }).sort(function (a, b) { return b.key - a.key; }).map(function (x) { return x.q; });
+  }
+
+  // 错题三态：待复习（连对 0 次）/ 巩固中（连对 1–2 次）/ 即将掌握（还没移出时）
+  function wrongStage(id) {
+    var n = state.wrongStreak[id] || 0;
+    return n <= 0 ? { key: 0, label: "待复习" } :
+           { key: n, label: "巩固中 " + n + "/" + WRONG_STREAK };
+  }
+
+  // 错题排序：待复习优先 → 错得多优先 → 最近错优先 → 题号
+  function wrongCompare(a, b) {
+    var sa = wrongStage(a.id).key, sb = wrongStage(b.id).key;
+    if (sa !== sb) return sa - sb;
+    var wa = wrongWeight(a.id), wb = wrongWeight(b.id);
+    if (wa !== wb) return wb - wa;
+    var ta = (state.records[a.id] && state.records[a.id].t) || 0;
+    var tb = (state.records[b.id] && state.records[b.id].t) || 0;
+    if (ta !== tb) return tb - ta;
+    return a.no - b.no;
+  }
+
   // 图片渲染前挂动画占位（CSS 骨架），load 后摘掉；缓存命中则立即摘掉。
   // onError 可选：返回 true 表示已换 src（如缩略图回退原图），继续等下一张加载。
   // 所有题目图片统一走这里，避免每张图各自处理加载态。
@@ -649,6 +700,16 @@
     };
   }
 
+  // 错题本按掌握度拆两档：待复习（连对 0 次）与巩固中（连对 1–2 次）
+  function wrongStageCounts() {
+    var pending = 0, consolidating = 0;
+    Object.keys(state.wrong).forEach(function (id) {
+      if ((state.wrongStreak[id] || 0) > 0) consolidating++;
+      else pending++;
+    });
+    return { pending: pending, consolidating: consolidating };
+  }
+
   function pct(v) {
     return v === null ? "—" : Math.round(v * 1000) / 10 + "%";
   }
@@ -668,9 +729,23 @@
 
     var line = $("quiz-stats-errors");
     if (line) {
+      var st = wrongStageCounts();
       line.textContent = "共作答 " + s.attempts + " 次，累计答错 " + s.errors +
         " 次；错 1 次 " + s.once + " 题，错 2 次 " + s.twice +
-        " 题，错 3 次以上 " + s.more + " 题。";
+        " 题，错 3 次以上 " + s.more + " 题。错题本：待复习 " + st.pending +
+        " 题、巩固中 " + st.consolidating + " 题（连对 " + WRONG_STREAK + " 次自动移出）。";
+    }
+
+    // 按隐性标签给薄弱分布，每项直接带「练 10 题」，让统计落到动作
+    var tagHost = $("quiz-stats-tags");
+    if (tagHost) {
+      var rows = tagStats(state.sessions);
+      tagHost.textContent = "";
+      tagHost.hidden = !rows.length;
+      if (rows.length) {
+        tagHost.appendChild(ce("p", "quiz-stats-line", "按题型 / 视图类别的作答分布（从弱到强）："));
+        tagHost.appendChild(buildTagDrillList(rows));
+      }
     }
 
     // 错题本为空时，导出 / 打印按钮置灰
@@ -1647,6 +1722,64 @@
   // 隐性标签：不展示给做题者，只用于模拟考试分层抽样，让「左视图 / 主视图 / 俯视图」
   // 与「剖视 / 断面」「补画线段」「尺寸标注」等类别均匀出现，避免抽样一边倒。
   var HIDDEN_TAGS = ["section", "left-view", "front-view", "top-view", "line", "dimension", "other"];
+  var TAG_LABEL = {
+    section: "剖视 / 断面", "left-view": "左视图", "front-view": "主视图",
+    "top-view": "俯视图", line: "补画线段", dimension: "尺寸标注", other: "综合"
+  };
+
+  // 从答卷记录按隐性标签汇总正确率，按正确率从低到高排（薄弱优先）
+  function tagStats(sessions) {
+    var acc = {};
+    (sessions || []).forEach(function (s) {
+      (s.items || []).forEach(function (it) {
+        if (it.ungraded) return;
+        var q = byId[it.id];
+        if (!q) return;
+        var tag = hiddenTag(q);
+        var b = acc[tag] || (acc[tag] = { tag: tag, done: 0, right: 0 });
+        b.done++;
+        if (it.ok) b.right++;
+      });
+    });
+    return Object.keys(acc).map(function (k) {
+      var b = acc[k];
+      b.acc = b.done ? b.right / b.done : 0;
+      return b;
+    }).sort(function (a, b) { return a.acc - b.acc || b.done - a.done; });
+  }
+
+  // 某个隐性标签的针对性练习：从可判分题中按权重抽 n 道
+  function startTagDrill(tag, n) {
+    var pool = GRADABLE_QS.filter(function (q) { return hiddenTag(q) === tag; });
+    if (!pool.length) { homeNote("这个类别暂时没有题。"); return; }
+    pool = weightedShuffle(pool, Math.random).slice(0, Math.max(1, n || 10));
+    state.paper = null;
+    state.exam = null;
+    clearFilters();
+    state.pool = pool;
+    state.pos = 0;
+    state.current = null;
+    state.stats = { answered: 0, correct: 0 };
+    resetTimer();
+    beginSession("tag", "薄弱专练 · " + (TAG_LABEL[tag] || tag));
+    setView("practice");
+  }
+
+  // 薄弱类别列表：显示正确率，并给每类一个「练 10 题」直达按钮
+  function buildTagDrillList(rows) {
+    var grid = ce("div", "quiz-tag-drill-list");
+    rows.forEach(function (r) {
+      var item = ce("div", "quiz-tag-drill-row");
+      item.appendChild(ce("span", "quiz-tag-drill-name", TAG_LABEL[r.tag] || r.tag));
+      item.appendChild(ce("span", "quiz-tag-drill-acc", pct(r.acc) + "（" + r.right + "/" + r.done + "）"));
+      var drill = ce("button", "quiz-link-btn quiz-tag-drill-btn", "练 10 题");
+      drill.type = "button";
+      drill.setAttribute("data-tag-drill", r.tag);
+      item.appendChild(drill);
+      grid.appendChild(item);
+    });
+    return grid;
+  }
 
   function hiddenTag(q) {
     var t = String(q.stem || "");
@@ -1661,18 +1794,18 @@
     return "other";
   }
 
-  // 层内按题型轮转抽题，避免某一层全是单选或全是判断
-  function pickBalanced(group, n, rand) {
+  // 层内按题型轮转抽题，避免某一层全是单选或全是判断；同题型内按权重取高优先
+  function pickBalanced(group, n, rand, recent) {
     var byType = {};
     group.forEach(function (q) { (byType[q.type] || (byType[q.type] = [])).push(q); });
     var keys = Object.keys(byType);
-    keys.forEach(function (k) { byType[k] = shuffled(byType[k].slice(), rand); });
+    keys.forEach(function (k) { byType[k] = weightedShuffle(byType[k], rand, recent); });
     var out = [];
     while (out.length < n) {
       var moved = false;
       for (var i = 0; i < keys.length && out.length < n; i++) {
         var g = byType[keys[i]];
-        if (g.length) { out.push(g.pop()); moved = true; }
+        if (g.length) { out.push(g.shift()); moved = true; }
       }
       if (!moved) break;
     }
@@ -1681,36 +1814,37 @@
 
   function buildExamPool(exam) {
     var rand = mulberry32(exam.seed || 1);
-    var total = Math.min(exam.total || 70, QS.length);
+    var recent = recentQuestionIds();
+    var total = Math.min(exam.total || 70, GRADABLE_QS.length);
     if (exam.mode === "template") {
       var tmpl = GROUP_TEMPLATES.filter(function (t) { return t.key === exam.templateKey; })[0] || GROUP_TEMPLATES[0];
       var scale = total / 50;
       var counts = {};
       for (var t in tmpl.counts) counts[t] = Math.round(tmpl.counts[t] * scale);
-      return shuffled(buildPaperPool({ counts: counts, seed: exam.seed }), rand).slice(0, total);
+      return weightedShuffle(buildPaperPool({ counts: counts, seed: exam.seed }), rand, recent).slice(0, total);
     }
-    if (exam.mode === "random") return shuffled(QS.slice(), rand).slice(0, total);
+    if (exam.mode === "random") return weightedShuffle(GRADABLE_QS.slice(), rand, recent).slice(0, total);
 
-    // 默认：按隐性标签等额分层均匀抽样，层内再按题型轮转
+    // 默认：按隐性标签等额分层均匀抽样，层内按题型轮转 + 权重优先
     var layers = {};
     HIDDEN_TAGS.forEach(function (tag) { layers[tag] = []; });
-    QS.forEach(function (q) { layers[hiddenTag(q)].push(q); });
+    GRADABLE_QS.forEach(function (q) { layers[hiddenTag(q)].push(q); });
     var base = Math.floor(total / HIDDEN_TAGS.length);
     var rem = total % HIDDEN_TAGS.length;
     var out = [];
     HIDDEN_TAGS.forEach(function (tag, i) {
       var want = base + (i < rem ? 1 : 0);
       if (!want) return;
-      out = out.concat(pickBalanced(layers[tag], Math.min(want, layers[tag].length), rand));
+      out = out.concat(pickBalanced(layers[tag], Math.min(want, layers[tag].length), rand, recent));
     });
     // 某层不足时从全库补齐到目标题量
     if (out.length < total) {
       var used = {};
       out.forEach(function (q) { used[q.id] = 1; });
-      var rest = shuffled(QS.filter(function (q) { return !used[q.id]; }), rand);
+      var rest = weightedShuffle(GRADABLE_QS.filter(function (q) { return !used[q.id]; }), rand, recent);
       out = out.concat(rest.slice(0, total - out.length));
     }
-    return shuffled(out, rand);
+    return weightedShuffle(out, rand, recent);
   }
 
   function clampExamInt(v, lo, hi, def) {
@@ -1929,14 +2063,15 @@
 
   function buildPaperPool(paper) {
     var rand = mulberry32(paper.seed);
+    var recent = recentQuestionIds();
     var picked = [];
     CONFIG.types.forEach(function (type) {
       var n = paper.counts[type] || 0;
       if (!n) return;
-      var group = QS.filter(function (q) { return q.type === type; });
-      picked = picked.concat(shuffled(group, rand).slice(0, n));
+      var group = GRADABLE_QS.filter(function (q) { return q.type === type; });
+      picked = picked.concat(weightedShuffle(group, rand, recent).slice(0, n));
     });
-    return shuffled(picked, rand);   // 题型混合，不按块排列
+    return weightedShuffle(picked, rand, recent);   // 题型混合，不按块排列
   }
 
   /* ---------------------------- 计时 ---------------------------- */
@@ -2065,12 +2200,8 @@
         if (state.onlyUndone) { var rr = state.records[q.id]; if (rr && rr.a) return false; }
         return true;
       });
-      // 错得多的先刷：同样次数按题号，保证每次顺序稳定
-      if (state.onlyWrong) {
-        state.pool.sort(function (a, b) {
-          return (wrongWeight(b.id) - wrongWeight(a.id)) || (a.no - b.no);
-        });
-      }
+      // 错题排序：待复习优先 → 错得多 → 最近错 → 题号
+      if (state.onlyWrong) state.pool.sort(wrongCompare);
     }
     state.group = 0;
     if (state.pos >= state.pool.length) state.pos = 0;
@@ -2738,6 +2869,15 @@
     ansBlock.appendChild(ce("p", "quiz-block-title", "正确答案"));
     ansBlock.appendChild(ce("p", "quiz-answer-text", answerText(q)));
     appendImgs(ansBlock, q.answerImgs);
+    // 勘误直达：答案有疑问时不用退回去找筛选行的反馈按钮（模考中不出现）
+    if (!state.exam) {
+      var fb = feedbackButton(q);
+      if (fb) {
+        fb.textContent = "答案有误？反馈";
+        fb.classList.add("quiz-answer-feedback");
+        ansBlock.appendChild(fb);
+      }
+    }
     return ansBlock;
   }
 
@@ -4538,8 +4678,47 @@
     });
   }
 
+  // 快捷键说明面板：按 ? 或点首页「快捷键」打开，按钮 title 同步标出键位
+  function bindShortcuts() {
+    var layer = $("quiz-shortcuts");
+    var openBtn = $("quiz-shortcuts-open");
+    function close() { if (layer) layer.hidden = true; }
+    if (openBtn) openBtn.addEventListener("click", function () {
+      if (layer) layer.hidden = false;
+    });
+    if (layer) {
+      layer.addEventListener("click", function (e) {
+        if (e.target === layer || (e.target.closest && e.target.closest("#quiz-shortcuts-close"))) close();
+      });
+    }
+    var hints = [
+      ["#quiz-sheet-open", "答题卡（Shift+S）"],
+      ["#quiz-dock .quiz-prev", "上一题（←）"],
+      ["#quiz-dock .quiz-next", "下一题（→ / Enter）"],
+      ["#quiz-immersive-toggle", "沉浸模式（Esc 退出）"]
+    ];
+    hints.forEach(function (pair) {
+      var el = document.querySelector(pair[0]);
+      if (el) el.title = pair[1];
+    });
+    document.addEventListener("keydown", function (e) {
+      var tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "?" || (e.key === "/" && e.shiftKey)) {
+        if (layer) { layer.hidden = !layer.hidden; e.preventDefault(); }
+        return;
+      }
+      if (e.key === "Escape" && layer && !layer.hidden) {
+        close();
+        e.preventDefault();
+      }
+    });
+  }
+
   function bindKeyboard() {
     document.addEventListener("keydown", function (e) {
+      var help = $("quiz-shortcuts");
+      if (help && !help.hidden) return;   // 说明面板开着时交给它处理
       if (state.view !== "practice") return;
       var tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -4899,6 +5078,31 @@
     return it.ans.join("；");
   }
 
+  // 模拟考试考后报告：按类别正确率 + 一键专练 + 最近 5 次成绩对比
+  function buildExamReport(rec) {
+    var box = ce("div", "quiz-exam-report");
+    box.appendChild(ce("h3", "quiz-exam-report-title", "考后报告"));
+    var rows = tagStats([rec]);
+    if (rows.length) {
+      box.appendChild(ce("p", "quiz-exam-report-sub", "按类别正确率（从弱到强）："));
+      box.appendChild(buildTagDrillList(rows));
+    }
+    var history = state.sessions.filter(function (s) {
+      return s.label && s.label.indexOf("模拟考试") >= 0 && s.scored;
+    }).slice(0, 5);
+    if (history.length > 1) {
+      box.appendChild(ce("p", "quiz-exam-report-sub", "最近模考成绩："));
+      var line = ce("p", "quiz-exam-report-history");
+      history.forEach(function (s) {
+        line.appendChild(ce("span", "quiz-exam-report-history-item",
+          fmtTime(s.at).slice(5) + " " + s.right + "/" + s.scored +
+          "（" + Math.round(s.right / s.scored * 100) + "%）"));
+      });
+      box.appendChild(line);
+    }
+    return box;
+  }
+
   function renderSession(rec) {
     var host = $("quiz-session");
     if (!host) return;
@@ -4927,6 +5131,9 @@
         (rec.total - rec.scored) + " 题待自评（不计分）"));
     }
     host.appendChild(meta);
+    if (rec.label && rec.label.indexOf("模拟考试") >= 0) {
+      host.appendChild(buildExamReport(rec));
+    }
     host.appendChild(ce("p", "quiz-rec-meta",
       fmtTime(rec.at) + " · 共 " + rec.total + " 题 · 未作答按错计"));
 
@@ -5037,20 +5244,17 @@
 
     if (!ids.length) {
       host.appendChild(ce("p", "quiz-empty", isWrong
-        ? "还没有错题。答错的题会自动记进来，做对了也留着（可手动移出）。"
+        ? "还没有错题。答错会自动记进来，连对 " + WRONG_STREAK + " 次自动移出，也可手动移出。"
         : "还没有收藏。刷题时点题目右上角的「☆ 收藏」就行。"));
       return;
     }
 
     var qs = ids.map(function (id) { return byId[id]; }).filter(Boolean);
-    if (isWrong) {
-      qs.sort(function (a, b) { return (wrongWeight(b.id) - wrongWeight(a.id)) || (a.no - b.no); });
-    } else {
-      qs.sort(function (a, b) { return a.no - b.no; });
-    }
+    if (isWrong) qs.sort(wrongCompare);
+    else qs.sort(function (a, b) { return a.no - b.no; });
 
     host.appendChild(ce("p", "quiz-rec-meta", "共 " + qs.length + " 题：" +
-      (isWrong ? "按答错次数从多到少排。" : "按题号排。")));
+      (isWrong ? "待复习优先，再按答错次数与最近答错时间排。" : "按题号排。")));
 
     var list = ce("div", "quiz-rec-list");
     qs.forEach(function (q) {
@@ -5059,6 +5263,10 @@
       var open = ce("button", "quiz-rec-open");
       open.type = "button";
       open.appendChild(ce("span", "quiz-rec-label", "第 " + q.no + " 题"));
+      if (isWrong) {
+        var st = wrongStage(q.id);
+        open.appendChild(ce("span", "quiz-badge " + (st.key ? "quiz-badge--single" : "quiz-badge--warn"), st.label));
+      }
       open.appendChild(ce("span", "quiz-rec-line",
         (TYPE_LABEL[q.type] || q.type) +
         (isWrong ? " · 错 " + wrongWeight(q.id) + " 次" : "") +
@@ -5103,12 +5311,12 @@
   // 综合训练：按题型轮流抽，谁抽完就跳过，尽量各题型都占一份
   function buildMixedPool(n) {
     var groups = {};
-    QS.forEach(function (q) {
+    GRADABLE_QS.forEach(function (q) {
       if (!groups[q.type]) groups[q.type] = [];
       groups[q.type].push(q);
     });
     var keys = CONFIG.types.filter(function (t) { return groups[t] && groups[t].length; });
-    keys.forEach(function (t) { groups[t] = shuffled(groups[t].slice(), Math.random); });
+    keys.forEach(function (t) { groups[t] = weightedShuffle(groups[t], Math.random); });
 
     var out = [];
     while (out.length < n) {
@@ -5141,7 +5349,7 @@
       var wids = Object.keys(state.wrong);
       if (!wids.length) { homeNote("还没有错题，先刷几道吧。"); return; }
       var wq = wids.map(function (id) { return byId[id]; }).filter(Boolean);
-      wq.sort(function (a, b) { return (wrongWeight(b.id) - wrongWeight(a.id)) || (a.no - b.no); });
+      wq.sort(wrongCompare);
       pool = wq.slice(0, n);
       label = "错题专练";
     } else if (kind === "mark") {
@@ -5150,7 +5358,7 @@
       pool = shuffled(mids.map(function (id) { return byId[id]; }).filter(Boolean), Math.random).slice(0, n);
       label = "收藏专练";
     } else {
-      var tq = QS.filter(function (q) { return q.type === kind; });
+      var tq = GRADABLE_QS.filter(function (q) { return q.type === kind; });
       if (!tq.length) { homeNote("这个题型暂时没有题。"); return; }
       pool = shuffled(tq, Math.random).slice(0, n);
       label = (TYPE_LABEL[kind] || kind) + "专练";
@@ -5186,6 +5394,12 @@
     document.addEventListener("click", function (e) {
       var t = e.target;
       if (!t || typeof t.closest !== "function") return;
+
+      var drill = t.closest("[data-tag-drill]");
+      if (drill) {
+        startTagDrill(drill.getAttribute("data-tag-drill"), 10);
+        return;
+      }
 
       var train = t.closest("[data-train]");
       if (train) {
@@ -5355,6 +5569,7 @@
     bindExam();
     bindGroupFinish();
     bindKeyboard();
+    bindShortcuts();
     bindImmersive();
     bindTrain();
 
