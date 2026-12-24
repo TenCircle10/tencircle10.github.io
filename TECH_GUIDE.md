@@ -1076,6 +1076,10 @@ tocbot.init({
 > 不随绿/蓝配色、选中态、正确/错误态变色；选中与判分只用边框和淡底表达。
 > 暗色模式仅为可读性反白，与配色无关。实现只在 `quiz.css` 的 `.quiz-option` /
 > `.quiz-option-label`。
+> **2026-12-24 选项排布（szy 定）**：选项数 ≥4 且每项无配图、文字 ≤12 字时启用
+> `quiz-options--grid`（`grid-template-columns: repeat(2, minmax(0, 1fr))`），一行两个，
+> 避免短选项列表把题卡撑长；长文本或带图选项仍单列。判定函数 `optionsGridClass()`，
+> 刷题卡、搜索预览、回看层三处共用。
 > **红线：题库改动绝对不允许影响博客**（除非明确要求或先询问）；博客与机械课件页
 > 都不引 `quiz.css`、也不设 `data-palette`，机械课件 11 个子页与博客笔记共用
 > `layouts/_default/single.html`，因此不在题库配色范围内。
