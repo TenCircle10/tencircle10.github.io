@@ -18,7 +18,7 @@
     document.documentElement.dataset.scheme = dark ? "dark" : "light";
   })();
   </script>
-  <link rel="stylesheet" href="../assets/css/hub.css?v=20270101">
+  <link rel="stylesheet" href="../assets/css/hub.css?v=20270101b">
 </head>
 <body>
   <div id="scrollProgress"></div>
@@ -61,17 +61,8 @@
         <div><h1 class="section-card__title">笔记</h1><p class="section-card__desc">课程笔记与推导，按学科分类浏览。</p></div>
         <span class="section-card__count">2 篇公开</span>
       </div>
-      <h2 class="hub-section-title">按学科</h2>
-      <div class="tile-grid">
-        <a class="tile-card reveal" style="--i:1" href="/notes/shu-xue-fen-xi-bi-ji/">
-          <svg class="tile-card__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg><div class="tile-card__title">数学分析</div><div class="tile-card__desc">课程笔记与推导</div>
-        </a>
-        <a class="tile-card reveal" style="--i:2" href="/notes/xian-xing-dai-shu-bi-ji/">
-          <svg class="tile-card__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg><div class="tile-card__title">线性代数</div><div class="tile-card__desc">课程笔记与推导</div>
-        </a>
-      </div>
-      <h2 class="hub-section-title">全部笔记</h2>
-      <div class="compact-list">
+      <h2 class="hub-section-title">课程笔记</h2>
+      <div class="compact-list" id="notesIndex" data-kind="note">
         <a class="post reveal" style="--i:0" href="/notes/shu-xue-fen-xi-bi-ji/">
           <div class="post-body"><span class="post-title">数学分析笔记</span><div class="post-meta">课程笔记</div></div>
           <div class="post-thumb t3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/></svg></div>
@@ -84,7 +75,8 @@
       <div class="foot">Beijing Institute of Technology(BIT) · TenCircle10 的主页</div>
     </main>
   </div>
-  <script src="../assets/js/hub.js?v=20270101"></script>
+  <script src="../assets/js/hub.js?v=20270101b"></script>
+  <script src="../assets/js/hub-index.js?v=20270101b"></script>
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js"
           data-cf-beacon='{"token": "d10790173daa467db1d27421ab5bb429"}'></script>
 </body>

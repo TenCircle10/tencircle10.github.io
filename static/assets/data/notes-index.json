@@ -1,0 +1,79 @@
+[
+  {
+    "title": "从“证明稀缺”到“证明过剩”：AI对数学的冲击、影响与未来展望",
+    "slug": "cong-zheng-ming-xi-que-dao-zheng-ming-guo-sheng-ai-dui-shu-xue-de-chong-ji-ying-xiang-yu-wei-lai-zhan-wang",
+    "kind": "essay",
+    "url": "/notes/cong-zheng-ming-xi-que-dao-zheng-ming-guo-sheng-ai-dui-shu-xue-de-chong-ji-ying-xiang-yu-wei-lai-zhan-wang/",
+    "summary": "过去两年多，AI在数学领域的角色从“竞赛选手”变成了“研究参与者”，再到“争议中心”。这条时间线可以分成三个阶段来看：先学会做题，再开始解决问题，最后撞上了学术共同体的边界。",
+    "headings": [
+      "AI与数学：一条正在加速的时间线",
+      "第一阶段：竞赛突破与形式化工具的成熟（2024—2025）",
+      "第二阶段：从竞赛题到真正的研究前沿（2026年上半年）",
+      "第三阶段：千禧年难题与学术共同体的反弹（2026年9月）",
+      "这条线在说什么"
+    ],
+    "words": 6156,
+    "minutes": 15
+  },
+  {
+    "title": "数学学习漫谈——Attention is all you need",
+    "slug": "shu-xue-xue-xi-man-tan-attention-is-all-you-need",
+    "kind": "essay",
+    "url": "/notes/shu-xue-xue-xi-man-tan-attention-is-all-you-need/",
+    "summary": "也是学了十二年数学了，写一点对数学的理解。",
+    "headings": [
+      "解决问题",
+      "读懂证明"
+    ],
+    "words": 1245,
+    "minutes": 3
+  },
+  {
+    "title": "数学学习漫谈——什么是理解",
+    "slug": "shu-xue-xue-xi-man-tan-shen-me-shi-li-jie",
+    "kind": "essay",
+    "url": "/notes/shu-xue-xue-xi-man-tan-shen-me-shi-li-jie/",
+    "summary": "在谈“什么是理解”之前，我们需要先厘清数学知识之间的关系。",
+    "headings": [],
+    "words": 1055,
+    "minutes": 3
+  },
+  {
+    "title": "数学分析笔记",
+    "slug": "shu-xue-fen-xi-bi-ji",
+    "kind": "note",
+    "url": "/notes/shu-xue-fen-xi-bi-ji/",
+    "summary": "思考：无穷小分析 —— 用\"要多小有多小\"的语言（$\\varepsilon$、$\\delta$、$N$）把\"趋势\"写成可以逐条验证的不等式。",
+    "headings": [
+      "1 集合与数集",
+      "1.1 集合的基本概念",
+      "1.2 集合运算与德摩根律",
+      "1.3 笛卡尔积",
+      "1.4 数集、数域与有序域",
+      "2 可列集",
+      "2.1 定义",
+      "2.2 可列个可列集之并"
+    ],
+    "words": 32892,
+    "minutes": 82
+  },
+  {
+    "title": "线性代数笔记",
+    "slug": "xian-xing-dai-shu-bi-ji",
+    "kind": "note",
+    "url": "/notes/xian-xing-dai-shu-bi-ji/",
+    "summary": "① 线性过程：先图式化，暂时抛弃形式化，走\"形象 $\\to$ 抽象 $\\to$ 结构\"的路。两条腿：严格（写得出证明）、直观（画得出图式）。 ② 独立解题时卡壳，是在做跳跃；以慢为快。",
+    "headings": [
+      "1 从线性方程组到矩阵",
+      "1.1 一般 n 元齐次线性方程组",
+      "1.2 解方程组的通法",
+      "1.3 初等变换",
+      "1.4 记号约定",
+      "2 矩阵运算",
+      "2.1 矩阵加法与阿贝尔群",
+      "2.2 矩阵乘法"
+    ],
+    "words": 6233,
+    "minutes": 16
+  }
+]

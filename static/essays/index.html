@@ -18,7 +18,7 @@
     document.documentElement.dataset.scheme = dark ? "dark" : "light";
   })();
   </script>
-  <link rel="stylesheet" href="../assets/css/hub.css?v=20270101">
+  <link rel="stylesheet" href="../assets/css/hub.css?v=20270101b">
 </head>
 <body>
   <div id="scrollProgress"></div>
@@ -62,7 +62,7 @@
         <span class="section-card__count">3 篇</span>
       </div>
       <h2 class="hub-section-title">全部随笔</h2>
-      <div class="compact-list">
+      <div class="compact-list" id="notesIndex" data-kind="essay">
         <a class="post reveal" style="--i:0" href="/notes/cong-zheng-ming-xi-que-dao-zheng-ming-guo-sheng-ai-dui-shu-xue-de-chong-ji-ying-xiang-yu-wei-lai-zhan-wang/">
           <div class="post-body"><span class="post-title">从「证明稀缺」到「证明过剩」：AI 对数学的冲击、影响与未来展望</span><div class="post-meta">AI 与数学</div></div>
           <div class="post-thumb t1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></div>
@@ -83,7 +83,8 @@
       <div class="foot">Beijing Institute of Technology(BIT) · TenCircle10 的主页</div>
     </main>
   </div>
-  <script src="../assets/js/hub.js?v=20270101"></script>
+  <script src="../assets/js/hub.js?v=20270101b"></script>
+  <script src="../assets/js/hub-index.js?v=20270101b"></script>
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js"
           data-cf-beacon='{"token": "d10790173daa467db1d27421ab5bb429"}'></script>
 </body>
