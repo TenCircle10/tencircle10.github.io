@@ -1,5 +1,5 @@
 /* 导航页索引渲染：读取 sync_notes.py 生成的 notes-index.json，
-   按 data-kind 过滤并替换容器内的静态回退条目。只做文本转义，不改写原文。 */
+   按 data-kind 过滤并替换容器内的静态回退条目。只做文本转义，行内 $...$ 交给 MathJax 渲染。 */
 (function () {
   var box = document.getElementById("notesIndex");
   if (!box) return;
@@ -12,11 +12,20 @@
     });
   }
 
-  // 摘要里的行内公式不交给 MathJax，转成等宽 code，避免 $ 符号裸露或渲染崩坏
-  function summaryHtml(s) {
-    return esc(s).replace(/\$([^$]+)\$/g, function (_, m) {
-      return "<code>" + m + "</code>";
-    });
+  // 索引异步到达时 MathJax 可能尚未就绪，等 startup.promise 后再排版本容器
+  function typeset() {
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      if (window.MathJax && MathJax.startup && MathJax.startup.promise) {
+        clearInterval(timer);
+        MathJax.startup.promise.then(function () {
+          if (MathJax.typesetPromise) MathJax.typesetPromise([box]);
+        });
+      } else if (tries > 60) {
+        clearInterval(timer);
+      }
+    }, 100);
   }
 
   function render(entries) {
@@ -29,7 +38,7 @@
         esc(e.title) + "</a>";
       h += '<span class="entry-meta">约 ' + esc(e.words) + " 字 · 约 " + esc(e.minutes) + " 分钟</span></div>";
       if (e.summary) {
-        h += '<p class="entry-summary">' + summaryHtml(e.summary) + "</p>";
+        h += '<p class="entry-summary">' + esc(e.summary) + "</p>";
       }
       if (e.headings && e.headings.length) {
         h += '<div class="entry-headings"><span class="entry-headings-label">章节</span><ul>';
@@ -41,6 +50,7 @@
       h += "</article>";
     });
     box.innerHTML = h;
+    typeset();
   }
 
   // 线上用根路径；本地预览时回退到相对路径
