@@ -76,7 +76,7 @@
     .quote-en { font-feature-settings: "fina" 0; }
     .fina-end { font-feature-settings: "fina" 1; }
     .site-desc {
-      margin: 0 0 28px; width: 100%;
+      margin: 0 0 14px; width: 100%;
       display: flex; flex-direction: column; gap: 2px;
     }
     .desc-line {
@@ -86,6 +86,20 @@
     }
     .desc-line:first-child { align-self: flex-start; padding-left: 6px; }
     .desc-line:last-child { align-self: flex-end; padding-right: 6px; }
+
+    /* 建站天数：从 2026-09-24 起按北京时间自然日累计 */
+    .site-age {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; margin: 0 0 24px;
+      border: 1px solid var(--border); border-radius: 999px;
+      background: var(--soft); color: var(--muted);
+      font-size: .78rem; white-space: nowrap;
+    }
+    .site-age svg { width: 14px; height: 14px; flex: 0 0 14px; color: var(--accent); }
+    .site-age strong {
+      color: var(--accent); font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
 
     .nav { width: 100%; display: flex; flex-direction: column; gap: 4px; }
     .nav a {
@@ -263,10 +277,10 @@
       <h1 class="site-name"><span class="site-name-en">TenCircle10</span> 的主页</h1>
       <p class="site-desc"><span class="desc-line">「在互联网的洪流中</span><span class="desc-line">有我一叶扁舟」</span></p>
 
-      <nav class="nav">
-        <a href="/stats/">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>统计</a>
-      </nav>
+      <div class="site-age" id="siteAge" title="始于 2026 年 9 月 24 日">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
+        已走过 <strong id="siteAgeDays">—</strong> 天
+      </div>
 
       <div class="side-foot">
         <div class="quote" id="quote">所有的伟大，都源于一个勇敢的开始。</div>
@@ -415,9 +429,20 @@
     }
     if (btn) btn.addEventListener("click", function () { apply(!currentDark()); });
 
-    // 头像跳统计
+    // 头像跳统计（侧栏文字入口已删，只留这一处）
     var avatar = document.getElementById("avatarStats");
     if (avatar) avatar.addEventListener("click", function () { location.href = "/stats/"; });
+
+    // 建站天数：2026-09-24 为第一天，按北京时间自然日累计
+    (function () {
+      var el = document.getElementById("siteAgeDays");
+      if (!el) return;
+      var start = Date.UTC(2026, 8, 24);           // 2026-09-24 00:00 UTC+8
+      var bj = new Date(Date.now() + 8 * 3600000); // 转成 UTC+8 的“本地”日期
+      var today = Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), bj.getUTCDate());
+      var days = Math.max(1, Math.floor((today - start) / 86400000) + 1);
+      el.textContent = String(days);
+    })();
 
     // 手机端菜单
     var toggle = document.getElementById("menuToggle");
