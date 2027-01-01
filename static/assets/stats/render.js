@@ -174,14 +174,26 @@
 
   /* ---------- SVG 图表 ---------- */
 
-  function trendSvg(days) {
+  function trendSvg(days, full) {
     if (!days.length) return '<p class="stats-empty">暂无趋势数据</p>';
     var W = 720, H = 280, PL = 46, PR = 16, PT = 44, PB = 34;
     var iw = W - PL - PR, ih = H - PT - PB;
     var n = days.length;
-    var max = 0;
-    days.forEach(function (d) { max = Math.max(max, int(d.pv)); });
+    var max = 0, peakIdx = 0;
+    days.forEach(function (d, i) {
+      var v = int(d.pv);
+      if (v > max) { max = v; peakIdx = i; }
+    });
     if (max <= 0) max = 1;
+
+    /* 全量区间天数多时省略柱状与密集圆点，只保留折线与关键标注，
+       避免 100+ 天的数据挤成一片；所有数据点仍完整进入折线。 */
+    var lineOnly = full || n > 45;
+    var crossYear = String(days[0].date || "").slice(0, 4) !==
+      String(days[n - 1].date || "").slice(0, 4);
+    function axisDate(s) {
+      return crossYear ? String(s || "").slice(2) : shortDate(s);
+    }
 
     function x(i) { return PL + (n === 1 ? iw / 2 : i * iw / (n - 1)); }
     function y(v) { return PT + ih - (v / max) * ih; }
@@ -200,14 +212,17 @@
     var pts = days.map(function (d, i) { return { x: x(i), y: y(int(d.pv)), v: int(d.pv), d: d }; });
 
     /* 柱状图：槽宽自适应，柱子最多 34px；PV 为 0 时留 2px 可见底边 */
-    var slot = n > 1 ? iw / (n - 1) : iw;
-    var barW = Math.max(3, Math.min(34, slot * 0.6));
-    var bars = pts.map(function (p) {
-      var h = Math.max(p.v > 0 ? 2 : 0, baseY - p.y);
-      return '<rect class="stats-trend-bar" x="' + (p.x - barW / 2) + '" y="' + p.y +
-        '" width="' + barW + '" height="' + h + '" rx="3" style="fill:url(#statsTrendBar)"><title>' +
-        esc(p.d.date) + " · PV " + esc(p.v) + "</title></rect>";
-    }).join("");
+    var bars = "";
+    if (!lineOnly) {
+      var slot = n > 1 ? iw / (n - 1) : iw;
+      var barW = Math.max(3, Math.min(34, slot * 0.6));
+      bars = pts.map(function (p) {
+        var h = Math.max(p.v > 0 ? 2 : 0, baseY - p.y);
+        return '<rect class="stats-trend-bar" x="' + (p.x - barW / 2) + '" y="' + p.y +
+          '" width="' + barW + '" height="' + h + '" rx="3" style="fill:url(#statsTrendBar)"><title>' +
+          esc(p.d.date) + " · PV " + esc(p.v) + "</title></rect>";
+      }).join("");
+    }
 
     /* 纯折线：直线段依次连接各点，不做平滑（平滑曲线待数据量足够再启用） */
     function linePath(p) {
@@ -226,10 +241,12 @@
     var marks = "";
     pts.forEach(function (p, i) {
       var last = i === n - 1;
+      var peak = i === peakIdx;
+      if (lineOnly && !last && !peak && (n > 60 || i % Math.ceil(n / 30) !== 0)) return;
       marks += '<circle class="stats-dot' + (last ? ' stats-dot--last' : '') +
         '" cx="' + p.x + '" cy="' + p.y + '" r="' + (last ? 4.5 : 3) +
         '"><title>' + esc(p.d.date) + " · PV " + esc(p.v) + "</title></circle>";
-      if (last || i % labelStep === 0) {
+      if (lineOnly ? (last || peak) : (last || i % labelStep === 0)) {
         marks += '<text class="stats-point-value' + (last ? ' stats-point-value--last' : '') +
           '" x="' + p.x + '" y="' + (p.y - 11) + '" text-anchor="middle">' + p.v + "</text>";
       }
@@ -240,10 +257,11 @@
     var labels = days.map(function (d, i) {
       if (i % step !== 0 && i !== n - 1) return "";
       return '<text class="stats-svg-axis" x="' + x(i) + '" y="' + (H - 10) +
-        '" text-anchor="middle">' + esc(shortDate(d.date)) + "</text>";
+        '" text-anchor="middle">' + esc(axisDate(d.date)) + "</text>";
     }).join("");
 
-    return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="每日浏览量柱状与折线趋势">' +
+    return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' +
+      (lineOnly ? "每日浏览量折线趋势" : "每日浏览量柱状与折线趋势") + '">' +
       '<defs><linearGradient id="statsTrendBar" x1="0" y1="0" x2="0" y2="1">' +
       '<stop offset="0%" style="stop-color:var(--stats-accent);stop-opacity:.5"></stop>' +
       '<stop offset="100%" style="stop-color:var(--stats-accent);stop-opacity:.1"></stop>' +
@@ -449,6 +467,7 @@
       '<button type="button" data-days="7">7 天</button>' +
       '<button type="button" data-days="14">14 天</button>' +
       '<button type="button" data-days="30">30 天</button>' +
+      '<button type="button" data-days="all">全部</button>' +
       "</div></div>" +
       '<div id="stats-trend-chart" class="stats-chart"></div></div>';
 
@@ -488,12 +507,13 @@
     function drawTrend(n) {
       var box = document.getElementById("stats-trend-chart");
       if (!box) return;
-      box.innerHTML = trendSvg(days.slice(-n));
+      var all = n === "all";
+      box.innerHTML = trendSvg(all ? days : days.slice(-n), all);
       var seg = document.getElementById("stats-trend-seg");
       if (!seg) return;
       var bs = seg.querySelectorAll("button");
       for (var i = 0; i < bs.length; i++) {
-        bs[i].classList.toggle("is-active", int(bs[i].getAttribute("data-days")) === n);
+        bs[i].classList.toggle("is-active", String(bs[i].getAttribute("data-days")) === String(n));
       }
     }
     drawTrend(14);

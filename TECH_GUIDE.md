@@ -41,6 +41,7 @@
 | 页面 | 历史 Jekyll 文件 | 当前 Hugo 文件 | URL |
 |---|---|---|---|
 | 主页（新） | `home.html`（`layout: null`，自包含） | `static/index.html`（纯 HTML，由迁移脚本展开生成） | `/` |
+| 四卡片导航页 | — | `static/{notes,essays,about,tools}/index.html` + `static/assets/css/hub.css`、`static/assets/js/hub.js` | `/notes/`、`/essays/`、`/about/`、`/tools/` |
 | 主页（旧，保留） | `index.md`（`layout: homepage`） | `static/home-old/index.html` | `/home-old/` |
 | 笔记 | `content/notes/*.md`（脚本生成，`layout: note`） | `content/notes/*.md` + `layouts/_default/single.html` | `/notes/<slug>/` |
 | 题库 | `quiz.html`、`review/index.html`、`review/questions.html`（`layout: null`） | `static/` 下同名纯 HTML + `static/assets/` 原样资源 | `/mechanical-engineering-question-bank/` 等 |
@@ -55,8 +56,9 @@
   - **2026-12-20 侧栏精简（szy 定）**：侧栏只留头像、站名/slogan、真正跳转到别的页面的入口（首页 `/stats/`；课件页还有 `/`），以及底部社交、每日一言、明暗切换、邮箱；归档/分类/标签/关于/工具这类指向本页内部区块的锚点已从侧栏删除（右侧正文就有对应区块，属功能冗余）。首页的「首页」自链接也删了（在本页点它无意义）。删完内容变短，侧栏在常见屏幕高度下不再需要滚动。
   - **2027-01-01 侧栏统计入口收敛 + 建站天数（szy 定）**：侧栏「统计」文字链接删除，访问统计只保留头像点击入口（`#avatarStats` → `/stats/`）；右侧工具导航里的「访问统计」卡片不动。slogan 下方新增 `.site-age` 胶囊，按北京时间自然日显示「已走过 N 天」，起点 **2026-09-24**（本站首个本人提交，`Date.UTC(2026, 8, 24)`，含第一天）；图标为 Lucide 1.61.0 `calendar-days`。
   - **2027-01-01 分区顺序与动效（szy 定）**：「关于我」提到「工具 / 工程作品」之前——四张卡片顺序为 笔记 → 我的随笔 → 关于我 → 工具导航，正文 section 顺序为 `#categories` → `#about` → `#notes` → `#essays` → `#tools`（About Me 紧跟四张卡片下方，首屏即可见；hash 锚点全部保留）。动效参考 Emil Kowalski 规则与 Chrome physics-based easing：统一 `--ease-out: cubic-bezier(.22,1,.36,1)`、轻量 `--ease-spring: linear(...)`，UI 交互 ≤ 300ms、只动 `transform`/`opacity`/独立 `translate`/`scale`/`rotate`、按下 `scale(.97)`；新增光标跟随光斑（扩展到 `.tool-card`/`.about-card`，rAF 节流补齐原缺失的 `--mx/--my` 写入）、顶部 `scaleX` 滚动进度条、IntersectionObserver 交错入场（`.reveal` + `--i`，动画结束即移除类以免干扰 hover）、卡片/图标/按钮微交互。`prefers-reduced-motion: reduce` 下全部静止且内容直接可见；无 JS 时也不隐藏内容。仅改 `static/index.html`，题库零改动。
+  - **2027-01-01 四卡片导航页骨架（szy 定）**：四张卡片点击改跳独立导航页 `/notes/`、`/essays/`、`/about/`、`/tools/`，主页正文保留简略预览并在各区块标题旁加「查看全部 →」，旧 hash 锚点（`/#notes` 等）仍可用。骨架借用 hugo-theme-stack 的**结构思路**（`.section-card` 头卡 + `.tile-grid` 瓷砖卡 + `.compact-list` 紧凑列表 + CSS 变量主题），不复制其 GPL 模板/SCSS；公共外壳抽到 `static/assets/css/hub.css` 与 `static/assets/js/hub.js`（由首页 `<style>`/`<script>` 抽出，与首页视觉一致），主页本身保持自包含。**勿在 `content/notes/` 下加 `_index.md`**，否则 Hugo 生成的 `public/notes/index.html` 会覆盖 `static/notes/index.html`。
   - **页面内 URL（hash 锚点）仍是刻意保留的能力**：五个 section 的 `id`（`categories/notes/essays/tools/about`）照旧，带 hash 的地址刷新后浏览器自动滚回对应区块；外部链接（如旧地址、笔记回链）里的 `/#notes` 等继续有效。只是侧栏不再提供这些锚点入口。
-  - **外观统一口径（szy 定）：从新主页能跳到的页面，除题库本身外一律用首页外壳。** 已套壳：`/feedback/`、`/mechanical-courseware/`（保留各自业务脚本与 CSS，业务变量 `--q-*`/`--r-*` 覆盖为首页绿色系，主题 `data-scheme`/`data-theme` 双写）。豁免保持旧样：机械工程题库、AI 复习题库与其刷题页。笔记页走 `single.html` 的笔记布局，统计页走独立 `stats.css`，均不套侧栏外壳。
+  - **外观统一口径（szy 定）：从新主页能跳到的页面，除题库本身外一律用首页外壳。** 已套壳：`/feedback/`、`/mechanical-courseware/`、`/notes/`、`/essays/`、`/about/`、`/tools/`（保留各自业务脚本与 CSS，业务变量 `--q-*`/`--r-*` 覆盖为首页绿色系，主题 `data-scheme`/`data-theme` 双写）。豁免保持旧样：机械工程题库、AI 复习题库与其刷题页。笔记页走 `single.html` 的笔记布局，统计页走独立 `stats.css`，均不套侧栏外壳。
 - **主页（旧 `index.md`）**：经典 Minimal Light 结构 —— 左侧固定侧边栏（头像、社交图标、日夜开关、每日一言）+ 右侧正文
 - **笔记页**：后来重做的「顶部导航栏 + 居中阅读区」结构，**没有侧边栏**
   - 顶栏：左=头像+昵称（点击回主页）+「返回」按钮，中=笔记标题（`flex: 1` 撑满并居中、省略号）；右侧不再放「返回主页」
@@ -2183,7 +2185,7 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     重叠且呈半透明（疑似旧版两列 CSS 缓存 / 登录态 DOM 干扰）。拆成独立网址后
     显示页是全新 URL、干净 DOM，绕开旧缓存，布局不再受登录态影响。
     改完未做本地模拟渲染（遵循 szy「上线效果自己看」约定），由用户在线上确认。
-  - **图表**（纯内联 SVG，无第三方库）：访问趋势柱状+纯折线组合（7/14/30 天切换）、
+  - **图表**（纯内联 SVG，无第三方库）：访问趋势柱状+纯折线组合（7/14/30 天 / 全部切换）、
     设备构成环形图、流量来源条形图、热门页面 Top 8、国家/地区 Top 8、
     加载性能 P50/P75/P90 条；下方还有「每日明细」表与「全部日报」折叠。
     维度明细来自日报 MD 里的维度表格（`parseReport()` 用 DOMParser 读表），
@@ -2197,7 +2199,7 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     图例/表格 `.92rem`，SVG 轴 13px、标签/数值 14px，页脚 `.86rem`。
     条形图行高、基线、标签截断阈值在 `render.js` 的 `barSvg()` 里配套调整，
     改字号时两处必须同步，否则文字与条形会错位。当前版本号：
-    `stats.css?v=9`、`render.js?v=14`、`unlock.js?v=4`、`view.js?v=1`，
+    `stats.css?v=9`、`render.js?v=15`、`unlock.js?v=4`、`view.js?v=1`，
     递增绕开缓存。导出 HTML 实时 fetch 该 CSS 内联，网页/下载同效。
   - **趋势图（2026-12-13 定为柱状 + 纯折线组合）**：`trendSvg()` 先按每日 PV
     画渐变柱子（槽宽自适应、柱宽上限 34px，PV=0 留 2px 底边），再把**纯折线**
@@ -2208,6 +2210,11 @@ localStorage 前缀，多个题库必须互不相同，否则错题集与计时�
     平滑曲线暂不启用，待数据量足够、用户通知后再换。
     柱顶数值标注按可用宽度算步长，保证标签间隔 ≥ 30px 防重叠，最新点始终标注
     并加重。数字用 `paint-order: stroke fill` 垫卡片底色描边，压在柱顶/折线上仍清晰。
+  - **全量趋势（2027-01-01 新增）**：趋势分段按钮加「全部」（`data-days="all"`），
+    从第一天到今天的所有日报 PV 都进入折线。`trendSvg(days, full)` 在 `full`
+    或天数 > 45 时切到 `lineOnly` 模式：省略柱状与密集圆点/数值标注，仅保留折线、
+    峰值与最新点标注，X 轴最多 6 个标签；跨年时标签从 `MM-DD` 改为 `YY-MM-DD`
+    避免年份歧义。折线仍用 `M`+`L` 直线段穿过每一天，不做平滑或抽稀数据。
     相关样式在 `stats.css` 的 `.stats-trend-bar` / `.stats-trend-line` /
     `.stats-dot` / `.stats-point-value`。
   - **日报 front matter 不入库正文（2026-12-13）**：日报 MD 开头是 Jekyll

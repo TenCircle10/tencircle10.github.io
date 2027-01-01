@@ -162,6 +162,12 @@
     /* 主内容区 */
     .main { margin-left: 264px; flex: 1; padding: 56px clamp(24px, 6vw, 88px) 40px; max-width: 1040px; }
     .section { margin-bottom: 52px; }
+
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .section-head .section-title, .section-head .year { margin: 0; }
+    .hub-more { font-size: .8rem; color: var(--muted); white-space: nowrap; transition: color var(--dur-fast) var(--ease-out); }
+    .hub-more:hover { color: var(--accent); }
+
     .section-title { font-size: 1.05rem; font-weight: 600; margin: 0 0 20px; }
 
     .cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
@@ -375,7 +381,7 @@
       <section class="section" id="categories">
         <h2 class="section-title">分类</h2>
         <div class="cat-grid" id="catGrid">
-          <a class="cat-card c-note reveal" href="#notes" style="--i:0">
+          <a class="cat-card c-note reveal" href="/notes/" style="--i:0">
             <span class="cat-sketch" aria-hidden="true"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
             <g transform="translate(-5.8 -7) scale(1.106)">
             <path d="M60 38 C46.8 32.6 25.5 30.9 12.4 39.1 M61.4 41.3 C46.7 27.3 25.9 33.1 18 34.5 M19.4 39.4 C19.6 54.7 18.2 79.5 19.3 89.8 M17.4 35.7 C18.2 53.3 15.1 72.8 15 87.1 M16 88 C30.4 83.9 45.7 83.1 57.4 87.1 M17.7 87.5 C31.7 81.1 49.4 80.6 63 93.6" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
@@ -386,7 +392,7 @@
             </svg></span>
             <span class="cat-foot"><span class="cat-title">笔记<span class="cat-sub">课程笔记与推导</span></span><svg class="cat-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
           </a>
-          <a class="cat-card c-essay reveal" href="#essays" style="--i:1">
+          <a class="cat-card c-essay reveal" href="/essays/" style="--i:1">
             <span class="cat-sketch" aria-hidden="true"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
             <g transform="translate(8.59 4.38) scale(0.866)">
             <path d="M88 24 C75 33.4 57.4 52.6 38.4 79 M88.1 21.5 C74.3 34.4 57.8 53.4 38.6 76.8 M39.9 79.9 C39.1 82 36.8 87.2 35.1 89.5 M40.7 77.7 C41.4 81.2 39.6 86 35.7 91.6 M33.9 89.5 C42.4 92.4 46.2 88.2 52.3 86.1 M34.4 91.8 C42.1 90.1 46.1 85.9 53 83.3 M52 84 C61.4 62.6 86.4 37.1 98.7 24.4 M48.8 81.5 C64.2 65.4 82.5 36.1 95.6 28.1 M94.8 25 C93 24.1 89.4 26 89.4 23.9 M95.7 26.5 C93.2 24.8 91.8 25 87.9 24.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
@@ -397,7 +403,7 @@
             </svg></span>
             <span class="cat-foot"><span class="cat-title">我的随笔<span class="cat-sub">思考与漫谈</span></span><svg class="cat-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
           </a>
-          <a class="cat-card c-about reveal" href="#about" style="--i:2">
+          <a class="cat-card c-about reveal" href="/about/" style="--i:2">
             <span class="cat-sketch" aria-hidden="true"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
             <g transform="translate(8.37 6.76) scale(0.878)">
             <path d="M31.6 52.8 C32.2 57.4 31.1 70.1 33.4 91.7 M29.9 53.4 C29.6 64.2 32.6 76 35.4 91 M34 92 C34.7 100 41.6 98.4 53.9 99.2 M32.8 90.4 C30.4 96.2 43.5 102.2 55 99.4 M56 102 C67.1 105.4 77.5 97.8 74.9 89.3 M59.2 98.4 C71 99.4 79.8 100.4 78.5 94.2 M75.1 90.8 C78.3 80.4 79.9 71.3 81.3 51.1 M79.2 93.7 C80.1 76.3 79.7 63 82 53.4 M78.4 49.1 C65.1 51.3 54.4 50.6 33.1 55.3 M80.7 52.3 C67.2 51.1 53.7 52.6 28.2 50.8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
@@ -408,7 +414,7 @@
             </svg></span>
             <span class="cat-foot"><span class="cat-title">关于我<span class="cat-sub">自我介绍 · 留言</span></span><svg class="cat-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
           </a>
-          <a class="cat-card c-tool reveal" href="#tools" style="--i:3">
+          <a class="cat-card c-tool reveal" href="/tools/" style="--i:3">
             <span class="cat-sketch" aria-hidden="true"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
             <g transform="translate(11.63 15.79) scale(0.975)">
             <path d="M58.8 25.2 C58.5 26.3 59.4 28.7 55.2 29.6 M57.6 24.2 C57.3 26.3 58.8 29.3 58.3 29.8 M58 31.5 C62 33.9 64.4 35.6 65.9 36.6 M58.3 30.5 C60.2 31.8 61.4 33.5 65.2 37.1 M65.2 37.2 C68 39.2 71.2 36.5 67.9 34.5 M67.9 37.1 C68.6 42.2 71.6 39.9 74.9 34.4 M73.8 36.2 C76.9 34 76.8 30.8 88.3 20.4 M70.6 37.4 C73 31.9 79.4 29.3 87.4 22.4 M85.9 22.1 C95.6 35.7 77.3 59.6 58.1 55.8 M83.6 21.1 C95.3 41.6 81.1 58 58 59.7 M61.7 55.9 C56.1 52.9 58.9 55.6 55.8 55.3 M63.3 59.4 C57.2 55.9 58 58.8 52.5 50.1 M51.9 52.8 C43.6 61 42.1 67.3 23.8 81.8 M55.7 55.3 C46.7 60.2 40.7 66.5 26.2 79.8 M26.5 81.5 C24 85.5 12.4 82.2 12.6 78.4 M23.5 78.9 C24.4 85.7 16.7 81.9 11.1 74.6 M12.3 77.7 C8.1 78.4 12.7 68.6 17.9 71.3 M15.5 79.3 C14.5 71.4 14.1 69.6 18.5 70.5 M17.6 71.5 C24.8 60.8 32 53.3 43.8 38.8 M13.7 67.8 C22.8 63.2 26.4 55.9 42.9 40.1 M42.1 41.9 C35.4 23.4 44.4 7 64.4 7.4 M43.5 39.7 C36.3 25.6 51.4 7.6 67.7 11.9 M66.3 8.1 C68.6 8.6 70.9 7.7 75.4 10.7 M65.9 8.4 C65 6.9 72.3 11.9 76.5 8.3 M76.1 9.8 C71.6 17.4 65.4 24.8 60.7 26 M75.5 9.6 C70.6 11.3 67.8 15 58.5 26.4 M58.8 25.2 C58.8 25.2 58.8 25.2 58.8 25.2 M58.8 25.2 C58.8 25.2 58.8 25.2 58.8 25.2" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
@@ -420,7 +426,7 @@
       </section>
 
       <section class="section" id="about">
-        <h2 class="section-title">关于我</h2>
+        <div class="section-head"><h2 class="section-title">关于我</h2><a class="hub-more" href="/about/">查看全部 →</a></div>
         <div class="about-card reveal" style="--i:0">
           <p class="about-text">我是TenCircle10，一名北京理工大学在读学生，喜欢研究数学、写写随笔，欢迎交流</p>
           <a class="about-link" href="/message/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg>给我留言</a>
@@ -428,7 +434,7 @@
       </section>
 
       <section class="section" id="notes">
-        <h2 class="year">笔记</h2>
+        <div class="section-head"><h2 class="year">笔记</h2><a class="hub-more" href="/notes/">查看全部 →</a></div>
         <div class="post-list">
           <a class="post reveal" style="--i:0" href="/notes/shu-xue-fen-xi-bi-ji/">
             <div class="post-body"><span class="post-title">数学分析笔记</span><div class="post-meta">课程笔记</div></div>
@@ -442,7 +448,7 @@
       </section>
 
       <section class="section" id="essays">
-        <h2 class="year">我的随笔</h2>
+        <div class="section-head"><h2 class="year">我的随笔</h2><a class="hub-more" href="/essays/">查看全部 →</a></div>
         <div class="post-list">
           <a class="post reveal" style="--i:0" href="/notes/cong-zheng-ming-xi-que-dao-zheng-ming-guo-sheng-ai-dui-shu-xue-de-chong-ji-ying-xiang-yu-wei-lai-zhan-wang/">
             <div class="post-body"><span class="post-title">从「证明稀缺」到「证明过剩」：AI 对数学的冲击、影响与未来展望</span><div class="post-meta">AI 与数学</div></div>
@@ -460,7 +466,7 @@
       </section>
 
       <section class="section" id="tools">
-        <h2 class="section-title">工具</h2>
+        <div class="section-head"><h2 class="section-title">工具</h2><a class="hub-more" href="/tools/">查看全部 →</a></div>
         <div class="tool-grid">
           <a class="tool-card reveal" style="--i:0" href="/mechanical-engineering-question-bank/">
             <div class="tool-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></div>
