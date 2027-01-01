@@ -26,6 +26,10 @@
       --accent: #2f855a; --accent-2: #48bb78; --soft: #eef7f0;
       --border: #e3ebe5; --shadow: 0 6px 24px rgba(47,133,90,.08);
       --cat-glow: rgba(72,187,120,.16);
+      /* 动效 token：ease-out 为主，弹簧只用于 transform，UI 交互 ≤ 300ms */
+      --ease-out: cubic-bezier(.22, 1, .36, 1);
+      --ease-spring: linear(0, .48 22%, 1.12 58%, 1.02 78%, 1);
+      --dur-fast: 160ms; --dur-base: 240ms; --dur-slow: 420ms;
     }
     :root[data-scheme="dark"] {
       --bg: #121613; --sidebar: #1a1f1b; --card: #1c221d;
@@ -44,6 +48,13 @@
     }
     a { color: inherit; text-decoration: none; }
 
+    /* 顶部滚动进度条：只动 transform，不触发布局与重绘 */
+    #scrollProgress {
+      position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transform: scaleX(0); transform-origin: left center; pointer-events: none;
+    }
+
     .layout { display: flex; min-height: 100vh; }
 
     /* 左侧栏 */
@@ -57,7 +68,11 @@
     .avatar-wrap img {
       width: 108px; height: 108px; border-radius: 50%; object-fit: cover;
       border: 3px solid var(--soft); cursor: pointer; display: block;
+      transition: scale var(--dur-base) var(--ease-spring),
+                  box-shadow var(--dur-base) var(--ease-out);
     }
+    .avatar-wrap img:hover { scale: 1.04; box-shadow: 0 0 0 6px var(--soft); }
+    .avatar-wrap img:active { scale: .97; transition-duration: 90ms; }
     .avatar-emoji {
       position: absolute; right: -2px; bottom: -2px; font-size: 26px;
       width: 38px; height: 38px; line-height: 38px; border-radius: 50%;
@@ -76,7 +91,7 @@
     .quote-en { font-feature-settings: "fina" 0; }
     .fina-end { font-feature-settings: "fina" 1; }
     .site-desc {
-      margin: 0 0 28px; width: 100%;
+      margin: 0 0 14px; width: 100%;
       display: flex; flex-direction: column; gap: 2px;
     }
     .desc-line {
@@ -86,6 +101,23 @@
     }
     .desc-line:first-child { align-self: flex-start; padding-left: 6px; }
     .desc-line:last-child { align-self: flex-end; padding-right: 6px; }
+
+    /* 建站天数：从 2026-09-24 起按北京时间自然日累计 */
+    .site-age {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; margin: 0 0 24px;
+      border: 1px solid var(--border); border-radius: 999px;
+      background: var(--soft); color: var(--muted);
+      font-size: .78rem; white-space: nowrap;
+      transition: border-color var(--dur-fast) var(--ease-out),
+                  scale var(--dur-base) var(--ease-spring);
+    }
+    .site-age:hover { border-color: var(--accent); scale: 1.03; }
+    .site-age svg { width: 14px; height: 14px; flex: 0 0 14px; color: var(--accent); }
+    .site-age strong {
+      color: var(--accent); font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
 
     .nav { width: 100%; display: flex; flex-direction: column; gap: 4px; }
     .nav a {
@@ -106,16 +138,25 @@
     .social a {
       width: 34px; height: 34px; display: grid; place-items: center;
       border: 1px solid var(--border); border-radius: 9px; color: var(--muted);
-      transition: color .18s, border-color .18s, transform .18s;
+      transition: color var(--dur-fast) var(--ease-out),
+                  border-color var(--dur-fast) var(--ease-out),
+                  translate var(--dur-base) var(--ease-out),
+                  scale var(--dur-fast) var(--ease-out);
     }
-    .social a:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-2px); }
+    .social a:hover { color: var(--accent); border-color: var(--accent); translate: 0 -3px; }
+    .social a:active { scale: .93; transition-duration: 80ms; }
     .social a svg { width: 16px; height: 16px; }
     .theme-toggle {
       width: 100%; padding: 9px 12px; font-size: .82rem; cursor: pointer;
       color: var(--muted); background: transparent; border: 1px solid var(--border);
-      border-radius: 10px; transition: color .18s, border-color .18s;
+      border-radius: 10px;
+      transition: color var(--dur-fast) var(--ease-out),
+                  border-color var(--dur-fast) var(--ease-out),
+                  translate var(--dur-base) var(--ease-out),
+                  scale var(--dur-fast) var(--ease-out);
     }
-    .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+    .theme-toggle:hover { color: var(--accent); border-color: var(--accent); translate: 0 -2px; }
+    .theme-toggle:active { scale: .97; transition-duration: 80ms; }
     .mail-line { font-size: .74rem; color: var(--muted); cursor: pointer; margin-top: 10px; word-break: break-all; }
 
     /* 主内容区 */
@@ -128,16 +169,20 @@
       position: relative; height: 150px; border-radius: 15px; overflow: hidden;
       background: var(--card); color: var(--text);
       border: 1px solid var(--border); box-shadow: var(--shadow);
-      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+      transition: translate var(--dur-base) var(--ease-out),
+                  scale var(--dur-slow) var(--ease-spring),
+                  border-color var(--dur-fast) var(--ease-out),
+                  box-shadow var(--dur-base) var(--ease-out);
     }
     /* 光标跟随光斑：只写两个 CSS 变量，纯背景重绘不触发重排（见底部 JS） */
-    .cat-card::before {
+    .cat-card::before, .tool-card::before, .about-card::before {
       content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
-      background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), var(--cat-glow), transparent 62%);
-      transition: opacity .18s ease;
+      background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), var(--cat-glow), transparent 62%);
+      transition: opacity var(--dur-base) var(--ease-out);
     }
-    .cat-card:hover { transform: translateY(-3px); border-color: var(--accent); }
-    .cat-card:hover::before { opacity: 1; }
+    .cat-card:hover { translate: 0 -5px; scale: 1.012; border-color: var(--accent); box-shadow: 0 12px 30px rgba(47,133,90,.14); }
+    .cat-card:active { scale: .975; transition-duration: 90ms; }
+    .cat-card:hover::before, .tool-card:hover::before, .about-card:hover::before { opacity: 1; }
     .cat-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     /* 手绘简笔线稿：Rough.js 预生成静态 SVG，颜色由主题变量驱动 */
     .cat-card.c-note  { --cat-ink: #2f855a; }
@@ -151,10 +196,12 @@
     .cat-sketch {
       position: absolute; right: 6px; top: 2px; width: 138px; height: 138px;
       color: var(--cat-ink); opacity: .55; pointer-events: none;
-      transition: opacity .18s ease, transform .18s ease;
+      transition: opacity var(--dur-base) var(--ease-out),
+                  scale var(--dur-slow) var(--ease-spring),
+                  rotate var(--dur-slow) var(--ease-spring);
     }
     .cat-sketch svg { width: 100%; height: 100%; }
-    .cat-card:hover .cat-sketch { opacity: .72; transform: scale(1.03); }
+    .cat-card:hover .cat-sketch { opacity: .78; scale: 1.07; rotate: -2deg; }
     .cat-foot {
       position: absolute; left: 17px; right: 17px; bottom: 16px;
       display: flex; align-items: flex-end; justify-content: space-between; gap: 6px;
@@ -163,9 +210,9 @@
     .cat-sub { display: block; font-size: .74rem; font-weight: 400; color: var(--muted); margin-top: 3px; white-space: nowrap; }
     .cat-arrow {
       width: 18px; height: 18px; flex: 0 0 18px; color: var(--faint);
-      transition: transform .18s ease, color .18s ease;
+      transition: translate var(--dur-base) var(--ease-out), color var(--dur-fast) var(--ease-out);
     }
-    .cat-card:hover .cat-arrow { color: var(--accent); transform: translate(2px, -2px); }
+    .cat-card:hover .cat-arrow { color: var(--accent); translate: 3px -3px; }
     @media (prefers-reduced-motion: reduce) {
       .cat-card::before { transition: none; }
     }
@@ -174,10 +221,13 @@
     .post-list { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--card); box-shadow: var(--shadow); }
     .post {
       display: flex; align-items: center; gap: 16px; padding: 18px 20px;
-      border-bottom: 1px solid var(--border); transition: background .18s;
+      border-bottom: 1px solid var(--border);
+      transition: background var(--dur-fast) var(--ease-out),
+                  translate var(--dur-base) var(--ease-out);
     }
     .post:last-child { border-bottom: none; }
-    .post:hover { background: var(--soft); }
+    .post:hover { background: var(--soft); translate: 3px 0; }
+    .post:active { scale: .992; transition-duration: 90ms; }
     .post-body { flex: 1; min-width: 0; }
     .post-title { font-size: .98rem; font-weight: 600; display: block; line-height: 1.45; }
     .post-meta { font-size: .74rem; color: var(--muted); margin-top: 6px; }
@@ -185,39 +235,59 @@
       width: 52px; height: 52px; flex: 0 0 52px; border-radius: 12px;
       display: grid; place-items: center; background: var(--soft);
       color: var(--accent); border: 1px solid var(--border);
-      transition: transform .18s, border-color .18s;
+      transition: translate var(--dur-base) var(--ease-out),
+                  rotate var(--dur-slow) var(--ease-spring),
+                  scale var(--dur-slow) var(--ease-spring),
+                  border-color var(--dur-fast) var(--ease-out);
     }
-    .post:hover .post-thumb { transform: translateY(-2px); border-color: var(--accent); }
+    .post:hover .post-thumb { translate: 0 -2px; rotate: -6deg; scale: 1.08; border-color: var(--accent); }
     .post-thumb svg { width: 24px; height: 24px; }
 
     .tool-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
     .tool-card {
+      position: relative; overflow: hidden;
       display: flex; gap: 14px; align-items: center; padding: 18px 20px;
       border: 1px solid var(--border); border-radius: 14px; background: var(--card);
-      box-shadow: var(--shadow); transition: transform .2s, border-color .18s;
+      box-shadow: var(--shadow);
+      transition: translate var(--dur-base) var(--ease-out),
+                  scale var(--dur-slow) var(--ease-spring),
+                  border-color var(--dur-fast) var(--ease-out),
+                  box-shadow var(--dur-base) var(--ease-out);
     }
-    .tool-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .tool-card > * { position: relative; z-index: 1; }
+    .tool-card:hover { translate: 0 -4px; scale: 1.008; border-color: var(--accent); box-shadow: 0 10px 26px rgba(47,133,90,.12); }
+    .tool-card:active { scale: .98; transition-duration: 90ms; }
     .tool-ico {
       width: 42px; height: 42px; flex: 0 0 42px; border-radius: 11px;
       background: var(--soft); color: var(--accent); display: grid; place-items: center;
+      transition: rotate var(--dur-slow) var(--ease-spring), scale var(--dur-slow) var(--ease-spring);
     }
+    .tool-card:hover .tool-ico { rotate: -6deg; scale: 1.08; }
     .tool-ico svg { width: 21px; height: 21px; }
     .tool-name { font-weight: 600; font-size: .94rem; }
     .tool-desc { font-size: .76rem; color: var(--muted); margin-top: 3px; }
 
     .about-card {
+      position: relative; overflow: hidden;
       display: flex; align-items: center; justify-content: space-between; gap: 20px;
       padding: 22px 24px; border: 1px solid var(--border); border-radius: 14px;
       background: var(--card); box-shadow: var(--shadow);
+      transition: border-color var(--dur-fast) var(--ease-out),
+                  box-shadow var(--dur-base) var(--ease-out);
     }
+    .about-card:hover { border-color: var(--accent); box-shadow: 0 10px 26px rgba(47,133,90,.12); }
+    .about-card > * { position: relative; z-index: 1; }
     .about-text { font-size: .96rem; line-height: 1.8; }
     .about-link {
       display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto;
       padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--soft); color: var(--accent); font-size: .84rem;
-      transition: border-color .18s, transform .18s;
+      transition: border-color var(--dur-fast) var(--ease-out),
+                  translate var(--dur-base) var(--ease-out),
+                  scale var(--dur-fast) var(--ease-out);
     }
-    .about-link:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .about-link:hover { border-color: var(--accent); translate: 0 -2px; }
+    .about-link:active { scale: .97; transition-duration: 90ms; }
     .about-link svg { width: 16px; height: 16px; }
     @media (max-width: 620px) {
       .about-card { flex-direction: column; align-items: flex-start; }
@@ -236,8 +306,8 @@
 
     @media (max-width: 820px) {
       .menu-toggle { display: grid; place-items: center; }
-      .sidebar { transform: translateX(-100%); transition: transform .25s ease; z-index: 40; box-shadow: 8px 0 30px rgba(0,0,0,.15); }
-      .sidebar.open { transform: translateX(0); }
+      .sidebar { translate: -100% 0; transition: translate .28s var(--ease-out); z-index: 40; box-shadow: 8px 0 30px rgba(0,0,0,.15); }
+      .sidebar.open { translate: 0 0; }
       .backdrop.show { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 30; }
       .main { margin-left: 0; padding: 72px 20px 32px; }
       .cat-grid { grid-template-columns: 1fr; }
@@ -245,12 +315,27 @@
       .cat-sketch { width: 112px; height: 112px; right: 10px; }
       .tool-grid { grid-template-columns: 1fr; }
     }
+
+    /* 滚动进入视口时的交错入场：只用 opacity + translate，动画结束即移除 .reveal，
+       不留下 translate 声明，因此不干扰卡片自身的 hover 位移。无 JS / reduced-motion 时内容直接可见。 */
+    @media (prefers-reduced-motion: no-preference) {
+      .motion-ready .reveal.is-visible {
+        animation: reveal-in 480ms var(--ease-out) both;
+        animation-delay: calc(var(--i, 0) * 55ms);
+      }
+      @keyframes reveal-in {
+        from { opacity: 0; translate: 0 18px; }
+        to   { opacity: 1; translate: 0 0; }
+      }
+    }
     @media (prefers-reduced-motion: reduce) {
-      * { scroll-behavior: auto !important; transition: none !important; }
+      * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+      #scrollProgress { display: none; }
     }
   </style>
 </head>
 <body>
+  <div id="scrollProgress" aria-hidden="true"></div>
   <button class="menu-toggle" id="menuToggle" aria-label="打开菜单">☰</button>
   <div class="backdrop" id="backdrop"></div>
 
@@ -263,10 +348,10 @@
       <h1 class="site-name"><span class="site-name-en">TenCircle10</span> 的主页</h1>
       <p class="site-desc"><span class="desc-line">「在互联网的洪流中</span><span class="desc-line">有我一叶扁舟」</span></p>
 
-      <nav class="nav">
-        <a href="/stats/">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>统计</a>
-      </nav>
+      <div class="site-age" id="siteAge" title="始于 2026 年 9 月 24 日">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
+        已走过 <strong id="siteAgeDays">—</strong> 天
+      </div>
 
       <div class="side-foot">
         <div class="quote" id="quote">所有的伟大，都源于一个勇敢的开始。</div>
@@ -290,7 +375,7 @@
       <section class="section" id="categories">
         <h2 class="section-title">分类</h2>
         <div class="cat-grid" id="catGrid">
-          <a class="cat-card c-note" href="#notes">
+          <a class="cat-card c-note reveal" href="#notes" style="--i:0">
             <span class="cat-sketch" aria-hidden="true"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
             <g transform="translate(-5.8 -7) scale(1.106)">
             <path d="M60 38 C46.8 32.6 25.5 30.9 12.4 39.1 M61.4 41.3 C46.7 27.3 25.9 33.1 18 34.5 M19.4 39.4 C19.6 54.7 18.2 79.5 19.3 89.8 M17.4 35.7 C18.2 53.3 15.1 72.8 15 87.1 M16 88 C30.4 83.9 45.7 83.1 57.4 87.1 M17.7 87.5 C31.7 81.1 49.4 80.6 63 93.6" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
@@ -301,7 +386,7 @@
             </svg></span>
             <span class="cat-foot"><span class="cat-title">笔记<span class="cat-sub">课程笔记与推导</span></span><svg class="cat-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
           </a>
-          <a class="cat-card c-essay" href="#essays">
+          <a class="cat-card c-essay reveal" href="#essays" style="--i:1">
             <span class="cat-sketch" aria-hidden="true"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
             <g transform="translate(8.59 4.38) scale(0.866)">
             <path d="M88 24 C75 33.4 57.4 52.6 38.4 79 M88.1 21.5 C74.3 34.4 57.8 53.4 38.6 76.8 M39.9 79.9 C39.1 82 36.8 87.2 35.1 89.5 M40.7 77.7 C41.4 81.2 39.6 86 35.7 91.6 M33.9 89.5 C42.4 92.4 46.2 88.2 52.3 86.1 M34.4 91.8 C42.1 90.1 46.1 85.9 53 83.3 M52 84 C61.4 62.6 86.4 37.1 98.7 24.4 M48.8 81.5 C64.2 65.4 82.5 36.1 95.6 28.1 M94.8 25 C93 24.1 89.4 26 89.4 23.9 M95.7 26.5 C93.2 24.8 91.8 25 87.9 24.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
@@ -312,15 +397,7 @@
             </svg></span>
             <span class="cat-foot"><span class="cat-title">我的随笔<span class="cat-sub">思考与漫谈</span></span><svg class="cat-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
           </a>
-          <a class="cat-card c-tool" href="#tools">
-            <span class="cat-sketch" aria-hidden="true"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-            <g transform="translate(11.63 15.79) scale(0.975)">
-            <path d="M58.8 25.2 C58.5 26.3 59.4 28.7 55.2 29.6 M57.6 24.2 C57.3 26.3 58.8 29.3 58.3 29.8 M58 31.5 C62 33.9 64.4 35.6 65.9 36.6 M58.3 30.5 C60.2 31.8 61.4 33.5 65.2 37.1 M65.2 37.2 C68 39.2 71.2 36.5 67.9 34.5 M67.9 37.1 C68.6 42.2 71.6 39.9 74.9 34.4 M73.8 36.2 C76.9 34 76.8 30.8 88.3 20.4 M70.6 37.4 C73 31.9 79.4 29.3 87.4 22.4 M85.9 22.1 C95.6 35.7 77.3 59.6 58.1 55.8 M83.6 21.1 C95.3 41.6 81.1 58 58 59.7 M61.7 55.9 C56.1 52.9 58.9 55.6 55.8 55.3 M63.3 59.4 C57.2 55.9 58 58.8 52.5 50.1 M51.9 52.8 C43.6 61 42.1 67.3 23.8 81.8 M55.7 55.3 C46.7 60.2 40.7 66.5 26.2 79.8 M26.5 81.5 C24 85.5 12.4 82.2 12.6 78.4 M23.5 78.9 C24.4 85.7 16.7 81.9 11.1 74.6 M12.3 77.7 C8.1 78.4 12.7 68.6 17.9 71.3 M15.5 79.3 C14.5 71.4 14.1 69.6 18.5 70.5 M17.6 71.5 C24.8 60.8 32 53.3 43.8 38.8 M13.7 67.8 C22.8 63.2 26.4 55.9 42.9 40.1 M42.1 41.9 C35.4 23.4 44.4 7 64.4 7.4 M43.5 39.7 C36.3 25.6 51.4 7.6 67.7 11.9 M66.3 8.1 C68.6 8.6 70.9 7.7 75.4 10.7 M65.9 8.4 C65 6.9 72.3 11.9 76.5 8.3 M76.1 9.8 C71.6 17.4 65.4 24.8 60.7 26 M75.5 9.6 C70.6 11.3 67.8 15 58.5 26.4 M58.8 25.2 C58.8 25.2 58.8 25.2 58.8 25.2 M58.8 25.2 C58.8 25.2 58.8 25.2 58.8 25.2" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-            </g>
-            </svg></span>
-            <span class="cat-foot"><span class="cat-title">工具导航<span class="cat-sub">题库 · 课件 · 统计</span></span><svg class="cat-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
-          </a>
-          <a class="cat-card c-about" href="#about">
+          <a class="cat-card c-about reveal" href="#about" style="--i:2">
             <span class="cat-sketch" aria-hidden="true"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
             <g transform="translate(8.37 6.76) scale(0.878)">
             <path d="M31.6 52.8 C32.2 57.4 31.1 70.1 33.4 91.7 M29.9 53.4 C29.6 64.2 32.6 76 35.4 91 M34 92 C34.7 100 41.6 98.4 53.9 99.2 M32.8 90.4 C30.4 96.2 43.5 102.2 55 99.4 M56 102 C67.1 105.4 77.5 97.8 74.9 89.3 M59.2 98.4 C71 99.4 79.8 100.4 78.5 94.2 M75.1 90.8 C78.3 80.4 79.9 71.3 81.3 51.1 M79.2 93.7 C80.1 76.3 79.7 63 82 53.4 M78.4 49.1 C65.1 51.3 54.4 50.6 33.1 55.3 M80.7 52.3 C67.2 51.1 53.7 52.6 28.2 50.8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
@@ -331,17 +408,33 @@
             </svg></span>
             <span class="cat-foot"><span class="cat-title">关于我<span class="cat-sub">自我介绍 · 留言</span></span><svg class="cat-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
           </a>
+          <a class="cat-card c-tool reveal" href="#tools" style="--i:3">
+            <span class="cat-sketch" aria-hidden="true"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <g transform="translate(11.63 15.79) scale(0.975)">
+            <path d="M58.8 25.2 C58.5 26.3 59.4 28.7 55.2 29.6 M57.6 24.2 C57.3 26.3 58.8 29.3 58.3 29.8 M58 31.5 C62 33.9 64.4 35.6 65.9 36.6 M58.3 30.5 C60.2 31.8 61.4 33.5 65.2 37.1 M65.2 37.2 C68 39.2 71.2 36.5 67.9 34.5 M67.9 37.1 C68.6 42.2 71.6 39.9 74.9 34.4 M73.8 36.2 C76.9 34 76.8 30.8 88.3 20.4 M70.6 37.4 C73 31.9 79.4 29.3 87.4 22.4 M85.9 22.1 C95.6 35.7 77.3 59.6 58.1 55.8 M83.6 21.1 C95.3 41.6 81.1 58 58 59.7 M61.7 55.9 C56.1 52.9 58.9 55.6 55.8 55.3 M63.3 59.4 C57.2 55.9 58 58.8 52.5 50.1 M51.9 52.8 C43.6 61 42.1 67.3 23.8 81.8 M55.7 55.3 C46.7 60.2 40.7 66.5 26.2 79.8 M26.5 81.5 C24 85.5 12.4 82.2 12.6 78.4 M23.5 78.9 C24.4 85.7 16.7 81.9 11.1 74.6 M12.3 77.7 C8.1 78.4 12.7 68.6 17.9 71.3 M15.5 79.3 C14.5 71.4 14.1 69.6 18.5 70.5 M17.6 71.5 C24.8 60.8 32 53.3 43.8 38.8 M13.7 67.8 C22.8 63.2 26.4 55.9 42.9 40.1 M42.1 41.9 C35.4 23.4 44.4 7 64.4 7.4 M43.5 39.7 C36.3 25.6 51.4 7.6 67.7 11.9 M66.3 8.1 C68.6 8.6 70.9 7.7 75.4 10.7 M65.9 8.4 C65 6.9 72.3 11.9 76.5 8.3 M76.1 9.8 C71.6 17.4 65.4 24.8 60.7 26 M75.5 9.6 C70.6 11.3 67.8 15 58.5 26.4 M58.8 25.2 C58.8 25.2 58.8 25.2 58.8 25.2 M58.8 25.2 C58.8 25.2 58.8 25.2 58.8 25.2" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+            </g>
+            </svg></span>
+            <span class="cat-foot"><span class="cat-title">工具导航<span class="cat-sub">题库 · 课件 · 统计</span></span><svg class="cat-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+          </a>
+        </div>
+      </section>
+
+      <section class="section" id="about">
+        <h2 class="section-title">关于我</h2>
+        <div class="about-card reveal" style="--i:0">
+          <p class="about-text">我是TenCircle10，一名北京理工大学在读学生，喜欢研究数学、写写随笔，欢迎交流</p>
+          <a class="about-link" href="/message/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg>给我留言</a>
         </div>
       </section>
 
       <section class="section" id="notes">
         <h2 class="year">笔记</h2>
         <div class="post-list">
-          <a class="post" href="/notes/shu-xue-fen-xi-bi-ji/">
+          <a class="post reveal" style="--i:0" href="/notes/shu-xue-fen-xi-bi-ji/">
             <div class="post-body"><span class="post-title">数学分析笔记</span><div class="post-meta">课程笔记</div></div>
             <div class="post-thumb t3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/></svg></div>
           </a>
-          <a class="post" href="/notes/xian-xing-dai-shu-bi-ji/">
+          <a class="post reveal" style="--i:1" href="/notes/xian-xing-dai-shu-bi-ji/">
             <div class="post-body"><span class="post-title">线性代数笔记</span><div class="post-meta">课程笔记</div></div>
             <div class="post-thumb t2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 12h18"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>
           </a>
@@ -351,15 +444,15 @@
       <section class="section" id="essays">
         <h2 class="year">我的随笔</h2>
         <div class="post-list">
-          <a class="post" href="/notes/cong-zheng-ming-xi-que-dao-zheng-ming-guo-sheng-ai-dui-shu-xue-de-chong-ji-ying-xiang-yu-wei-lai-zhan-wang/">
+          <a class="post reveal" style="--i:0" href="/notes/cong-zheng-ming-xi-que-dao-zheng-ming-guo-sheng-ai-dui-shu-xue-de-chong-ji-ying-xiang-yu-wei-lai-zhan-wang/">
             <div class="post-body"><span class="post-title">从「证明稀缺」到「证明过剩」：AI 对数学的冲击、影响与未来展望</span><div class="post-meta">AI 与数学</div></div>
             <div class="post-thumb t1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></div>
           </a>
-          <a class="post" href="/notes/shu-xue-xue-xi-man-tan-attention-is-all-you-need/">
+          <a class="post reveal" style="--i:1" href="/notes/shu-xue-xue-xi-man-tan-attention-is-all-you-need/">
             <div class="post-body"><span class="post-title">数学学习漫谈——Attention is all you need</span><div class="post-meta">学习方法</div></div>
             <div class="post-thumb t2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></div>
           </a>
-          <a class="post" href="/notes/shu-xue-xue-xi-man-tan-shen-me-shi-li-jie/">
+          <a class="post reveal" style="--i:2" href="/notes/shu-xue-xue-xi-man-tan-shen-me-shi-li-jie/">
             <div class="post-body"><span class="post-title">数学学习漫谈——什么是理解</span><div class="post-meta">学习认知</div></div>
             <div class="post-thumb t1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></div>
           </a>
@@ -369,30 +462,22 @@
       <section class="section" id="tools">
         <h2 class="section-title">工具</h2>
         <div class="tool-grid">
-          <a class="tool-card" href="/mechanical-engineering-question-bank/">
+          <a class="tool-card reveal" style="--i:0" href="/mechanical-engineering-question-bank/">
             <div class="tool-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></div>
             <div><div class="tool-name">机械工程题库</div><div class="tool-desc">刷题 / 组卷 / 搜索 / 错题重刷</div></div>
           </a>
-          <a class="tool-card" href="/mechanical-courseware/">
+          <a class="tool-card reveal" style="--i:1" href="/mechanical-courseware/">
             <div class="tool-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg></div>
             <div><div class="tool-name">机械工程课件</div><div class="tool-desc">11 份课件图文版，整页图配文本</div></div>
           </a>
-          <a class="tool-card" href="https://github.com/TenCircle10/AICS-BIT" target="_blank" rel="noopener">
+          <a class="tool-card reveal" style="--i:2" href="https://github.com/TenCircle10/AICS-BIT" target="_blank" rel="noopener">
             <div class="tool-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
             <div><div class="tool-name">人工智能与计算科学 · 课程归档</div><div class="tool-desc">课件 / 复习 / 题库 / 实验，离线可作答题库</div></div>
           </a>
-          <a class="tool-card" href="/stats/">
+          <a class="tool-card reveal" style="--i:3" href="/stats/">
             <div class="tool-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></div>
             <div><div class="tool-name">访问统计</div><div class="tool-desc">站点每日访问数据</div></div>
           </a>
-        </div>
-      </section>
-
-      <section class="section" id="about">
-        <h2 class="section-title">关于我</h2>
-        <div class="about-card">
-          <p class="about-text">我是TenCircle10，一名北京理工大学在读学生，喜欢研究数学、写写随笔，欢迎交流</p>
-          <a class="about-link" href="/message/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg>给我留言</a>
         </div>
       </section>
 
@@ -415,9 +500,20 @@
     }
     if (btn) btn.addEventListener("click", function () { apply(!currentDark()); });
 
-    // 头像跳统计
+    // 头像跳统计（侧栏文字入口已删，只留这一处）
     var avatar = document.getElementById("avatarStats");
     if (avatar) avatar.addEventListener("click", function () { location.href = "/stats/"; });
+
+    // 建站天数：2026-09-24 为第一天，按北京时间自然日累计
+    (function () {
+      var el = document.getElementById("siteAgeDays");
+      if (!el) return;
+      var start = Date.UTC(2026, 8, 24);           // 2026-09-24 00:00 UTC+8
+      var bj = new Date(Date.now() + 8 * 3600000); // 转成 UTC+8 的“本地”日期
+      var today = Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), bj.getUTCDate());
+      var days = Math.max(1, Math.floor((today - start) / 86400000) + 1);
+      el.textContent = String(days);
+    })();
 
     // 手机端菜单
     var toggle = document.getElementById("menuToggle");
@@ -441,6 +537,72 @@
       el.textContent = addr;
       el.onclick = function () { location.href = 'mailto:' + addr; };
     }
+
+    // 光标跟随光斑：rAF 节流，只写两个 CSS 变量，不触发重排
+    (function () {
+      var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce) return;
+      var cards = document.querySelectorAll(".cat-card, .tool-card, .about-card");
+      for (var i = 0; i < cards.length; i++) {
+        (function (c) {
+          var raf = 0, x = 0, y = 0;
+          c.addEventListener("pointermove", function (e) {
+            if (e.pointerType === "touch") return;
+            var r = c.getBoundingClientRect();
+            x = e.clientX - r.left; y = e.clientY - r.top;
+            if (raf) return;
+            raf = requestAnimationFrame(function () {
+              raf = 0;
+              c.style.setProperty("--mx", x + "px");
+              c.style.setProperty("--my", y + "px");
+            });
+          });
+          c.addEventListener("pointerleave", function () {
+            c.style.removeProperty("--mx");
+            c.style.removeProperty("--my");
+          });
+        })(cards[i]);
+      }
+    })();
+
+    // 顶部滚动进度条：只动 transform，rAF 节流
+    (function () {
+      var bar = document.getElementById("scrollProgress");
+      if (!bar) return;
+      var raf = 0;
+      function update() {
+        raf = 0;
+        var h = document.documentElement.scrollHeight - window.innerHeight;
+        var p = h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0;
+        bar.style.transform = "scaleX(" + p.toFixed(4) + ")";
+      }
+      function schedule() { if (!raf) raf = requestAnimationFrame(update); }
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule, { passive: true });
+      update();
+    })();
+
+    // 滚动交错入场：动画结束即移除 .reveal，不残留 translate 干扰 hover
+    (function () {
+      var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var els = document.querySelectorAll(".reveal");
+      if (reduce || !("IntersectionObserver" in window) || !els.length) return;
+      document.documentElement.classList.add("motion-ready");
+      var io = new IntersectionObserver(function (entries, ob) {
+        for (var i = 0; i < entries.length; i++) {
+          var e = entries[i];
+          if (!e.isIntersecting) continue;
+          (function (el) {
+            el.addEventListener("animationend", function (ev) {
+              if (ev.target === el) el.classList.remove("reveal", "is-visible");
+            });
+            el.classList.add("is-visible");
+          })(e.target);
+          ob.unobserve(e.target);
+        }
+      }, { threshold: .12, rootMargin: "0px 0px -6%" });
+      for (var j = 0; j < els.length; j++) io.observe(els[j]);
+    })();
 
     // 每日一言
     var target = document.getElementById("quote");
