@@ -432,8 +432,8 @@ python sync_notes.py --no-clean                # 跳过清理（调试用，正�
 
 **范围**：只在首页 `static/index.html`（四个导航页、笔记页、题库与 `/feedback/` 一律不加，题库零改动）。
 每次加载首页触发一轮（bfcache 前进/后退恢复也算「再次出现」，由 `pageshow.persisted` 重放；`pagehide` 时先收掉旧的一轮）；
-只有命中当天节日才创建 DOM 并加载烟花，平日零额外请求。时长以「10 秒内播完」为准（2027-01-01 szy 定）：
-`LAUNCH_STOP_MS = 3200` 后不再发射新火箭，`RUN_MS = 7200` 时停止烟花并淡出横幅 340ms，总时长 ≈ 7.5 秒；
+只有命中当天节日才创建 DOM 并加载烟花，平日零额外请求。时长要求「8 秒左右、必须在 10 秒内播完」（2027-01-01 szy 定）：
+`LAUNCH_STOP_MS = 4000` 后不再发射新火箭，`RUN_MS = 9000` 时停止烟花并淡出横幅 340ms，总时长 ≈ 9.3 秒；
 横幅右侧 ✕ 或 Esc 可立即收起。
 `prefers-reduced-motion: reduce` 下只显示静态横幅（无过渡、无烟花）。
 
@@ -488,12 +488,12 @@ python sync_notes.py --no-clean                # 跳过清理（调试用，正�
 - 烟花用 `fireworks-js v2.10.8`（MIT），本地 `static/assets/js/fireworks.umd.js`（10.6 KB，文件头保留许可注释），
   不引 CDN；只在命中节日且非 reduced-motion 时动态插 `<script>` 加载。UMD 全局导出在
   `window.Fireworks.Fireworks`（或 `.default`），代码里两者都兼容。参数：`rocketsPoint 22–78`、
-  `particles` 72（窄屏 44）、`explosion 8`、`intensity 30`、`delay 20–40`、`acceleration 1.02`、
-  `traceSpeed 3.6`、`traceLength 5`、`gravity 0.65`、`friction 0.985`、`opacity 0.39`、
+  `particles` 72（窄屏 44）、`explosion 8`、`intensity 30`、`delay 15–32`（约 0.16–0.34 秒一发，4 秒内约 16–18 发）、
+  `acceleration 1.016`、`traceSpeed 2.2`、`traceLength 6`、`gravity 0.65`、`friction 0.985`、`opacity 0.35`、
   `decay 0.008–0.014`、`brightness 55–85`、`flickering 40`、`lineWidth` 爆炸 1–2.2 / 尾迹 1–1.8、
   `sound` / `mouse` 关闭、`autoresize: true`；
   画布层 `.fest-fx` 固定全屏 `pointer-events: none`（`z-index: 55`，横幅 70）。
-- **慢升慢放（2027-01-01 szy 定，要「徐徐展开」）**：火箭约 1.0–1.6 秒升空，爆炸展开 1.2–2.1 秒渐隐。
+- **慢升慢放（2027-01-01 szy 定，要「徐徐展开」）**：火箭约 1.5–2.3 秒升空，爆炸展开 1.2–2.1 秒渐隐，一轮约 16–18 发。
   fireworks-js 把爆炸粒子初速写死为随机 1–10 px/帧（无配置项），故包装实例 `initExplosion()`：
   调用原方法后把新增的 `fw.explosions[before..]` 的 `speed` 乘 0.44；配合高 `friction`（0.985，阻尼慢）、
   低 `gravity`（0.65，每帧固定位移，轻柔下垂）、低 `decay`（存活约 1/d 帧）得到缓展开；`explosion: 8`
