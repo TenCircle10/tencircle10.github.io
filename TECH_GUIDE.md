@@ -2359,6 +2359,32 @@ dry-run 复核显示 09 从 40 涨到 218 题、10 MOOC 从 5 涨到 38 题，�
 没答案。这类「有题无答案」若按不可判分题录入（引擎支持只展示不判分），会把大量
 没答案的题塞进题库，暂不录入。
 
+### 4.13 外部复习项目调研：RecallForge（2027-01-01 搁置留档）
+
+**结论：暂不引入，只记录可借鉴思路。** 同名项目有四个，与本站题库/复习体系相关的是 `Shuai-Lin2006/RecallForge`（v1.4.1，AGPL-3.0，Python 3.12，2026-12 创建，TermFinale 后继，技能名仍是 `termfinale`、命令 `tf`，README 明确支持 WorkBuddy）；另三个同名仓库分别是 SM-2 全栈闪卡、RAG 卡片生成、跨模态检索，方向不同。
+
+**它是什么**：装在课程文件夹里的本地 Agent 技能，用宿主 Agent 读课件，产出带原文页码出处的讲义 `lecture.pdf`、速记 `cram.pdf`、试卷 `exam.pdf`（与答案 `answers.pdf` 分开）、离线网页 `study_app.html`、Anki 卡 `deck.apkg` 与审计 `audit.json`。不另开账号、不自带模型 API；课程目录即数据根，浏览器侧用 IndexedDB 存 pack/attempt。
+
+**核心机制（文档 `agent-core/docs/algorithms.md`）**
+- 证据分级：`verified`（本机独立复算，计入掌握度）/ `key_checked`（仅比对作者答案键，不计入）/ `manual`（证明论述人工评）。
+- 掌握度用 Wilson 区间（`z=1.96`），不用裸正确率：薄弱 `<60%` 且 ≥3 次检查；稳固 `≥85%` 且区间下界 ≥60%（`3/3` 下界约 44% 仍算巩固中，`10/10` 才过关）。
+- 组卷用最小成本流在题量、认知层级（回忆/应用/迁移）、分值约束下优化覆盖；冻结蓝图后按 `(topic, level, points, objective)` 多重集校验。
+- 作答记录以 SHA-256 digest 为指纹（只含求解操作与输入，排除答案/提示/难度/ID/容差），每主题最多 100 批，默认读最近 10 批。
+- 质量门禁：结构/内容/PDF/语言/覆盖任一不通过就不标完成；答案审计冲突整卷退回。
+- 自身**不做间隔重复调度**，FSRS 只在导入导出回答时回放。
+
+**同类对照**：Anki + FSRS（Note/Card 两级 + append-only `revlog`，`R=exp(-t/S)`）、RemNote（笔记与卡同源、按条目→父级→全局继承调度器）、Obsidian Spaced Repetition（纯 Markdown `Q::A` 与挖空）、Mochi（一卡一 Markdown、ZIP 交换包）、Quizlet（扁平 Tab 文本）、TermFinale（前身，页账本→分块写作→五道门禁）。
+
+**可借鉴清单（按落地成本排序，均未实施）**
+1. 答案可信度分级 `verified / key_checked / manual` —— 对应本站 6 道待补答案、1755327 勘误与 AI 解析标注。
+2. Wilson 区间判掌握，替代「连对 3 次移出」的粗糙三态。
+3. 题级溯源字段（延河 exam_id / 7 位 qid / PDF 页码 / 答案依据）标准化。
+4. 组卷蓝图冻结 + 实际标签/题型配比校验（本站目前只校验题量）。
+5. append-only 作答日志，让统计、错题、考后报告都从日志派生。
+6. 模考后「只练本次错题 + 跳过题」定向重测卷。
+
+**不照搬**：AGPL 代码本身；完整 FSRS（当前 localStorage 体系无逐卡评分与跨端同步）；AI 自动出题入库（本站题库是人工核定口径）。
+
 ## 5. 常见故障排查
 
 ### 5.1 构建失败：`Nesting too deep`（Liquid 死循环）
