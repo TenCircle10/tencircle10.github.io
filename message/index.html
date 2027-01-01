@@ -170,8 +170,15 @@ html[data-scheme="dark"] .quiz-app, html[data-theme="dark"] .quiz-app {
 }
 .quiz-app .theme-toggle.theme-toggle--mini .theme-toggle__icon { width: 16px; height: 16px; }
 .quiz-app .theme-toggle.theme-toggle--mini:hover { border-color: var(--accent); color: var(--accent); }
-/* 评论区容器 */
-.giscus-container { margin-top: 10px; padding-top: 0; border-top: 0; }
+/* 评论区与上方联系方式明确分开：留白 + 分隔线 + 眉标 */
+.giscus-container {
+  max-width: 860px; margin: 40px auto 0; padding: 24px 20px 0;
+  border-top: 1px solid var(--border);
+}
+.giscus-container::before {
+  content: "公开留言"; display: block; margin-bottom: 16px;
+  color: var(--faint); font-size: .78rem; letter-spacing: .08em;
+}
 .giscus-loading { text-align: center; color: var(--muted); font-size: .82rem; padding: 20px 0; }
   </style>
 </head>
