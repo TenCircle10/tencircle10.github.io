@@ -830,8 +830,8 @@
       // fireworks-js 的 hue 只接受单个 {min,max} 范围，故按发轮换（见 show() 里的 createTrace 包装）。
       var HUE_SEQ = [0, 1, 0, 2, 1, 0, 3, 1];
 
-      var RUN_MS = 7200;   // 慢升慢放的完整收尾时长（含淡出约 7.5 秒；szy 定只需在 10 秒内播完）
-      var LAUNCH_STOP_MS = 3200;   // 到点后不再发射新火箭，让已升空的慢慢炸完
+      var RUN_MS = 9000;   // 慢升慢放的完整收尾时长（含淡出约 9.3 秒；szy 定 8 秒左右、必须在 10 秒内播完）
+      var LAUNCH_STOP_MS = 4000;   // 到点后不再发射新火箭，让已升空的慢慢炸完
       var FADE_MS = 340;   // 淡出过渡时长，与 CSS .fest-banner 的 transition 一致
       var active = null;   // 当前一轮的关闭函数（bfcache 恢复前先收掉旧的）
       var loading = false;
@@ -954,7 +954,7 @@
           withFireworks(function (FW) {
             if (removed || !layer) return;
             try {
-              // 慢升慢放：火箭初速低、加速度小（约 1.0–1.5 秒升空），爆炸粒子初速再乘 0.44、
+              // 慢升慢放：火箭初速低、加速度小（约 1.5–2.3 秒升空），爆炸粒子初速再乘 0.44、
               // 阻尼接近 1、衰减低、重力小，形成「徐徐展开」的1.3–2.2 秒绽放
               fw = new FW(layer, {
                 hue: { min: f.h[0][0], max: f.h[0][1] },
@@ -962,13 +962,13 @@
                 particles: window.innerWidth < 720 ? 44 : 72,
                 explosion: 8,
                 intensity: 30,
-                delay: { min: 20, max: 40 },
-                acceleration: 1.02,
-                traceSpeed: 3.6,
-                traceLength: 5,
+                delay: { min: 15, max: 32 },   // 约 0.16–0.34 秒一发，4 秒内约 16–18 发
+                acceleration: 1.016,
+                traceSpeed: 2.2,
+                traceLength: 6,
                 gravity: 0.65,
                 friction: 0.985,
-                opacity: 0.39,
+                opacity: 0.35,
                 brightness: { min: 55, max: 85 },
                 decay: { min: 0.008, max: 0.014 },
                 flickering: 40,
